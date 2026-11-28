@@ -25,6 +25,21 @@
 
 ## Storia
 
+## [0.28.1] 2026-11-28 — Domande D[N]: stesso flusso in tutti i documenti
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Pagina del documento**: nell'Analisi Funzionale (T1.4) una domanda con risposta non mostra più «Risposta da applicare · copia prompt». Le sue D[N] sono copie di quelle dei Requisiti Consolidati e si rispondono lì, come già diceva la scheda Percorso.
+- **Guida** «Domande aperte»: anche l'Architettura (T2.2) e il Contesto Tecnico (T2.4) hanno domande, con lo stesso formato e lo stesso flusso; tabella «Dove si risolvono» con le due righe. Le pagine T2.2 e T2.4 rimandano a «Domande aperte».
+- Va insieme al plugin `asdp` 0.19.0 (`dst-claude-skills`): sezione `Open Questions (D[N])` identica in p1-3, t2-2, t2-4 e t4-2. Il titolo `#### D[N]` va fuori dalla citazione, se no l'app non riconosce la domanda.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- Typecheck, lint, unit test e build.
+
 ## [0.28.0] 2026-11-27 — Allegati dei documenti: il CSV del backlog dentro il Backlog
 
 **Autore**: Lorenzo Belli con Claude Code

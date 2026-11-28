@@ -8,7 +8,7 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-27 — Lorenzo Belli con Claude Code (0.27.0 su `feat/percorso-parallelo`)
+**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (0.28.1 su `feat/percorso-parallelo`)
 
 ## Dove siamo
 
@@ -23,6 +23,13 @@
 - **0.26.1** e **0.27.0** su `feat/percorso-parallelo`, committate, non unite né pushate. 0.26.1: testi «Puoi anticipare». 0.27.0: tool MCP `read_guide` (Claude legge la Guida, istruzione del server per usarlo sulle domande sul framework), testi della Guida inclusi nella route `/api/mcp` (`next.config.ts`). Check, build e prova dal connettore di sviluppo OK.
 - **0.27.1** su `feat/percorso-parallelo`, committata, non unita né pushata: solo i `.md` contano come documenti di un passo (il CSV del backlog teneva T4.1 sempre aperto e bloccava T4.2); il CSV va in «Altri file». Check e build OK.
 - **0.28.0** su `feat/percorso-parallelo`, committata, non unita né pushata: allegati dei documenti (file con lo stesso nome di un `.md`, es. il CSV del backlog): pulsante «Tabella US (CSV)» nel Backlog, pagina del CSV con tabella e Scarica, niente voci a sé in mappa e albero; l'MCP li elenca ancora. Check, build e prova su PSW OK.
+- **0.28.1** su `feat/percorso-parallelo`, **non committata**: flusso D[N] uniforme. Nella pagina della T1.4 non c'è più il pulsante «copia prompt»; la Guida «Domande aperte» copre T2.2 e T2.4.
+  - Causa: l'Architettura PSW, generata con la t2-2, aveva le D dentro la citazione (`> #### D1`), quindi l'app non le riconosceva. Il parser (`src/lib/questions.ts`) resta com'è: il formato è il contratto.
+  - Va con il plugin `asdp` **0.19.0** su `main` di `dst-claude-skills`, **non committato**: sezione `Open Questions (D[N])` identica in p1-3, t2-2, t2-4 e t4-2.
+  - Da fare:
+    - riscrivere D1–D4 di `asdp/architecture/PSW-Architecture.md` nel formato giusto (connettore ASDP Workspace disconnesso il 2026-11-28);
+    - provare il ciclo spunta → blu → rilancio t2-2 → verde;
+    - commit dei due repo.
 
 - **Versione**: `0.22.3` su `master` (blocco 1 dell'analisi del 2026-11-27: errori gestiti,
   frontespizio robusto, Vitest), unita da `consolidamento`. `master` e tag `0.22.2`, `0.22.3`

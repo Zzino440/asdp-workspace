@@ -189,7 +189,8 @@ async function DocumentView({
         ) : (
           <Markdown
             answersPrompt={
-              project && type?.skill_name
+              // La T1.4 copia le D[N] dei Requisiti Consolidati: si rispondono lì (come in Percorso).
+              project && type?.skill_name && type.code !== "T1.4"
                 ? answersPrompt(project, { name: type.name, skill: type.skill_name, docPath: document.path })
                 : undefined
             }
