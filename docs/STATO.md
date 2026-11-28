@@ -8,7 +8,7 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (**0.29.0** percorso ridotto per le evolutive su `feat/profilo-progetto`, con la migrazione `20261128180000_document_types_optional.sql`; pila `feat/` non unita in `master`; checklist «Prova in locale della pila feat/» aggiornata fino a `feat/profilo-progetto`)
+**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazione `20261128200000_notifications.sql`; **`20261128150000_support_files.sql` (0.28.0) non si applica**: correzione pronta, non ancora nel commit, vedi «Rischi e problemi aperti»)
 
 ## Dove siamo
 
@@ -37,7 +37,10 @@
   cambia l'MCP: file di supporto Markdown in `asdp/supporto/`, navigatore nella scheda File,
   tool MCP `move_document` / `delete_document`; migrazione `20261128150000_support_files.sql`)
   → **`feat/profilo-progetto`** (**0.29.0**, numero subito perché cambia l'MCP: in un'evolutiva
-  T0.1a, T0.1, T2.2 e T3.1 facoltativi; migrazione `20261128180000_document_types_optional.sql`).
+  T0.1a, T0.1, T2.2 e T3.1 facoltativi; migrazione `20261128180000_document_types_optional.sql`)
+  → **`feat/notifiche`** («[da numerare]»: voce «Notifiche» con contatore e pagina `/notifiche`;
+  migrazione `20261128200000_notifications.sql`, colonna `document_events.author_id` e tabella
+  `notification_reads`).
 - **Punto 3 dei funzionali urgenti fermo** (decisione del 2026-11-28): RACI di T3.1, T4.1 e T1.4
   (seed o Guida ASDP?) da decidere col team prima della migrazione dei permessi.
 - **Branch**: `master` (principale), `consolidamento` (unito in `master`, si può eliminare), `develop` (fermo a
@@ -116,7 +119,10 @@ Da fare al PC per provare tutta la pila fino a `feat/profilo-progetto`, poi le p
    tool non compaiono reinstallarla.
 9. **Prove**, in quest'ordine, con le voci di "Da provare" qui sotto: Dashboard (0.26.0), Rispondi
    alle D[N] (0.27.0), skill su un documento Approvato e file T4.3 per User Story
-   (`feat/skill-approvati-t43`), file di supporto (0.28.0), percorso dell'evolutiva (0.29.0).
+   (`feat/skill-approvati-t43`), file di supporto (0.28.0), percorso dell'evolutiva (0.29.0),
+   notifiche (`feat/notifiche`: con l'AF «Segna come completo» → al PM compaiono numero e
+   notifica; con il PM «Richiedi modifiche» → all'AF; aprire `/notifiche` azzera il numero; le
+   proprie azioni non compaiono).
    Prove con file e Teams solo su PSW.
 10. **Dopo**: un problema si corregge sul branch della pila che lo contiene; se va tutto bene,
     merge in `master` e tag (`0.25.0` mancante, poi `0.26.0`, `0.27.0`, `0.28.0`, `0.29.0`).
@@ -206,6 +212,13 @@ Funzioni committate ma non provate fino in fondo. Prove con file e Teams **sempr
 
 ## Rischi e problemi aperti
 
+- **Migrazione `20261128150000_support_files.sql` (0.28.0) rotta**: l'insert in
+  `role_permissions` non riempie `default_level` (obbligatorio da `20261120100000_admin.sql`),
+  quindi fallisce sempre e non è mai stata applicata; la CI non usa il database. Correzione di una
+  riga (`default_level = 'edit'`) provata in una sessione cloud del 2026-11-28 (db reset e 14 file
+  pgTAP ok), **non ancora nel commit**: in attesa di conferma per metterla su
+  `feat/file-supporto` e portarla con un merge in `feat/profilo-progetto` e `feat/notifiche`.
+
 - **Blocco dei file di Word per il web** (0.19.1): `Prefer: bypass-shared-lock` vale anche per
   eliminazione, spostamento e rinomina, quindi scavalca il blocco anche con il file aperto in
   Word, senza avviso (SharePoint invece avvisa). Proposta non ancora fatta: prima senza
@@ -214,9 +227,9 @@ Funzioni committate ma non provate fino in fondo. Prove con file e Teams **sempr
 - **Tag mancanti**: le versioni `0.12.0`, `0.14.0`, `0.16.0`–`0.19.2` sono su `master` senza tag
   (e `0.21.0`, che non ha un commit suo); manca anche `0.25.0` (`ae90628`). Da decidere se
   taggarle sui commit di rilascio.
-- **Sessioni cloud di Claude Code**: Docker parte, ma le immagini di Supabase non si scaricano
-  (registri bloccati dalla rete dell'ambiente), quindi niente Supabase locale né prove nel
-  browser con dati: le prove si fanno in locale.
+- **Sessioni cloud di Claude Code**: dal 2026-11-28 Supabase locale parte (avviare prima
+  `dockerd`) e si può provare nel browser con il seed, senza GitLab; le prove con documenti veri
+  restano in locale.
 - **Segreto dell'app `ASDP` in Entra**: scade 6 mesi dopo la creazione (fine maggio 2027); se il
   login Microsoft dà errore sul segreto, crearne uno nuovo.
 - **Vercel**: un deploy è finito una volta `BLOCKED` ("Vercel Account Unavailable"), poi è passato.

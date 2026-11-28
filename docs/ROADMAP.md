@@ -65,6 +65,10 @@
   Email come secondo passo; avvisi su Teams solo dopo l'analisi GDPR.
 - **Fatto quando**: un «Richiedi modifiche» compare come notifica all'autore, un documento
   Completo all'approvatore.
+- **Stato (2026-11-28)**: codice fatto su `feat/notifiche` (numero al merge), migrazione
+  `20261128200000_notifications.sql`. "Letto fino a" per utente, voce «Notifiche» con contatore,
+  pagina `/notifiche` (30 giorni); destinatari come «Tocca a me». Da provare al PC
+  (`docs/STATO.md`, «Prova in locale»).
 
 ### 5. [ ] Ponte passo → Claude
 

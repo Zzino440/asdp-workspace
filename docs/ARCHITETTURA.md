@@ -166,6 +166,8 @@ Già nello schema (`supabase/migrations/`):
 | `project_members` | Ruoli ASDP della persona nel progetto (`asdp_role[]`: pm, tl, af, designer, developer, qa) |
 | `document_types` | Catalogo dei documenti ASDP con cartella e skill che li produce |
 | `role_permissions` | Livello `none/view/edit/approve` per ruolo e tipo documento; `default_level` dal RACI per "Ripristina default framework" |
+| `document_events` | Attività dei documenti: un salvataggio (commit) per riga, con autore (`author_id`, vuoto per i push diretti su GitLab) e canale; da qui la scheda Attività e le notifiche |
+| `notification_reads` | Notifiche lette: una data "letto fino a" per utente. Le notifiche si calcolano in lettura da `document_events` (`src/lib/notifications.ts`) |
 
 Nelle milestone: `open_questions`, `gates`, `skill_runs`, `comments`,
 `framework_versions`, `reserved_files`, `audit_log`.

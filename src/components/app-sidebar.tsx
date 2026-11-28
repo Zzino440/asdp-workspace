@@ -2,19 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, CheckSquare, FolderKanban, LayoutDashboard, Settings } from "lucide-react";
+import { Bell, BookOpen, CheckSquare, FolderKanban, LayoutDashboard, Settings } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, adminOnly: false },
+  { href: "/notifiche", label: "Notifiche", icon: Bell, adminOnly: false },
   { href: "/progetti", label: "Progetti", icon: FolderKanban, adminOnly: false },
   { href: "/approvazioni", label: "Approvazioni", icon: CheckSquare, adminOnly: false },
   { href: "/guida", label: "Guida", icon: BookOpen, adminOnly: false },
   { href: "/amministrazione", label: "Amministrazione", icon: Settings, adminOnly: true },
 ];
 
-export function AppSidebar({ isAdmin, toApprove }: { isAdmin: boolean; toApprove: number }) {
+// Contatori accanto alle voci: notifiche non lette e documenti da approvare.
+const COUNT_LABELS: Record<string, string> = { "/notifiche": "non lette", "/approvazioni": "da approvare" };
+
+export function AppSidebar({ isAdmin, counts }: { isAdmin: boolean; counts: Record<string, number> }) {
   const pathname = usePathname();
 
   return (
@@ -30,9 +34,9 @@ export function AppSidebar({ isAdmin, toApprove }: { isAdmin: boolean; toApprove
         >
           <Icon className="size-4" />
           {label}
-          {href === "/approvazioni" && toApprove > 0 && (
-            <Badge className="ml-auto" aria-label={`${toApprove} da approvare`}>
-              {toApprove}
+          {(counts[href] ?? 0) > 0 && (
+            <Badge className="ml-auto" aria-label={`${counts[href]} ${COUNT_LABELS[href]}`}>
+              {counts[href]}
             </Badge>
           )}
         </Link>

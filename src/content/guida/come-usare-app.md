@@ -11,6 +11,15 @@ ASDP Workspace è il posto dove vivono i documenti ASDP dei tuoi progetti. Qui l
 
 Un documento è "tuo" quando il tuo ruolo nel progetto può modificarne il tipo (se nessun ruolo può modificarlo, vale chi lo approva). È la stessa regola di «Tocca a te» nel Prossimo passo. Se qualcosa ti aspetta in Approvazioni, in alto c'è un avviso con il numero e il link.
 
+## Notifiche
+
+La voce **Notifiche** del menu, con la campanella e il numero di quelle nuove, raccoglie cosa è successo negli ultimi 30 giorni ai documenti che ti riguardano:
+
+- se approvi un tipo di documento, quando un documento di quel tipo viene segnato **Completo** e aspetta la tua approvazione;
+- se ci lavori (la stessa regola di «tuo» della Dashboard), quando viene **approvato**, quando ti chiedono **modifiche** (con il motivo), quando l'approvazione viene **revocata** e quando qualcuno **risponde a una domanda D[N]**.
+
+Le tue azioni non ti arrivano come notifica. Aprire la pagina segna tutto come letto: il numero nel menu si azzera, e le notifiche nuove restano evidenziate finché resti sulla pagina. Per ora le notifiche sono solo nell'app: niente email né Teams.
+
 ## Elenco progetti
 
 La pagina **Progetti** mostra solo i progetti di cui fai parte, con cliente, natura, stato, fase e versione del framework. Se non vedi un progetto, chiedi al PM di aggiungerti al team.

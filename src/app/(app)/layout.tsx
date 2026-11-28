@@ -4,6 +4,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { listToApprove } from "@/lib/documents";
+import { myNotifications } from "@/lib/my-notifications";
 import { createClient } from "@/lib/supabase/server";
 import { APP_VERSION } from "@/lib/version";
 import { logout } from "../login/actions";
@@ -36,14 +37,18 @@ async function SidebarForUser() {
   const userId = claimsData?.claims.sub;
   if (!userId) redirect("/login");
 
-  const [{ data: profile }, toApprove] = await Promise.all([
+  const [{ data: profile }, toApprove, notifications] = await Promise.all([
     supabase.from("profiles").select("full_name, email, is_admin").eq("id", userId).single(),
     listToApprove(supabase),
+    myNotifications(supabase, userId),
   ]);
 
   return (
     <>
-      <AppSidebar isAdmin={profile?.is_admin ?? false} toApprove={toApprove.length} />
+      <AppSidebar
+        isAdmin={profile?.is_admin ?? false}
+        counts={{ "/notifiche": notifications.unread, "/approvazioni": toApprove.length }}
+      />
       <div className="mt-auto flex flex-col gap-2 px-3 text-sm">
         <span className="truncate font-medium">{profile?.full_name || profile?.email}</span>
         <form action={logout}>

@@ -25,6 +25,35 @@
 
 ## Storia
 
+## [da numerare] 2026-11-28 — Notifiche nell'app
+
+**Autore**: Lorenzo Belli con Claude Code (branch `feat/notifiche`, sopra `feat/profilo-progetto`;
+numero al merge in `master`, il server MCP non cambia)
+
+### Cosa è cambiato
+- **Notifiche**: voce «Notifiche» con campanella e numero delle nuove nella barra laterale e
+  pagina `/notifiche` con gli eventi degli ultimi 30 giorni. Chi approva un tipo sa quando un
+  documento è segnato Completo; chi ci lavora (stessa regola di «Tocca a me») sa di
+  approvazioni, modifiche richieste (con il motivo), approvazioni revocate e risposte alle D[N].
+  Le proprie azioni non si notificano.
+- Aprire la pagina segna tutto come letto ("letto fino a"): il numero si azzera, le nuove restano
+  evidenziate finché si resta sulla pagina.
+- Le notifiche si calcolano in lettura da `document_events` (`src/lib/notifications.ts`,
+  `src/lib/my-notifications.ts`): nessuna scrittura nuova nel service layer.
+- **Guida**: sezione «Notifiche» in Come usare l'app.
+
+### Migrazioni e configurazione
+- `20261128200000_notifications.sql`: colonna `document_events.author_id` (default
+  `auth.uid()`, la policy di insert ora la impone) e tabella `notification_reads` con RLS sulla
+  propria riga.
+
+### Test eseguiti
+- `tsc --noEmit`, lint, Vitest (53 test, 8 nuovi in `notifications.test.ts`), build: ok.
+- `supabase db reset` e `supabase test db`: 14 file pgTAP ok, compreso il nuovo
+  `notifications.test.sql` (con la correzione di `20261128150000_support_files.sql`, vedi STATO).
+- Nel browser con il seed: l'AF vede modifiche richieste e risposta a D2 di un altro utente, non i
+  propri eventi né i salvataggi normali; il numero si azzera aprendo la pagina.
+
 ## [0.29.0] 2026-11-28 — Percorso ridotto per le evolutive
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/profilo-progetto`, sopra `feat/file-supporto`:
