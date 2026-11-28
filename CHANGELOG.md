@@ -50,7 +50,7 @@ numero al merge in `master`, il server MCP non cambia)
 ### Test eseguiti
 - `tsc --noEmit`, lint, Vitest (53 test, 8 nuovi in `notifications.test.ts`), build: ok.
 - `supabase db reset` e `supabase test db`: 14 file pgTAP ok, compreso il nuovo
-  `notifications.test.sql` (con la correzione di `20261128150000_support_files.sql`, vedi STATO).
+  `notifications.test.sql` (con la correzione di `20261128150000_support_files.sql` su `feat/file-supporto`).
 - Nel browser con il seed: l'AF vede modifiche richieste e risposta a D2 di un altro utente, non i
   propri eventi né i salvataggi normali; il numero si azzera aprendo la pagina.
 

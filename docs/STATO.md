@@ -8,7 +8,7 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazione `20261128200000_notifications.sql`; **`20261128150000_support_files.sql` (0.28.0) non si applica**: correzione pronta, non ancora nel commit, vedi «Rischi e problemi aperti»)
+**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazione `20261128200000_notifications.sql`; corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
 
 ## Dove siamo
 
@@ -211,13 +211,6 @@ Funzioni committate ma non provate fino in fondo. Prove con file e Teams **sempr
   (Chromium); regione delle funzioni `fra1` invece di `iad1`.
 
 ## Rischi e problemi aperti
-
-- **Migrazione `20261128150000_support_files.sql` (0.28.0) rotta**: l'insert in
-  `role_permissions` non riempie `default_level` (obbligatorio da `20261120100000_admin.sql`),
-  quindi fallisce sempre e non è mai stata applicata; la CI non usa il database. Correzione di una
-  riga (`default_level = 'edit'`) provata in una sessione cloud del 2026-11-28 (db reset e 14 file
-  pgTAP ok), **non ancora nel commit**: in attesa di conferma per metterla su
-  `feat/file-supporto` e portarla con un merge in `feat/profilo-progetto` e `feat/notifiche`.
 
 - **Blocco dei file di Word per il web** (0.19.1): `Prefer: bypass-shared-lock` vale anche per
   eliminazione, spostamento e rinomina, quindi scavalca il blocco anche con il file aperto in
