@@ -1,7 +1,8 @@
 #!/bin/bash
-# Avvio delle sessioni cloud di Claude Code (sul PC non fa nulla): dipendenze pnpm, poi Docker e
-# Supabase locale in background, così typecheck, lint, test e test RLS (pgTAP) funzionano.
-# Supabase non blocca l'avvio della sessione: stato e log in /tmp/asdp-supabase.log.
+# Avvio delle sessioni cloud di Claude Code. Sul PC (Claude Code locale, terminale) non fa nulla.
+# Nel cloud: dipendenze pnpm, poi le regole per Docker e Supabase, che si avviano solo su
+# richiesta con scripts/cloud-supabase.sh. Quello che lo script stampa entra nel contesto della
+# sessione: le regole valgono solo nel cloud e non toccano AGENTS.md.
 set -euo pipefail
 
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
@@ -14,32 +15,27 @@ cd "${CLAUDE_PROJECT_DIR:-.}"
 hashes=node_modules/.session-start.sha256
 if ! sha256sum --check --status "$hashes" 2>/dev/null; then
   rm -f "$hashes"
-  pnpm install
+  pnpm install >&2
   sha256sum .claude/hooks/session-start.sh package.json pnpm-lock.yaml > "$hashes" || rm -f "$hashes"
 fi
 
-# Docker e Supabase locale, staccati dalla sessione. Se già attivi non fa nulla; se le immagini
-# non si scaricano (rete o limiti del registro) la sessione funziona lo stesso, senza database.
-if command -v dockerd >/dev/null && ! pnpm exec supabase status >/dev/null 2>&1; then
-  nohup setsid bash -c '
-    log=/tmp/asdp-supabase.log
-    docker info >/dev/null 2>&1 || (setsid dockerd >/tmp/dockerd.log 2>&1 &)
-    for _ in $(seq 1 60); do docker info >/dev/null 2>&1 && break; sleep 1; done
-    # I container già creati ripartono da soli con Docker: si riprova finché il database risponde.
-    : >"$log"
-    for _ in 1 2 3 4 5; do
-      pnpm exec supabase status >/dev/null 2>&1 && break
-      pnpm exec supabase start >>"$log" 2>&1 || sleep 10
-    done
-    if pnpm exec supabase status >/dev/null 2>&1; then
-      # .env.local per pnpm dev/build contro il Supabase locale (non versionato).
-      if [ ! -f .env.local ]; then
-        eval "$(pnpm exec supabase status -o env 2>/dev/null | grep -E "^(API_URL|PUBLISHABLE_KEY)=")"
-        printf "NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n" "$API_URL" "$PUBLISHABLE_KEY" > .env.local
-      fi
-      echo "SUPABASE PRONTO" >>"$log"
-    else
-      echo "SUPABASE NON AVVIATO" >>"$log"
-    fi
-  ' >/dev/null 2>&1 &
+if docker info >/dev/null 2>&1 && pnpm exec supabase status >/dev/null 2>&1; then
+  state="Docker e Supabase locale sono ATTIVI (avviati su richiesta in questa sessione): si possono usare."
+else
+  state="Docker e Supabase locale NON sono attivi."
 fi
+
+cat <<MSG
+Regole della sessione cloud (solo cloud, da .claude/hooks/session-start.sh):
+- $state
+- Docker e Supabase locale si avviano solo se l'utente lo chiede esplicitamente:
+  \`bash scripts/cloud-supabase.sh\` in background (esito in /tmp/asdp-supabase.log, «SUPABASE PRONTO»
+  o «SUPABASE NON AVVIATO»).
+- Finché non sono attivi non usarli né avviarli di tua iniziativa: niente docker, supabase start,
+  db reset, test db, migration up, né pnpm dev/build contro un database locale.
+- Se un passo ne ha bisogno (test RLS pgTAP, prova di una migrazione, prova nel browser), dillo
+  all'utente: cosa serve, cosa resta non verificato, e chiedi se avviarli. Nel resoconto finale
+  indica come «non eseguiti» i passi saltati per questo.
+- Senza database funzionano: pnpm exec next typegen (prima di tsc), pnpm exec tsc --noEmit,
+  pnpm lint, pnpm test, pnpm build.
+MSG
