@@ -28,6 +28,8 @@ export type MapType = {
   phase: number;
   skill: string;
   perFeature: boolean;
+  // Facoltativo per la natura del progetto (document_types.optional_for): finché manca non è un passo aperto.
+  optional: boolean;
   docs: MapDoc[];
 };
 export type NextStep = {
@@ -44,14 +46,15 @@ const text = (value: unknown) => (value === null || value === undefined ? "" : S
 const isoDate = (value: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(text(value)) ? text(value) : null);
 
 export async function projectSteps(supabase: SupabaseClient, projectId: string) {
-  const [documents, { data: types }, activity] = await Promise.all([
+  const [documents, { data: types }, activity, { data: project }] = await Promise.all([
     listDocuments(supabase, projectId),
     supabase
       .from("document_types")
-      .select("code, name, phase, skill_name, per_feature, sort_order")
+      .select("code, name, phase, skill_name, per_feature, sort_order, optional_for")
       .not("skill_name", "is", null)
       .order("sort_order"),
     listActivity(supabase, projectId, 200),
+    supabase.from("projects").select("nature").eq("id", projectId).maybeSingle(),
   ]);
 
   // Ultimo passo del flusso di approvazione per documento: se è "Richiede modifiche" e il
@@ -90,6 +93,7 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string) 
     phase: t.phase as number,
     skill: t.skill_name as string,
     perFeature: t.per_feature,
+    optional: ((t.optional_for ?? []) as string[]).includes(project?.nature ?? ""),
     docs: documents.filter((d) => d.document_type === t.code).map(toDoc),
   }));
   const catalog = new Set(mapTypes.map((t) => t.code));
@@ -103,10 +107,12 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string) 
   ].sort();
 
   // Passi aperti in ordine sort_order: un tipo che manca o ha un documento non Completo/Approvato.
+  // Un tipo facoltativo che manca non è un passo aperto; se lo si crea, vale come gli altri.
   // I tipi per-feature si valutano Feature per Feature (le Feature sono quelle con almeno un
   // documento per-feature); senza Feature, il tipo vale come passo per la prima Feature.
   const open: NextStep[] = [];
   for (const type of mapTypes) {
+    if (type.optional && type.docs.length === 0) continue;
     const groups = type.perFeature && features.length > 0 ? features : [null];
     for (const feature of groups) {
       const docs = type.perFeature && feature !== null ? type.docs.filter((d) => (d.feature ?? "") === feature) : type.docs;

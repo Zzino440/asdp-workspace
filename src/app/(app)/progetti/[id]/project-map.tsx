@@ -334,9 +334,12 @@ function TypeItems({
     return (
       <li className="flex flex-wrap items-center gap-3 px-4 py-2.5">
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="text-muted-foreground">{type.name}</span>
+          <span className="flex flex-wrap items-center gap-2 text-muted-foreground">
+            {type.name}
+            {type.optional && <Badge variant="outline">Facoltativo</Badge>}
+          </span>
           <span className="text-xs text-muted-foreground">
-            Da creare con <Skill skill={type.skill} /> · <GuideLink code={type.code} />
+            {type.optional ? "Se serve, si crea" : "Da creare"} con <Skill skill={type.skill} /> · <GuideLink code={type.code} />
           </span>
         </div>
         <CopyPromptButton

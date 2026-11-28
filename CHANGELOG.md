@@ -25,6 +25,34 @@
 
 ## Storia
 
+## [0.29.0] 2026-11-28 — Percorso ridotto per le evolutive
+
+**Autore**: Lorenzo Belli con Claude Code (branch `feat/profilo-progetto`, sopra `feat/file-supporto`:
+numero dato subito perché cambia il server MCP)
+
+### Cosa è cambiato
+- **Percorso per natura del progetto**: la natura (Greenfield / Evolutiva) decide il percorso. In
+  un'evolutiva Kickoff Pack (T0.1a), Verbale Kickoff (T0.1), Architettura (T2.2) e Risk Register
+  (T3.1) sono **facoltativi**; Requisiti, Analisi Funzionale, Contesto Tecnico e tutta la Fase 4
+  restano obbligatori. Gate invariati. Un greenfield è uguale a prima.
+- Un passo facoltativo resta nel Percorso con l'etichetta «Facoltativo» e si può creare; finché
+  manca non è il prossimo passo, non è arretrato e non conta nell'avanzamento (mappa, lista
+  Progetti, dashboard «Tocca a me»). Creato, vale come gli altri.
+- **MCP**: `get_project` riporta `optional` per ogni tipo di documento; descrizione e istruzioni
+  del server aggiornate.
+- Wizard: il testo della natura spiega il percorso. **Guida**: sezione «Il percorso di
+  un'evolutiva» nel Percorso, note in Fase 0, 2, 3, Contesto Tecnico e Come usare l'app.
+
+### Migrazioni e configurazione
+- `20261128180000_document_types_optional.sql`: colonna `document_types.optional_for`
+  (`project_nature[]`) e i quattro tipi facoltativi per `evolutiva`. Va applicata in locale e sul
+  cloud di test.
+
+### Test eseguiti
+- `tsc --noEmit`, lint, Vitest (nuovo `phase-progress.test.ts`), build: ok.
+- pgTAP `document_types_optional.test.sql` scritto, da lanciare in locale (`supabase test db`):
+  nel container non c'è Docker.
+
 ## [0.28.0] 2026-11-28 — File di supporto nella repo documenti
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/file-supporto`, sopra

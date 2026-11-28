@@ -4,6 +4,8 @@ La Fase 0 trasforma un contratto firmato in un progetto che può partire. Il cuo
 
 Allineare team e cliente e ottenere tutto ciò che serve per avviare l'[Analisi](/guida/fase-1) senza ritardi. La regola guida è semplice: **un kickoff senza date confermate per i workshop successivi non è un kickoff completato**.
 
+> **Nota:** in un'evolutiva Kickoff Pack e Verbale sono facoltativi: si fanno quando il cambiamento porta persone, date o un perimetro da concordare. Vedi [il percorso di un'evolutiva](/guida/percorso).
+
 ## Chi è coinvolto
 
 | Ruolo | Cosa fa |

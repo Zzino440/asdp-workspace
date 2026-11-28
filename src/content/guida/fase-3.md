@@ -4,6 +4,8 @@ La Fase 3 guarda avanti: cosa può far fallire il progetto, quanto pesa e chi se
 
 Identificare in anticipo i rischi e definire come mitigarli, prima di pianificare il lavoro in [Preparazione delivery](/guida/fase-4).
 
+> **Nota:** in un'evolutiva il Risk Register è facoltativo: si fa per i cambiamenti grandi, con scadenze strette o su parti critiche del sistema. Il backlog lo usa solo come input facoltativo. Vedi [il percorso di un'evolutiva](/guida/percorso).
+
 ## Chi è coinvolto
 
 | Ruolo | Cosa fa |

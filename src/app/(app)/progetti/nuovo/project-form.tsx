@@ -20,8 +20,8 @@ type CodeChoice = "nessuna" | "nuova" | "esistente";
 const initialState: FormState = { error: null };
 const STEPS = ["Progetto", "Repository", "Persone e Teams", "Riepilogo"];
 const NATURE_HINTS: Record<string, string> = {
-  greenfield: "Sistema nuovo: le skill partono da zero.",
-  evolutiva: "Sistema esistente: le skill lavorano in modalità delta sul codice e sui documenti che ci sono.",
+  greenfield: "Sistema nuovo: le skill partono da zero. Percorso completo.",
+  evolutiva: "Sistema esistente: le skill lavorano in modalità delta sul codice e sui documenti che ci sono. Percorso ridotto: kickoff, Architettura e Risk Register sono facoltativi.",
 };
 const CODE_LABELS: Record<CodeChoice, string> = { nessuna: "Nessuna", nuova: "Nuova vuota", esistente: "Esistente" };
 const ROLE_NAMES = { fe: "Frontend", be: "Backend" } as const;

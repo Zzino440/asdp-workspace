@@ -36,6 +36,10 @@
   - test pgTAP sulla nuova colonna e test unitari sul filtro.
 - **Fatto quando**: un progetto Evolutiva mostra solo i suoi passi nel Percorso, nella dashboard
   «Tocca a me» e in `get_project`; un progetto Nuovo è uguale a oggi.
+- **Stato (2026-11-28)**: codice fatto in **0.29.0** su `feat/profilo-progetto`. Profilo = natura
+  già esistente; in un'evolutiva T0.1a, T0.1, T2.2, T3.1 facoltativi (visibili, non bloccano), il
+  resto e i gate uguali. Da provare al PC (`docs/STATO.md`, «Prova in locale») e da confermare col
+  team nella riunione della voce 3.
 
 ### 2. [ ] Provare e unire la pila `feat/`
 

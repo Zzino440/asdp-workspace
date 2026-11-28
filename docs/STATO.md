@@ -8,7 +8,7 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (lista delle priorità in `docs/ROADMAP.md`, prima voce il profilo progetto Nuovo/Evolutiva; 0.26.0 e 0.27.0 in `feat/skill-approvati-t43`, 0.28.0 su `feat/file-supporto`, non unite in `master`; checklist «Prova in locale della pila feat/»)
+**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (**0.29.0** percorso ridotto per le evolutive su `feat/profilo-progetto`, con la migrazione `20261128180000_document_types_optional.sql`; pila `feat/` non unita in `master`; checklist «Prova in locale della pila feat/» aggiornata fino a `feat/profilo-progetto`)
 
 ## Dove siamo
 
@@ -35,7 +35,9 @@
   su un documento Approvato non vengono più rifiutate a chi non approva; file `T4.3-F…-US…`
   riconosciuti come `T4.3-part`) → **`feat/file-supporto`** (**0.28.0**, numero subito perché
   cambia l'MCP: file di supporto Markdown in `asdp/supporto/`, navigatore nella scheda File,
-  tool MCP `move_document` / `delete_document`; migrazione `20261128150000_support_files.sql`).
+  tool MCP `move_document` / `delete_document`; migrazione `20261128150000_support_files.sql`)
+  → **`feat/profilo-progetto`** (**0.29.0**, numero subito perché cambia l'MCP: in un'evolutiva
+  T0.1a, T0.1, T2.2 e T3.1 facoltativi; migrazione `20261128180000_document_types_optional.sql`).
 - **Punto 3 dei funzionali urgenti fermo** (decisione del 2026-11-28): RACI di T3.1, T4.1 e T1.4
   (seed o Guida ASDP?) da decidere col team prima della migrazione dei permessi.
 - **Branch**: `master` (principale), `consolidamento` (unito in `master`, si può eliminare), `develop` (fermo a
@@ -89,18 +91,19 @@ profilo progetto Nuovo/Evolutiva). Qui sotto il dettaglio dei lavori già avviat
 
 ## Prova in locale della pila feat/
 
-Da fare al PC per provare tutta la pila fino a `feat/file-supporto`, poi le prove di "Da provare".
+Da fare al PC per provare tutta la pila fino a `feat/profilo-progetto`, poi le prove di "Da provare".
 
-1. **Branch**: `git fetch && git switch feat/file-supporto && git pull` (contiene anche
-   `feat/skill-approvati-t43`, con CI, 0.26.0 e 0.27.0).
+1. **Branch**: `git fetch && git switch feat/profilo-progetto && git pull` (contiene anche
+   `feat/file-supporto` e `feat/skill-approvati-t43`, con CI, 0.26.0, 0.27.0, 0.28.0).
 2. **Dipendenze**: `pnpm install`.
 3. **Database** (Docker acceso): `pnpm exec supabase start`, poi una delle due:
    - `pnpm exec supabase migration up`: applica solo le migrazioni nuove (tra cui
-     `20261128150000_support_files.sql`) e **tiene i dati locali** (PSW, account Microsoft
+     `20261128150000_support_files.sql` e `20261128180000_document_types_optional.sql`) e **tiene i dati locali** (PSW, account Microsoft
      collegati). Consigliato.
    - `pnpm exec supabase db reset`: database pulito con il solo seed; **cancella PSW** e gli altri
      dati locali.
-4. **Test RLS**: `pnpm exec supabase test db` (c'è il nuovo `support_files.test.sql`). Con i dati
+4. **Test RLS**: `pnpm exec supabase test db` (ci sono i nuovi `support_files.test.sql` e
+   `document_types_optional.test.sql`). Con i dati
    locali in più 7 test falliscono per i conteggi: è noto, non dipende dalle migrazioni.
 5. **Controlli**: `pnpm exec next typegen && pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test`,
    `pnpm build`.
@@ -108,14 +111,15 @@ Da fare al PC per provare tutta la pila fino a `feat/file-supporto`, poi le prov
    (dominio `asdp.test`).
 7. **Reindicizza** su ogni progetto con file (PSW compreso): i file `T4.3-F…-US…` diventano
    `T4.3-part` e quelli in `asdp/supporto/` prendono il tipo `SUPPORTO`.
-8. **MCP**: ricollegare Claude al server locale; `serverInfo` deve dire **0.28.0** e devono
+8. **MCP**: ricollegare Claude al server locale; `serverInfo` deve dire **0.29.0** e devono
    esserci i tool `move_document` e `delete_document`. Con la Desktop Extension di `mcpb/`, se i
    tool non compaiono reinstallarla.
 9. **Prove**, in quest'ordine, con le voci di "Da provare" qui sotto: Dashboard (0.26.0), Rispondi
    alle D[N] (0.27.0), skill su un documento Approvato e file T4.3 per User Story
-   (`feat/skill-approvati-t43`), file di supporto (0.28.0). Prove con file e Teams solo su PSW.
+   (`feat/skill-approvati-t43`), file di supporto (0.28.0), percorso dell'evolutiva (0.29.0).
+   Prove con file e Teams solo su PSW.
 10. **Dopo**: un problema si corregge sul branch della pila che lo contiene; se va tutto bene,
-    merge in `master` e tag (`0.25.0` mancante, poi `0.26.0`, `0.27.0`, `0.28.0`).
+    merge in `master` e tag (`0.25.0` mancante, poi `0.26.0`, `0.27.0`, `0.28.0`, `0.29.0`).
 
 ## Da provare
 
@@ -144,6 +148,13 @@ Funzioni committate ma non provate fino in fondo. Prove con file e Teams **sempr
   alla cartella; il file non compare più tra gli «Altri file» del Percorso. MCP:
   `create_document` / `update_document` / `move_document` / `delete_document` su un file di
   supporto; `move_document` su una T1.4 rifiutato. pgTAP `support_files.test.sql` da eseguire.
+- **Percorso dell'evolutiva** (0.29.0, `feat/profilo-progetto`): un progetto Evolutiva senza
+  documenti ha come Prossimo passo i Requisiti Consolidati (P1.3); T0.1a, T0.1, T2.2 e T3.1 hanno
+  l'etichetta «Facoltativo», non contano come arretrati né nell'avanzamento (mappa, lista Progetti,
+  dashboard). Creata una T2.2, entra nel conteggio della Fase 2. Cambiando la natura in
+  Impostazioni il Percorso si aggiorna. Un Greenfield è uguale a prima. MCP: `get_project` con
+  `optional` per tipo, `next_step` che salta i facoltativi. Guida: pagina Percorso. pgTAP
+  `document_types_optional.test.sql` da eseguire.
 
 - **«Tocca a te»** (0.24.0): con un utente del seed che ha il ruolo del passo (es. TL su Portale
   Fornitori) la scheda «Prossimo passo» mostra il badge.
@@ -177,7 +188,8 @@ Funzioni committate ma non provate fino in fondo. Prove con file e Teams **sempr
   Applicare tutte le successive con `pnpm exec supabase db push --remote`, poi "Reindicizza" su
   ogni progetto (serve per `documents.questions` e il numero GitLab delle repo). Tra queste
   `20261127170350_phase_back_admin_only.sql` (solo l'admin torna a una fase precedente) e
-  `20261128150000_support_files.sql` (file di supporto).
+  `20261128150000_support_files.sql` (file di supporto) e
+  `20261128180000_document_types_optional.sql` (tipi facoltativi per l'evolutiva).
 - **Ultimo deploy**: controllare che sia `master` attuale (Vercel era in pausa durante alcuni
   push); se no, Redeploy.
 - **Invito**: nuovo invito di prova; sbloccare `belluzzino@gmail.com` con "Reimposta password" o
@@ -239,6 +251,11 @@ Funzioni committate ma non provate fino in fondo. Prove con file e Teams **sempr
 - **Fase del progetto**: avanti con conferma; indietro solo l'admin (trigger nel DB, per
   estenderlo ad altri ruoli basta cambiare la condizione).
 - **Frontespizio**: i campi "array" restano testo separato da virgole, senza chip.
+- **Percorso dell'evolutiva** (2026-11-28, Lorenzo): il profilo è la natura del progetto che c'era
+  già (Greenfield / Evolutiva; BugFix più avanti come terzo valore). In un'evolutiva T0.1a, T0.1,
+  T2.2 e T3.1 sono facoltativi; P1.3, T1.4, T2.4 e tutta la Fase 4 obbligatori; gate invariati.
+  Facoltativo = visibile e creabile, ma non è mai prossimo passo né arretrato finché manca. Da
+  confermare col team (ROADMAP voce 3).
 
 ## Milestone
 
@@ -251,7 +268,7 @@ Tabella completa in `docs/ARCHITETTURA.md` §7.
 | 2e — Guida nell'app | Fatta (0.3.0); manca la rilettura dei testi da parte del team |
 | 2f — ponte passo → Claude | In parte: "Copia prompt", `next_step` in `get_project`. Mancano prompt MCP per passo e pagina "Collega Claude" |
 | 3 — gate e approvazioni | Flusso manuale e coda `/approvazioni` fatti; mancano AI/MCP ed evidenza in Storage |
-| 3b | Fase modificabile fatta (0.20.0); dashboard «Tocca a me» fatta (0.26.0, da unire); profilo progetto da fare |
+| 3b | Fase modificabile fatta (0.20.0); dashboard «Tocca a me» fatta (0.26.0, da unire); percorso dell'evolutiva fatto (0.29.0, da provare e unire); BugFix da fare |
 | 5 | D[N] evidenziate e con stati (0.21.0); risposta con un clic fatta (0.27.0, da unire) |
 | 6 | Esporta e Pubblica su Teams fatti (0.16.0); login Microsoft fatto in locale |
 | 7 — file Teams | 7a, 7b, 7c fatti (tool MCP dei file e Office), solo per Lorenzo in locale |

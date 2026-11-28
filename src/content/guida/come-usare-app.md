@@ -21,7 +21,7 @@ Solo l'amministratore crea un progetto nuovo.
 
 **Nuovo progetto** è una procedura in quattro passi. Si va avanti con **Avanti** e si torna a un passo già visto cliccandolo in alto:
 
-1. **Progetto**: nome, codice, cliente e natura (Greenfield o Evolutiva); se vuoi anche una breve descrizione e le date di inizio e fine previste.
+1. **Progetto**: nome, codice, cliente e natura (Greenfield o Evolutiva: in un'evolutiva kickoff, Architettura e Risk Register sono facoltativi, vedi [il percorso di un'evolutiva](/guida/percorso)); se vuoi anche una breve descrizione e le date di inizio e fine previste.
 2. **Repository**: come avere la repo documenti e le repo di codice.
    - **Crea su GitLab**: l'app crea un gruppo per il progetto con la repo documenti `adsp`. È la scelta normale per un progetto nuovo.
    - **Collega una repo esistente**: per un'evolutiva o quando i documenti stanno già in una repo.

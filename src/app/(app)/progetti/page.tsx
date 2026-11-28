@@ -105,7 +105,7 @@ async function Projects() {
           .order("path")
           .range(from, to),
       ),
-      supabase.from("document_types").select("code, phase, per_feature").not("skill_name", "is", null),
+      supabase.from("document_types").select("code, phase, per_feature, optional_for").not("skill_name", "is", null),
       supabase.from("project_repositories").select("project_id"),
       teams ? supabase.from("project_file_locations").select("project_id") : { data: null },
       supabase.rpc("is_admin"),
@@ -138,6 +138,7 @@ async function Projects() {
     const mapTypes = (types ?? []).map((t) => ({
       phase: t.phase as number,
       perFeature: t.per_feature as boolean,
+      optional: ((t.optional_for ?? []) as string[]).includes(p.nature),
       docs: docs.filter((d) => d.document_type === t.code).map((d) => ({ state: d.stato, feature: featureOf(d.path) })),
     }));
     const features = [...new Set(mapTypes.filter((t) => t.perFeature).flatMap((t) => t.docs.map((d) => d.feature ?? "")))].sort();

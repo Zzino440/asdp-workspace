@@ -59,7 +59,7 @@ const commitMessage = (message: string) => message.replace(/\n+Via: (app|mcp)\s*
 // Regole minime che il client riceve alla connessione: valgono per ogni modifica.
 const BASE_INSTRUCTIONS = `Server MCP di ASDP Workspace: progetti e documenti del framework ASDP di DST, con gli stessi permessi che l'utente ha nell'app.
 - I progetti si indicano con il codice (es. PFS): usa list_projects, poi get_project per team, repo di codice, tipi di documento e permessi dell'utente.
-- Per "cosa devo fare" o "a che punto siamo" usa get_project: next_step è il prossimo passo come lo mostra l'app (con la skill da lanciare), behind i passi rimasti indietro; per ogni documento ci sono owner, scadenza, domande D[N] e changes_requested. list_activity dice chi ha salvato cosa di recente.
+- Per "cosa devo fare" o "a che punto siamo" usa get_project: next_step è il prossimo passo come lo mostra l'app (con la skill da lanciare), behind i passi rimasti indietro; il percorso dipende dalla natura (in un'evolutiva i tipi con optional = true si fanno solo se servono); per ogni documento ci sono owner, scadenza, domande D[N] e changes_requested. list_activity dice chi ha salvato cosa di recente.
 - Domande D[N] (in get_project, list_documents e read_document), campo status: aperta = nessuna risposta, lascia il blocco; rimandata = spuntato "Da decidere in fase di analisi", lascia il blocco, passa all'analisi; da_applicare = answer è l'opzione spuntata, va applicata rilanciando la skill sul documento; da_correggere = più opzioni spuntate o "Altro:" senza testo, non applicare nulla e chiedi all'utente di correggere. answered = true solo per da_applicare. Nella T1.4 le D[N] sono copie di quelle dei Requisiti Consolidati (P1.3): si rispondono lì, poi si aggiorna la T1.4.
 - Se un documento ha changes_requested, chi l'ha approvato ha chiesto modifiche: parti dal motivo quando lo aggiorni.
 - I documenti sono file Markdown con frontespizio YAML (GUIDA-FRONT) tra due righe "---", salvati su GitLab.
@@ -107,7 +107,8 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
         "Dati del progetto (con descrizione e date), team con ruoli, repo dei documenti e repo di codice collegate, " +
         "ruoli dell'utente, next_step (il prossimo passo del percorso, come nella mappa dell'app, con la skill da " +
         "usare) e behind (passi aperti delle fasi precedenti). Per ogni tipo di documento del framework: fase, " +
-        "cartella, skill, per_feature (un documento per Feature), livello dell'utente (none/view/edit/approve) e " +
+        "cartella, skill, per_feature (un documento per Feature), optional (facoltativo per la natura del progetto: " +
+        "in un'evolutiva kickoff, architettura e rischi; finché manca non è mai next_step né behind), livello dell'utente (none/view/edit/approve) e " +
         "documenti presenti con stato, versione, owner, scadenza, domande D[N] (status, answer: vedi " +
         "le istruzioni del server) e changes_requested (motivo di chi ha chiesto modifiche). setup.missing elenca i passi di preparazione mancanti " +
         "(docs_repository, code_repositories, teams_folder, team, kickoff); setup.teams_folders, se presente, elenca le " +
@@ -166,6 +167,7 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
         document_types: (types ?? []).map(({ skill_name, ...t }, i) => ({
           ...t,
           skill: skill_name,
+          optional: steps.mapTypes.find((m) => m.code === t.code)?.optional ?? false,
           my_level: levels[i],
           documents: documents.filter((d) => d.typeCode === t.code).map(docInfo),
         })),

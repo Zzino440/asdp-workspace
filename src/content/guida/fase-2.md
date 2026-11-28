@@ -4,6 +4,8 @@ La Fase 2 decide come sarà costruito il sistema. Traduce i requisiti, compresi 
 
 Definire l'architettura tecnica e le regole di sviluppo del progetto, in modo che la [Preparazione delivery](/guida/fase-4) possa applicarle senza rimetterle in discussione.
 
+> **Nota:** in un'evolutiva l'Architettura è facoltativa (si fa se il cambiamento tocca componenti, integrazioni, dati o requisiti non funzionali); il Contesto Tecnico resta obbligatorio, perché le skill della Fase 4 lo applicano. Vedi [il percorso di un'evolutiva](/guida/percorso).
+
 ## Chi è coinvolto
 
 | Ruolo | Cosa fa |
