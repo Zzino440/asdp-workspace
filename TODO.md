@@ -144,6 +144,16 @@ Dettagli in `docs/ANALISI-TASKVIEW.md`.
   dopo l'approvazione).
 - [ ] **Promemoria scadenze via email**: secondo passo delle notifiche, dopo l'SMTP (sezione
   "Ambiente cloud di test"); `pg_cron` + Edge Function.
+- [ ] **Mappa delle dipendenze del progetto** (spunto dal grafo delle dipendenze di TaskView):
+  una vista che mostra cosa dipende da cosa. Prima va deciso **quali dipendenze** servono, per
+  esempio:
+  - tra documenti ASDP: tracciabilità (T1.4 → T4.1 → T4.3-part, da `linked_items`, quando le
+    skill scriveranno ID e non nomi) e input/output delle skill;
+  - tra passi e gate del Percorso: cosa blocca cosa;
+  - tra Feature e User Story nella delivery;
+  - verso l'esterno: repo di codice, sistemi e integrazioni del cliente, D[N] che bloccano un
+    documento.
+  Da definire col team prima del codice.
 - [ ] **Self-hosting** come ripiego solo se l'analisi GDPR boccia Vercel/Supabase cloud.
 
 ## Interfaccia
