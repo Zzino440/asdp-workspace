@@ -34,12 +34,12 @@ Perché questo modello e non «un progetto per ogni evolutiva»:
 
 ## 2. Quali documenti sono di prodotto e quali d'intervento
 
-Proposta da confermare col team:
+Deciso da Lorenzo il 2026-11-28:
 
 | Livello | Tipi | Comportamento |
 |---|---|---|
 | Prodotto | T2.2 Architettura, T2.4 Contesto tecnico | Un file per progetto. Ogni intervento lo rivede (nuova versione nel frontespizio, stesso file). |
-| Intervento | T0.1a, T0.1, P1.3, T1.4, T3.1, T4.1 | Uno per intervento. |
+| Intervento | T0.1a, T0.1, P1.3, T1.4, T3.1, T4.1 | Uno per intervento. In un'evolutiva T0.1a, T0.1 e T3.1 restano facoltativi (`optional_for` della 0.29.0). |
 | Intervento + Feature | T4.2, T4.3-INDEX, T4.3-part | Per Feature dentro l'intervento. Le Feature ripartono da F01 in ogni intervento. |
 | Fuori flusso | SUPPORTO, ALLEGATI | Di progetto, come oggi. |
 
@@ -108,7 +108,7 @@ Un branch `feat/interventi` sopra la pila, un commit per passo o uno solo, come 
 
 ## 9. Decisioni per il team
 
-1. Quali tipi sono di prodotto: T2.2 e T2.4 soltanto? (**T3.1 è d'intervento**, deciso da Lorenzo il 2026-11-28: i rischi ci sono anche nelle evolutive. Ne viene un dubbio da chiudere col team: in 0.29.0 T3.1 è facoltativo in un'evolutiva, `optional_for = '{evolutiva}'`. Deve tornare obbligatorio?)
+1. ~~Documenti di prodotto~~: **solo T2.2 e T2.4**; T3.1 è d'intervento e resta **facoltativo** in un'evolutiva (`optional_for` della 0.29.0 invariato), deciso da Lorenzo il 2026-11-28.
 2. **Da discutere.** AS-IS funzionale: leggere i T1.4 precedenti (a) o consolidare un funzionale di prodotto (b)?
 3. **Da discutere.** Il documento di prodotto non aggiornato in un intervento è un passo aperto o facoltativo?
 4. ~~Nome~~: **«Intervento»**, deciso da Lorenzo il 2026-11-28.

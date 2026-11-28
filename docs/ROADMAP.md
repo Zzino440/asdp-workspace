@@ -34,8 +34,8 @@
   Senza decisione, la seconda evolutiva rivede gli stessi file dopo che l'admin ha riportato la
   fase indietro, e il Percorso non distingue un'evolutiva dall'altra.
   **Proposta**: interventi dentro il progetto (I01, I02…), vedi
-  [`docs/ANALISI-INTERVENTI.md`](ANALISI-INTERVENTI.md); decisi il nome «Intervento», T3.1
-  d'intervento, chiusura a PM e TL. Codice su `feat/interventi`, dopo la decisione del team.
+  [`docs/ANALISI-INTERVENTI.md`](ANALISI-INTERVENTI.md); decisi il nome «Intervento», prodotto = T2.2 e
+  T2.4, T3.1 d'intervento e facoltativo nelle evolutive, chiusura a PM e TL. Codice su `feat/interventi`, dopo la decisione del team.
 - **Dove**:
   - nuova migrazione: profilo su `projects` (default Nuovo) e, nel catalogo `document_types`,
     l'indicazione dei profili a cui vale ogni tipo;
