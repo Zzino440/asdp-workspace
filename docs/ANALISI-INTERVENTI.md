@@ -45,11 +45,18 @@ Deciso da Lorenzo il 2026-11-28:
 
 Nel catalogo serve una colonna `document_types.scope` (`prodotto` / `intervento`), seed con la tabella sopra.
 
-Domanda aperta per il team: **AS-IS funzionale.** Il T1.4 di un'evolutiva descrive solo il delta. Ci sono due strade:
-- (a) la skill T1.4 legge via MCP i T1.4 degli interventi precedenti;
-- (b) alla chiusura di un intervento si consolida un «Funzionale di prodotto».
+**AS-IS funzionale: la fonte è il codice attuale** (deciso da Lorenzo il 2026-11-28). Niente
+funzionale di prodotto consolidato da mantenere:
+- l'analisi dell'evolutiva (T1.4) la fa l'AF, che ha il clone del codice (Claude Code o Cowork
+  sulle repo), partendo dai Requisiti consolidati (P1.3) dell'intervento;
+- il T1.4 apre con una sezione **«AS-IS della parte toccata»**, ricavata dal codice e verificata
+  col TL: il PO del cliente vede il punto di partenza solo per ciò che cambia;
+- T2.4 (documento di prodotto) fa da mappa tecnica per sapere dove guardare nelle repo;
+- i T1.4 e le D[N] degli interventi precedenti restano consultabili per il *perché* (accordi,
+  alternative scartate), non per ricostruire lo stato attuale.
 
-Proposta: si parte con (a), e (b) resta un'idea per dopo. Punto da discutere col team (§9).
+Ne viene una modifica alla skill T1.4 del plugin `asdp` (`dst-claude-skills`): sezione AS-IS nel
+template e lettura del codice nelle repo di `get_project`. Nell'app nessun tipo nuovo.
 
 ## 3. Dove stanno i file in GitLab
 
@@ -109,7 +116,7 @@ Un branch `feat/interventi` sopra la pila, un commit per passo o uno solo, come 
 ## 9. Decisioni per il team
 
 1. ~~Documenti di prodotto~~: **solo T2.2 e T2.4**; T3.1 è d'intervento e resta **facoltativo** in un'evolutiva (`optional_for` della 0.29.0 invariato), deciso da Lorenzo il 2026-11-28.
-2. **Da discutere.** AS-IS funzionale: leggere i T1.4 precedenti (a) o consolidare un funzionale di prodotto (b)?
+2. ~~AS-IS funzionale~~: **dal codice attuale**, analisi dell'AF col clone a partire da P1.3, sezione «AS-IS della parte toccata» nel T1.4 (§2), deciso da Lorenzo il 2026-11-28.
 3. **Da discutere.** Il documento di prodotto non aggiornato in un intervento è un passo aperto o facoltativo?
 4. ~~Nome~~: **«Intervento»**, deciso da Lorenzo il 2026-11-28.
 5. ~~Chi apre e chiude~~: **PM e TL** (oltre all'admin), deciso da Lorenzo il 2026-11-28.
