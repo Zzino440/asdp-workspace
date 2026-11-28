@@ -18,7 +18,7 @@ La voce **Notifiche** del menu, con la campanella e il numero di quelle nuove, r
 - se approvi un tipo di documento, quando un documento di quel tipo viene segnato **Completo** e aspetta la tua approvazione;
 - se ci lavori (la stessa regola di «tuo» della Dashboard), quando viene **approvato**, quando ti chiedono **modifiche** (con il motivo), quando l'approvazione viene **revocata** e quando qualcuno **risponde a una domanda D[N]**.
 
-Le tue azioni non ti arrivano come notifica. Aprire la pagina segna tutto come letto: il numero nel menu si azzera, e le notifiche nuove restano evidenziate finché resti sulla pagina. Per ora le notifiche sono solo nell'app: niente email né Teams.
+Le tue azioni non ti arrivano come notifica, e nemmeno i salvataggi fatti direttamente su GitLab, fuori dall'app e da Claude. Aprire la pagina segna tutto come letto: il numero nel menu si azzera, e le notifiche nuove restano evidenziate finché resti sulla pagina. Per ora le notifiche sono solo nell'app: niente email né Teams.
 
 ## Elenco progetti
 

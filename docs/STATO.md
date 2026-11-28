@@ -8,7 +8,7 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazione `20261128200000_notifications.sql`; corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
+**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
 
 ## Dove siamo
 
@@ -39,8 +39,9 @@
   → **`feat/profilo-progetto`** (**0.29.0**, numero subito perché cambia l'MCP: in un'evolutiva
   T0.1a, T0.1, T2.2 e T3.1 facoltativi; migrazione `20261128180000_document_types_optional.sql`)
   → **`feat/notifiche`** («[da numerare]»: voce «Notifiche» con contatore e pagina `/notifiche`;
-  migrazione `20261128200000_notifications.sql`, colonna `document_events.author_id` e tabella
-  `notification_reads`).
+  migrazioni `20261128200000_notifications.sql`, colonna `document_events.author_id` e tabella
+  `notification_reads`, e `20261128203722_notification_kind.sql`, colonna `document_events.kind`
+  scritta solo da changeApproval e answerQuestion; i push diretti su GitLab non sono notifiche).
 - **Punto 3 dei funzionali urgenti fermo** (decisione del 2026-11-28): RACI di T3.1, T4.1 e T1.4
   (seed o Guida ASDP?) da decidere col team prima della migrazione dei permessi.
 - **Branch**: `master` (principale), `consolidamento` (unito in `master`, si può eliminare), `develop` (fermo a
@@ -104,7 +105,8 @@ Da fare al PC per provare tutta la pila fino a `feat/notifiche`, poi le prove di
 3. **Database** (Docker acceso): `pnpm exec supabase start`, poi una delle due:
    - `pnpm exec supabase migration up`: applica solo le migrazioni nuove
      (`20261128150000_support_files.sql`, corretta il 2026-11-28 perché falliva sempre,
-     `20261128180000_document_types_optional.sql` e `20261128200000_notifications.sql`) e **tiene i dati locali** (PSW, account Microsoft
+     `20261128180000_document_types_optional.sql`, `20261128200000_notifications.sql` e
+     `20261128203722_notification_kind.sql`) e **tiene i dati locali** (PSW, account Microsoft
      collegati). Consigliato.
    - `pnpm exec supabase db reset`: database pulito con il solo seed; **cancella PSW** e gli altri
      dati locali.
@@ -128,7 +130,8 @@ Da fare al PC per provare tutta la pila fino a `feat/notifiche`, poi le prove di
    notifiche (`feat/notifiche`, su PSW con due utenti dello stesso team, uno che modifica il tipo
    e uno che lo approva, in due browser o una finestra anonima: «Segna come completo» → a chi
    approva compaiono numero e notifica; «Richiedi modifiche» → a chi modifica, con il motivo;
-   aprire `/notifiche` azzera il numero; le proprie azioni non compaiono).
+   aprire `/notifiche` azzera il numero; le proprie azioni non compaiono; un salvataggio dall'MCP
+   con il messaggio «Approva …» non genera notifiche).
    Prove con file e Teams solo su PSW.
 10. **Dopo**: un problema si corregge sul branch della pila che lo contiene e si porta con un merge
     nei branch sopra; se va tutto bene, merge in `master` e tag (`0.25.0` mancante, poi `0.26.0`,

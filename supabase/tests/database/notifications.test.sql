@@ -1,7 +1,7 @@
--- Test RLS delle notifiche: autore degli eventi e "letto fino a".
--- Utenti del seed: 04 AF di APA (edit su T1.4), 05 senza progetti.
+-- Test RLS delle notifiche: autore e tipo degli eventi, "letto fino a".
+-- Utenti del seed: 01 amministratore (approve ovunque), 04 AF di APA (edit su T1.4), 05 senza progetti.
 begin;
-select plan(7);
+select plan(11);
 
 set local role authenticated;
 
@@ -20,6 +20,26 @@ select throws_ok(
       '10000000-0000-0000-0000-000000000005')$$,
   '42501', null, 'nessuno registra un evento a nome di un altro');
 
+select lives_ok(
+  $$insert into public.document_events (project_id, path, document_type, commit_id, author_name, via, title, kind)
+    values ('20000000-0000-0000-0000-000000000003', 'asdp/functional-analysis/T1.4.md', 'T1.4', 'n3', 'AF', 'app', 'Segna come completo T1.4.md', 'complete')$$,
+  'chi ha edit registra un Completo come notifica');
+select throws_ok(
+  $$insert into public.document_events (project_id, path, document_type, commit_id, author_name, via, title, kind)
+    values ('20000000-0000-0000-0000-000000000003', 'asdp/functional-analysis/T1.4.md', 'T1.4', 'n4', 'AF', 'app', 'Approva T1.4.md', 'approve')$$,
+  '42501', null, 'chi non approva non registra un''approvazione come notifica');
+
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select lives_ok(
+  $$insert into public.document_events (project_id, path, document_type, commit_id, author_name, via, title, kind)
+    values ('20000000-0000-0000-0000-000000000003', 'asdp/functional-analysis/T1.4.md', 'T1.4', 'n5', 'Admin', 'app', 'Approva T1.4.md', 'approve')$$,
+  'chi approva la registra');
+select throws_ok(
+  $$insert into public.document_events (project_id, path, document_type, commit_id, author_name, via, title, kind)
+    values ('20000000-0000-0000-0000-000000000003', 'asdp/functional-analysis/T1.4.md', 'T1.4', 'n6', 'Admin', 'git', 'Approva T1.4.md', 'approve')$$,
+  '23514', null, 'un push diretto su GitLab non è una notifica');
+
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000004","role":"authenticated"}', true);
 select lives_ok(
   $$insert into public.notification_reads (user_id) values ('10000000-0000-0000-0000-000000000004')$$,
   'l''utente segna come lette le proprie notifiche');

@@ -31,8 +31,9 @@ export async function myNotifications(supabase: SupabaseClient, userId: string) 
     supabase.from("role_permissions").select("role, document_type, level").in("level", ["edit", "approve"]),
     supabase
       .from("document_events")
-      .select("project_id, path, document_type, author_id, author_name, title, detail, created_at, projects(id, code, name)")
+      .select("project_id, path, document_type, author_id, author_name, kind, title, detail, created_at, projects(id, code, name)")
       .in("project_id", ids)
+      .not("kind", "is", null)
       .gte("created_at", since)
       .order("created_at", { ascending: false })
       .limit(LIMIT),

@@ -19,6 +19,7 @@ import { changesApproval, clearedApproval, withdrawsApproval } from "@/lib/appro
 import { detectType, SUPPORT_TYPE, validSupportPath } from "@/lib/document-type";
 import { gateFor } from "@/lib/gates";
 import { type AsdpRole, ROLE_LABELS } from "@/lib/labels";
+import type { NotificationKind } from "@/lib/notifications";
 import { answerQuestion as withAnswer, optionsOf, questionsOf } from "@/lib/questions";
 
 // Livello di servizio unico per i documenti: lo usano le server action della UI e i tool MCP.
@@ -215,6 +216,8 @@ export async function saveDocument(
     message?: string;
     via: "app" | "mcp";
     userId: string;
+    // Solo dalle azioni del flusso qui sotto: rende il salvataggio una notifica.
+    kind?: NotificationKind;
   },
 ) {
   const { data: indexed } = await supabase
@@ -311,6 +314,7 @@ export async function saveDocument(
     author_name: profile.full_name || profile.email,
     via: input.via,
     message,
+    kind: input.kind,
   });
 
   return { lastCommitId: commitId };
@@ -420,6 +424,7 @@ export async function changeApproval(
     message,
     via: input.via,
     userId: input.userId,
+    kind: input.step,
   });
 }
 
@@ -468,6 +473,7 @@ export async function answerQuestion(
     message: `Risponde a ${input.questionId}${question ? ` · ${question.title}` : ""}\n\n${chosen}`,
     via: input.via,
     userId: input.userId,
+    kind: "answer",
   });
 }
 
@@ -678,7 +684,8 @@ async function visibleProject(supabase: SupabaseClient, projectId: string, path:
 }
 
 // Registra un salvataggio nell'attività del progetto: titolo = prima riga del messaggio, dettaglio
-// = il resto (es. il motivo di "Richiede modifiche"). Un errore non annulla il salvataggio.
+// = il resto (es. il motivo di "Richiede modifiche"); kind solo per le azioni che sono notifiche.
+// Un errore non annulla il salvataggio.
 export async function recordEvent(
   supabase: SupabaseClient,
   event: {
@@ -689,6 +696,7 @@ export async function recordEvent(
     author_name: string;
     via: "app" | "mcp" | "git";
     message: string;
+    kind?: NotificationKind;
   },
 ) {
   const { message, ...row } = event;

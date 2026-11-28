@@ -39,18 +39,27 @@ numero al merge in `master`, il server MCP non cambia)
 - Aprire la pagina segna tutto come letto ("letto fino a"): il numero si azzera, le nuove restano
   evidenziate finché si resta sulla pagina.
 - Le notifiche si calcolano in lettura da `document_events` (`src/lib/notifications.ts`,
-  `src/lib/my-notifications.ts`): nessuna scrittura nuova nel service layer.
+  `src/lib/my-notifications.ts`). Il tipo (`kind`) lo scrive il service layer solo nei passi del
+  flusso (`changeApproval`, `answerQuestion`), non si ricava dal titolo del commit: un messaggio
+  scritto a mano (es. «Approva …» dall'MCP) non genera notifiche false, e i push diretti su GitLab
+  non sono notifiche. Il limite di 100 eventi conta solo le notifiche, non i salvataggi normali,
+  che prima potevano far sparire quelle più vecchie.
 - **Guida**: sezione «Notifiche» in Come usare l'app.
 
 ### Migrazioni e configurazione
 - `20261128200000_notifications.sql`: colonna `document_events.author_id` (default
   `auth.uid()`, la policy di insert ora la impone) e tabella `notification_reads` con RLS sulla
   propria riga.
+- `20261128203722_notification_kind.sql`: colonna `document_events.kind` (con i valori
+  ricavati dai titoli per gli eventi già registrati dall'app e dall'MCP), indice parziale per le
+  notifiche, vincolo che la vieta sui push diretti (`via = 'git'`); la policy di insert permette
+  approva, richiedi modifiche e revoca solo a chi approva il tipo.
 
 ### Test eseguiti
-- `tsc --noEmit`, lint, Vitest (53 test, 8 nuovi in `notifications.test.ts`), build: ok.
+- `tsc --noEmit`, lint, Vitest (51 test, 6 in `notifications.test.ts`), build: ok.
 - `supabase db reset` e `supabase test db`: 14 file pgTAP ok, compreso il nuovo
-  `notifications.test.sql` (con la correzione di `20261128150000_support_files.sql` su `feat/file-supporto`).
+  `notifications.test.sql` (11 test, 4 sul tipo: Completo da chi modifica, Approva solo da chi
+  approva, mai sui push diretti) (con la correzione di `20261128150000_support_files.sql` su `feat/file-supporto`).
 - Nel browser con il seed: l'AF vede modifiche richieste e risposta a D2 di un altro utente, non i
   propri eventi né i salvataggi normali; il numero si azzera aprendo la pagina.
 
