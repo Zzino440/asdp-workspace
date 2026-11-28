@@ -80,7 +80,19 @@ template e lettura del codice nelle repo di `get_project`. Nell'app nessun tipo 
 
 - **`projectSteps`** (`src/lib/project-steps.ts`) prende un `interventionId`. Filtra i tipi d'intervento per quell'intervento, mostra quelli di prodotto in un gruppo «Prodotto» e legge `optional` dalla natura dell'intervento.
 - **`nextStep`**: invariato, con la fase dell'intervento.
-- **Documenti di prodotto**: un tipo di prodotto Approvato in un intervento precedente risulta «da rivedere», non «da fare». Il passo è aperto finché la sua versione non è stata aggiornata dentro l'intervento corrente (data dell'ultimo commit successiva all'apertura dell'intervento). Va confermato col team: in alternativa il passo resta facoltativo.
+- **Documenti di prodotto** (deciso da Lorenzo il 2026-11-28): un documento di prodotto Approvato in un
+  intervento precedente è, nel nuovo intervento, un **passo aperto «da rivedere»** del TL, nella sua
+  fase come oggi. Si chiude in due modi:
+  - **aggiornandolo**: nuova versione dentro l'intervento (ultimo commit dopo l'apertura
+    dell'intervento) e approvazione come sempre;
+  - con **«Nessuna modifica per questo intervento»**: un clic del TL, senza nuova versione, che
+    scrive un evento `document_events` di tipo «confermato» legato all'intervento (chi e quando).
+
+  Come gli altri passi non blocca l'avanzamento di fase; «Chiudi intervento» lo segnala se è
+  rimasto aperto. Vale per T2.4; T2.2 in un'evolutiva resta facoltativo (`optional_for` della
+  0.29.0, natura dell'intervento) e quindi non è un passo, ma se il TL lo rivede la revisione vale
+  come per gli altri documenti. Nell'app serve il pulsante di conferma sulla pagina del documento
+  di prodotto e `projectSteps` che conta l'evento «confermato» come passo chiuso.
 - **`turn.ts`, dashboard «Tocca a me», notifiche**: girano su tutti gli interventi aperti. Ogni voce mostra l'intervento, ad esempio «PFS · I02 Evolutiva Pagamenti · T1.4».
 - **Gate** (`src/lib/gates.ts`): invariati, sono per documento.
 
@@ -117,6 +129,6 @@ Un branch `feat/interventi` sopra la pila, un commit per passo o uno solo, come 
 
 1. ~~Documenti di prodotto~~: **solo T2.2 e T2.4**; T3.1 è d'intervento e resta **facoltativo** in un'evolutiva (`optional_for` della 0.29.0 invariato), deciso da Lorenzo il 2026-11-28.
 2. ~~AS-IS funzionale~~: **dal codice attuale**, analisi dell'AF col clone a partire da P1.3, sezione «AS-IS della parte toccata» nel T1.4 (§2), deciso da Lorenzo il 2026-11-28.
-3. **Da discutere.** Il documento di prodotto non aggiornato in un intervento è un passo aperto o facoltativo?
+3. ~~Documento di prodotto non aggiornato~~: **passo aperto** del TL, chiuso da una nuova versione o da «Nessuna modifica per questo intervento» (§5), deciso da Lorenzo il 2026-11-28.
 4. ~~Nome~~: **«Intervento»**, deciso da Lorenzo il 2026-11-28.
 5. ~~Chi apre e chiude~~: **PM e TL** (oltre all'admin), deciso da Lorenzo il 2026-11-28.
