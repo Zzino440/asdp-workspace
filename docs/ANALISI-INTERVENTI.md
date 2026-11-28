@@ -61,7 +61,7 @@ Proposta: si parte con (a), e (b) resta un'idea per dopo. Punto da discutere col
 ## 4. Dati (una migrazione nuova)
 
 - **Tabella `interventions`**: `id`, `project_id`, `code` (I01…), `name`, `nature`, `current_phase`, `status` (aperto / chiuso), `start_date`, `end_date`, `created_at`.
-  - RLS: lettura ai membri; creazione e modifica ad admin e PM; chiusura (`status` → chiuso) anche al TL, con la policy di update che lo permette al TL solo sul campo `status` (trigger, come per la fase).
+  - RLS: lettura ai membri; apertura (insert), modifica e chiusura ad admin, PM e TL del progetto (`has_project_role(project_id, '{pm,tl}')`).
   - La fase torna indietro solo con l'admin: il trigger di `projects` passa sulla nuova tabella.
 - **Migrazione dei dati**: un `I01` per ogni progetto esistente, con nome «Sviluppo iniziale» o «Evolutiva», `nature` e `current_phase` copiati dal progetto.
 - **Colonne vecchie**: `projects.nature` e `projects.current_phase` restano in sola lettura per un rilascio, poi si tolgono.
@@ -81,7 +81,7 @@ Proposta: si parte con (a), e (b) resta un'idea per dopo. Punto da discutere col
 
 - **Testata del progetto**: al posto di «Fase N» c'è un **selettore dell'intervento**, con default il più recente aperto. La fase e «Avanza fase» sono dell'intervento selezionato.
 - **Percorso**: il gruppo **Prodotto** (T2.2, T2.4) in alto, poi le fasi dell'intervento. Gli interventi chiusi si consultano dal selettore, in sola lettura nel Percorso; i documenti si aprono come sempre.
-- **«Nuovo intervento»**: un dialog per admin e PM in Impostazioni o nella testata, con nome, natura e date. La fase parte da 0, o da 1 se T0.x sono facoltativi.
+- **«Nuovo intervento»**: un dialog per admin, PM e TL in Impostazioni o nella testata, con nome, natura e date. La fase parte da 0, o da 1 se T0.x sono facoltativi.
 - **«Chiudi intervento»**: per admin, PM e TL, segna come chiuso. Avvisa se ci sono passi aperti, ma non blocca.
 - **Wizard Nuovo progetto**: la scelta della natura diventa quella di `I01`. Il resto non cambia.
 - **Guida nell'app** (`/guida`): una sezione «Progetto e interventi».
@@ -112,4 +112,4 @@ Un branch `feat/interventi` sopra la pila, un commit per passo o uno solo, come 
 2. **Da discutere.** AS-IS funzionale: leggere i T1.4 precedenti (a) o consolidare un funzionale di prodotto (b)?
 3. **Da discutere.** Il documento di prodotto non aggiornato in un intervento è un passo aperto o facoltativo?
 4. ~~Nome~~: **«Intervento»**, deciso da Lorenzo il 2026-11-28.
-5. ~~Chi chiude~~: **PM e TL** (oltre all'admin), deciso da Lorenzo il 2026-11-28. L'apertura resta ad admin e PM nella proposta, da confermare.
+5. ~~Chi apre e chiude~~: **PM e TL** (oltre all'admin), deciso da Lorenzo il 2026-11-28.
