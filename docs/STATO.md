@@ -94,19 +94,23 @@ profilo progetto Nuovo/Evolutiva). Qui sotto il dettaglio dei lavori già avviat
 
 ## Prova in locale della pila feat/
 
-Da fare al PC per provare tutta la pila fino a `feat/profilo-progetto`, poi le prove di "Da provare".
+Da fare al PC per provare tutta la pila fino a `feat/notifiche`, poi le prove di "Da provare".
 
-1. **Branch**: `git fetch && git switch feat/profilo-progetto && git pull` (contiene anche
-   `feat/file-supporto` e `feat/skill-approvati-t43`, con CI, 0.26.0, 0.27.0, 0.28.0).
+1. **Branch**: `git fetch && git switch feat/notifiche && git pull` (contiene anche
+   `feat/profilo-progetto`, `feat/file-supporto` e `feat/skill-approvati-t43`, con CI, 0.26.0,
+   0.27.0, 0.28.0, 0.29.0). Se `feat/notifiche` non c'è ancora sul PC:
+   `git switch -c feat/notifiche origin/feat/notifiche`.
 2. **Dipendenze**: `pnpm install`.
 3. **Database** (Docker acceso): `pnpm exec supabase start`, poi una delle due:
-   - `pnpm exec supabase migration up`: applica solo le migrazioni nuove (tra cui
-     `20261128150000_support_files.sql` e `20261128180000_document_types_optional.sql`) e **tiene i dati locali** (PSW, account Microsoft
+   - `pnpm exec supabase migration up`: applica solo le migrazioni nuove
+     (`20261128150000_support_files.sql`, corretta il 2026-11-28 perché falliva sempre,
+     `20261128180000_document_types_optional.sql` e `20261128200000_notifications.sql`) e **tiene i dati locali** (PSW, account Microsoft
      collegati). Consigliato.
    - `pnpm exec supabase db reset`: database pulito con il solo seed; **cancella PSW** e gli altri
      dati locali.
-4. **Test RLS**: `pnpm exec supabase test db` (ci sono i nuovi `support_files.test.sql` e
-   `document_types_optional.test.sql`). Con i dati
+4. **Test RLS**: `pnpm exec supabase test db` (ci sono i nuovi `support_files.test.sql`,
+   `document_types_optional.test.sql` e `notifications.test.sql`; tutti e 14 i file passano su un
+   database pulito, provato nel cloud il 2026-11-28). Con i dati
    locali in più 7 test falliscono per i conteggi: è noto, non dipende dalle migrazioni.
 5. **Controlli**: `pnpm exec next typegen && pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test`,
    `pnpm build`.
@@ -114,18 +118,21 @@ Da fare al PC per provare tutta la pila fino a `feat/profilo-progetto`, poi le p
    (dominio `asdp.test`).
 7. **Reindicizza** su ogni progetto con file (PSW compreso): i file `T4.3-F…-US…` diventano
    `T4.3-part` e quelli in `asdp/supporto/` prendono il tipo `SUPPORTO`.
-8. **MCP**: ricollegare Claude al server locale; `serverInfo` deve dire **0.29.0** e devono
+8. **MCP**: ricollegare Claude al server locale; `serverInfo` deve dire **0.29.0** (le notifiche
+   non cambiano l'MCP) e devono
    esserci i tool `move_document` e `delete_document`. Con la Desktop Extension di `mcpb/`, se i
    tool non compaiono reinstallarla.
 9. **Prove**, in quest'ordine, con le voci di "Da provare" qui sotto: Dashboard (0.26.0), Rispondi
    alle D[N] (0.27.0), skill su un documento Approvato e file T4.3 per User Story
    (`feat/skill-approvati-t43`), file di supporto (0.28.0), percorso dell'evolutiva (0.29.0),
-   notifiche (`feat/notifiche`: con l'AF «Segna come completo» → al PM compaiono numero e
-   notifica; con il PM «Richiedi modifiche» → all'AF; aprire `/notifiche` azzera il numero; le
-   proprie azioni non compaiono).
+   notifiche (`feat/notifiche`, su PSW con due utenti dello stesso team, uno che modifica il tipo
+   e uno che lo approva, in due browser o una finestra anonima: «Segna come completo» → a chi
+   approva compaiono numero e notifica; «Richiedi modifiche» → a chi modifica, con il motivo;
+   aprire `/notifiche` azzera il numero; le proprie azioni non compaiono).
    Prove con file e Teams solo su PSW.
-10. **Dopo**: un problema si corregge sul branch della pila che lo contiene; se va tutto bene,
-    merge in `master` e tag (`0.25.0` mancante, poi `0.26.0`, `0.27.0`, `0.28.0`, `0.29.0`).
+10. **Dopo**: un problema si corregge sul branch della pila che lo contiene e si porta con un merge
+    nei branch sopra; se va tutto bene, merge in `master` e tag (`0.25.0` mancante, poi `0.26.0`,
+    `0.27.0`, `0.28.0`, `0.29.0`, poi il numero delle notifiche, `0.30.0`).
 
 ## Da provare
 
