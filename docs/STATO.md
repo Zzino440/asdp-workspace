@@ -227,9 +227,13 @@ Funzioni committate ma non provate fino in fondo. Prove con file e Teams **sempr
 - **Tag mancanti**: le versioni `0.12.0`, `0.14.0`, `0.16.0`–`0.19.2` sono su `master` senza tag
   (e `0.21.0`, che non ha un commit suo); manca anche `0.25.0` (`ae90628`). Da decidere se
   taggarle sui commit di rilascio.
-- **Sessioni cloud di Claude Code**: dal 2026-11-28 Supabase locale parte (avviare prima
-  `dockerd`) e si può provare nel browser con il seed, senza GitLab; le prove con documenti veri
-  restano in locale.
+- **Sessioni cloud di Claude Code**: dal 2026-11-28 Supabase locale parte e si può provare nel
+  browser con il seed, senza GitLab; le prove con documenti veri restano in locale. Il hook
+  `.claude/hooks/session-start.sh` (solo nel cloud) fa `pnpm install` e avvia Docker e Supabase in
+  background: esito in `/tmp/asdp-supabase.log` («SUPABASE PRONTO» o «NON AVVIATO», per esempio
+  per il limite di download del registro ECR) e `.env.local` creato se manca. Vale per le sessioni
+  che partono da un branch che lo contiene (oggi `feat/notifiche`; per tutte, dopo il merge in
+  `master`).
 - **Segreto dell'app `ASDP` in Entra**: scade 6 mesi dopo la creazione (fine maggio 2027); se il
   login Microsoft dà errore sul segreto, crearne uno nuovo.
 - **Vercel**: un deploy è finito una volta `BLOCKED` ("Vercel Account Unavailable"), poi è passato.
