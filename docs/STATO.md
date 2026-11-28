@@ -8,7 +8,7 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (domanda «evolutive successive: progetto a sé o ciclo» aggiunta alla voce 1 della roadmap, da portare al team; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
+**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (proposta degli **interventi** in `docs/ANALISI-INTERVENTI.md` per le evolutive successive, voce 1 della roadmap, da portare al team; nuovo branch **`feat/interventi`** sopra `feat/notifiche`, per ora solo documentazione; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
 
 ## Dove siamo
 
@@ -41,7 +41,9 @@
   → **`feat/notifiche`** («[da numerare]»: voce «Notifiche» con contatore e pagina `/notifiche`;
   migrazioni `20261128200000_notifications.sql`, colonna `document_events.author_id` e tabella
   `notification_reads`, e `20261128203722_notification_kind.sql`, colonna `document_events.kind`
-  scritta solo da changeApproval e answerQuestion; i push diretti su GitLab non sono notifiche).
+  scritta solo da changeApproval e answerQuestion; i push diretti su GitLab non sono notifiche)
+  → **`feat/interventi`** (solo il design in `docs/ANALISI-INTERVENTI.md`; codice dopo la decisione
+  del team).
 - **Punto 3 dei funzionali urgenti fermo** (decisione del 2026-11-28): RACI di T3.1, T4.1 e T1.4
   (seed o Guida ASDP?) da decidere col team prima della migrazione dei permessi.
 - **Branch**: `master` (principale), `consolidamento` (unito in `master`, si può eliminare), `develop` (fermo a

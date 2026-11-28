@@ -1,0 +1,115 @@
+# Interventi: più evolutive sullo stesso progetto
+
+> Proposta del 2026-11-28 (Lorenzo Belli con Claude Code), da discutere col team prima del codice.
+> Nasce dalla voce 1 di `docs/ROADMAP.md` («evolutive successive sullo stesso prodotto»). Fonti:
+> `docs/ARCHITETTURA.md` e il codice dell'app (`src/lib/project-steps.ts`, `src/lib/features.ts`,
+> `src/lib/document-type.ts`, `src/lib/mcp/server.ts`). Il codice andrà su `feat/interventi`.
+
+## Il problema
+
+Oggi un progetto è un solo percorso: natura e fase stanno su `projects` (`nature`,
+`current_phase`), P1.3, T1.4, T2.4 e T4.1 sono un documento per progetto (solo T4.2/T4.3 sono per
+Feature) e la fase torna indietro solo con l'amministratore. Finita la prima evolutiva, la seconda
+può solo rivedere gli stessi file sullo stesso progetto, oppure diventare un progetto nuovo, che
+vuole una sua repo documenti e non riusa T2.4 e T1.4. Il limite vale sia per «progetto nuovo e poi
+evolutive» sia per «evolutiva e poi altra evolutiva».
+
+## 1. Modello: Progetto = prodotto, Intervento = ciclo di lavoro
+
+- **Progetto**: il sistema del cliente, che dura nel tempo.
+  - Ha la repo documenti, le repo di codice, il team, Teams e i file di supporto.
+  - Ha i **documenti di prodotto**, che vivono e si rivedono a ogni intervento.
+- **Intervento**: un ciclo ASDP completo dentro il progetto.
+  - Esempi: «Sviluppo iniziale», «Evolutiva 1 – Pagamenti», «Evolutiva 2 – Reportistica».
+  - Ognuno ha codice (`I01`, `I02`…), nome, **natura** (nuovo / evolutiva, più avanti bugfix), **fase**, stato (aperto / chiuso), date e i suoi **documenti d'intervento**.
+- I due casi dell'utente diventano:
+  - progetto nuovo → `I01` Nuovo, poi `I02` Evolutiva, `I03` Evolutiva…;
+  - progetto nato come evolutiva → `I01` Evolutiva, `I02` Evolutiva…
+- Più interventi possono essere aperti insieme: ad esempio `I02` in analisi mentre `I01` è in delivery.
+
+Perché questo modello e non «un progetto per ogni evolutiva»:
+- team, permessi RLS, repo, webhook e canale Teams restano uno solo;
+- i documenti di prodotto (T2.4, l'architettura) si riusano senza letture tra un progetto e l'altro;
+- nell'elenco Progetti resta una riga per cliente o prodotto.
+
+## 2. Quali documenti sono di prodotto e quali d'intervento
+
+Proposta da confermare col team:
+
+| Livello | Tipi | Comportamento |
+|---|---|---|
+| Prodotto | T2.2 Architettura, T2.4 Contesto tecnico | Un file per progetto. Ogni intervento lo rivede (nuova versione nel frontespizio, stesso file). |
+| Intervento | T0.1a, T0.1, P1.3, T1.4, T3.1, T4.1 | Uno per intervento. |
+| Intervento + Feature | T4.2, T4.3-INDEX, T4.3-part | Per Feature dentro l'intervento. Le Feature ripartono da F01 in ogni intervento. |
+| Fuori flusso | SUPPORTO, ALLEGATI | Di progetto, come oggi. |
+
+Nel catalogo serve una colonna `document_types.scope` (`prodotto` / `intervento`), seed con la tabella sopra.
+
+Domanda aperta per il team: **AS-IS funzionale.** Il T1.4 di un'evolutiva descrive solo il delta. Ci sono due strade:
+- (a) la skill T1.4 legge via MCP i T1.4 degli interventi precedenti;
+- (b) alla chiusura di un intervento si consolida un «Funzionale di prodotto».
+
+Proposta: si parte con (a), e (b) resta un'idea per dopo. Punto da discutere col team (§9).
+
+## 3. Dove stanno i file in GitLab
+
+- **Prodotto**: `<docs_root>architecture/`, `<docs_root>technical-context/`, le stesse cartelle di oggi.
+- **Intervento**: `<docs_root>interventi/I02/<cartella del tipo>/…`, ad esempio `asdp/interventi/I02/functional-analysis/T1.4-….md` e `asdp/interventi/I02/delivery/F01/T4.3-F01-US01.md`.
+- **Compatibilità**: i documenti d'intervento che oggi stanno alla radice appartengono a `I01`. Non si sposta nessun file e i progetti esistenti continuano a funzionare.
+- L'intervento si ricava dal percorso, come la Feature: una funzione `interventionOf(path)` accanto a `featureOf`, con la regola «radice = I01». Si salva nell'indice `documents` come colonna `intervention_id`, calcolata durante l'indicizzazione (`src/lib/documents/`).
+
+## 4. Dati (una migrazione nuova)
+
+- **Tabella `interventions`**: `id`, `project_id`, `code` (I01…), `name`, `nature`, `current_phase`, `status` (aperto / chiuso), `start_date`, `end_date`, `created_at`.
+  - RLS: lettura ai membri; creazione e modifica ad admin e PM; chiusura (`status` → chiuso) anche al TL, con la policy di update che lo permette al TL solo sul campo `status` (trigger, come per la fase).
+  - La fase torna indietro solo con l'admin: il trigger di `projects` passa sulla nuova tabella.
+- **Migrazione dei dati**: un `I01` per ogni progetto esistente, con nome «Sviluppo iniziale» o «Evolutiva», `nature` e `current_phase` copiati dal progetto.
+- **Colonne vecchie**: `projects.nature` e `projects.current_phase` restano in sola lettura per un rilascio, poi si tolgono.
+- **Altre colonne**: `documents.intervention_id` (nullable: null per i documenti di prodotto e di supporto) e `document_types.scope`.
+- **`document_types.optional_for`** (0.29.0) continua a valere: la natura che conta è quella dell'**intervento**.
+- **Test pgTAP**: RLS di `interventions` e trigger della fase.
+
+## 5. Logica (si riusa quella che c'è)
+
+- **`projectSteps`** (`src/lib/project-steps.ts`) prende un `interventionId`. Filtra i tipi d'intervento per quell'intervento, mostra quelli di prodotto in un gruppo «Prodotto» e legge `optional` dalla natura dell'intervento.
+- **`nextStep`**: invariato, con la fase dell'intervento.
+- **Documenti di prodotto**: un tipo di prodotto Approvato in un intervento precedente risulta «da rivedere», non «da fare». Il passo è aperto finché la sua versione non è stata aggiornata dentro l'intervento corrente (data dell'ultimo commit successiva all'apertura dell'intervento). Va confermato col team: in alternativa il passo resta facoltativo.
+- **`turn.ts`, dashboard «Tocca a me», notifiche**: girano su tutti gli interventi aperti. Ogni voce mostra l'intervento, ad esempio «PFS · I02 Evolutiva Pagamenti · T1.4».
+- **Gate** (`src/lib/gates.ts`): invariati, sono per documento.
+
+## 6. Interfaccia
+
+- **Testata del progetto**: al posto di «Fase N» c'è un **selettore dell'intervento**, con default il più recente aperto. La fase e «Avanza fase» sono dell'intervento selezionato.
+- **Percorso**: il gruppo **Prodotto** (T2.2, T2.4) in alto, poi le fasi dell'intervento. Gli interventi chiusi si consultano dal selettore, in sola lettura nel Percorso; i documenti si aprono come sempre.
+- **«Nuovo intervento»**: un dialog per admin e PM in Impostazioni o nella testata, con nome, natura e date. La fase parte da 0, o da 1 se T0.x sono facoltativi.
+- **«Chiudi intervento»**: per admin, PM e TL, segna come chiuso. Avvisa se ci sono passi aperti, ma non blocca.
+- **Wizard Nuovo progetto**: la scelta della natura diventa quella di `I01`. Il resto non cambia.
+- **Guida nell'app** (`/guida`): una sezione «Progetto e interventi».
+
+## 7. MCP (cambio MINOR, bump subito come dice AGENTS.md)
+
+- **`get_project`**: restituisce `interventions` (codice, nome, natura, fase, stato e `next_step` per ciascuno aperto) e `product_documents`.
+- **`list_documents`**: parametro facoltativo `intervention`.
+- **`create_document`**: parametro facoltativo `intervention` (codice).
+  - Se c'è e il tipo è d'intervento, il server mette il file sotto `interventi/<codice>/`. Le skill continuano a passare il percorso di oggi.
+  - Senza il parametro, con un solo intervento aperto si usa quello; con più interventi aperti l'MCP risponde con un errore che elenca gli interventi aperti.
+- **Istruzioni del server**: «prima di creare un documento d'intervento chiedi o deduci l'intervento da `get_project`».
+- **Plugin `asdp` in `dst-claude-skills`**: nessun cambio obbligatorio. Conviene una riga nelle skill: «passa `intervention` se il progetto ne ha più di uno aperto».
+
+## 8. Ordine di lavoro proposto (dopo la decisione del team)
+
+1. Migrazione, `interventionOf`, indicizzazione e test (unit e pgTAP).
+2. `projectSteps` e `nextStep` per intervento, gruppo Prodotto, «Tocca a me» e notifiche con l'intervento.
+3. Selettore nella testata, «Nuovo intervento», «Chiudi intervento», wizard.
+4. MCP, con versione e CHANGELOG.
+5. Guida nell'app e riga nelle skill del plugin.
+
+Un branch `feat/interventi` sopra la pila, un commit per passo o uno solo, come da prassi della pila.
+
+## 9. Decisioni per il team
+
+1. Quali tipi sono di prodotto: T2.2 e T2.4 soltanto? (**T3.1 è d'intervento**, deciso da Lorenzo il 2026-11-28: i rischi ci sono anche nelle evolutive. Ne viene un dubbio da chiudere col team: in 0.29.0 T3.1 è facoltativo in un'evolutiva, `optional_for = '{evolutiva}'`. Deve tornare obbligatorio?)
+2. **Da discutere.** AS-IS funzionale: leggere i T1.4 precedenti (a) o consolidare un funzionale di prodotto (b)?
+3. **Da discutere.** Il documento di prodotto non aggiornato in un intervento è un passo aperto o facoltativo?
+4. ~~Nome~~: **«Intervento»**, deciso da Lorenzo il 2026-11-28.
+5. ~~Chi chiude~~: **PM e TL** (oltre all'admin), deciso da Lorenzo il 2026-11-28. L'apertura resta ad admin e PM nella proposta, da confermare.
