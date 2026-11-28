@@ -22,6 +22,17 @@
   BugFix sarà il terzo profilo, più avanti.
 - **Da decidere col team, prima del codice**: quali passi e documenti salta un'Evolutiva, e
   quali gate cambiano.
+- **Da decidere col team: le evolutive successive sullo stesso prodotto.** Oggi un progetto è un
+  solo percorso: P1.3, T1.4, T2.4 e T4.1 sono un documento per progetto (solo T4.2/T4.3 sono per
+  Feature) e la fase torna indietro solo con l'amministratore. Finita la prima evolutiva, la
+  seconda è:
+  - **un progetto a sé**: le repo di codice si collegano anche a più progetti, ma la repo
+    documenti è una per progetto, quindi T2.4 e T1.4 della volta prima non si riusano;
+  - **un ciclo dentro il progetto del prodotto**: i documenti di base (T2.4, l'AS-IS funzionale)
+    restano, quelli dell'evolutiva (P1.3, T1.4, T4.1) sono nuovi a ogni ciclo, ad esempio con un
+    prefisso come le Feature `F1`, `F2`; da capire come ripartono fasi e Percorso.
+  Senza decisione, la seconda evolutiva rivede gli stessi file dopo che l'admin ha riportato la
+  fase indietro, e il Percorso non distingue un'evolutiva dall'altra.
 - **Dove**:
   - nuova migrazione: profilo su `projects` (default Nuovo) e, nel catalogo `document_types`,
     l'indicazione dei profili a cui vale ogni tipo;
