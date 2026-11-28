@@ -135,6 +135,17 @@ l'analisi GDPR per l'IT.
 - [ ] **Cloud**: URI di produzione nell'app registration (oggi `REDIRECT_URI` fisso su
   localhost), variabili `MICROSOFT_*` su Vercel, migrazioni sul progetto remoto.
 
+## Idee dall'analisi di TaskView (2026-11-28)
+
+Dettagli in `docs/ANALISI-TASKVIEW.md`.
+
+- [ ] **Issue GitLab da T4.1/T4.3 approvati**: creare le issue nella repo di codice quando il
+  backlog o le User Story sono approvati. Decisione di processo col team (dove vive il backlog
+  dopo l'approvazione).
+- [ ] **Promemoria scadenze via email**: secondo passo delle notifiche, dopo l'SMTP (sezione
+  "Ambiente cloud di test"); `pg_cron` + Edge Function.
+- [ ] **Self-hosting** come ripiego solo se l'analisi GDPR boccia Vercel/Supabase cloud.
+
 ## Interfaccia
 
 - **Guscio dell'app responsive**: spostato in `docs/ROADMAP.md` (voce 6).

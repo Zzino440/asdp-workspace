@@ -79,6 +79,8 @@
 - **Cosa**: pagina «Collega Claude» con le istruzioni passo passo; un prompt MCP per ogni passo
   del Percorso (parte da `next_step` di `get_project` e da `src/lib/prompts.ts`).
 - **Fatto quando**: un collega collega Claude da solo e avvia un passo dal prompt.
+- **Da valutare** (analisi TaskView, `docs/ANALISI-TASKVIEW.md` F): slash command nel plugin
+  `asdp` (es. `/asdp-prossimo-passo`) come complemento ai prompt MCP.
 
 ### 6. [ ] Guscio responsive
 
@@ -139,6 +141,45 @@
 ### 15. [ ] Reindicizzazione più leggera
 
 - **Cosa**: dal webhook aggiornare solo i file cambiati invece di tutta la repo.
+
+### 16. [ ] Test RLS (pgTAP) in CI
+
+*Dall'analisi TaskView (`docs/ANALISI-TASKVIEW.md`, A). Posizione da decidere: proposta subito
+dopo la 14, che è il prerequisito.*
+
+- **Perché**: la RLS è l'unico punto dei permessi, ma i test pgTAP girano solo a mano in locale.
+- **Cosa**: job in `.github/workflows/ci.yml` con `supabase/setup-cli`, `supabase db start`,
+  `supabase test db`.
+- **Fatto quando**: un push che rompe una policy fa fallire la CI.
+
+### 17. [ ] Webhook GitLab che risponde subito
+
+*Analisi TaskView, B. Proposta: insieme alla 15.*
+
+- **Perché**: il webhook reindicizza tutta la repo dentro la richiesta; GitLab dà timeout a 10 s
+  e disattiva da solo i webhook che falliscono di seguito.
+- **Cosa**: lavoro dopo la risposta con `after()` di Next (leggere prima la guida in
+  `node_modules/next/dist/docs/`); ultima indicizzazione ed esito salvati sul progetto e mostrati
+  accanto a «Reindicizza».
+- **Fatto quando**: un push su PSW riceve risposta in meno di un secondo e l'indice si aggiorna.
+
+### 18. [ ] Refresh token Microsoft cifrato a riposo
+
+*Analisi TaskView, C. Serve anche all'analisi GDPR (voce 4 di `docs/STATO.md`).*
+
+- **Cosa**: AES-256-GCM con `node:crypto` e chiave server-only in `src/lib/microsoft.ts`;
+  migrazione nuova per la colonna `microsoft_accounts.refresh_token`.
+- **Fatto quando**: nel database il token non è leggibile e i file Teams si aprono come prima.
+
+### 19. [ ] «Tocca a me» e link all'app nell'MCP
+
+*Analisi TaskView, D ed E. Proposta: prima della 5, che la usa.*
+
+- **Cosa**: tool `get_my_work` sottile su `src/lib/my-work.ts` con una riga nelle istruzioni del
+  server; campo `url` alla pagina del documento in `read_document`, `create_document`,
+  `update_document` e `get_my_work`. Bump di versione e CHANGELOG (regola MCP).
+- **Fatto quando**: Claude risponde a «cosa devo fare?» con una sola chiamata, uguale alla
+  dashboard, e dà il link per aprire il documento.
 
 ## Rimandate di proposito
 
