@@ -8,12 +8,16 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-29 notte — Lorenzo Belli con Claude Code (0.39.0 Progetto di
-dettaglio T2.7 su `master`, pushato e taggato; skill `t2-7-detailed-design` su `main` di
-`dst-claude-skills`, pushata).
+**Ultimo aggiornamento**: 2026-11-29 notte — Lorenzo Belli con Claude Code (0.39.1 riga
+dell'intervento nel Percorso, su `master` **non committata**; prima 0.39.0 Progetto di dettaglio T2.7,
+pushato e taggato).
 
 ## Dove siamo
 
+- **0.39.1** (working tree di `master`, non committata): la card dell'intervento in cima al Percorso
+  diventa una riga sottile (natura e date) con il menu «⋯ Intervento» (Modifica, Chiudi/Riapri, Torna
+  alla fase per l'admin, Elimina); «Passa alla Fase N+1» nella card del Prossimo passo. Da provare:
+  il pulsante di cambio fase con una fase completa e la vista senza permessi (AF).
 - **Versione**: `0.39.0` su `master`, pushata e taggata (Progetto di dettaglio T2.7, tipo facoltativo;
   prima 0.38.0, domanda e risposta dei punti risolti). Tutta la pila `feat/*` (0.25.0–0.34.0) e il lavoro della sera
   (0.35.0–0.37.1) sono in `master`; la storia di ogni versione è nel CHANGELOG.

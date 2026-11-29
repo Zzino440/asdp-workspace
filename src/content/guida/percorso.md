@@ -62,7 +62,7 @@ Nella mappa del progetto il passo consigliato resta in alto. Sotto, **Puoi antic
 
 ## Il percorso di un'evolutiva
 
-La **natura** dell'intervento (Greenfield o Evolutiva: per I01 si sceglie alla creazione del progetto, per gli altri quando si apre l'intervento, e si cambia con **Modifica** nel Percorso) decide il percorso. Le evolutive successive dello stesso prodotto sono nuovi interventi del progetto, non progetti nuovi (vedi [Come usare l'app](/guida/come-usare-app)). Un greenfield segue tutti i passi. Un'evolutiva cambia un sistema che esiste già: alcuni passi diventano **facoltativi**.
+La **natura** dell'intervento (Greenfield o Evolutiva: per I01 si sceglie alla creazione del progetto, per gli altri quando si apre l'intervento, e si cambia con **Modifica** nel menu **⋯ Intervento** del Percorso) decide il percorso. Le evolutive successive dello stesso prodotto sono nuovi interventi del progetto, non progetti nuovi (vedi [Come usare l'app](/guida/come-usare-app)). Un greenfield segue tutti i passi. Un'evolutiva cambia un sistema che esiste già: alcuni passi diventano **facoltativi**.
 
 | Documento | Greenfield | Evolutiva |
 |---|---|---|

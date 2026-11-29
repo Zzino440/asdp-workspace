@@ -11,19 +11,26 @@ import { PHASES } from "@/lib/labels";
 
 // Cambio di fase di un intervento con conferma. Avanti: compare quando la fase corrente è completa
 // (admin, PM o TL). Indietro: solo admin (lo impone il trigger interventions_phase_back). Nessun
-// documento viene toccato.
+// documento viene toccato. Con open/onOpenChange si apre da fuori (menu dell'intervento) e non
+// disegna il proprio pulsante.
 export function PhaseChangeButton({
   interventionId,
   from,
   to,
   look = "button",
+  open: controlled,
+  onOpenChange,
 }: {
   interventionId: string;
   from: number;
   to: number;
   look?: "button" | "link";
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [own, setOwn] = useState(false);
+  const open = controlled ?? own;
+  const setOpen = onOpenChange ?? setOwn;
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const back = to < from;
@@ -32,6 +39,13 @@ export function PhaseChangeButton({
   function show() {
     setError(null);
     setOpen(true);
+  }
+
+  // Aperto da fuori: si riparte senza errore.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setError(null);
   }
 
   function confirm() {
@@ -47,7 +61,7 @@ export function PhaseChangeButton({
 
   return (
     <>
-      {look === "link" ? (
+      {controlled !== undefined ? null : look === "link" ? (
         <button type="button" onClick={show} className="text-primary hover:underline">
           Torna alla Fase {to}
         </button>

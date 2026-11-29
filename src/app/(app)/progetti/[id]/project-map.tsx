@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, ChevronDown, ChevronRight, Search } from "lucide-react";
 import { cn } from "cn";
@@ -40,6 +40,7 @@ const DOT: Record<string, string> = {
 // fare e le future, chiuse quelle complete (con i pallini di stato dei documenti).
 export function ProjectMap({
   isAdmin,
+  advance,
   project,
   currentPhase,
   types,
@@ -51,6 +52,8 @@ export function ProjectMap({
   behind,
 }: {
   isAdmin: boolean;
+  // Fase corrente completa e utente admin, PM o TL: «Passa alla Fase N+1» nel Prossimo passo.
+  advance: boolean;
   project: ProjectInfo;
   currentPhase: number;
   types: MapType[];
@@ -96,10 +99,12 @@ export function ProjectMap({
   };
   // Prima fase precedente con documenti non pronti.
   const behindPhase = PHASES.find((p) => p.n < currentPhase && !complete(p.n));
+  const ready =
+    advance && project.intervention ? <PhaseReady interventionId={project.intervention.id} phase={currentPhase} /> : null;
 
   return (
     <div className="flex flex-col gap-5">
-      {next && <NextStepCard project={project} next={next} turn={turn} />}
+      {next ? <NextStepCard project={project} next={next} turn={turn} ready={ready} /> : ready}
       {parallel.length > 0 && <ParallelSteps project={project} types={types} steps={parallel} />}
       {behind > 0 && (
         <p className="flex flex-wrap gap-x-1.5 text-sm text-muted-foreground">
@@ -230,7 +235,27 @@ export function ProjectMap({
   );
 }
 
-function NextStepCard({ project, next, turn }: { project: ProjectInfo; next: NextStep; turn: StepTurn | null }) {
+// Fase corrente completa: il passo successivo è passare alla fase dopo.
+function PhaseReady({ interventionId, phase }: { interventionId: string; phase: number }) {
+  return (
+    <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+      Fase {phase} · {PHASES[phase].name} completa.
+      <PhaseChangeButton interventionId={interventionId} from={phase} to={phase + 1} />
+    </span>
+  );
+}
+
+function NextStepCard({
+  project,
+  next,
+  turn,
+  ready,
+}: {
+  project: ProjectInfo;
+  next: NextStep;
+  turn: StepTurn | null;
+  ready: ReactNode;
+}) {
   const where = `${project.many && project.intervention ? `${project.intervention.code} · ` : ""}Fase ${next.phase} · ${PHASES[next.phase].name}${next.feature ? ` · Feature ${next.feature}` : ""}`;
   const code = project.intervention?.code;
   const prompt = stepPrompt(project, {
@@ -290,6 +315,7 @@ function NextStepCard({ project, next, turn }: { project: ProjectInfo; next: Nex
             {next.doc.changesRequested.reason}
           </span>
         )}
+        {ready}
       </div>
       <div className="flex flex-wrap gap-2">
         {next.doc && (

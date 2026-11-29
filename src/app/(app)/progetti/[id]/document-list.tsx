@@ -1,12 +1,13 @@
 import { cache } from "react";
 import type { Intervention } from "@/lib/interventions";
+import { phaseComplete } from "@/lib/phase-progress";
 import { nextStep, projectSteps } from "@/lib/project-steps";
 import { createClient } from "@/lib/supabase/server";
 import { approverRoles, type StepTurn, turnOf, workerRoles } from "@/lib/turn";
 import { loadProject } from "./project-data";
 import { ProjectMap } from "./project-map";
 
-// Percorso di un intervento per la mappa e per la barra dell'intervento (cache: una sola lettura
+// Percorso di un intervento per la mappa e per la riga dell'intervento (cache: una sola lettura
 // per richiesta e intervento).
 export const loadProjectSteps = cache(async (projectId: string, intervention?: string) =>
   projectSteps(await createClient(), projectId, intervention),
@@ -18,21 +19,26 @@ export async function DocumentList({
   project,
   intervention,
   isAdmin,
+  canManage,
 }: {
   projectId: string;
   project: { code: string; teams: boolean; many: boolean };
   intervention: Intervention | null;
   isAdmin: boolean;
+  canManage: boolean;
 }) {
   const { mapTypes, otherFiles, features, open } = await loadProjectSteps(projectId, intervention?.code);
   const currentPhase = intervention?.current_phase ?? 0;
   // Un intervento chiuso non ha prossimo passo, arretrati né passi da anticipare: la mappa resta in consultazione.
   const closed = intervention?.status === "chiuso";
   const { next, behind, parallel } = closed ? { next: null, behind: [], parallel: [] } : nextStep(open, currentPhase);
+  // "Passa alla Fase N+1" nel Prossimo passo quando la fase corrente è completa (admin, PM o TL).
+  const advance = canManage && Boolean(intervention) && !closed && currentPhase < 4 && phaseComplete(mapTypes, features, currentPhase);
 
   return (
     <ProjectMap
       isAdmin={isAdmin}
+      advance={advance}
       project={{
         code: project.code,
         nature: intervention?.nature ?? "",

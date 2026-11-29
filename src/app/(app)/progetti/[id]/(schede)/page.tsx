@@ -86,6 +86,7 @@ async function Percorso({
             project={{ code: project.code, teams: Boolean(folders?.length), many: interventions.length > 1 }}
             intervention={intervention}
             isAdmin={isAdmin}
+            canManage={canManageInterventions}
           />
         </Suspense>
       </div>

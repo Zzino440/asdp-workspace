@@ -1,15 +1,14 @@
 import { Badge } from "@/components/ui/badge";
 import { FIRST_INTERVENTION, type Intervention } from "@/lib/interventions";
-import { NATURE_LABELS, PHASES } from "@/lib/labels";
-import { phaseComplete } from "@/lib/phase-progress";
+import { NATURE_LABELS } from "@/lib/labels";
 import { createClient } from "@/lib/supabase/server";
-import { PhaseChangeButton } from "./advance-phase";
 import { loadProjectSteps } from "./document-list";
-import { InterventionDeleteButton, InterventionDialog, InterventionStatusButton } from "./intervention-actions";
+import { InterventionMenu } from "./intervention-actions";
 
-// Intervento scelto in cima al Percorso (si cambia dal selettore nell'intestazione), con
-// natura, fase e date; admin, PM e TL modificano, chiudono e cambiano fase (il nuovo intervento
-// sta nell'intestazione); admin e PM (canDelete) eliminano un intervento che non è I01.
+// Riga sottile in cima al Percorso con natura e date dell'intervento scelto (codice, nome e fase
+// stanno nell'intestazione) e il menu delle sue azioni: admin, PM e TL modificano e chiudono,
+// l'admin riporta alla fase precedente, admin e PM (canDelete) eliminano un intervento che non è
+// I01. «Passa alla Fase N+1» sta nel Prossimo passo, il nuovo intervento nell'intestazione.
 export async function InterventionBar({
   projectId,
   selected,
@@ -23,10 +22,8 @@ export async function InterventionBar({
   canDelete: boolean;
   isAdmin: boolean;
 }) {
-  const { mapTypes, features, open } = await loadProjectSteps(projectId, selected.code);
+  const { open } = await loadProjectSteps(projectId, selected.code);
   const phase = selected.current_phase;
-  // "Passa alla Fase N+1" quando la fase corrente è completa (stessa regola di mappa e lista).
-  const ready = phaseComplete(mapTypes, features, phase);
   const isOpen = selected.status === "aperto";
   const dates = [selected.start_date, selected.end_date].filter(Boolean).map((d) => formatDate(d!));
   const deletable = canDelete && selected.code !== FIRST_INTERVENTION;
@@ -39,41 +36,27 @@ export async function InterventionBar({
     : { count: 0 };
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-border p-4">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-        <span className="font-medium text-foreground">
-          {selected.code} · {selected.name}
-        </span>
+    <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         {!isOpen && <Badge variant="secondary">Chiuso</Badge>}
-        <span aria-hidden>·</span>
         <span>{NATURE_LABELS[selected.nature]}</span>
-        <span aria-hidden>·</span>
-        <span>
-          Fase {phase} · {PHASES[phase]?.name}
-        </span>
         {dates.length > 0 && (
           <>
             <span aria-hidden>·</span>
             <span>{dates.join(" – ")}</span>
           </>
         )}
-        {canManage && isOpen && phase < 4 && ready && (
-          <PhaseChangeButton interventionId={selected.id} from={phase} to={phase + 1} />
-        )}
-        {isAdmin && isOpen && phase > 0 && <PhaseChangeButton interventionId={selected.id} from={phase} to={phase - 1} />}
-        {canManage && (
-          <>
-            {/* Chiuso: nome, natura e date fermi (trigger interventions_closed), si riapre prima. */}
-            {isOpen && <InterventionDialog projectId={projectId} intervention={selected} />}
-            <InterventionStatusButton
-              intervention={selected}
-              openSteps={open.map((s) => (s.feature ? `${s.code} ${s.feature}` : s.code))}
-            />
-          </>
-        )}
-        {deletable && <InterventionDeleteButton projectId={projectId} intervention={selected} documents={documents ?? 0} />}
       </div>
-    </section>
+      <InterventionMenu
+        projectId={projectId}
+        intervention={selected}
+        canEdit={canManage}
+        canBack={isAdmin && isOpen && phase > 0}
+        canDelete={deletable}
+        openSteps={open.map((s) => (s.feature ? `${s.code} ${s.feature}` : s.code))}
+        documents={documents ?? 0}
+      />
+    </div>
   );
 }
 

@@ -25,6 +25,27 @@
 
 ## Storia
 
+## [0.39.1] 2026-11-29 — Riga dell'intervento nel Percorso
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **UI**: in cima al Percorso la card dell'intervento diventa una riga sottile con natura e date (codice, nome e fase
+  restano nell'intestazione, senza doppioni). Modifica, Chiudi/Riapri, Torna alla fase precedente (admin) ed Elimina
+  (in rosso, separata) passano nel menu **⋯ Intervento**, con le stesse finestre di conferma.
+- **UI**: «Passa alla Fase N+1» si sposta nella card del Prossimo passo, quando la fase corrente è completa.
+- **Guida**: «Come usare l'app» e «Percorso» dicono dove stanno le azioni dell'intervento.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- `tsc --noEmit`, `pnpm lint`, `pnpm test` (147 test) e `pnpm build`: ok.
+- Browser su PSW da admin: I02 aperto con riga sottile e menu a 4 voci, ognuna apre la sua finestra e Annulla/Esc la
+  chiude senza effetti; I03 chiuso con badge e solo Riapri/Elimina; I01 senza Elimina. Nessun errore in console.
+- Non provato dal vivo: «Passa alla Fase N+1» nel Prossimo passo (nessun intervento di PSW ha la fase corrente
+  completa) e la vista di un utente senza permessi di gestione.
+
 ## [0.39.0] 2026-11-29 — Progetto di dettaglio (T2.7)
 
 **Autore**: Lorenzo Belli con Claude Code
