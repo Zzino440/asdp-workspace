@@ -44,8 +44,11 @@
   di questa migrazione non sono registrati: se ne hai eliminato uno, il suo codice si può ancora riusare.
 
 ### Test eseguiti
-- Scritti e non ancora eseguiti (sessione senza Docker né `pnpm`): pgTAP `intervention_codes_retired.test.sql`,
-  caso nuovo in `interventions.test.ts`. Da lanciare al PC con `tsc`, lint e `pnpm test`.
+- pgTAP `intervention_codes_retired.test.sql` 5/5 e `intervention_delete.test.sql` ok; `tsc`, lint e
+  `pnpm test` (22 file, 145 test) ok.
+- **Test**: in Vitest l'alias `"@/"` non scattava mai (Vite vuole una `/` dopo la chiave), quindi
+  `project-steps.test.ts` e `documents/export/index.test.ts` non si caricavano; ora la chiave è `"@"`. Il pgTAP
+  dei codici ritirati usa come «fuori dal progetto» un utente creato nel test, non l'04 del seed.
 
 ## [0.37.1] 2026-11-29 — «Nuovo intervento» nell'intestazione
 
