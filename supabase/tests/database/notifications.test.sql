@@ -1,7 +1,7 @@
--- Test RLS delle notifiche: autore e tipo degli eventi, "letto fino a".
+-- Test RLS delle notifiche: autore e tipo degli eventi, "letto fino a", letture dei documenti e segni.
 -- Utenti del seed: 01 amministratore (approve ovunque), 04 AF di APA (edit su T1.4), 05 senza progetti.
 begin;
-select plan(11);
+select plan(18);
 
 set local role authenticated;
 
@@ -55,6 +55,39 @@ select is(
   (select read_at > now() - interval '1 hour' from public.notification_reads
     where user_id = '10000000-0000-0000-0000-000000000004'),
   true, 'un utente non cambia il "letto" degli altri');
+
+-- Letture dei documenti e segni sulle singole notifiche.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000004","role":"authenticated"}', true);
+select set_config('test.event_id', (select id::text from public.document_events where commit_id = 'n3'), true);
+select lives_ok(
+  $$insert into public.document_reads (project_id, path)
+    values ('20000000-0000-0000-0000-000000000003', 'asdp/functional-analysis/T1.4.md')$$,
+  'l''utente registra l''apertura di un documento');
+select throws_ok(
+  $$insert into public.document_reads (user_id, project_id, path)
+    values ('10000000-0000-0000-0000-000000000005', '20000000-0000-0000-0000-000000000003', 'asdp/functional-analysis/T1.4.md')$$,
+  '42501', null, 'non a nome di un altro utente');
+select lives_ok(
+  $$insert into public.notification_marks (event_id, unread) values (current_setting('test.event_id')::bigint, true)$$,
+  'l''utente segna una notifica che vede');
+select throws_ok(
+  $$insert into public.notification_marks (user_id, event_id, unread)
+    values ('10000000-0000-0000-0000-000000000005', current_setting('test.event_id')::bigint, true)$$,
+  '42501', null, 'non a nome di un altro utente');
+
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000005","role":"authenticated"}', true);
+select throws_ok(
+  $$insert into public.notification_marks (event_id, unread) values (current_setting('test.event_id')::bigint, false)$$,
+  '42501', null, 'non si segna un evento di un progetto non proprio');
+select is(
+  (select count(*) from public.document_reads)::int + (select count(*) from public.notification_marks)::int, 0,
+  'un utente non vede letture e segni degli altri');
+update public.notification_marks set unread = false;
+reset role;
+select is(
+  (select unread from public.notification_marks where user_id = '10000000-0000-0000-0000-000000000004'),
+  true, 'un utente non cambia i segni degli altri');
 
 select * from finish();
 rollback;

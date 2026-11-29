@@ -42,6 +42,19 @@ export type DocumentEvent = {
 
 export type Notification<E extends DocumentEvent = DocumentEvent> = E & { kind: NotificationKind };
 
+// Nuova o letta: vince l'ultima azione tra l'evento, il "letto fino a" (Segna tutte come lette),
+// l'apertura del documento e il segno manuale sulla notifica. A parità di data conta come letta.
+export function isUnread(
+  createdAt: string,
+  reads: { readAt: string | null; documentReadAt: string | null; mark: { unread: boolean; marked_at: string } | null },
+): boolean {
+  const time = (d: string | null) => (d ? new Date(d).getTime() : -Infinity);
+  const read = Math.max(time(reads.readAt), time(reads.documentReadAt));
+  // Un segno è sempre successivo al suo evento: se è anche l'ultima lettura, decide lui.
+  if (reads.mark && time(reads.mark.marked_at) > read) return reads.mark.unread;
+  return time(createdAt) > read;
+}
+
 export function notificationsFor<E extends DocumentEvent>(
   events: E[],
   membersOf: (projectId: string) => TeamMember[],

@@ -25,6 +25,35 @@
 
 ## Storia
 
+## [0.35.0] 2026-11-29 — Notifiche lette all'apertura del documento, letta/non letta su ognuna
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Notifiche**: aprire un documento, da qualunque punto, ne segna come lette le notifiche e il contatore
+  della barra laterale scende subito (prima contava solo «Segna tutte come lette»).
+- Ogni notifica ha **Segna come letta** / **Segna come non letta**. Regola unica: vince l'ultima azione tra
+  evento, «Segna tutte», apertura del documento e segno manuale (`isUnread` in `src/lib/notifications.ts`);
+  una notifica rimessa non letta torna letta riaprendo il documento, un evento nuovo torna Nuova.
+- Guida («Come usare l'app»): testo delle notifiche allineato (diceva ancora che aprire la pagina segna tutto come letto).
+
+### Migrazioni e configurazione
+- `20261129174138_notification_marks.sql`: tabelle `document_reads` (ultima apertura di un documento per
+  utente) e `notification_marks` (segno su un evento di `document_events`), RLS sul solo proprio utente; i segni
+  solo su eventi visibili.
+
+### Test eseguiti
+- `pnpm exec tsc --noEmit`, `pnpm lint`: ok.
+- `pnpm test`: casi di `isUnread` in `notifications.test.ts` ok; `project-steps.test.ts` e
+  `documents/export/index.test.ts` non si caricano (`@/lib/documents` non risolto da Vitest), già così prima.
+- pgTAP `notifications.test.sql` sul DB locale con i dati oltre il seed: i 7 casi nuovi passano; 6 e 7
+  (approvazione dell'admin) falliscono già prima della modifica (`admin@asdp.test` non è più admin in locale).
+- `pnpm build`: ok.
+- Browser in locale, `admin@asdp.test` su PSW (9 nuove): «Segna come letta» 9→8, «non letta» 8→9; aperto il
+  Verbale dalla notifica → 2 (le sue 7 lette, compresa quella rimessa non letta); riaperto: nessun refresh;
+  una rimessa non letta poi «Segna tutte» → 0; console pulita. Non provato nel browser: un evento nuovo dopo
+  la lettura che torna Nuova (coperto dal test di `isUnread`).
+
 ## [0.34.0] 2026-11-29 — Percorso con passi in parallelo, Guida via MCP, CSV del backlog (unione di feat/percorso-parallelo)
 
 **Autore**: Lorenzo Belli con Claude Code

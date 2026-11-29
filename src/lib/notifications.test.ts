@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type DocumentEvent, type NotificationKind, notificationsFor, workflowKind } from "./notifications";
+import { type DocumentEvent, isUnread, type NotificationKind, notificationsFor, workflowKind } from "./notifications";
 import type { Permission, TeamMember } from "./turn";
 
 const permissions: Permission[] = [
@@ -78,5 +78,29 @@ describe("workflowKind", () => {
     expect(workflowKind("Completo", "Completo")).toBeUndefined();
     expect(workflowKind("In corso", "In corso")).toBeUndefined();
     expect(workflowKind("Approvato", "In corso")).toBeUndefined();
+  });
+});
+
+describe("isUnread", () => {
+  const at = (h: number) => `2026-11-28T${String(h).padStart(2, "0")}:00:00Z`;
+  const none = { readAt: null, documentReadAt: null, mark: null };
+  it("senza letture è nuova", () => {
+    expect(isUnread(at(10), none)).toBe(true);
+  });
+  it("«Segna tutte» e l'apertura del documento la segnano letta", () => {
+    expect(isUnread(at(10), { ...none, readAt: at(11) })).toBe(false);
+    expect(isUnread(at(10), { ...none, documentReadAt: at(11) })).toBe(false);
+  });
+  it("un evento dopo l'ultima lettura è di nuovo nuovo", () => {
+    expect(isUnread(at(12), { ...none, readAt: at(11), documentReadAt: at(9) })).toBe(true);
+  });
+  it("il segno manuale vale finché è l'ultima azione", () => {
+    expect(isUnread(at(10), { ...none, mark: { unread: false, marked_at: at(11) } })).toBe(false);
+    expect(isUnread(at(10), { ...none, readAt: at(11), mark: { unread: true, marked_at: at(12) } })).toBe(true);
+  });
+  it("una non letta torna letta aprendo il documento o con «Segna tutte»", () => {
+    const mark = { unread: true, marked_at: at(11) };
+    expect(isUnread(at(10), { ...none, mark, documentReadAt: at(12) })).toBe(false);
+    expect(isUnread(at(10), { ...none, mark, readAt: at(12) })).toBe(false);
   });
 });

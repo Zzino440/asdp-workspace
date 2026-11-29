@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ChevronRight, CircleHelp, Download, Sheet } from "lucide-react";
 import { cn } from "cn";
 import { DocumentWorkspace } from "../document-workspace";
+import { MarkSeen } from "../mark-seen";
 import { ExportMenu } from "../publish-actions";
 import { Markdown } from "@/components/markdown";
 import { Badge } from "@/components/ui/badge";
@@ -154,6 +155,8 @@ async function DocumentView({
   );
 
   return (
+    <>
+    <MarkSeen projectId={id} path={document.path} />
     <DocumentWorkspace
       key={document.lastCommitId}
       projectId={id}
@@ -377,6 +380,7 @@ async function DocumentView({
         </ol>
       }
     />
+    </>
   );
 }
 

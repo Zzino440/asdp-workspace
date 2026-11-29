@@ -12,6 +12,11 @@
 
 ## Dove siamo
 
+- **Notifiche lette** (2026-11-29, su `unificazione`, 0.35.0, non committato): una notifica diventa letta aprendo
+  il documento, con il suo pulsante «Segna come letta» / «Segna come non letta» o con «Segna tutte»; vince
+  l'ultima azione (`isUnread` in `src/lib/notifications.ts`). Migrazione `20261129174138_notification_marks.sql`
+  (`document_reads`, `notification_marks`) applicata in locale con `migration up`; cloud no. Provato nel browser
+  in locale (vedi CHANGELOG 0.35.0); manca la prova con due utenti, dove un evento nuovo torna Nuova.
 - **Unificazione** (2026-11-29, branch `unificazione`, non unito in `master`, non pushato): contiene tutta la
   pila `feat/*` fino a `feat/sicurezza-bug` (0.33.0) e, con un merge, `feat/percorso-parallelo` (0.34.0:
   prerequisiti e «Puoi anticipare», `read_guide`, CSV del backlog, file collegati, D[N] della T1.4, dev su

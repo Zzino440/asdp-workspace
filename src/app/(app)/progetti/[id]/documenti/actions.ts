@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
   answerQuestion,
@@ -17,6 +17,7 @@ import { SUPPORT_FOLDER, validSupportPath } from "@/lib/document-type";
 import { EXPORT_FORMATS } from "@/lib/documents/export";
 import { type Publication, PublishError, publishDocument } from "@/lib/documents/publish";
 import { MicrosoftError } from "@/lib/microsoft";
+import { markDocumentRead } from "@/lib/my-notifications";
 import { createClient } from "@/lib/supabase/server";
 
 export type SaveResult = { error: string | null; conflict?: boolean; lastCommitId?: string };
@@ -319,4 +320,17 @@ export async function deleteSupportFileAction(input: z.input<typeof deleteSuppor
   }
   revalidatePath(`/progetti/${parsed.data.projectId}/file`);
   return { error: null };
+}
+
+const seenSchema = z.object({ projectId: z.guid(), path: z.string().min(1) });
+
+// Apertura del documento: ne segna come lette le notifiche. Ricarica solo se ce n'erano di nuove,
+// per aggiornare il contatore senza rileggere da GitLab a ogni apertura.
+export async function markDocumentSeenAction(input: z.input<typeof seenSchema>) {
+  const parsed = seenSchema.safeParse(input);
+  if (!parsed.success) return;
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims) return;
+  if (await markDocumentRead(supabase, claims.claims.sub, parsed.data.projectId, parsed.data.path)) refresh();
 }
