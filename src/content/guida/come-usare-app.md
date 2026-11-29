@@ -35,6 +35,7 @@ Solo l'amministratore crea un progetto nuovo.
    - **Crea su GitLab**: l'app crea un gruppo per il progetto con la repo documenti `adsp`. È la scelta normale per un progetto nuovo.
    - **Collega una repo esistente**: per un'evolutiva o quando i documenti stanno già in una repo.
    - Per frontend e backend scegli **Nessuna**, **Nuova vuota** (solo con Crea su GitLab) oppure **Esistente**, indicando il percorso GitLab.
+   - Con **Aggiungi repo** metti altre repo di codice (ad esempio un'app mobile o un secondo backend): per ognuna scegli il ruolo (Altro, Backend o Frontend) e se è **Nuova vuota**, con il nome che avrà nel gruppo, oppure **Esistente**. La X la toglie.
 3. **Persone e Teams**: il PM e il TL del progetto e, dove disponibile, il Team in cui creare il canale del progetto. Puoi anche lasciare tutto per dopo.
 4. **Riepilogo**: controlli le scelte, le correggi con **Modifica** e crei il progetto.
 

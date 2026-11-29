@@ -25,6 +25,28 @@
 
 ## Storia
 
+## [0.40.0] 2026-11-30 — Altre repo di codice nel wizard Nuovo progetto
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **UI**: al passo Repository del wizard, sotto Frontend e Backend, «Aggiungi repo» aggiunge altre repo di codice:
+  per ognuna ruolo (Altro, Backend, Frontend), Nuova vuota (nome nel gruppo, solo con Crea su GitLab) o Esistente
+  (percorso GitLab), X per toglierla. Nel riepilogo una riga per repo. Nomi già presi nel gruppo (adsp, fe/be nuove,
+  doppioni) bloccati prima di andare avanti.
+- **Server**: `createProject` riceve le repo in più (`extra_repos`) e rifiuta i nomi già presi anche lato server;
+  `provisionGitLab` crea una lista di repo `{ nome, ruolo }` invece delle sole fe/be.
+- **Guida**: «Come usare l'app» descrive «Aggiungi repo».
+
+### Migrazioni e configurazione
+- Nessuna (il ruolo `altro` esisteva già)
+
+### Test eseguiti
+- typecheck, lint, unit test (147), build: ok.
+- Browser: nomi doppi bloccati, cambio di ruolo, passaggio a «Collega» che porta le nuove a Esistente, «Avanti» fermo
+  con percorso vuoto, riepilogo. Creazione reale del progetto di prova PREX su `asdp-sandbox`: `prex/fe` (fe) e
+  `prex/mobile` (altro) create su GitLab e registrate nel progetto.
+
 ## [0.39.2] 2026-11-30 — Feature richiudibili nel Percorso
 
 **Autore**: Lorenzo Belli con Claude Code

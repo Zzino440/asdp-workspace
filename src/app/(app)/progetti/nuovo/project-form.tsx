@@ -3,7 +3,7 @@
 import { RepoPathInput } from "../repo-path-input";
 import { useActionState, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Loader2, X } from "lucide-react";
+import { Check, Loader2, Plus, X } from "lucide-react";
 import { createProject, type FormState, projectCodeAvailable } from "../actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,6 +17,9 @@ import { NATURE_LABELS } from "@/lib/labels";
 type Person = { id: string; name: string; email: string };
 type Team = { id: string; displayName: string };
 type CodeChoice = "nessuna" | "nuova" | "esistente";
+type RepoRole = "fe" | "be" | "altro";
+// Repo di codice in più rispetto a FE e BE: nuova nel gruppo (name) o esistente (path).
+type ExtraRepo = { id: number; role: RepoRole; choice: "nuova" | "esistente"; name: string; path: string };
 
 const initialState: FormState = { error: null };
 const STEPS = ["Progetto", "Repository", "Persone e Teams", "Riepilogo"];
@@ -25,7 +28,8 @@ const NATURE_HINTS: Record<string, string> = {
   evolutiva: "Sistema esistente: le skill lavorano in modalità delta sul codice e sui documenti che ci sono. Percorso ridotto: kickoff, Architettura e Risk Register sono facoltativi.",
 };
 const CODE_LABELS: Record<CodeChoice, string> = { nessuna: "Nessuna", nuova: "Nuova vuota", esistente: "Esistente" };
-const ROLE_NAMES = { fe: "Frontend", be: "Backend" } as const;
+const ROLE_NAMES = { fe: "Frontend", be: "Backend", altro: "Altro" } as const;
+const ROLE_ITEMS = (["altro", "be", "fe"] as const).map((value) => ({ value, label: ROLE_NAMES[value] }));
 
 // Iniziali delle parole del nome (massimo 6), finché l'utente non scrive un codice suo. Se le
 // iniziali sono meno di 3 (es. una o due parole) si usano le prime 3 lettere del nome: il codice
@@ -73,6 +77,8 @@ export function ProjectForm({
     parentGroup ? { fe: "nuova", be: "nuova" } : { fe: "nessuna", be: "nessuna" },
   );
   const [codePaths, setCodePaths] = useState({ fe: "", be: "" });
+  const [extraRepos, setExtraRepos] = useState<ExtraRepo[]>([]);
+  const extraId = useRef(0);
   const [pm, setPm] = useState<string | null>(null);
   const [tl, setTl] = useState<string | null>(null);
   const [team, setTeam] = useState<string | null>(null);
@@ -90,7 +96,20 @@ export function ProjectForm({
     const fresh = Boolean(parentGroup) && nextRepos === "crea" && nextNature === "greenfield";
     const choice: CodeChoice = fresh ? "nuova" : nextNature === "evolutiva" ? "esistente" : "nessuna";
     setCodeRepos({ fe: choice, be: choice });
+    if (!(parentGroup && nextRepos === "crea")) setExtraRepos((rs) => rs.map((r) => ({ ...r, choice: "esistente" })));
   }
+
+  const updateExtra = (id: number, patch: Partial<ExtraRepo>) =>
+    setExtraRepos((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+
+  // Nome di una repo nuova già preso nel gruppo: adsp, fe/be se nuove, le altre repo nuove.
+  const nameTaken = (repo: ExtraRepo) =>
+    [
+      "adsp",
+      ...(codeRepos.fe === "nuova" ? ["fe"] : []),
+      ...(codeRepos.be === "nuova" ? ["be"] : []),
+      ...extraRepos.filter((r) => r.id !== repo.id && r.choice === "nuova").map((r) => r.name),
+    ].includes(repo.name);
 
   function goTo(target: number) {
     setStep(target);
@@ -136,6 +155,10 @@ export function ProjectForm({
         ["Documenti", repos === "crea" ? `Nuova · ${groupPath}/adsp` : docsPath || "Da collegare dopo"],
         ["Frontend", codeSummary("fe")],
         ["Backend", codeSummary("be")],
+        ...extraRepos.map((r) => [
+          ROLE_NAMES[r.role],
+          r.choice === "nuova" ? `Nuova · ${groupPath}/${r.name}` : r.path || "Esistente, percorso mancante",
+        ]),
       ],
     },
     {
@@ -312,8 +335,7 @@ export function ProjectForm({
                 <CardTitle>Repo di codice</CardTitle>
                 <CardDescription>
                   Le skill le leggono come input.{" "}
-                  {canCreateCode ? "Nuove repo vuote nel gruppo del progetto o repo che esistono già." : "Repo che esistono già su GitLab."}{" "}
-                  Altre si aggiungono dopo da Impostazioni.
+                  {canCreateCode ? "Nuove repo vuote nel gruppo del progetto o repo che esistono già." : "Repo che esistono già su GitLab."}
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col divide-y divide-border">
@@ -364,6 +386,110 @@ export function ProjectForm({
                     )}
                   </div>
                 ))}
+                <input
+                  type="hidden"
+                  name="extra_repos"
+                  value={JSON.stringify(
+                    extraRepos.map(({ role, choice, name, path }) =>
+                      choice === "nuova" ? { role, choice, name } : { role, choice, path },
+                    ),
+                  )}
+                />
+                {/* I campi delle righe in più non hanno name: arrivano al server solo in extra_repos. */}
+                {extraRepos.map((r) => (
+                  <div key={r.id} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Select
+                        items={ROLE_ITEMS}
+                        value={r.role}
+                        onValueChange={(v) => v && updateExtra(r.id, { role: v as RepoRole })}
+                      >
+                        <SelectTrigger size="sm" aria-label="Ruolo della repo">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {ROLE_ITEMS.map((item) => (
+                            <SelectItem key={item.value} value={item.value}>
+                              {item.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <div className="flex items-center gap-1">
+                        <ToggleGroup
+                          size="sm"
+                          variant="outline"
+                          spacing={1}
+                          value={[r.choice]}
+                          onValueChange={(v) => v[0] && updateExtra(r.id, { choice: v[0] as ExtraRepo["choice"] })}
+                          aria-label="Repo nuova o esistente"
+                          className="flex-wrap"
+                        >
+                          {(["nuova", "esistente"] as const)
+                            .filter((c) => c !== "nuova" || canCreateCode)
+                            .map((c) => (
+                              <ToggleGroupItem
+                                key={c}
+                                value={c}
+                                className="h-7 px-2 text-xs data-pressed:border-primary data-pressed:bg-primary data-pressed:text-primary-foreground"
+                              >
+                                {CODE_LABELS[c]}
+                              </ToggleGroupItem>
+                            ))}
+                        </ToggleGroup>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          aria-label="Togli la repo"
+                          onClick={() => setExtraRepos((rs) => rs.filter((x) => x.id !== r.id))}
+                        >
+                          <X />
+                        </Button>
+                      </div>
+                    </div>
+                    {r.choice === "nuova" ? (
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs text-muted-foreground">{groupPath}/</span>
+                        <Input
+                          required
+                          pattern="[a-z0-9][a-z0-9._\-]*"
+                          title="Lettere minuscole, cifre, punto, trattino e trattino basso."
+                          aria-label="Nome della nuova repo"
+                          placeholder="mobile"
+                          value={r.name}
+                          onChange={(e) => updateExtra(r.id, { name: e.target.value.trim().toLowerCase() })}
+                          ref={(el) => el?.setCustomValidity(nameTaken(r) ? "Nome già usato nel gruppo del progetto." : "")}
+                          className="font-mono"
+                        />
+                      </div>
+                    ) : (
+                      <RepoPathInput
+                        required
+                        aria-label="Percorso GitLab della repo"
+                        placeholder="dst/cliente/repo"
+                        defaultValue={r.path}
+                        onInput={(e) => updateExtra(r.id, { path: e.currentTarget.value })}
+                      />
+                    )}
+                  </div>
+                ))}
+                <div className="pt-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      setExtraRepos((rs) => [
+                        ...rs,
+                        { id: extraId.current++, role: "altro", choice: canCreateCode ? "nuova" : "esistente", name: "", path: "" },
+                      ])
+                    }
+                  >
+                    <Plus />
+                    Aggiungi repo
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </fieldset>
@@ -558,8 +684,9 @@ function Stepper({ step, reached, onSelect }: { step: number; reached: number; o
 function SummaryRows({ rows }: { rows: (string | undefined)[][] }) {
   return (
     <dl className="flex flex-col gap-1.5 text-sm">
-      {rows.map(([label, value]) => (
-        <div key={label} className="flex flex-col">
+      {/* Chiave per posizione: con più repo dello stesso ruolo le etichette si ripetono. */}
+      {rows.map(([label, value], i) => (
+        <div key={i} className="flex flex-col">
           <dt className="text-xs text-muted-foreground">{label}</dt>
           <dd className={value ? "break-words" : "text-muted-foreground"}>{value || "—"}</dd>
         </div>

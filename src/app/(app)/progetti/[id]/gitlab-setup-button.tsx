@@ -26,7 +26,10 @@ export function GitLabSetupButton({ projectId }: { projectId: string }) {
           disabled={pending}
           onClick={() =>
             start(async () => {
-              const result = await runGitLabSetup(projectId, repos);
+              const result = await runGitLabSetup(
+                projectId,
+                (["fe", "be"] as const).filter((r) => repos[r]).map((r) => ({ name: r, role: r })),
+              );
               setMessage(result.error ?? result.warning ?? null);
             })
           }

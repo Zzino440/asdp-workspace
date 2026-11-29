@@ -73,11 +73,11 @@ Il codice sta nelle repo \`fe\` e \`be\` dello stesso gruppo, se ci sono.
 export type SetupResult = { warnings: string[] };
 
 // Gruppo del progetto sotto GITLAB_PROJECTS_GROUP con la repo documenti "adsp" (README che
-// spiega le cartelle) e, se richieste, le repo di codice fe e be, registrate nel progetto.
+// spiega le cartelle) e le repo di codice richieste (nome nel gruppo e ruolo), registrate nel progetto.
 export async function provisionGitLab(
   supabase: SupabaseClient,
   projectId: string,
-  code: { fe: boolean; be: boolean },
+  code: { name: string; role: "be" | "fe" | "altro" }[],
 ): Promise<SetupResult> {
   const project = await manageableProject(supabase, projectId, "Solo l'amministratore crea le repo su GitLab.");
   const parentPath = process.env.GITLAB_PROJECTS_GROUP;
@@ -129,13 +129,13 @@ export async function provisionGitLab(
       if (!data?.length) throw new Error("Impossibile collegare la repo documenti al progetto.");
     }
 
-    for (const role of (["fe", "be"] as const).filter((r) => code[r])) {
-      const path = `${group.full_path}/${role}`;
-      const repo = (await getProject(path)) ?? (await createProject(group.id, role, role, true));
+    for (const { name, role } of code) {
+      const path = `${group.full_path}/${name}`;
+      const repo = (await getProject(path)) ?? (await createProject(group.id, name, name, true));
       const { error } = await supabase
         .from("project_repositories")
         .insert({ project_id: projectId, gitlab_path: path, gitlab_project_id: repo.id, role, branch: "main" });
-      if (error && error.code !== "23505") warnings.push(`Repo ${role} creata ma non registrata nel progetto.`);
+      if (error && error.code !== "23505") warnings.push(`Repo ${name} creata ma non registrata nel progetto.`);
     }
   } catch (error) {
     if (!(error instanceof GitLabError)) throw error;

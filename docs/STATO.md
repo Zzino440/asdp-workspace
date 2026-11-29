@@ -8,11 +8,15 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (0.39.2 Feature richiudibili
-nella Fase 4 del Percorso, committata su `master`, non pushata né taggata; prima 0.39.1 riga dell'intervento, su `master`
-(`31ed5db`), non pushata né taggata).
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (0.40.0 altre repo di codice nel
+wizard Nuovo progetto, **non committata**; prima 0.39.2 Feature richiudibili, su `master`, non pushata né taggata).
 
 ## Dove siamo
+
+- **0.40.0** (non committata): nel wizard Nuovo progetto «Aggiungi repo» sotto FE/BE, con ruolo, Nuova vuota o
+  Esistente (`extra_repos` in `createProject`, `provisionGitLab` con lista `{ name, role }`). Provata nel browser e con
+  creazione reale. Il progetto di prova **PREX** nel DB locale e il gruppo GitLab `asdp-sandbox/prex`
+  (adsp, fe, mobile) restano (deciso da Lorenzo).
 
 - **0.39.2** (`master`, non pushata né taggata): nella Fase 4 del Percorso ogni Feature è una riga
   richiudibile con pallini di stato e conteggio dei passi pronti (`FeatureGroup` in

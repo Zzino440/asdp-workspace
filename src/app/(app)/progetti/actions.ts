@@ -49,18 +49,47 @@ const projectSchema = z.object({
 
 // repos: "crea" = gruppo GitLab nuovo con adsp, "collega" = repo documenti esistente.
 // fe/be: repo di codice nuova (nel gruppo), esistente (fe_path/be_path) o nessuna.
+// extra_repos: altre repo di codice (JSON), nuove nel gruppo con un nome o esistenti con il percorso.
 // pm/tl: persone del team; teams_team: Team Microsoft in cui creare il canale.
 const codeRepo = z.enum(["nessuna", "nuova", "esistente"]).default("nessuna");
-const setupSchema = z.object({
-  repos: z.enum(["crea", "collega"]),
-  fe: codeRepo,
-  be: codeRepo,
-  fe_path: optional,
-  be_path: optional,
-  pm: optional.pipe(z.guid().nullable()),
-  tl: optional.pipe(z.guid().nullable()),
-  teams_team: optional,
-});
+const repoRole = z.enum(["be", "fe", "altro"]);
+const extraRepo = z.discriminatedUnion("choice", [
+  z.object({ choice: z.literal("nuova"), role: repoRole, name: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9._-]*$/) }),
+  z.object({ choice: z.literal("esistente"), role: repoRole, path: z.string().trim().min(1) }),
+]);
+const setupSchema = z
+  .object({
+    repos: z.enum(["crea", "collega"]),
+    fe: codeRepo,
+    be: codeRepo,
+    fe_path: optional,
+    be_path: optional,
+    extra_repos: z
+      .string()
+      .default("[]")
+      .transform((v, ctx) => {
+        try {
+          return JSON.parse(v) as unknown;
+        } catch {
+          ctx.addIssue({ code: "custom", message: "extra_repos non valido" });
+          return z.NEVER;
+        }
+      })
+      .pipe(z.array(extraRepo)),
+    pm: optional.pipe(z.guid().nullable()),
+    tl: optional.pipe(z.guid().nullable()),
+    teams_team: optional,
+  })
+  // Nomi delle repo nuove unici nel gruppo: adsp è la repo documenti, fe/be le righe fisse.
+  .refine((s) => {
+    const names = [
+      "adsp",
+      ...(s.fe === "nuova" ? ["fe"] : []),
+      ...(s.be === "nuova" ? ["be"] : []),
+      ...s.extra_repos.flatMap((r) => (r.choice === "nuova" ? [r.name] : [])),
+    ];
+    return new Set(names).size === names.length;
+  });
 
 // Codice libero? Lo chiede il wizard al primo passo (lo crea solo l'admin, che vede tutti i
 // progetti); il vincolo unico resta comunque nel database.
@@ -78,7 +107,7 @@ export async function createProject(_prev: FormState, formData: FormData): Promi
     return { error: String(fields.code ?? "").trim().length < 3 ? "Il codice deve avere almeno 3 caratteri." : "Compila tutti i campi obbligatori." };
   }
   const create = setup.data.repos === "crea" && gitlabCreationEnabled();
-  const { fe, be, fe_path, be_path, pm, tl, teams_team } = setup.data;
+  const { fe, be, fe_path, be_path, extra_repos, pm, tl, teams_team } = setup.data;
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -96,7 +125,12 @@ export async function createProject(_prev: FormState, formData: FormData): Promi
   const problems: string[] = [];
   if (create) {
     try {
-      problems.push(...(await provisionGitLab(supabase, data.id, { fe: fe === "nuova", be: be === "nuova" })).warnings);
+      const fresh = [
+        ...(fe === "nuova" ? [{ name: "fe", role: "fe" as const }] : []),
+        ...(be === "nuova" ? [{ name: "be", role: "be" as const }] : []),
+        ...extra_repos.flatMap((r) => (r.choice === "nuova" ? [{ name: r.name, role: r.role }] : [])),
+      ];
+      problems.push(...(await provisionGitLab(supabase, data.id, fresh)).warnings);
     } catch (e) {
       problems.push(e instanceof Error ? e.message : "Preparazione GitLab non riuscita.");
     }
@@ -108,6 +142,7 @@ export async function createProject(_prev: FormState, formData: FormData): Promi
   const existing = [
     { role: "fe" as const, choice: fe, gitlab_path: fe_path },
     { role: "be" as const, choice: be, gitlab_path: be_path },
+    ...extra_repos.map((r) => ({ role: r.role, choice: r.choice, gitlab_path: r.choice === "esistente" ? r.path : null })),
   ].flatMap(({ role, choice, gitlab_path }) => (choice === "esistente" && gitlab_path ? [{ role, gitlab_path }] : []));
   for (const repo of existing) {
     const { error } = await supabase
@@ -148,7 +183,7 @@ export async function createProject(_prev: FormState, formData: FormData): Promi
 }
 
 // Passo "Repo documenti" della card: crea (o riusa) gruppo, adsp e repo di codice scelte.
-export async function runGitLabSetup(projectId: string, code: { fe: boolean; be: boolean }): Promise<FormState> {
+export async function runGitLabSetup(projectId: string, code: { name: string; role: "be" | "fe" }[]): Promise<FormState> {
   const supabase = await createClient();
   try {
     const { warnings } = await provisionGitLab(supabase, projectId, code);
