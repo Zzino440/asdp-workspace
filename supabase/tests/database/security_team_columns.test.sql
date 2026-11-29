@@ -47,9 +47,13 @@ select throws_ok($$insert into public.documents (project_id, path, document_type
 select lives_ok($$update public.documents set front_matter = '{"stato":"Approvato","approvato_da":"TL"}' where path = 'asdp/technical-context/T2.4.md'$$,
   'chi ha approve approva');
 
+-- Preparazione da utente di sistema: il trigger guarda auth.uid() (i claims), non il ruolo, quindi
+-- vanno svuotati anche i claims; poi si torna al TL.
 reset role;
+select set_config('request.jwt.claims', '', true);
 update public.documents set front_matter = '{"stato":"Approvato","approvato_da":"PM","approvato_il":"2026-11-29"}' where path = 'asdp/risks/T3.1.md';
 set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000003","role":"authenticated"}', true);
 select lives_ok($$update public.documents set front_matter = '{"stato":"Approvato","approvato_da":"PM","approvato_il":"2026-11-29","titolo":"Nuovo"}' where path = 'asdp/risks/T3.1.md'$$,
   'chi ha edit salva un documento Approvato senza toccare l''approvazione');
 select lives_ok($$update public.documents set front_matter = '{"stato":"In corso","approvato_da":null,"approvato_il":null}' where path = 'asdp/risks/T3.1.md'$$,

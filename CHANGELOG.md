@@ -81,6 +81,8 @@ entra tutto qui.
   `20261129110000`; `document_types.requires` invariato.
 - `pnpm exec supabase test db` sul DB locale con dati oltre il seed (PSW, TES, `admin@asdp.test` non più admin):
   8 file OK, 14 con fallimenti su conteggi e permessi dell'admin. Da rifare dopo un `db reset`.
+- CI su DB pulito: pgTAP 21 file su 22 OK; corretto `security_team_columns.test.sql` (claims del TL rimasti
+  durante la preparazione), poi 14/14 in locale.
 - Non provati: browser, MCP, accesso Microsoft su 127.0.0.1.
 
 ## [0.33.0] 2026-11-29 — Sicurezza e bug noti prima del team

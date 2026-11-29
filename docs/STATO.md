@@ -30,9 +30,9 @@
     `asdp/architecture/PSW-Architecture.md` nel formato giusto (`#### D[N]` fuori dalla citazione); provare il
     ciclo spunta → blu → rilancio t2-2 → verde. In `dst-claude-skills` `feature/asdp-mcp` usa già `asdp` 0.18.0
     in locale: quando unirà `main` passerà a una versione sopra la 0.19.0.
-  - pgTAP: non tutti i fallimenti sono dati locali. `security_team_columns.test.sql:51` fa `reset role` ma lascia
-    i claims del TL, quindi il trigger blocca anche su un DB pulito: i test della pila non sono mai stati eseguiti
-    e vanno sistemati dopo un run pulito.
+  - pgTAP in CI su DB pulito (run #42): 21 file su 22 OK; `security_team_columns.test.sql` faceva `reset role`
+    lasciando i claims del TL, e il trigger (che guarda `auth.uid()`) lo bloccava. Test corretto (claims svuotati
+    durante la preparazione), 14/14 in locale. I fallimenti in locale degli altri file sono solo dati oltre il seed.
   - Prova con `pnpm dev` su 127.0.0.1: il connettore MCP di sviluppo e gli URL di ritorno (OAuth, Microsoft) che
     puntano a `localhost:4100` ricevono dal proxy una pagina con header Refresh, che i client API non seguono.
 - **Versione**: `0.22.3` su `master` (blocco 1 dell'analisi del 2026-11-27: errori gestiti,
@@ -370,6 +370,11 @@ Funzioni committate ma non provate fino in fondo. Prove con file e Teams **sempr
 - **File Teams** (solo dopo l'analisi GDPR): URI di produzione nell'app registration
   (`REDIRECT_URI` oggi fisso su localhost in `src/lib/microsoft.ts`), variabili `MICROSOFT_*` su
   Vercel.
+  - Tra queste **`MICROSOFT_TOKEN_KEY`** (dalla 0.33.0): chiave nuova, diversa da quella locale
+    (`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`), su Vercel come
+    "Sensitive" per Production, poi Redeploy. Senza, con Microsoft attivo, la scheda File dà errore.
+    Non va cambiata dopo: con una chiave nuova gli utenti devono ricollegare l'account Microsoft.
+    Su Supabase non serve nulla (cifra l'app).
 - **Altro**: `GITLAB_PROJECTS_GROUP` su Vercel e token di gruppo GitLab; PDF dell'export su Vercel
   (Chromium); regione delle funzioni `fra1` invece di `iad1`.
 
