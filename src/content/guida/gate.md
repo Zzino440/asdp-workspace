@@ -19,6 +19,7 @@ Con la modalità `diretto` la skill salta il gate A e fa tutto in un passaggio: 
 | [Analisi Funzionale](/guida/t1-4) | Gate A sulla struttura e gate B |
 | [Architettura](/guida/t2-2) | Gate A su struttura e decisioni, poi gate B |
 | [Contesto Tecnico](/guida/t2-4) | Gate A solo se c'è da decidere su pattern e incoerenze, poi gate B |
+| [Progetto di dettaglio](/guida/t2-7) | Gate A sull'impatto nel codice, gate B sulle decisioni del TL, poi gate C |
 | [Risk Register](/guida/t3-1) | Gate A sui rischi e la loro valutazione, poi gate B |
 | [Backlog](/guida/t4-1) | Non si ferma: le anomalie finiscono nel documento |
 | [Analisi Tecnica](/guida/t4-2) | Tre sessioni, con una pausa dopo ogni gruppo di pilastri; la prima è la più importante |
@@ -43,6 +44,7 @@ Dopo il gate il documento diventa la base congelata: il backlog dopo il G1, il p
 | [0 · Setup](/guida/fase-0) | Kickoff approvato | PM | Kickoff fatto, verbale distribuito |
 | [1 · Analisi](/guida/fase-1) | Requisiti validati | PO del cliente | Nessuna domanda aperta bloccante, ogni requisito coperto, Analisi Funzionale approvata |
 | [2 · Architettura](/guida/fase-2) | Architettura approvata | TL | Requisiti non funzionali definiti, architettura con le decisioni (ADR), contesto tecnico pronto |
+| [2 · Architettura](/guida/fase-2) | Progetto di dettaglio approvato, uno per meccanismo | TL | Decisioni prese, requisiti coperti senza orfani, riferimenti al codice verificati. Serve prima dell'Analisi Tecnica delle Feature correlate |
 | [3 · Rischi](/guida/fase-3) | Risk Register condiviso | PM | Rischi in tutte le categorie, mitigazioni e responsabili, registro condiviso con sponsor e PO |
 | [4 · Preparazione delivery](/guida/fase-4) | G1, G2, G3 | PM e TL | Vedi sopra |
 

@@ -63,6 +63,7 @@ Un progetto è il prodotto del cliente e dura nel tempo: repo, team, cartelle Te
 - **Elimina intervento** (amministratore e PM, mai I01) serve per un intervento aperto per sbaglio o che non si fa più: toglie dall'app l'intervento, i suoi documenti, l'attività e le notifiche, e su GitLab cancella la cartella `asdp/interventi/<codice>/` (i file restano nello storico). Per confermare si scrive il codice dell'intervento. Le copie già pubblicate su Teams vanno tolte a mano. Il codice non si riusa: dopo aver eliminato I04 il prossimo intervento è I05. Un intervento concluso invece si chiude: resta consultabile.
 - I documenti di un intervento dopo I01 stanno su GitLab in `asdp/interventi/I02/…`, con le stesse cartelle; quelli di I01 restano dove sono. Claude li salva nella cartella giusta se nella richiesta c'è l'intervento: il prompt copiato dall'app lo indica già.
 - **Documenti di prodotto**: Architettura (T2.2) e Contesto tecnico (T2.4) sono uno per progetto, con l'etichetta **Prodotto**. In ogni intervento dopo I01 il Contesto tecnico torna da rivedere: il TL lo aggiorna e lo riporta a Completo, oppure, se l'evolutiva non lo cambia, sceglie **Nessuna modifica per I02** nella pagina del documento. L'Architettura in un'evolutiva è facoltativa e si rivede solo se serve.
+- **Progetti di dettaglio (T2.7)**: facoltativi, in Fase 2. Se ne crea uno per ogni riga della mappa degli approfondimenti dell'Architettura (se la mappa non ha righe, nessuno). Una volta creati contano come gli altri documenti della fase.
 - Nelle evolutive l'Analisi Funzionale parte dai Requisiti Consolidati dell'intervento e dal codice attuale, che l'analista legge sul clone delle repo; i documenti degli interventi precedenti servono a capire il perché delle scelte.
 
 ### Prossimo passo
@@ -153,7 +154,7 @@ Tutti i membri del team vedono tutti i documenti del progetto. Chi può modifica
 |---|---|---|
 | [Kickoff Pack](/guida/t0-1a), [Verbale Kickoff](/guida/t0-1) | TL | PM |
 | [Requisiti Consolidati](/guida/p1-3), [Analisi Funzionale](/guida/t1-4) | AF | PM |
-| [Architettura](/guida/t2-2), [Contesto Tecnico](/guida/t2-4) | — | TL |
+| [Architettura](/guida/t2-2), [Contesto Tecnico](/guida/t2-4), [Progetto di dettaglio](/guida/t2-7) | — | TL |
 | [Risk Register](/guida/t3-1) | TL | PM |
 | [Backlog](/guida/t4-1) | AF, TL | PM |
 | [Analisi Tecnica](/guida/t4-2), [Piano di lavoro](/guida/t4-3-index), [Task + Scaffold](/guida/t4-3-part) | — | TL |

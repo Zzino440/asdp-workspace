@@ -25,6 +25,30 @@
 
 ## Storia
 
+## [0.39.0] 2026-11-29 — Progetto di dettaglio (T2.7)
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Catalogo**: nuovo tipo T2.7 «Progetto di dettaglio» (Fase 2, `asdp/design`, skill
+  `asdp:t2-7-detailed-design` del plugin `asdp` 0.22.0), d'intervento, richiede la T2.2, dopo il Contesto Tecnico.
+  Facoltativo in entrambe le nature: se ne crea uno per riga della «Mappa degli approfondimenti» della T2.2, e se la
+  mappa non ha righe non serve. Stessa RACI dell'Architettura (scrive e approva il TL). Gate «Progetto di dettaglio
+  approvato» con checklist.
+- **MCP**: istruzioni del server e descrizioni di `get_project` e `create_document` con la T2.7.
+- **Guida**: pagina «T2.7 · Progetto di dettaglio»; percorso, ruoli, gate, Fase 2 e lanci delle skill aggiornati.
+- Volutamente non fatto, finché l'uso reale non lo chiede: un passo per riga della mappa nel Percorso e la T2.7 come
+  prerequisito della T4.2 delle Feature citate (oggi lo controlla la skill `t4-2`).
+
+### Migrazioni e configurazione
+- `20261129212913_design_type.sql`: tipo T2.7 e permessi; `sort_order` di T3.1 e successivi +1.
+
+### Test eseguiti
+- `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test` (caso T2.7 in `document-type.test.ts`), `pnpm build`.
+- `pnpm exec supabase migration up` in locale e `pnpm exec supabase test db`: nuovo `design_type.test.sql` e
+  `document_types_optional.test.sql` aggiornato ok; falliscono solo i conteggi dovuti ai dati locali oltre il seed
+  (PSW, PFS), nessuno su catalogo o T2.7.
+
 ## [0.38.0] 2026-11-29 — Domanda e risposta dei punti risolti
 
 **Autore**: Lorenzo Belli con Claude Code

@@ -26,7 +26,7 @@ Il lavoro ruota attorno a tre elementi.
 |---|---|---|
 | [0 · Setup progetto](/guida/fase-0) | Si prepara e si fa il kickoff con il cliente | [Kickoff Pack](/guida/t0-1a), [Verbale Kickoff](/guida/t0-1) |
 | [1 · Analisi](/guida/fase-1) | Si raccolgono e si chiariscono i requisiti, poi si scrive cosa farà il sistema | [Requisiti Consolidati](/guida/p1-3), [Analisi Funzionale](/guida/t1-4) |
-| [2 · Architettura](/guida/fase-2) | Si prendono le decisioni tecniche e si fissano le regole del codice | [Architettura](/guida/t2-2), [Contesto Tecnico](/guida/t2-4) |
+| [2 · Architettura](/guida/fase-2) | Si prendono le decisioni tecniche e si fissano le regole del codice | [Architettura](/guida/t2-2), [Contesto Tecnico](/guida/t2-4), [Progetto di dettaglio](/guida/t2-7) |
 | [3 · Rischi](/guida/fase-3) | Si valuta cosa può andare storto e chi se ne occupa | [Risk Register](/guida/t3-1) |
 | [4 · Preparazione delivery](/guida/fase-4) | Si crea il backlog e, Feature per Feature, si prepara il lavoro per lo sviluppo | [Backlog](/guida/t4-1), [Analisi Tecnica](/guida/t4-2), [Piano di lavoro](/guida/t4-3-index), [Task + Scaffold](/guida/t4-3-part) |
 
@@ -50,7 +50,7 @@ Il dettaglio di chi scrive e chi approva ogni documento è in [Ruoli e approvazi
 
 **Se sei AF.** Parti dalla [Fase 1](/guida/fase-1): i [Requisiti Consolidati](/guida/p1-3) sono il tuo primo documento, l'[Analisi Funzionale](/guida/t1-4) il principale. Impara a gestire le [domande D[N]](/guida/domande-aperte).
 
-**Se sei TL.** Leggi la [Fase 2](/guida/fase-2) e la [Fase 4](/guida/fase-4). Sono le tue: [Architettura](/guida/t2-2), [Contesto Tecnico](/guida/t2-4), [Analisi Tecnica](/guida/t4-2) e i [gate](/guida/gate) G2 e G3.
+**Se sei TL.** Leggi la [Fase 2](/guida/fase-2) e la [Fase 4](/guida/fase-4). Sono le tue: [Architettura](/guida/t2-2), [Contesto Tecnico](/guida/t2-4), [Progetto di dettaglio](/guida/t2-7), [Analisi Tecnica](/guida/t4-2) e i [gate](/guida/gate) G2 e G3.
 
 **Se sviluppi.** Leggi [Task + Scaffold](/guida/t4-3-part) e il [Piano di lavoro](/guida/t4-3-index): dicono cosa puoi cambiare e cosa no. Poi [Collegare Claude](/guida/collegare-claude).
 

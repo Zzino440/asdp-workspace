@@ -38,7 +38,7 @@ Il TL lancia `/asdp:t2-4-technical-context` sul codice del progetto, oppure sull
 
 ### 3. Approfondimenti di disegno
 
-Quando un meccanismo richiede più dettaglio di una decisione, l'Architettura lo segna "da progettare" e lo inserisce nella mappa degli approfondimenti, con le Feature che lo usano. Questi approfondimenti non hanno una skill dedicata: li scrive il TL prima delle Feature indicate.
+Quando un meccanismo richiede più dettaglio di una decisione, l'Architettura lo segna "da progettare" e lo inserisce nella mappa degli approfondimenti, con le Feature che lo usano. Per ogni riga il TL lancia `/asdp:t2-7-detailed-design` prima della prima Feature indicata: ne esce il [Progetto di dettaglio](/guida/t2-7). Nel Percorso è un documento facoltativo: si crea solo se la mappa ha righe. L'[Analisi Tecnica](/guida/t4-2) di una Feature citata aspetta il suo.
 
 ## Il workshop NFR
 

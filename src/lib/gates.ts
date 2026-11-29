@@ -20,6 +20,11 @@ export const GATES: Record<string, Gate> = {
     approver: "TL",
     checklist: ["Requisiti non funzionali definiti", "Decisioni registrate come ADR"],
   },
+  "T2.7": {
+    name: "Progetto di dettaglio approvato",
+    approver: "TL",
+    checklist: ["Decisioni prese sul meccanismo", "Requisiti coperti senza orfani", "Ancoraggi al codice verificati"],
+  },
   "T2.4": { name: "Contesto tecnico approvato", approver: "TL", checklist: ["Contesto tecnico pronto per lo sviluppo"] },
   "T3.1": {
     name: "Risk Register condiviso",
