@@ -69,9 +69,19 @@ entra tutto qui.
 - `20261127213601_document_type_requires.sql` (nome originale, già applicata al DB locale dal branch; viene prima
   delle migrazioni della pila e non le tocca).
 - Plugin `asdp` 0.19.0 su `main` di `dst-claude-skills`: committato, non pushato.
+- Corretta `20261129110000_security_team.sql` (della pila, mai applicata prima): il controllo delle repo documenti
+  duplicate falliva con «must appear in the GROUP BY clause»; ora il percorso della repo è aggregato con `max()`.
 
 ### Test eseguiti
-TEST_PLACEHOLDER
+- `pnpm exec tsc --noEmit` (dopo `next typegen`), `pnpm lint`, `pnpm build`: OK.
+- `pnpm test`: 115 test OK, compresi i nuovi su facoltativi e revisioni in `step-requires.test.ts`. 2 file
+  (`project-steps.test.ts`, `documents/export/index.test.ts`) non partono su Windows: Vitest non risolve l'alias
+  `@/lib/documents` (cartella con `index.ts`). Non dipende dall'unione: succede anche a `export/index.test.ts`, che non tocca.
+- `pnpm exec supabase migration up` in locale: le 12 migrazioni della pila applicate dopo la correzione di
+  `20261129110000`; `document_types.requires` invariato.
+- `pnpm exec supabase test db` sul DB locale con dati oltre il seed (PSW, TES, `admin@asdp.test` non più admin):
+  8 file OK, 14 con fallimenti su conteggi e permessi dell'admin. Da rifare dopo un `db reset`.
+- Non provati: browser, MCP, accesso Microsoft su 127.0.0.1.
 
 ## [0.33.0] 2026-11-29 — Sicurezza e bug noti prima del team
 

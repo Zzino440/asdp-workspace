@@ -8,7 +8,7 @@ declare
   dup text;
 begin
   select string_agg(codes, '; ') into dup from (
-    select string_agg(code, ', ') || ' → ' || coalesce(gitlab_project_path, gitlab_project_id::text) as codes
+    select string_agg(code, ', ') || ' → ' || max(coalesce(gitlab_project_path, gitlab_project_id::text)) as codes
     from public.projects
     where gitlab_project_id is not null or gitlab_project_path is not null
     group by coalesce(gitlab_project_id::text, ''), coalesce(gitlab_project_path, '')

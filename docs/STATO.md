@@ -8,10 +8,24 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (2026-11-29: sicurezza e bug noti su **`feat/sicurezza-bug`** (0.33.0), da provare al PC con la sezione «Prova al PC di `feat/sicurezza-bug`»; analisi di frizioni e incoerenze, piano a 6 blocchi; skill su Approvato su **`feat/skill-completo`** (0.32.3); rifiniture su **`feat/rifiniture-ux`** (0.32.2); blocco 6 su **`feat/test-copertura`**; blocco 5 su **`feat/ux-coerenza`** (0.32.1); blocco 4 su **`feat/indice-robusto`**; blocco 3 su **`feat/interventi-rifiniture`** (0.32.0); blocco 2 su **`feat/approvazione-unica`** (0.31.0); blocco 1 sicurezza su **`feat/sicurezza-team`**, sopra `feat/interventi`, «[da numerare]», da provare; **interventi** fatti in 0.30.0 su `feat/interventi`, solo controlli statici, da provare; design in `docs/ANALISI-INTERVENTI.md`, voce 1 della roadmap; nuovo branch **`feat/interventi`** sopra `feat/notifiche`, per ora solo documentazione; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
+**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (2026-11-29 sera: **`unificazione`** = tutta la pila + `feat/percorso-parallelo` (0.34.0), migrazioni locali applicate, vedi «Unificazione»; 2026-11-29: sicurezza e bug noti su **`feat/sicurezza-bug`** (0.33.0), da provare al PC con la sezione «Prova al PC di `feat/sicurezza-bug`»; analisi di frizioni e incoerenze, piano a 6 blocchi; skill su Approvato su **`feat/skill-completo`** (0.32.3); rifiniture su **`feat/rifiniture-ux`** (0.32.2); blocco 6 su **`feat/test-copertura`**; blocco 5 su **`feat/ux-coerenza`** (0.32.1); blocco 4 su **`feat/indice-robusto`**; blocco 3 su **`feat/interventi-rifiniture`** (0.32.0); blocco 2 su **`feat/approvazione-unica`** (0.31.0); blocco 1 sicurezza su **`feat/sicurezza-team`**, sopra `feat/interventi`, «[da numerare]», da provare; **interventi** fatti in 0.30.0 su `feat/interventi`, solo controlli statici, da provare; design in `docs/ANALISI-INTERVENTI.md`, voce 1 della roadmap; nuovo branch **`feat/interventi`** sopra `feat/notifiche`, per ora solo documentazione; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
 
 ## Dove siamo
 
+- **Unificazione** (2026-11-29, branch `unificazione`, non unito in `master`, non pushato): contiene tutta la
+  pila `feat/*` fino a `feat/sicurezza-bug` (0.33.0) e, con un merge, `feat/percorso-parallelo` (0.34.0:
+  prerequisiti e «Puoi anticipare», `read_guide`, CSV del backlog, file collegati, D[N] della T1.4, dev su
+  127.0.0.1). Nessun altro branch è fuori (`git branch -a --no-merged unificazione`: solo
+  `feat/percorso-parallelo` e il suo remoto, ora uniti). `feat/percorso-parallelo` si può eliminare dopo il merge in `master`.
+  - Regola decisa: un tipo facoltativo che manca non è un prerequisito; un documento di prodotto da rivedere
+    conta come pronto (non blocca T4.2/T4.3).
+  - **DB locale**: tutte le migrazioni applicate fino a `20261129170000` (corretta `20261129110000`, che non si
+    applicava). pgTAP: 14 file su 22 falliscono per i dati locali oltre il seed (`admin@asdp.test` non è più
+    admin): da rifare dopo `pnpm exec supabase db reset`, che però cancella PSW.
+  - **Cloud**: fermo alle prime 5 migrazioni; `db push --remote` le applica tutte in ordine (sezione «Da fare sul cloud»).
+  - Da fare: prova nel browser e via MCP (checklist delle sezioni «Prova al PC» e «Prova in locale», più i punti
+    0.34.0 del CHANGELOG), poi merge in `master` e tag su indicazione. Plugin `asdp` 0.19.0 su `dst-claude-skills`
+    `main` ancora da pushare.
 - **Versione**: `0.22.3` su `master` (blocco 1 dell'analisi del 2026-11-27: errori gestiti,
   frontespizio robusto, Vitest), unita da `consolidamento`. `master` e tag `0.22.2`, `0.22.3`
   pushati il 2026-11-27.
