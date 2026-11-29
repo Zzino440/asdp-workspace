@@ -529,6 +529,13 @@ const locationArg = z
   .describe("Etichetta della cartella collegata (get_project.setup.teams_folders); di default la prima");
 const pathArg = (what: string) =>
   z.string().describe(`${what}, relativo alla cartella collegata (es. "Input cliente/Offerta.docx")`);
+const forceArg = z
+  .boolean()
+  .optional()
+  .describe(
+    "Solo dopo un errore «file aperto in Office» e la conferma esplicita dell'utente: procede anche con il file " +
+      "bloccato (chi lo ha aperto può perdere le modifiche non salvate). Di default false.",
+  );
 
 type Files = Awaited<ReturnType<typeof projectFiles>>;
 
@@ -647,11 +654,12 @@ function registerFileTools(server: McpServer, clientFor: ClientFor) {
         location: locationArg,
         from: pathArg("Percorso attuale"),
         to: pathArg("Nuovo percorso completo, cartella e nome"),
+        force: forceArg,
       }),
       annotations: { destructiveHint: true },
     },
-    withFiles((files, { from, to }: { project: string; location?: string; from: string; to: string }) =>
-      files.move(from, to),
+    withFiles((files, { from, to, force }: { project: string; location?: string; from: string; to: string; force?: boolean }) =>
+      files.move(from, to, force === true),
     ),
   );
 
@@ -885,10 +893,17 @@ function registerFileTools(server: McpServer, clientFor: ClientFor) {
       description:
         "Sposta nel cestino del sito SharePoint un file o una cartella del progetto (si recupera da lì). Solo su " +
         "richiesta esplicita dell'utente.",
-      inputSchema: z.object({ project: projectArg, location: locationArg, path: pathArg("Percorso da eliminare") }),
+      inputSchema: z.object({
+        project: projectArg,
+        location: locationArg,
+        path: pathArg("Percorso da eliminare"),
+        force: forceArg,
+      }),
       annotations: { destructiveHint: true },
     },
-    withFiles((files, { path }: { project: string; location?: string; path: string }) => files.remove(path)),
+    withFiles((files, { path, force }: { project: string; location?: string; path: string; force?: boolean }) =>
+      files.remove(path, force === true),
+    ),
   );
 }
 
@@ -903,9 +918,11 @@ const FILE_ERRORS: Record<FilesErrorCode, string> = {
   forbidden: "L'utente non ha i permessi su Teams per questa operazione.",
   exists: "Esiste già un elemento con questo nome.",
   locked:
-    "Il file è aperto in modifica in Word/Excel/PowerPoint (anche nel browser): finché resta aperto SharePoint " +
-    "rifiuta ogni scrittura, anche con get_project_file_link/create_project_upload_link. Niente è stato salvato: " +
-    "chiedi all'utente di chiudere il file e poi riprova.",
+    "Il file è aperto in modifica in Word/Excel/PowerPoint (anche nel browser) o è stato chiuso da pochi minuti: " +
+    "finché resta bloccato SharePoint rifiuta ogni scrittura, anche con get_project_file_link/" +
+    "create_project_upload_link. Niente è stato salvato: chiedi all'utente di chiudere il file e poi riprova. Solo " +
+    "per move_project_file e delete_project_file, e solo se l'utente conferma esplicitamente di procedere " +
+    "(chi ha il file aperto può perdere le modifiche non salvate), ripeti la chiamata con force: true.",
   invalid_path:
     'Percorso non valido: relativo alla cartella collegata, senza ".." e con un nome senza " * : < > ? \\ | né ' +
     "punto finale.",

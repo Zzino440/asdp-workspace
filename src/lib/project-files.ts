@@ -247,13 +247,14 @@ export async function projectFiles(supabase: SupabaseClient, projectId: string, 
         return entry(await uploadSmallFile(graph, drive, parent.id, name, content), join(folder, name));
       }),
 
-    // Sposta e/o rinomina: to è il nuovo percorso completo (cartella + nome).
-    move: (from: string, to: string) =>
+    // Sposta e/o rinomina: to è il nuovo percorso completo (cartella + nome). force: scavalca il
+    // blocco di Office, solo dopo la conferma dell'utente (prima risposta locked).
+    move: (from: string, to: string, force = false) =>
       guard(async () => {
         split(from);
         const { folder, name } = split(to);
         const [source, parent] = await Promise.all([item(from), folderAt(folder)]);
-        return entry(await moveItem(graph, drive, source.id, parent.id, name), join(folder, name));
+        return entry(await moveItem(graph, drive, source.id, parent.id, name, force), join(folder, name));
       }),
 
     // newName: copia con un altro nome ("nuovo file basato su"); si attende che SharePoint la completi.
@@ -337,12 +338,12 @@ export async function projectFiles(supabase: SupabaseClient, projectId: string, 
         return { path: join(folder, name), upload_url: await createUploadSession(graph, drive, parent.id, name, "fail") };
       }),
 
-    // Nel cestino del sito SharePoint.
-    remove: (path: string) =>
+    // Nel cestino del sito SharePoint. force come per move.
+    remove: (path: string, force = false) =>
       guard(async () => {
         split(path);
         const target = await item(path);
-        await deleteItem(graph, drive, target.id);
+        await deleteItem(graph, drive, target.id, force);
       }),
   };
 }

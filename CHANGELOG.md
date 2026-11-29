@@ -25,6 +25,40 @@
 
 ## Storia
 
+## [0.33.0] 2026-11-29 — Sicurezza e bug noti prima del team
+
+**Autore**: Lorenzo Belli con Claude Code (branch `feat/sicurezza-bug`, sopra `feat/skill-completo`;
+numero subito perché cambia il server MCP)
+
+### Cosa è cambiato
+- **Indice scritto solo dal server**: «Reindicizza» e il primo indice verificano admin o PM con il
+  client dell'utente e scrivono con la service role leggendo GitLab (`reindexProject`). Il PM non
+  ha più la scrittura libera delle righe d'indice: prima via API poteva segnare Approvato un tipo
+  che approva un altro ruolo.
+- **Consenso OAuth**: l'azione «Consenti» ricontrolla che il client sia ammesso;
+  `authorization_id` codificato nei redirect; il nome mostrato viene dall'indirizzo di ritorno
+  («Claude», «Claude Code da terminale»), quello dichiarato nella registrazione dinamica solo come
+  dettaglio.
+- **Cartelle Teams**: percorsi con `.` o `..` rifiutati per tutte le chiamate a Graph (prima solo
+  dall'MCP).
+- **Amministrazione**: `/amministrazione` solo per l'admin; link «← Utenti» nella pagina di un utente.
+- **Token Microsoft cifrato** nel database (AES-256-GCM, chiave `MICROSOFT_TOKEN_KEY`).
+- **File Teams aperti in Office**: rinomina, sposta ed elimina non scavalcano più il blocco senza
+  avviso. Sul file bloccato l'app chiede conferma («Procedi comunque»); MCP: parametro facoltativo
+  `force` su `move_project_file` e `delete_project_file`, da usare solo dopo la conferma
+  dell'utente.
+
+### Migrazioni e configurazione
+- `20261129160000_index_server_only.sql`: `documents_write` solo admin, trigger dello stato di
+  approvazione senza l'esenzione del PM.
+- Variabile nuova **`MICROSOFT_TOKEN_KEY`** (`openssl rand -base64 32`) dove è attivo Microsoft;
+  i token già salvati in chiaro valgono e vengono riscritti cifrati al primo rinnovo.
+
+### Test eseguiti
+- In cloud: typegen, `tsc`, lint, Vitest (nuovi test su client OAuth e cifratura dei token).
+- Non eseguiti (Docker e Supabase spenti): migrazioni, pgTAP (`index_server_only.test.sql`),
+  prove nel browser e MCP. Istruzioni in `docs/STATO.md`.
+
 ## [0.32.3] 2026-11-29 — Skill su un documento Approvato: Completo ammesso
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/skill-completo`, sopra `feat/rifiniture-ux`;

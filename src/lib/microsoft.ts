@@ -364,11 +364,13 @@ const json = (method: string, body: unknown): RequestInit => ({
 
 // Il blocco condiviso che Word/Office per il web lascia sul file anche per minuti dopo la chiusura
 // fa rispondere 423 a ogni scrittura via Graph. Con questa intestazione SharePoint lo scavalca
-// (come fa la sua interfaccia); un file ancora aperto in modifica resta rifiutato con 423.
+// (come fa la sua interfaccia). Su rinomina, spostamento ed eliminazione scavalca anche un file
+// ancora aperto in Word, senza avviso: lì si usa solo con force, dopo la conferma dell'utente
+// (prima la chiamata senza; sul 423 si chiede).
 const BYPASS_LOCK = { Prefer: "bypass-shared-lock" };
-const jsonBypass = (method: string, body: unknown): RequestInit => ({
+const jsonLock = (method: string, body: unknown, force: boolean): RequestInit => ({
   ...json(method, body),
-  headers: { "Content-Type": "application/json", ...BYPASS_LOCK },
+  headers: { "Content-Type": "application/json", ...(force ? BYPASS_LOCK : {}) },
 });
 
 // Elemento dentro la cartella collegata (sottocartelle comprese, esclusa la cartella stessa);
@@ -387,11 +389,12 @@ export const createFolder = (graph: Graph, driveId: string, parentId: string, na
     json("POST", { name, folder: {}, "@microsoft.graph.conflictBehavior": "fail" }),
   );
 
-export const renameItem = (graph: Graph, driveId: string, itemId: string, name: string) =>
-  graph<DriveItem>(`/drives/${driveId}/items/${itemId}`, jsonBypass("PATCH", { name }));
+// force: scavalca il blocco di Office (vedi BYPASS_LOCK), solo dopo la conferma dell'utente.
+export const renameItem = (graph: Graph, driveId: string, itemId: string, name: string, force = false) =>
+  graph<DriveItem>(`/drives/${driveId}/items/${itemId}`, jsonLock("PATCH", { name }, force));
 
-export const moveItem = (graph: Graph, driveId: string, itemId: string, parentId: string, name?: string) =>
-  graph<DriveItem>(`/drives/${driveId}/items/${itemId}`, jsonBypass("PATCH", { parentReference: { id: parentId }, name }));
+export const moveItem = (graph: Graph, driveId: string, itemId: string, parentId: string, name?: string, force = false) =>
+  graph<DriveItem>(`/drives/${driveId}/items/${itemId}`, jsonLock("PATCH", { parentReference: { id: parentId }, name }, force));
 
 // Copia asincrona: SharePoint la accetta (202) e la completa da solo; un nome già presente la fa fallire.
 // name: nome della copia (di default quello dell'originale).
@@ -424,9 +427,9 @@ export const uploadSmallFile = (
     { method: "PUT", headers: { "Content-Type": mime }, body: typeof content === "string" ? content : new Blob([content.slice()]) },
   );
 
-// Nel cestino del sito SharePoint: si recupera da lì.
-export const deleteItem = (graph: Graph, driveId: string, itemId: string) =>
-  graph<void>(`/drives/${driveId}/items/${itemId}`, { method: "DELETE", headers: BYPASS_LOCK });
+// Nel cestino del sito SharePoint: si recupera da lì. force come per renameItem.
+export const deleteItem = (graph: Graph, driveId: string, itemId: string, force = false) =>
+  graph<void>(`/drives/${driveId}/items/${itemId}`, { method: "DELETE", headers: force ? BYPASS_LOCK : {} });
 
 // Sessione di caricamento: il browser manda i byte direttamente a SharePoint (uploadUrl già
 // autorizzato, senza token), quindi il file non passa dall'app. Con un nome già presente:

@@ -452,14 +452,14 @@ export function ItemRow({
         title={`Rinomina ${kind}`}
         submitLabel="Rinomina"
         defaultValue={item.name}
-        onSubmit={(name) => renameFile(projectId, locationId, item.id, name)}
+        onSubmit={(name, force) => renameFile(projectId, locationId, item.id, name, force)}
       />
       {dialog === "move" && (
         <MoveDialog
           projectId={projectId}
           locationId={locationId}
           title={`Sposta «${item.name}»`}
-          onMove={(target) => moveFile(projectId, locationId, item.id, target)}
+          onMove={(target, force) => moveFile(projectId, locationId, item.id, target, force)}
           onClose={close}
         />
       )}
@@ -468,7 +468,7 @@ export function ItemRow({
         onClose={close}
         title={`Eliminare ${kind} «${item.name}»?`}
         description={`Va nel cestino del sito SharePoint del Team, da dove si può recuperare.${item.folder ? " Con la cartella si eliminano anche i file che contiene." : ""}`}
-        onConfirm={() => deleteFile(projectId, locationId, item.id)}
+        onConfirm={(force) => deleteFile(projectId, locationId, item.id, force)}
       />
     </ItemContext.Provider>
   );
@@ -666,7 +666,7 @@ export function SelectionBar({ projectId, locationId, children }: Target & { chi
           projectId={projectId}
           locationId={locationId}
           title={`Sposta ${label}`}
-          onMove={async (target) => done(await moveFiles(projectId, locationId, ids, target))}
+          onMove={async (target, force) => done(await moveFiles(projectId, locationId, ids, target, force))}
           onClose={close}
         />
       )}
@@ -675,15 +675,16 @@ export function SelectionBar({ projectId, locationId, children }: Target & { chi
         onClose={close}
         title={`Eliminare ${label}?`}
         description={`Va${selected.length === 1 ? "" : "nno"} nel cestino del sito SharePoint del Team, da dove si può recuperare.${selected.some((i) => i.folder) ? " Con le cartelle si eliminano anche i file che contengono." : ""}`}
-        onConfirm={async () => done(await deleteFiles(projectId, locationId, ids))}
+        onConfirm={async (force) => done(await deleteFiles(projectId, locationId, ids, force))}
       />
     </div>
   );
 }
 
 // Esito di un'azione dei dialoghi: un errore da mostrare o niente. Li usa anche il navigatore dei
-// file di supporto (support-files.tsx).
-type DialogResult = { error?: string | null };
+// file di supporto (support-files.tsx). locked: file bloccato da Office, il dialogo offre
+// «Procedi comunque», che ripete l'azione con force.
+type DialogResult = { error?: string | null; locked?: boolean };
 
 // Dialogo con un campo nome: aperto da un trigger o controllato dall'esterno.
 export function NameDialog({
@@ -703,14 +704,16 @@ export function NameDialog({
   trigger?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  onSubmit: (name: string) => Promise<DialogResult>;
+  onSubmit: (name: string, force: boolean) => Promise<DialogResult>;
 }) {
   const [ownOpen, setOwnOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [locked, setLocked] = useState(false);
   const [pending, startTransition] = useTransition();
   const isOpen = open ?? ownOpen;
   const setOpen = (value: boolean) => {
     setError(null);
+    setLocked(false);
     if (onOpenChange) onOpenChange(value);
     else setOwnOpen(value);
   };
@@ -725,7 +728,8 @@ export function NameDialog({
         <form
           action={(formData) =>
             startTransition(async () => {
-              const result = await onSubmit(String(formData.get("name")));
+              const result = await onSubmit(String(formData.get("name")), locked);
+              setLocked(Boolean(result.locked));
               if (result.error) setError(result.error);
               else setOpen(false);
             })
@@ -736,8 +740,8 @@ export function NameDialog({
           {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Attendi…" : submitLabel}
+            <Button type="submit" variant={locked ? "destructive" : "default"} disabled={pending}>
+              {pending ? "Attendi…" : locked ? "Procedi comunque" : submitLabel}
             </Button>
           </DialogFooter>
         </form>
@@ -757,9 +761,10 @@ export function ConfirmDialog({
   onClose: () => void;
   title: string;
   description: string;
-  onConfirm: () => Promise<DialogResult>;
+  onConfirm: (force: boolean) => Promise<DialogResult>;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const [locked, setLocked] = useState(false);
   const [pending, startTransition] = useTransition();
 
   return (
@@ -767,6 +772,7 @@ export function ConfirmDialog({
       open={open}
       onOpenChange={(value) => {
         setError(null);
+        setLocked(false);
         if (!value) onClose();
       }}
     >
@@ -785,13 +791,14 @@ export function ConfirmDialog({
             disabled={pending}
             onClick={() =>
               startTransition(async () => {
-                const result = await onConfirm();
+                const result = await onConfirm(locked);
+                setLocked(Boolean(result.locked));
                 if (result.error) setError(result.error);
                 else onClose();
               })
             }
           >
-            {pending ? "Attendi…" : "Elimina"}
+            {pending ? "Attendi…" : locked ? "Elimina comunque" : "Elimina"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -806,10 +813,11 @@ function MoveDialog({
   title,
   onMove,
   onClose,
-}: Target & { title: string; onMove: (target: string) => Promise<FileResult>; onClose: () => void }) {
+}: Target & { title: string; onMove: (target: string, force: boolean) => Promise<FileResult>; onClose: () => void }) {
   const [path, setPath] = useState<string[]>([]);
   const [folders, setFolders] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [locked, setLocked] = useState(false);
   const [pending, startTransition] = useTransition();
 
   // Spostare una cartella dentro se stessa lo rifiuta SharePoint (messaggio d'errore).
@@ -817,6 +825,7 @@ function MoveDialog({
     (next: string[]) =>
       startTransition(async () => {
         setError(null);
+        setLocked(false);
         const result = await listFolders(projectId, locationId, next.join("/"));
         if (result.error) return setError(result.error);
         setPath(next);
@@ -868,16 +877,18 @@ function MoveDialog({
             Annulla
           </Button>
           <Button
+            variant={locked ? "destructive" : "default"}
             disabled={pending || folders === null}
             onClick={() =>
               startTransition(async () => {
-                const result = await onMove(path.join("/"));
+                const result = await onMove(path.join("/"), locked);
+                setLocked(Boolean(result.locked));
                 if (result.error) setError(result.error);
                 else onClose();
               })
             }
           >
-            Sposta qui
+            {locked ? "Sposta comunque" : "Sposta qui"}
           </Button>
         </DialogFooter>
       </DialogContent>

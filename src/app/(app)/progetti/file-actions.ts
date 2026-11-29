@@ -113,7 +113,8 @@ export async function disconnectMicrosoft() {
 // cartella deve essere collegata a un progetto di cui l'utente è membro (RLS) e ogni elemento
 // deve stare dentro quella cartella.
 
-export type FileResult = { error?: string; uploadUrl?: string; folders?: string[] };
+// locked: il file è bloccato da Office (423); l'azione si può ripetere con force dopo una conferma.
+export type FileResult = { error?: string; uploadUrl?: string; folders?: string[]; locked?: true };
 
 // Nomi validi per SharePoint: niente " * : < > ? / \ |, né spazi o punto in fondo.
 const nameSchema = z
@@ -139,22 +140,28 @@ async function location(projectId: string, locationId: string) {
   return { graph, drive: data.drive_id, root: data.item_id };
 }
 
-function failure(e: unknown): FileResult {
+const LOCKED =
+  "Il file risulta aperto in Word, Excel o PowerPoint (anche nel browser, o chiuso da pochi minuti). " +
+  "Chiudilo e riprova, oppure procedi comunque: chi lo ha aperto può perdere le modifiche non salvate.";
+
+// forceable: azioni che si possono ripetere con force (rinomina, sposta, elimina).
+function failure(e: unknown, forceable = false): FileResult {
   if (!(e instanceof MicrosoftError)) throw e;
   if (e.reconnect) return { error: "Il collegamento a Microsoft è scaduto: ricarica la pagina e ricollega l'account." };
   if (e.message === INVALID_PATH) return { error: "Percorso non valido: niente «.» o «..» tra le cartelle." };
   if (e.status === 409) return { error: "Esiste già un elemento con questo nome." };
+  if (e.status === 423 && forceable) return { error: LOCKED, locked: true };
   if (e.status === 423) return { error: "Il file è aperto in modifica in Office: chiudilo e riprova." };
   if (e.isForbidden) return { error: "Non hai i permessi per questa operazione su Teams." };
   return { error: "Microsoft non risponde: riprova tra poco." };
 }
 
 // Esegue un'operazione di Graph; ricarica la card se va a buon fine.
-async function run(operation: () => Promise<unknown>): Promise<FileResult> {
+async function run(operation: () => Promise<unknown>, forceable = false): Promise<FileResult> {
   try {
     await operation();
   } catch (e) {
-    return failure(e);
+    return failure(e, forceable);
   }
   refresh();
   return {};
@@ -170,18 +177,19 @@ export async function newFolder(projectId: string, locationId: string, folder: s
   });
 }
 
-export async function renameFile(projectId: string, locationId: string, itemId: string, name: string) {
+// force: scavalca il blocco di Office, dopo la conferma dell'utente (risposta con locked).
+export async function renameFile(projectId: string, locationId: string, itemId: string, name: string, force = false) {
   const parsed = nameSchema.safeParse(name);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   return run(async () => {
     const { graph, drive, root } = await location(projectId, locationId);
     await itemInFolder(graph, drive, root, itemId);
-    await renameItem(graph, drive, itemId, parsed.data);
-  });
+    await renameItem(graph, drive, itemId, parsed.data, force === true);
+  }, true);
 }
 
 // target: percorso della cartella di destinazione relativo a quella collegata ("" = la cartella stessa).
-export async function moveFile(projectId: string, locationId: string, itemId: string, target: string) {
+export async function moveFile(projectId: string, locationId: string, itemId: string, target: string, force = false) {
   return run(async () => {
     const { graph, drive, root } = await location(projectId, locationId);
     const [, destination] = await Promise.all([
@@ -189,16 +197,16 @@ export async function moveFile(projectId: string, locationId: string, itemId: st
       getItem(graph, drive, root, target),
     ]);
     if (!destination.folder) throw new MicrosoftError(404, "La destinazione non è una cartella");
-    await moveItem(graph, drive, itemId, destination.id);
-  });
+    await moveItem(graph, drive, itemId, destination.id, undefined, force === true);
+  }, true);
 }
 
-export async function deleteFile(projectId: string, locationId: string, itemId: string) {
+export async function deleteFile(projectId: string, locationId: string, itemId: string, force = false) {
   return run(async () => {
     const { graph, drive, root } = await location(projectId, locationId);
     await itemInFolder(graph, drive, root, itemId);
-    await deleteItem(graph, drive, itemId);
-  });
+    await deleteItem(graph, drive, itemId, force === true);
+  }, true);
 }
 
 // --- Azioni di gruppo sugli elementi selezionati ---
@@ -224,12 +232,15 @@ async function runEach(
 
   const queue = [...ids.data];
   const errors: string[] = [];
+  let locked = 0;
   const worker = async () => {
     for (let id = queue.shift(); id; id = queue.shift()) {
       try {
         await operation(ctx, id);
       } catch (e) {
-        errors.push(failure(e).error ?? "errore");
+        const result = failure(e, true);
+        if (result.locked) locked++;
+        errors.push(result.error ?? "errore");
       }
     }
   };
@@ -237,25 +248,29 @@ async function runEach(
   refresh();
 
   if (!errors.length) return {};
+  // Con file bloccati da Office si può ripetere con force: gli elementi già fatti non cambiano.
+  if (locked) {
+    return { error: `${locked} di ${ids.data.length} elementi sono aperti in Office. ${LOCKED}`, locked: true };
+  }
   if (errors.length === ids.data.length) return { error: errors[0] };
   return { error: `${errors.length} di ${ids.data.length} elementi non riusciti: ${errors[0]}` };
 }
 
-export async function moveFiles(projectId: string, locationId: string, itemIds: string[], target: string) {
+export async function moveFiles(projectId: string, locationId: string, itemIds: string[], target: string, force = false) {
   let destination: Promise<{ id: string; folder?: unknown }> | undefined;
   return runEach(projectId, locationId, itemIds, async ({ graph, drive, root }, itemId) => {
     destination ??= getItem(graph, drive, root, target);
     const [, folder] = await Promise.all([itemInFolder(graph, drive, root, itemId), destination]);
     if (!folder.folder) throw new MicrosoftError(404, "La destinazione non è una cartella");
-    await moveItem(graph, drive, itemId, folder.id);
+    await moveItem(graph, drive, itemId, folder.id, undefined, force === true);
   });
 }
 
-export async function deleteFiles(projectId: string, locationId: string, itemIds: string[]) {
+export async function deleteFiles(projectId: string, locationId: string, itemIds: string[], force = false) {
   return runEach(projectId, locationId, itemIds, async ({ graph, drive, root }, itemId) => {
     try {
       await itemInFolder(graph, drive, root, itemId);
-      await deleteItem(graph, drive, itemId);
+      await deleteItem(graph, drive, itemId, force === true);
     } catch (e) {
       // Già eliminato insieme alla cartella che lo conteneva (selezione dai risultati di ricerca).
       if (e instanceof MicrosoftError && e.status === 404) return;
