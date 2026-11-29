@@ -1,9 +1,11 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { openToken, sealToken } from "@/lib/token-crypto";
 
 // Microsoft Graph con l'account Microsoft collegato dall'utente (permessi delegati: decide
-// SharePoint cosa vede). Il refresh token sta in public.microsoft_accounts, riga dell'utente (RLS).
+// SharePoint cosa vede). Il refresh token sta in public.microsoft_accounts, riga dell'utente (RLS),
+// cifrato con MICROSOFT_TOKEN_KEY (src/lib/token-crypto.ts).
 
 // Funzione nascosta finché l'IT non dà il consenso: senza MICROSOFT_CLIENT_ID pagina e route
 // rispondono 404 (oggi le variabili ci sono solo in .env.local di chi sviluppa).
@@ -74,7 +76,7 @@ async function token(params: Record<string, string>) {
 const saveRefreshToken = async (supabase: SupabaseClient, refreshToken: string) => {
   const { error } = await supabase
     .from("microsoft_accounts")
-    .upsert({ refresh_token: refreshToken, updated_at: new Date().toISOString() });
+    .upsert({ refresh_token: sealToken(refreshToken, process.env.MICROSOFT_TOKEN_KEY), updated_at: new Date().toISOString() });
   if (error) throw error;
 };
 
@@ -93,7 +95,10 @@ export async function connectAccount(supabase: SupabaseClient, code: string, ver
 async function accessToken(supabase: SupabaseClient) {
   const { data } = await supabase.from("microsoft_accounts").select("refresh_token").maybeSingle();
   if (!data) return null;
-  const tokens = await token({ grant_type: "refresh_token", refresh_token: data.refresh_token });
+  const tokens = await token({
+    grant_type: "refresh_token",
+    refresh_token: openToken(data.refresh_token, process.env.MICROSOFT_TOKEN_KEY),
+  });
   await saveRefreshToken(supabase, tokens.refresh_token);
   return tokens.access_token;
 }
