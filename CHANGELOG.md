@@ -25,6 +25,28 @@
 
 ## Storia
 
+## [0.37.2] 2026-11-29 — Codici degli interventi eliminati non riusati
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Interventi**: il codice di un intervento eliminato non torna disponibile. Prima, eliminato l'ultimo (es. I04),
+  «Nuovo intervento» ricreava I04: trovava su Teams le copie rimaste in `ASDP/I04/` e su GitLab lo storico di
+  `interventi/I04/` si mescolava con quello nuovo. Ora il nuovo prende I05.
+- **Database**: tabella `retired_intervention_codes` scritta solo da `delete_intervention`, leggibile dai membri del
+  progetto; un trigger rifiuta un intervento con un codice ritirato (anche via API).
+- **Documentazione**: `docs/STATO.md` riscritto dopo il merge della pila in `master` (tolte le sezioni dei branch
+  `feat/*`, una sola lista «Da provare», controllo delle repo condivise prima del `db push` sul cloud); voci
+  «[da numerare]» del CHANGELOG con la versione con cui sono uscite; `docs/ROADMAP.md` allineata.
+
+### Migrazioni e configurazione
+- `20261129193000_intervention_codes_retired.sql`: `pnpm exec supabase migration up`. Gli interventi eliminati prima
+  di questa migrazione non sono registrati: se ne hai eliminato uno, il suo codice si può ancora riusare.
+
+### Test eseguiti
+- Scritti e non ancora eseguiti (sessione senza Docker né `pnpm`): pgTAP `intervention_codes_retired.test.sql`,
+  caso nuovo in `interventions.test.ts`. Da lanciare al PC con `tsc`, lint e `pnpm test`.
+
 ## [0.37.1] 2026-11-29 — «Nuovo intervento» nell'intestazione
 
 **Autore**: Lorenzo Belli con Claude Code
@@ -342,7 +364,7 @@ patch chiesta da Lorenzo. Punti urgenti rimasti dall'analisi del 2026-11-29)
 - `next typegen` + `tsc --noEmit`, `pnpm lint`, `pnpm test` (95), `pnpm build`: ok.
 - Non eseguiti: browser (Supabase spento).
 
-## [da numerare] 2026-11-29 — Test sui moduli Office, sul prossimo passo e sull'export
+## [senza numero, uscito con 0.32.2] 2026-11-29 — Test sui moduli Office, sul prossimo passo e sull'export
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/test-copertura`, sopra `feat/ux-coerenza`;
 numero al merge, l'app non cambia. Blocco 6 dell'analisi di frizioni e incoerenze del 2026-11-29)
@@ -399,7 +421,7 @@ numero subito perché cambia il server MCP. Blocco 5 dell'analisi di frizioni e 
 - `next typegen` + `tsc --noEmit`, `pnpm lint`, `pnpm test` (76), `pnpm build`: ok.
 - Non eseguiti: browser e MCP (Supabase spento).
 
-## [da numerare] 2026-11-29 — Indice e notifiche più robusti
+## [senza numero, uscito con 0.32.1] 2026-11-29 — Indice e notifiche più robusti
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/indice-robusto`, sopra
 `feat/interventi-rifiniture`; numero al merge, l'MCP non cambia. Blocco 4 dell'analisi di
@@ -562,7 +584,7 @@ numero subito perché cambia il server MCP. Design e decisioni in `docs/ANALISI-
 - **Non eseguiti** (Docker e Supabase locale spenti): `supabase db reset`, `supabase test db`
   (nuovo `interventions.test.sql`, 13 controlli), prova nel browser e via MCP.
 
-## [da numerare] 2026-11-28 — Notifiche nell'app
+## [senza numero, uscito con 0.30.0] 2026-11-28 — Notifiche nell'app
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/notifiche`, sopra `feat/profilo-progetto`;
 numero al merge in `master`, il server MCP non cambia)
@@ -662,7 +684,7 @@ entrano insieme in `master`, le correzioni «da numerare» qui sotto escono con 
 - Nuovo test pgTAP `support_files.test.sql`: scritto, non eseguito (Supabase locale non si
   avvia in questa sessione). Non provato nel browser.
 
-## [da numerare] 2026-11-28 — Correzioni: skill sui documenti approvati, file T4.3 per User Story
+## [senza numero, uscito con 0.28.0] 2026-11-28 — Correzioni: skill sui documenti approvati, file T4.3 per User Story
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/skill-approvati-t43`; numero di versione
 al merge in `master`)

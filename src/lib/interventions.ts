@@ -59,7 +59,8 @@ export function pathForIntervention(path: string, docsRoot: string, code: string
   return `${root}${INTERVENTIONS_FOLDER}${code}/${path.slice(root.length)}`;
 }
 
-// Codice del prossimo intervento del progetto (I02 dopo I01, I10 dopo I09).
+// Codice del prossimo intervento del progetto (I02 dopo I01, I10 dopo I09). codes comprende anche i
+// codici degli interventi eliminati (retired_intervention_codes): un codice usato non torna.
 export function nextInterventionCode(codes: string[]) {
   const max = Math.max(0, ...codes.filter(validInterventionCode).map((c) => Number(c.slice(1))));
   return `I${String(max + 1).padStart(2, "0")}`;

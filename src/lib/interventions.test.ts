@@ -61,6 +61,11 @@ describe("codici e intervento di default", () => {
     expect(nextInterventionCode([])).toBe("I01");
   });
 
+  it("un codice eliminato non torna", () => {
+    // I01 e I03 esistono, I04 è stato eliminato (retired_intervention_codes)
+    expect(nextInterventionCode(["I01", "I03", "I04"])).toBe("I05");
+  });
+
   it("di default l'aperto più recente, altrimenti l'ultimo", () => {
     const list = [
       { code: "I01", status: "chiuso" },

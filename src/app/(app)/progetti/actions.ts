@@ -231,7 +231,7 @@ const interventionSchema = z.object({
   end_date: optional,
 });
 
-// Nuovo intervento (admin, PM o TL, via RLS): codice successivo all'ultimo; parte dalla Fase 0,
+// Nuovo intervento (admin, PM o TL, via RLS): codice successivo all'ultimo, eliminati compresi; parte dalla Fase 0,
 // o dalla 1 se per la sua natura tutti i documenti della Fase 0 sono facoltativi.
 export async function createIntervention(
   projectId: string,
@@ -243,12 +243,13 @@ export async function createIntervention(
   const fields = parsed.data;
 
   const supabase = await createClient();
-  const [{ data: existing }, { data: setup }] = await Promise.all([
+  const [{ data: existing }, { data: retired }, { data: setup }] = await Promise.all([
     supabase.from("interventions").select("code").eq("project_id", projectId),
+    supabase.from("retired_intervention_codes").select("code").eq("project_id", projectId),
     supabase.from("document_types").select("optional_for").eq("phase", 0).not("skill_name", "is", null),
   ]);
   const skipsSetup = (setup ?? []).length > 0 && (setup ?? []).every((t) => ((t.optional_for ?? []) as string[]).includes(fields.nature));
-  const code = nextInterventionCode((existing ?? []).map((i) => i.code));
+  const code = nextInterventionCode([...(existing ?? []), ...(retired ?? [])].map((i) => i.code));
   const { error } = await supabase
     .from("interventions")
     .insert({ project_id: projectId, code, ...fields, current_phase: skipsSetup ? 1 : 0 });

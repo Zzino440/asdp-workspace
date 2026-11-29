@@ -36,7 +36,7 @@
   **Proposta**: interventi dentro il progetto (I01, I02…), vedi
   [`docs/ANALISI-INTERVENTI.md`](ANALISI-INTERVENTI.md); decisi il nome «Intervento», prodotto = T2.2 e
   T2.4, T3.1 d'intervento e facoltativo nelle evolutive, apertura e chiusura a PM e TL, AS-IS dal codice nel T1.4, T2.4 da rivedere o confermare a ogni intervento.
-  **Codice fatto in 0.30.0** su `feat/interventi` (2026-11-29), da provare al PC (`docs/STATO.md`).
+  **Codice fatto in 0.30.0–0.37.1**, in `master` dal 2026-11-29, da provare al PC (`docs/STATO.md`, «Da provare»).
 - **Dove**:
   - nuova migrazione: profilo su `projects` (default Nuovo) e, nel catalogo `document_types`,
     l'indicazione dei profili a cui vale ogni tipo;
@@ -51,18 +51,10 @@
   - test pgTAP sulla nuova colonna e test unitari sul filtro.
 - **Fatto quando**: un progetto Evolutiva mostra solo i suoi passi nel Percorso, nella dashboard
   «Tocca a me» e in `get_project`; un progetto Nuovo è uguale a oggi.
-- **Stato (2026-11-28)**: codice fatto in **0.29.0** su `feat/profilo-progetto`. Profilo = natura
-  già esistente; in un'evolutiva T0.1a, T0.1, T2.2, T3.1 facoltativi (visibili, non bloccano), il
-  resto e i gate uguali. Da provare al PC (`docs/STATO.md`, «Prova in locale») e da confermare col
-  team nella riunione della voce 3.
-
-### 2. [ ] Provare e unire la pila `feat/`
-
-- **Perché**: quattro versioni (0.25.0–0.28.0) sono su branch non uniti e non provate; ogni
-  sviluppo nuovo si impila sopra cose non verificate.
-- **Cosa**: checklist «Prova in locale della pila feat/» di `docs/STATO.md`, poi merge in
-  `master` e tag `0.25.0`, `0.26.0`, `0.27.0`, `0.28.0`.
-- **Fatto quando**: `master` contiene la pila, i tag sono pushati, "Da provare" è più corta.
+- **Stato (2026-11-29)**: codice fatto in **0.29.0**, in `master`. Profilo = natura già esistente;
+  in un'evolutiva T0.1a, T0.1, T2.2, T3.1 facoltativi (visibili, non bloccano), il resto e i gate
+  uguali. Da provare al PC (`docs/STATO.md`, «Da provare») e da confermare col team nella riunione
+  della voce 3.
 
 ### 3. [ ] RACI e divergenze Guida ↔ plugin, col team
 
@@ -80,10 +72,9 @@
   Email come secondo passo; avvisi su Teams solo dopo l'analisi GDPR.
 - **Fatto quando**: un «Richiedi modifiche» compare come notifica all'autore, un documento
   Completo all'approvatore.
-- **Stato (2026-11-28)**: codice fatto su `feat/notifiche` (numero al merge), migrazione
-  `20261128200000_notifications.sql`. "Letto fino a" per utente, voce «Notifiche» con contatore,
-  pagina `/notifiche` (30 giorni); destinatari come «Tocca a me». Da provare al PC
-  (`docs/STATO.md`, «Prova in locale»).
+- **Stato (2026-11-29)**: in `master` (uscita con 0.30.0, lette e non lette in 0.35.0). Voce
+  «Notifiche» con contatore, pagina `/notifiche` con Nuove/Lette e filtri; destinatari come «Tocca
+  a me». Manca la prova con due utenti (`docs/STATO.md`, «Da provare»).
 
 ### 5. [ ] Ponte passo → Claude
 
@@ -150,23 +141,13 @@
 
 ### 14. [ ] pgTAP indipendenti dai dati locali
 
-- **Cosa**: oggi 7 test falliscono per i conteggi se ci sono dati oltre il seed. Conteggi
+- **Cosa**: oggi in locale falliscono i file che contano righe se ci sono dati oltre il seed (dopo
+  le prove su PSW, la maggior parte dei file). Conteggi
   filtrati sugli id del seed, così il risultato vale senza `db reset`.
 
 ### 15. [ ] Reindicizzazione più leggera
 
 - **Cosa**: dal webhook aggiornare solo i file cambiati invece di tutta la repo.
-
-### 16. [ ] Test RLS (pgTAP) in CI
-
-*Dall'analisi TaskView (`docs/ANALISI-TASKVIEW.md`, A). Posizione da decidere: proposta subito
-dopo la 14, che è il prerequisito.*
-
-- **Perché**: la RLS è l'unico punto dei permessi, ma i test pgTAP girano solo a mano in locale.
-- **Cosa**: job in `.github/workflows/ci.yml` con `supabase/setup-cli`, `supabase db start`,
-  `supabase test db`.
-- **Fatto quando**: un push che rompe una policy fa fallire la CI.
-- **Stato (2026-11-29)**: job `rls` in CI fatto su `feat/sicurezza-team`; da vedere al primo push.
 
 ### 17. [ ] Webhook GitLab che risponde subito
 
@@ -178,8 +159,8 @@ dopo la 14, che è il prerequisito.*
   `node_modules/next/dist/docs/`); ultima indicizzazione ed esito salvati sul progetto e mostrati
   accanto a «Reindicizza».
 - **Fatto quando**: un push su PSW riceve risposta in meno di un secondo e l'indice si aggiorna.
-- **Stato (2026-11-29)**: risposta subito con `after()` e rilettura dei soli file del push fatte su
-  `feat/indice-robusto`; manca ultima indicizzazione ed esito accanto a «Reindicizza».
+- **Stato (2026-11-29)**: risposta subito con `after()` e rilettura dei soli file del push in
+  `master`; manca ultima indicizzazione ed esito accanto a «Reindicizza».
 
 ### 18. [ ] Refresh token Microsoft cifrato a riposo
 
@@ -188,9 +169,9 @@ dopo la 14, che è il prerequisito.*
 - **Cosa**: AES-256-GCM con `node:crypto` e chiave server-only in `src/lib/microsoft.ts`;
   migrazione nuova per la colonna `microsoft_accounts.refresh_token`.
 - **Fatto quando**: nel database il token non è leggibile e i file Teams si aprono come prima.
-- **Stato (2026-11-29)**: codice fatto in **0.33.0** su `feat/sicurezza-bug` (chiave
-  `MICROSOFT_TOKEN_KEY`, nessuna migrazione: i token in chiaro si riscrivono al primo rinnovo). Da
-  provare al PC (`docs/STATO.md`).
+- **Stato (2026-11-29)**: codice fatto in **0.33.0**, in `master` (chiave `MICROSOFT_TOKEN_KEY`,
+  nessuna migrazione: i token in chiaro si riscrivono al primo rinnovo). Da provare al PC
+  (`docs/STATO.md`, «Da provare»).
 
 ### 19. [ ] «Tocca a me» e link all'app nell'MCP
 
@@ -210,4 +191,8 @@ dopo la 14, che è il prerequisito.*
 
 ## Fatte
 
-_(ancora nessuna)_
+- [x] **Provare e unire la pila `feat/`** (ex voce 2): provata da Lorenzo e unita in `master` il
+  2026-11-29 con `unificazione`; tag MINOR 0.25.0–0.37.0 e 0.37.1 pushati, branch `feat/*`
+  eliminati.
+- [x] **Test RLS (pgTAP) in CI** (ex voce 16): job `rls` in `.github/workflows/ci.yml`; al run #42
+  ha fermato un test rotto (`security_team_columns`), poi corretto. 2026-11-29.
