@@ -1,5 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { createClient } from "@/lib/supabase/server";
 
 const SECTIONS = [
   { href: "/amministrazione/utenti", title: "Utenti", description: "Inviti, admin, stato e ruoli per progetto." },
@@ -11,6 +14,19 @@ const SECTIONS = [
 ];
 
 export default function AmministrazionePage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+      <Sections />
+    </Suspense>
+  );
+}
+
+// Pagina solo per admin, come le sottopagine (i dati li protegge comunque la RLS).
+async function Sections() {
+  const supabase = await createClient();
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+  if (!isAdmin) notFound();
+
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">Amministrazione</h1>

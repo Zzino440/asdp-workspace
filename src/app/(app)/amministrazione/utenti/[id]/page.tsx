@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,6 +43,9 @@ async function UserDetail({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <Link href="/amministrazione/utenti" className="w-fit text-sm text-muted-foreground hover:underline">
+        ← Utenti
+      </Link>
       <div className="flex items-center gap-3">
         <h1 className="text-2xl font-semibold">{user.full_name || user.email}</h1>
         <Badge variant="secondary">{USER_STATUS_LABELS[user.status]}</Badge>
