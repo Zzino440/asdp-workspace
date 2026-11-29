@@ -87,7 +87,7 @@ Le fasi complete sono chiuse, con un pallino colorato per lo stato di ogni docum
 
 Per ogni tipo di documento della fase vedi il documento, con versione e stato, se esiste; se manca, la skill da usare e **Copia prompt**. Se per crearlo serve prima un altro documento, compare **Serve prima** con il documento mancante: cliccalo per aprire la sua fase. Finché manca, il prompt non c'è.
 
-Nella [Fase 4](/guida/fase-4) l'Analisi Tecnica, il Piano di lavoro e i Task + Scaffold sono raggruppati per Feature.
+Nella [Fase 4](/guida/fase-4) l'Analisi Tecnica, il Piano di lavoro e i Task + Scaffold sono raggruppati per Feature: ogni Feature è una riga che si apre, con un pallino di stato per documento e il conteggio dei passi pronti.
 
 ### Ricerca e altri file
 

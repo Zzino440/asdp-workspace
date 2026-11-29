@@ -25,6 +25,26 @@
 
 ## Storia
 
+## [0.39.2] 2026-11-30 — Feature richiudibili nel Percorso
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **UI**: nella Fase 4 del Percorso ogni Feature è una riga che si apre, come le fasi: codice, un pallino di stato per
+  documento di Analisi Tecnica, Piano di lavoro e Task + Scaffold (vuoto se manca) e il conteggio dei passi pronti.
+  All'inizio è aperta solo la Feature del Prossimo passo (o l'unica Feature); dentro, le righe sono quelle di prima.
+- **Guida**: «Come usare l'app» descrive la riga della Feature.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- `tsc --noEmit`, `pnpm lint`, `pnpm test` (147 test) e `pnpm build`: ok.
+- Browser su PSW (I01, una Feature F05): riga aperta all'inizio con riepilogo 0/3, chiusura e riapertura, righe
+  interne invariate. Nessun errore in console.
+- Non provato dal vivo: più Feature insieme (aperta solo quella del Prossimo passo), Feature completa con la spunta,
+  più Task + Scaffold nella stessa Feature, vista stretta.
+
 ## [0.39.1] 2026-11-29 — Riga dell'intervento nel Percorso
 
 **Autore**: Lorenzo Belli con Claude Code

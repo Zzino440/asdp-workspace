@@ -207,6 +207,7 @@ export function ProjectMap({
                       allTypes={types}
                       types={phaseTypes}
                       features={features}
+                      openFeature={next?.feature ?? null}
                       showPhase={showPhase}
                     />
                   )}
@@ -390,12 +391,15 @@ function PhaseDocs({
   allTypes,
   types,
   features,
+  openFeature,
   showPhase,
 }: {
   project: ProjectInfo;
   allTypes: MapType[];
   types: MapType[];
   features: string[];
+  // Feature del Prossimo passo: l'unica aperta all'inizio.
+  openFeature: string | null;
   showPhase: (n: number) => void;
 }) {
   const single = types.filter((t) => !t.perFeature);
@@ -429,23 +433,93 @@ function PhaseDocs({
       )}
       {perFeature.length > 0 &&
         features.map((f) => (
-          <div key={f}>
-            <h4 className="px-4 pt-3 text-xs font-medium text-muted-foreground">{f ? `Feature ${f}` : "Senza Feature"}</h4>
-            <ul className="divide-y divide-border">
-              {perFeature.map((t) => (
-                <TypeItems
-                  key={t.code}
-                  project={project}
-                  allTypes={allTypes}
-                  type={t}
-                  docs={t.docs.filter((d) => (d.feature ?? "") === f)}
-                  feature={f || null}
-                  showPhase={showPhase}
-                />
-              ))}
-            </ul>
-          </div>
+          <FeatureGroup
+            key={f}
+            project={project}
+            allTypes={allTypes}
+            types={perFeature}
+            feature={f}
+            initialOpen={f === (openFeature ?? "") || features.length === 1}
+            showPhase={showPhase}
+          />
         ))}
+    </div>
+  );
+}
+
+// Una Feature della fase: riga richiudibile con lo stato dei suoi passi, come l'intestazione di fase.
+function FeatureGroup({
+  project,
+  allTypes,
+  types,
+  feature,
+  initialOpen,
+  showPhase,
+}: {
+  project: ProjectInfo;
+  allTypes: MapType[];
+  types: MapType[];
+  feature: string;
+  initialOpen: boolean;
+  showPhase: (n: number) => void;
+}) {
+  const [isOpen, setIsOpen] = useState(initialOpen);
+  const docsOf = (t: MapType) => t.docs.filter((d) => (d.feature ?? "") === feature);
+  const p = phaseProgress(types, [feature], types[0].phase);
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-accent"
+      >
+        {isOpen ? (
+          <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+        ) : (
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+        )}
+        <span className="shrink-0 font-medium">{feature ? `Feature ${feature}` : "Senza Feature"}</span>
+        <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          {types.map((t) => {
+            const docs = docsOf(t);
+            return (
+              <span key={t.code} className="flex items-center gap-1" title={t.name}>
+                <span className="hidden sm:inline">{t.name}</span>
+                {docs.length === 0 ? (
+                  <span className="size-2 rounded-full border border-border" />
+                ) : (
+                  docs.map((d) => (
+                    <span key={d.path} className={cn("size-2 rounded-full", DOT[d.state ?? ""] ?? "bg-muted-foreground")} />
+                  ))
+                )}
+              </span>
+            );
+          })}
+          <span className="flex w-10 items-center justify-end gap-1">
+            {p.ready === p.expected && p.expected > 0 ? (
+              <Check className="size-3.5 text-(--state-approved-foreground)" />
+            ) : (
+              `${p.ready}/${p.expected}`
+            )}
+          </span>
+        </span>
+      </button>
+      {isOpen && (
+        <ul className="divide-y divide-border border-t border-border pl-6">
+          {types.map((t) => (
+            <TypeItems
+              key={t.code}
+              project={project}
+              allTypes={allTypes}
+              type={t}
+              docs={docsOf(t)}
+              feature={feature || null}
+              showPhase={showPhase}
+            />
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

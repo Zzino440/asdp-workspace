@@ -8,11 +8,16 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-29 notte — Lorenzo Belli con Claude Code (0.39.1 riga
-dell'intervento nel Percorso, committata su `master` (`31ed5db`), non pushata né taggata; prima 0.39.0 Progetto di dettaglio T2.7,
-pushato e taggato).
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (0.39.2 Feature richiudibili
+nella Fase 4 del Percorso, committata su `master`, non pushata né taggata; prima 0.39.1 riga dell'intervento, su `master`
+(`31ed5db`), non pushata né taggata).
 
 ## Dove siamo
+
+- **0.39.2** (`master`, non pushata né taggata): nella Fase 4 del Percorso ogni Feature è una riga
+  richiudibile con pallini di stato e conteggio dei passi pronti (`FeatureGroup` in
+  `project-map.tsx`); aperta all'inizio solo la Feature del Prossimo passo. Solo codice Feature,
+  niente nome (deciso con Lorenzo). Da provare: «Voci aperte» punto 3.
 
 - **0.39.1** (`master`, `31ed5db`, non pushata né taggata): la card dell'intervento in cima al Percorso
   diventa una riga sottile (natura e date) con il menu «⋯ Intervento» (Modifica, Chiudi/Riapri, Torna
@@ -98,6 +103,9 @@ Tutte le funzioni in `master` fino a 0.38.0 sono state provate da Lorenzo il 202
    il gate «Progetto di dettaglio approvato».
 2. Valutare dopo la prova se servono i passi per riga della mappa e il prerequisito della T4.2 nel
    Percorso (versione scartata prima del commit).
+3. Da 0.39.2 (Feature richiudibili in Fase 4): provare con più Feature (aperta solo quella del
+   Prossimo passo), una Feature completa (spunta al posto del conteggio) e più Task + Scaffold
+   nella stessa Feature. PSW I01 ha solo F05.
 
 ## Da fare sul cloud (alla prossima riaccensione)
 
