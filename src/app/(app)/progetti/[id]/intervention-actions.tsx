@@ -46,7 +46,7 @@ export function InterventionDialog({ projectId, intervention }: { projectId: str
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="xs" variant={intervention ? "ghost" : "outline"} />}>
+      <DialogTrigger render={<Button size="xs" variant="ghost" />}>
         {intervention ? <Pencil data-icon="inline-start" /> : <Plus data-icon="inline-start" />}
         {intervention ? "Modifica" : "Nuovo intervento"}
       </DialogTrigger>

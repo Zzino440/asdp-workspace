@@ -24,7 +24,7 @@ export function InterventionSwitch({
   const selected = interventions.some((i) => i.code === fromUrl) ? fromUrl : fallback;
 
   return (
-    <nav aria-label="Interventi del progetto" className="flex flex-wrap items-center gap-1">
+    <nav aria-label="Interventi del progetto" className="contents">
       {interventions.map((i) => {
         const active = i.code === selected;
         return (

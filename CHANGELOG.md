@@ -25,6 +25,23 @@
 
 ## Storia
 
+## [0.37.1] 2026-11-29 — «Nuovo intervento» nell'intestazione
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **+ Nuovo intervento** spostato dalla card dell'intervento selezionato all'intestazione del progetto, in fondo ai
+  chip degli interventi (con un solo intervento dopo la riga del progetto): è un'azione del progetto, non
+  dell'intervento che si sta guardando, e resta visibile in tutte le schede. Pulsante discreto (`ghost`); la card
+  tiene solo Modifica, Chiudi, Elimina e il cambio di fase.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- `tsc`, lint OK. Browser in locale: su PSW il pulsante sta in linea dopo i chip, su Portale Fornitori (solo I01)
+  sotto la riga del progetto; la finestra «Nuovo intervento» si apre dall'intestazione; nella card non c'è più.
+
 ## [0.37.0] 2026-11-29 — Eliminare un intervento
 
 **Autore**: Lorenzo Belli con Claude Code

@@ -5,6 +5,7 @@ import { interventionCookie, pickIntervention } from "@/lib/interventions";
 import { PHASES, PROJECT_STATUS_LABELS } from "@/lib/labels";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { loadProject } from "../project-data";
+import { InterventionDialog } from "../intervention-actions";
 import { InterventionSwitch } from "../intervention-switch";
 import { ProjectTabs } from "../project-tabs";
 import { ReindexButton } from "../reindex-button";
@@ -25,13 +26,15 @@ export default function ProjectLayout({ children, params }: LayoutProps<"/proget
 
 async function Header({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { project, canManage, interventions } = await loadProject(id);
-  // Interventi aperti: natura e fase stanno su ognuno; si gestiscono nella scheda Percorso.
+  const { project, canManage, canManageInterventions, interventions } = await loadProject(id);
+  // Interventi aperti: natura e fase stanno su ognuno; si gestiscono nella card del Percorso.
   const open = interventions.filter((i) => i.status === "aperto");
   // Con più interventi il selettore; senza ?intervento= nell'URL vale la regola del Percorso.
   const many = interventions.length > 1;
   const remembered = many ? (await cookies()).get(interventionCookie(id))?.value : undefined;
   const fallback = many ? (pickIntervention(interventions, null, remembered)?.code ?? null) : null;
+  // Nuovo intervento in fondo alla lista degli interventi (admin, PM e TL): è un'azione del progetto.
+  const create = canManageInterventions && <InterventionDialog projectId={project.id} />;
 
   return (
     <StickyHeader>
@@ -60,11 +63,15 @@ async function Header({ params }: { params: Promise<{ id: string }> }) {
             )}
             <span aria-hidden>·</span>
             <span>asdp {project.framework_version}</span>
+            {!many && create}
           </div>
           {many && (
-            <Suspense fallback={null}>
-              <InterventionSwitch projectId={project.id} interventions={interventions} fallback={fallback} />
-            </Suspense>
+            <div className="flex flex-wrap items-center gap-1">
+              <Suspense fallback={null}>
+                <InterventionSwitch projectId={project.id} interventions={interventions} fallback={fallback} />
+              </Suspense>
+              {create}
+            </div>
           )}
         </div>
         {canManage && <ReindexButton projectId={project.id} />}

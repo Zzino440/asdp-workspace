@@ -8,8 +8,8 @@ import { loadProjectSteps } from "./document-list";
 import { InterventionDeleteButton, InterventionDialog, InterventionStatusButton } from "./intervention-actions";
 
 // Intervento scelto in cima al Percorso (si cambia dal selettore nell'intestazione), con
-// natura, fase e date; admin, PM e TL aprono, modificano, chiudono e cambiano fase; admin e PM
-// (canDelete) eliminano un intervento che non è I01.
+// natura, fase e date; admin, PM e TL modificano, chiudono e cambiano fase (il nuovo intervento
+// sta nell'intestazione); admin e PM (canDelete) eliminano un intervento che non è I01.
 export async function InterventionBar({
   projectId,
   selected,
@@ -69,7 +69,6 @@ export async function InterventionBar({
               intervention={selected}
               openSteps={open.map((s) => (s.feature ? `${s.code} ${s.feature}` : s.code))}
             />
-            <InterventionDialog projectId={projectId} />
           </>
         )}
         {deletable && <InterventionDeleteButton projectId={projectId} intervention={selected} documents={documents ?? 0} />}

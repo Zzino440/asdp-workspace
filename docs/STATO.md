@@ -12,6 +12,8 @@
 
 ## Dove siamo
 
+- **Nuovo intervento nell'intestazione** (2026-11-29, su `unificazione`, 0.37.1, non pushato): pulsante spostato
+  dalla card dell'intervento in fondo ai chip dell'intestazione. Provato nel browser.
 - **Elimina intervento** (2026-11-29, su `unificazione`, 0.37.0, committato con la 0.36.1 qui sotto, non pushato):
   admin e PM, mai I01, conferma scrivendo il codice; commit su GitLab che cancella `interventi/<codice>/`, poi la
   funzione `delete_intervention` (migrazione `20261129185324_intervention_delete.sql`, **applicata in locale, cloud
