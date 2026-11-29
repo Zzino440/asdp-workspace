@@ -218,4 +218,4 @@ Dettagli in `docs/ANALISI-TASKVIEW.md`.
 - [x] **File T4.3 per US non riconosciuti**: `T4.3-F{nn}-US{nn}.md` ora vale `T4.3-part` anche senza
   `template_origine` (branch `feat/skill-approvati-t43`).
 - [x] ~~**Blocco di Word per il web su elimina/sposta/rinomina**~~: conferma sul 423 e `force`
-  nell'MCP in 0.33.0 (`feat/sicurezza-bug`), da provare.
+  nell'MCP in 0.33.0 (`feat/sicurezza-bug`), provati il 2026-11-29.

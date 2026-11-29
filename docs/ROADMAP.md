@@ -36,7 +36,7 @@
   **Proposta**: interventi dentro il progetto (I01, I02…), vedi
   [`docs/ANALISI-INTERVENTI.md`](ANALISI-INTERVENTI.md); decisi il nome «Intervento», prodotto = T2.2 e
   T2.4, T3.1 d'intervento e facoltativo nelle evolutive, apertura e chiusura a PM e TL, AS-IS dal codice nel T1.4, T2.4 da rivedere o confermare a ogni intervento.
-  **Codice fatto in 0.30.0–0.37.1**, in `master` dal 2026-11-29, da provare al PC (`docs/STATO.md`, «Da provare»).
+  **Codice fatto in 0.30.0–0.37.1**, in `master` dal 2026-11-29, provato da Lorenzo il 2026-11-29.
 - **Dove**:
   - nuova migrazione: profilo su `projects` (default Nuovo) e, nel catalogo `document_types`,
     l'indicazione dei profili a cui vale ogni tipo;
@@ -53,7 +53,7 @@
   «Tocca a me» e in `get_project`; un progetto Nuovo è uguale a oggi.
 - **Stato (2026-11-29)**: codice fatto in **0.29.0**, in `master`. Profilo = natura già esistente;
   in un'evolutiva T0.1a, T0.1, T2.2, T3.1 facoltativi (visibili, non bloccano), il resto e i gate
-  uguali. Da provare al PC (`docs/STATO.md`, «Da provare») e da confermare col team nella riunione
+  uguali. Provato il 2026-11-29; da confermare col team nella riunione
   della voce 3.
 
 ### 3. [ ] RACI e divergenze Guida ↔ plugin, col team
@@ -63,18 +63,6 @@
   ("Framework e permessi"). Può coincidere con la decisione sui passi dell'Evolutiva (voce 1).
 - **Fatto quando**: decisioni scritte in `docs/STATO.md` ("Decisioni prese") e migrazione o
   Guida corretta.
-
-### 4. [ ] Notifiche nell'app
-
-- **Perché**: chi deve approvare o correggere un documento lo sa solo se apre la dashboard.
-- **Cosa**: campanella nella barra laterale che legge `document_events` (in approvazione,
-  approvato, modifiche richieste, D[N] risposte) con lo stato "letto" in una tabella nuova.
-  Email come secondo passo; avvisi su Teams solo dopo l'analisi GDPR.
-- **Fatto quando**: un «Richiedi modifiche» compare come notifica all'autore, un documento
-  Completo all'approvatore.
-- **Stato (2026-11-29)**: in `master` (uscita con 0.30.0, lette e non lette in 0.35.0). Voce
-  «Notifiche» con contatore, pagina `/notifiche` con Nuove/Lette e filtri; destinatari come «Tocca
-  a me». Manca la prova con due utenti (`docs/STATO.md`, «Da provare»).
 
 ### 5. [ ] Ponte passo → Claude
 
@@ -135,7 +123,7 @@
 
 ### 13. [ ] Test end-to-end minimi
 
-- **Perché**: la lista "Da provare" di `docs/STATO.md` è lunga e tutta a mano.
+- **Perché**: le prove di "Da provare" in `docs/STATO.md` sono tutte a mano.
 - **Cosa**: 3–4 test Playwright sui flussi principali (accesso, apri e salva un documento,
   approva) con gli utenti del seed.
 
@@ -162,17 +150,6 @@
 - **Stato (2026-11-29)**: risposta subito con `after()` e rilettura dei soli file del push in
   `master`; manca ultima indicizzazione ed esito accanto a «Reindicizza».
 
-### 18. [ ] Refresh token Microsoft cifrato a riposo
-
-*Analisi TaskView, C. Serve anche all'analisi GDPR (voce 4 di `docs/STATO.md`).*
-
-- **Cosa**: AES-256-GCM con `node:crypto` e chiave server-only in `src/lib/microsoft.ts`;
-  migrazione nuova per la colonna `microsoft_accounts.refresh_token`.
-- **Fatto quando**: nel database il token non è leggibile e i file Teams si aprono come prima.
-- **Stato (2026-11-29)**: codice fatto in **0.33.0**, in `master` (chiave `MICROSOFT_TOKEN_KEY`,
-  nessuna migrazione: i token in chiaro si riscrivono al primo rinnovo). Da provare al PC
-  (`docs/STATO.md`, «Da provare»).
-
 ### 19. [ ] «Tocca a me» e link all'app nell'MCP
 
 *Analisi TaskView, D ed E. Proposta: prima della 5, che la usa.*
@@ -191,6 +168,11 @@
 
 ## Fatte
 
+- [x] **Notifiche nell'app** (ex voce 4): campanella con contatore e `/notifiche` con Nuove/Lette e
+  filtri (0.30.0, 0.35.0); provate da Lorenzo il 2026-11-29. Email e avvisi su Teams restano in
+  `TODO.md`.
+- [x] **Refresh token Microsoft cifrato a riposo** (ex voce 18): AES-256-GCM con
+  `MICROSOFT_TOKEN_KEY` (0.33.0); provato da Lorenzo il 2026-11-29.
 - [x] **Provare e unire la pila `feat/`** (ex voce 2): provata da Lorenzo e unita in `master` il
   2026-11-29 con `unificazione`; tag MINOR 0.25.0–0.37.0 e 0.37.1 pushati, branch `feat/*`
   eliminati.
