@@ -181,8 +181,10 @@ Nelle milestone: `open_questions`, `gates`, `skill_runs`, `comments`,
 - **Segreti solo lato server** (token GitLab, chiave Anthropic, service role Supabase): mai con
   prefisso `NEXT_PUBLIC_`.
 - **Service role Supabase** solo per i webhook (indexer, eventi delle skill), che non hanno un
-  utente, e per l'invito utenti (`auth.admin.inviteUserByEmail`), dopo aver verificato
-  `is_admin()` con il client dell'utente.
+  utente, per l'invito utenti (`auth.admin.inviteUserByEmail`), dopo aver verificato
+  `is_admin()` con il client dell'utente, e per «Reindicizza» (`reindexProject`), dopo aver
+  verificato admin o PM: l'indice lo scrive solo il server leggendo GitLab, il PM non ha più la
+  scrittura libera delle righe (dal 2026-11-29).
 - **MCP**: agisce sempre come l'utente autenticato (mai service role); stessi permessi della UI.
 - **Commit dei documenti**: col token del service account GitLab, con `author` = l'utente
   (nome ed email dal profilo) e trailer `Via: app|mcp`. Prima del commit `saveDocument` controlla

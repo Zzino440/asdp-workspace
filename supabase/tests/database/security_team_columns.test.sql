@@ -24,7 +24,7 @@ select throws_ok($$update public.projects set docs_root = '' where code = 'PFS'$
 select throws_ok($$update public.projects set gitlab_branch = 'altro' where code = 'PFS'$$,
   '42501', null, 'il PM non cambia il branch');
 select lives_ok($$update public.documents set front_matter = '{"stato":"Approvato","approvato_da":"PM"}' where path = 'asdp/risks/T3.1.md'$$,
-  'il PM (che fa il reindex) scrive lo stato di approvazione');
+  'il PM, che approva T3.1, scrive lo stato di approvazione');
 update public.documents set front_matter = '{"stato":"In corso"}' where path = 'asdp/risks/T3.1.md';
 
 -- Admin

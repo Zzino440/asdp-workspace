@@ -50,7 +50,9 @@ Run typecheck, lint, unit tests and build before declaring a change done.
   in TypeScript as a security measure. The service role is allowed only in webhook handlers and
   in the account actions of Amministratore → Utenti (invite, resend access, delete;
   `src/lib/supabase/admin.ts`, after checking `is_admin()` with
-  the user's client); key in `SUPABASE_SERVICE_ROLE_KEY`.
+  the user's client), and in the document reindex (`reindexProject` in `src/lib/documents/`,
+  after checking admin or PM with the user's client: the index is written only from GitLab);
+  key in `SUPABASE_SERVICE_ROLE_KEY`.
 - **Documents live in GitLab**, not in Supabase. Supabase holds an index derived from GitLab and
   app-only data (see ARCHITETTURA §3).
 - **One service layer for documents**: `src/lib/documents/` (server-only) does every document
@@ -147,7 +149,7 @@ src/app/auth/confirm/     invite link (token_hash) → /imposta-password
 src/app/api/mcp/          MCP server (Streamable HTTP, Bearer JWT from Supabase OAuth)
 src/app/oauth/consent/    OAuth consent page for MCP clients (Claude)
 src/components/ui/        shadcn components (generated, edit only when needed)
-src/lib/supabase/         Supabase clients (admin.ts: service role, invite only; token.ts: Bearer JWT for MCP)
+src/lib/supabase/         Supabase clients (admin.ts: service role, see the rule above; token.ts: Bearer JWT for MCP)
 src/lib/labels.ts         Italian labels of the schema enums
 src/lib/gitlab.ts         GitLab REST client (server-only, GITLAB_URL / GITLAB_TOKEN)
 src/lib/documents/        document service layer shared by UI and MCP

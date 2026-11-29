@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ensureProjectWebhook, indexProject } from "@/lib/documents";
+import { ensureProjectWebhook, reindexProject } from "@/lib/documents";
 import { branchExists, commitFiles, searchProjects, createGroup, createProject, getGroup, getProject, GitLabError } from "@/lib/gitlab";
 import {
   channelFolder,
@@ -303,7 +303,7 @@ export async function relinkDocsRepository(supabase: SupabaseClient, projectId: 
   const warnings: string[] = [];
   const webhook = await ensureProjectWebhook(supabase, projectId);
   if (webhook) warnings.push(webhook);
-  await indexProject(supabase, projectId);
+  await reindexProject(supabase, projectId);
   return { warnings };
 }
 

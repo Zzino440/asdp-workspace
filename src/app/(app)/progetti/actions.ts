@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { checkRepository, ensureProjectWebhook, indexProject } from "@/lib/documents";
+import { checkRepository, ensureProjectWebhook, reindexProject } from "@/lib/documents";
 import { nextInterventionCode } from "@/lib/interventions";
 import { ASDP_ROLES } from "@/lib/labels";
 import { graphClient } from "@/lib/microsoft";
@@ -316,12 +316,12 @@ export async function saveTeam(
 
 export type ReindexResult = { error: string | null; count?: number; invalid?: string[]; warning?: string | null };
 
-// Ricostruisce l'indice dei documenti e ricrea il webhook GitLab se manca. La RLS su
-// documents lo permette solo ad admin e PM.
+// Ricostruisce l'indice dei documenti e ricrea il webhook GitLab se manca. Solo admin e PM
+// (reindexProject lo verifica, poi scrive l'indice il server).
 export async function reindexDocuments(projectId: string): Promise<ReindexResult> {
   const supabase = await createClient();
   try {
-    const { count, invalid } = await indexProject(supabase, projectId);
+    const { count, invalid } = await reindexProject(supabase, projectId);
     await syncCodeRepositories(supabase, projectId);
     const warning = await ensureProjectWebhook(supabase, projectId);
     refresh();

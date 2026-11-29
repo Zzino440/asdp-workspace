@@ -29,6 +29,7 @@ import { gateFor } from "@/lib/gates";
 import { type AsdpRole, ROLE_LABELS } from "@/lib/labels";
 import { type NotificationKind, workflowKind } from "@/lib/notifications";
 import { answerQuestion as withAnswer, optionsOf, questionsOf } from "@/lib/questions";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 // Livello di servizio unico per i documenti: lo usano le server action della UI e i tool MCP.
 // Riceve sempre un client Supabase: quello dell'utente (RLS) oppure, solo nel webhook, quello
@@ -151,6 +152,18 @@ export async function indexProject(supabase: SupabaseClient, projectId: string) 
   if (deleteError) throw new Error("Impossibile aggiornare l'indice.");
 
   return { count: rows.length, invalid };
+}
+
+// «Reindicizza» e primo indice del wizard: chi lo chiede deve essere admin o PM del progetto
+// (verificato con il suo client), poi l'indice lo scrive il server con la service role leggendo
+// GitLab. Il PM non ha più la scrittura libera dell'indice: righe e stato vengono solo da GitLab.
+export async function reindexProject(supabase: SupabaseClient, projectId: string) {
+  const [{ data: isAdmin }, { data: isPm }] = await Promise.all([
+    supabase.rpc("is_admin"),
+    supabase.rpc("has_project_role", { p_project_id: projectId, p_roles: ["pm"] }),
+  ]);
+  if (!isAdmin && !isPm) throw new Error("Solo l'amministratore o il PM del progetto reindicizzano i documenti.");
+  return indexProject(createAdminClient(), projectId);
 }
 
 // Aggiornamento dell'indice per i soli file di un push (webhook): rilegge quelli aggiunti o
