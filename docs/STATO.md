@@ -26,6 +26,15 @@
   - Da fare: prova nel browser e via MCP (checklist delle sezioni «Prova al PC» e «Prova in locale», più i punti
     0.34.0 del CHANGELOG), poi merge in `master` e tag su indicazione. Plugin `asdp` 0.19.0 su `dst-claude-skills`
     `main` ancora da pushare.
+  - Rimasti da `feat/percorso-parallelo` (0.28.1, flusso D[N] uniforme): riscrivere D1–D4 di
+    `asdp/architecture/PSW-Architecture.md` nel formato giusto (`#### D[N]` fuori dalla citazione); provare il
+    ciclo spunta → blu → rilancio t2-2 → verde. In `dst-claude-skills` `feature/asdp-mcp` usa già `asdp` 0.18.0
+    in locale: quando unirà `main` passerà a una versione sopra la 0.19.0.
+  - pgTAP: non tutti i fallimenti sono dati locali. `security_team_columns.test.sql:51` fa `reset role` ma lascia
+    i claims del TL, quindi il trigger blocca anche su un DB pulito: i test della pila non sono mai stati eseguiti
+    e vanno sistemati dopo un run pulito.
+  - Prova con `pnpm dev` su 127.0.0.1: il connettore MCP di sviluppo e gli URL di ritorno (OAuth, Microsoft) che
+    puntano a `localhost:4100` ricevono dal proxy una pagina con header Refresh, che i client API non seguono.
 - **Versione**: `0.22.3` su `master` (blocco 1 dell'analisi del 2026-11-27: errori gestiti,
   frontespizio robusto, Vitest), unita da `consolidamento`. `master` e tag `0.22.2`, `0.22.3`
   pushati il 2026-11-27.

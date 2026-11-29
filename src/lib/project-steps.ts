@@ -170,7 +170,7 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string, 
   });
   const catalog = new Set(mapTypes.map((t) => t.code));
   // I file di supporto hanno il loro navigatore nella scheda File: nel Percorso restano fuori.
-  const supportFiles = documents.filter((d) => d.document_type === SUPPORT_TYPE).map(toDoc);
+  const supportFiles = documents.filter((d) => d.document_type === SUPPORT_TYPE && !parents.get(d.path)).map(withAttachments);
   const otherFiles = documents
     .filter(
       (d) =>

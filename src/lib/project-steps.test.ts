@@ -29,6 +29,6 @@ describe("nextStep", () => {
   });
 
   it("senza passi aperti non c'è prossimo passo", () => {
-    expect(nextStep([], 2)).toEqual({ next: null, behind: [] });
+    expect(nextStep([], 2)).toEqual({ next: null, behind: [], parallel: [] });
   });
 });
