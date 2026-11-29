@@ -9,11 +9,11 @@
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
 **Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (0.40.0 altre repo di codice nel
-wizard Nuovo progetto, **non committata**; prima 0.39.2 Feature richiudibili, su `master`, non pushata né taggata).
+wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0.39.2 Feature richiudibili, su `master`, non pushata né taggata).
 
 ## Dove siamo
 
-- **0.40.0** (non committata): nel wizard Nuovo progetto «Aggiungi repo» sotto FE/BE, con ruolo, Nuova vuota o
+- **0.40.0** (`master`, `eabc5fb`, non pushata né taggata): nel wizard Nuovo progetto «Aggiungi repo» sotto FE/BE, con ruolo, Nuova vuota o
   Esistente (`extra_repos` in `createProject`, `provisionGitLab` con lista `{ name, role }`). Provata nel browser e con
   creazione reale. Il progetto di prova **PREX** nel DB locale e il gruppo GitLab `asdp-sandbox/prex`
   (adsp, fe, mobile) restano (deciso da Lorenzo).
