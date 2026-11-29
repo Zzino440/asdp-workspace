@@ -9,6 +9,10 @@ import type { TeamMember } from "@/lib/turn";
 
 const DAYS = 30;
 const LIMIT = 100;
+// Gli eventi si leggono a pagine e si filtrano per destinatario finché non ci sono LIMIT notifiche:
+// con un limite prima del filtro, gli eventi per gli altri ruoli coprivano quelli dell'utente.
+const PAGE = 200;
+const MAX_PAGES = 5;
 
 export type NotificationProject = { id: string; code: string; name: string };
 type EventRow = DocumentEvent & { projects: NotificationProject };
@@ -26,18 +30,9 @@ export async function myNotifications(supabase: SupabaseClient, userId: string) 
   if (ids.length === 0) return { items: [], unread: 0, readAt: null };
 
   const since = new Date(Date.now() - DAYS * 86_400_000).toISOString();
-  const [{ data: team }, { data: permissions }, { data: events }, { data: read }] = await Promise.all([
+  const [{ data: team }, { data: permissions }, { data: read }] = await Promise.all([
     supabase.from("project_members").select("project_id, user_id, roles").in("project_id", ids),
     supabase.from("role_permissions").select("role, document_type, level").in("level", ["edit", "approve"]),
-    supabase
-      .from("document_events")
-      .select("project_id, path, document_type, author_id, author_name, kind, title, detail, created_at, projects(id, code, name)")
-      .in("project_id", ids)
-      .not("kind", "is", null)
-      .neq("kind", "confirm")
-      .gte("created_at", since)
-      .order("created_at", { ascending: false })
-      .limit(LIMIT),
     supabase.from("notification_reads").select("read_at").eq("user_id", userId).maybeSingle(),
   ]);
   const membersOf = (projectId: string): TeamMember[] =>
@@ -45,10 +40,24 @@ export async function myNotifications(supabase: SupabaseClient, userId: string) 
       .filter((m) => m.project_id === projectId)
       .map((m) => ({ user_id: m.user_id, roles: m.roles as AsdpRole[], name: "" }));
 
+  const mine: ReturnType<typeof notificationsFor<EventRow>> = [];
+  for (let page = 0; page < MAX_PAGES && mine.length < LIMIT; page++) {
+    const { data: events } = await supabase
+      .from("document_events")
+      .select("project_id, path, document_type, author_id, author_name, kind, title, detail, created_at, projects(id, code, name)")
+      .in("project_id", ids)
+      .not("kind", "is", null)
+      .neq("kind", "confirm")
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .range(page * PAGE, (page + 1) * PAGE - 1);
+    const rows = (events ?? []) as unknown as EventRow[];
+    mine.push(...notificationsFor(rows, membersOf, permissions ?? [], userId));
+    if (rows.length < PAGE) break;
+  }
+
   const readAt: string | null = read?.read_at ?? null;
-  const items = notificationsFor((events ?? []) as unknown as EventRow[], membersOf, permissions ?? [], userId).map(
-    (n) => ({ ...n, unread: !readAt || new Date(n.created_at) > new Date(readAt) }),
-  );
+  const items = mine.slice(0, LIMIT).map((n) => ({ ...n, unread: !readAt || new Date(n.created_at) > new Date(readAt) }));
   return { items, unread: items.filter((n) => n.unread).length, readAt };
 }
 

@@ -57,10 +57,68 @@ const loadProject = async (supabase: SupabaseClient, projectId: string) => {
   };
 };
 
-// Ricostruisce l'indice del progetto leggendo tutta la cartella dei documenti su GitLab.
-export async function indexProject(supabase: SupabaseClient, projectId: string) {
+// Letture da GitLab in parallelo ma a gruppi: con centinaia di file (un T4.3-part per User Story)
+// tutte insieme superano i limiti di GitLab.
+const READ_CONCURRENCY = 8;
+
+async function mapLimited<T, R>(items: T[], fn: (item: T) => Promise<R>) {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(READ_CONCURRENCY, items.length) }, worker));
+  return results;
+}
+
+type IndexContext = {
+  project: NonNullable<Awaited<ReturnType<typeof loadProject>>["data"]> & { repo: string };
+  docsRoot: string;
+  types: { code: string; folder: string; scope: DocumentScope }[];
+};
+
+async function indexContext(supabase: SupabaseClient, projectId: string): Promise<IndexContext> {
   const { data: project, error } = await loadProject(supabase, projectId);
   if (error || !project?.repo) throw new Error("Progetto senza repo documenti.");
+  const { data: types } = await supabase.from("document_types").select("code, folder, scope");
+  return {
+    project: { ...project, repo: project.repo },
+    docsRoot: project.docs_root.replace(/\/?$/, "/"),
+    types: (types ?? []) as IndexContext["types"],
+  };
+}
+
+// Righe d'indice dei file indicati, lette da GitLab; invalid raccoglie i frontespizi non validi.
+async function indexRows({ project, docsRoot, types }: IndexContext, paths: string[], invalid: string[]) {
+  const scopes = new Map(types.map((t) => [t.code, t.scope]));
+  return mapLimited(paths, async (path) => {
+    const file = await readFile(project.repo, project.gitlab_branch, path);
+    const { frontMatter, frontMatterError, body } = path.endsWith(".md")
+      ? splitFrontMatter(file.content)
+      : { frontMatter: {}, frontMatterError: null, body: "" };
+    if (frontMatterError) invalid.push(path);
+    const documentType = detectType(path, docsRoot, frontMatter, types);
+    return {
+      project_id: project.id,
+      path,
+      document_type: documentType,
+      intervention: interventionOf(path, docsRoot, documentType ? (scopes.get(documentType) ?? null) : null),
+      front_matter: frontMatter,
+      questions: questionsOf(body),
+      last_commit_id: file.lastCommitId,
+      indexed_at: new Date().toISOString(),
+    };
+  });
+}
+
+// Ricostruisce l'indice del progetto leggendo tutta la cartella dei documenti su GitLab.
+export async function indexProject(supabase: SupabaseClient, projectId: string) {
+  const started = new Date().toISOString();
+  const context = await indexContext(supabase, projectId);
+  const { project, docsRoot } = context;
   const repo = project.repo;
 
   // Numero e percorso riallineati da GitLab (la repo può essere stata spostata o rinominata).
@@ -72,47 +130,46 @@ export async function indexProject(supabase: SupabaseClient, projectId: string) 
       .update({ gitlab_project_id: remote.id, gitlab_project_path: remote.path_with_namespace })
       .eq("id", project.id);
   }
-  const docsRoot = project.docs_root.replace(/\/?$/, "/");
-
-  const { data: types } = await supabase.from("document_types").select("code, folder, scope");
-  const scopes = new Map((types ?? []).map((t) => [t.code as string, t.scope as DocumentScope]));
   const paths = await listFiles(repo, project.gitlab_branch, docsRoot);
 
   // File con frontespizio YAML non valido: indicizzati senza frontespizio e segnalati.
   const invalid: string[] = [];
-  const rows = await Promise.all(
-    paths.map(async (path) => {
-      const file = await readFile(repo, project.gitlab_branch, path);
-      const { frontMatter, frontMatterError, body } = path.endsWith(".md")
-        ? splitFrontMatter(file.content)
-        : { frontMatter: {}, frontMatterError: null, body: "" };
-      if (frontMatterError) invalid.push(path);
-      const documentType = detectType(path, docsRoot, frontMatter, types ?? []);
-      return {
-        project_id: project.id,
-        path,
-        document_type: documentType,
-        intervention: interventionOf(path, docsRoot, documentType ? (scopes.get(documentType) ?? null) : null),
-        front_matter: frontMatter,
-        questions: questionsOf(body),
-        last_commit_id: file.lastCommitId,
-        indexed_at: new Date().toISOString(),
-      };
-    }),
-  );
+  const rows = await indexRows(context, paths, invalid);
 
   if (rows.length > 0) {
     const { error: upsertError } = await supabase.from("documents").upsert(rows);
     if (upsertError) throw new Error("Impossibile aggiornare l'indice.");
   }
+  // Via le righe non viste da questo reindex (file cancellati o spostati su GitLab). Per data e non
+  // per elenco dei percorsi: con molti file l'elenco supera la lunghezza massima dell'URL. Una riga
+  // scritta nel frattempo da un salvataggio ha una data più recente e resta.
   const { error: deleteError } = await supabase
     .from("documents")
     .delete()
     .eq("project_id", project.id)
-    .not("path", "in", `(${paths.map((p) => `"${p}"`).join(",") || '""'})`);
+    .lt("indexed_at", started);
   if (deleteError) throw new Error("Impossibile aggiornare l'indice.");
 
   return { count: rows.length, invalid };
+}
+
+// Aggiornamento dell'indice per i soli file di un push (webhook): rilegge quelli aggiunti o
+// modificati nella cartella dei documenti e toglie quelli rimossi.
+export async function indexPaths(supabase: SupabaseClient, projectId: string, changed: string[], removed: string[]) {
+  const context = await indexContext(supabase, projectId);
+  const inRoot = (p: string) => p.startsWith(context.docsRoot);
+  const invalid: string[] = [];
+  const rows = await indexRows(context, [...new Set(changed.filter(inRoot))], invalid);
+  if (rows.length > 0) {
+    const { error } = await supabase.from("documents").upsert(rows);
+    if (error) throw new Error("Impossibile aggiornare l'indice.");
+  }
+  const gone = [...new Set(removed.filter(inRoot))];
+  if (gone.length > 0) {
+    const { error } = await supabase.from("documents").delete().eq("project_id", projectId).in("path", gone);
+    if (error) throw new Error("Impossibile aggiornare l'indice.");
+  }
+  return { count: rows.length, removed: gone.length, invalid };
 }
 
 // Elenco visibile all'utente (filtrato dalla RLS secondo la matrice permessi).
@@ -144,16 +201,14 @@ export async function listToApprove(supabase: SupabaseClient) {
       (r.projects as unknown as { status: string } | null)?.status !== "chiuso" &&
       !(r.intervention && closedKeys.has(`${r.project_id}|${r.intervention}`)),
   );
-  const keys = [...new Set(rows.map((r) => `${r.project_id}|${r.document_type ?? ""}`))];
-  const levels = new Map(
-    await Promise.all(
-      keys.map(async (key) => {
-        const [projectId, type] = key.split("|");
-        return [key, await documentLevel(supabase, projectId, type || null)] as const;
-      }),
-    ),
-  );
-  return rows.filter((r) => levels.get(`${r.project_id}|${r.document_type ?? ""}`) === "approve");
+  // Tipi che l'utente approva, in una sola chiamata (my_approvable_types); l'admin approva tutto.
+  const [{ data: isAdmin }, { data: approvable }] = await Promise.all([
+    supabase.rpc("is_admin"),
+    supabase.rpc("my_approvable_types"),
+  ]);
+  if (isAdmin) return rows;
+  const keys = new Set(((approvable ?? []) as { project_id: string; document_type: string }[]).map((a) => `${a.project_id}|${a.document_type}`));
+  return rows.filter((r) => r.document_type && keys.has(`${r.project_id}|${r.document_type}`));
 }
 
 // Documenti approvati negli ultimi `days` giorni, visibili all'utente (RLS), dal più recente.

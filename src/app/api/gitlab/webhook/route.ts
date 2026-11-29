@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
-import type { NextRequest } from "next/server";
-import { indexProject, recordEvent } from "@/lib/documents";
+import { after, type NextRequest } from "next/server";
+import { indexPaths, indexProject, recordEvent } from "@/lib/documents";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type PushCommit = {
@@ -9,13 +9,18 @@ type PushCommit = {
   author?: { name?: string };
   added?: string[];
   modified?: string[];
+  removed?: string[];
 };
 type PushEvent = {
   object_kind?: string;
   ref?: string;
   project?: { id?: number; path_with_namespace?: string };
   commits?: PushCommit[];
+  total_commits_count?: number;
 };
+
+// Il lavoro dopo la risposta (after) può durare fino a qui: un reindex completo legge tutti i file.
+export const maxDuration = 60;
 
 function validToken(received: string | null) {
   const expected = process.env.GITLAB_WEBHOOK_SECRET ?? "";
@@ -23,36 +28,78 @@ function validToken(received: string | null) {
   return timingSafeEqual(Buffer.from(received), Buffer.from(expected));
 }
 
-// Webhook push di GitLab: reindicizza i progetti che usano la repo e il branch del push.
+// File toccati dal push, nell'ordine dei commit: un file rimosso e poi ricreato va riletto.
+function changedPaths(commits: PushCommit[]) {
+  const changed = new Set<string>();
+  const removed = new Set<string>();
+  for (const c of commits) {
+    for (const p of [...(c.added ?? []), ...(c.modified ?? [])]) {
+      changed.add(p);
+      removed.delete(p);
+    }
+    for (const p of c.removed ?? []) {
+      removed.add(p);
+      changed.delete(p);
+    }
+  }
+  return { changed: [...changed], removed: [...removed] };
+}
+
+// Webhook push di GitLab: aggiorna l'indice dei progetti che usano la repo e il branch del push e
+// registra l'attività dei commit. Risponde subito e lavora dopo la risposta (after): GitLab
+// aspetta al massimo 10 secondi e, con troppi errori, disattiva il webhook.
 export async function POST(request: NextRequest) {
   if (!validToken(request.headers.get("x-gitlab-token"))) {
     return new Response("Unauthorized", { status: 401 });
   }
 
-  const event = (await request.json()) as PushEvent;
+  let event: PushEvent;
+  try {
+    event = (await request.json()) as PushEvent;
+  } catch {
+    return new Response("Bad Request", { status: 400 });
+  }
   const repo = event.project?.path_with_namespace;
   const repoId = Number(event.project?.id);
-  if (event.object_kind !== "push" || !repo || !Number.isInteger(repoId)) return Response.json({ indexed: 0 });
+  const branch = event.ref?.replace("refs/heads/", "");
+  if (event.object_kind !== "push" || !repo || !Number.isInteger(repoId) || !branch) return Response.json({ accepted: false });
 
+  after(() => handlePush(event, repo, repoId, branch));
+  return Response.json({ accepted: true });
+}
+
+async function handlePush(event: PushEvent, repo: string, repoId: number, branch: string) {
   // Nessun utente: service role, solo dopo aver verificato il segreto del webhook.
   const supabase = createAdminClient();
-  const branch = event.ref?.replace("refs/heads/", "");
   const { data: projects } = await supabase
     .from("projects")
     .select("id")
     // Per numero; il percorso vale per i progetti non ancora reindicizzati dopo la migrazione.
     .or(`gitlab_project_id.eq.${repoId},and(gitlab_project_id.is.null,gitlab_project_path.eq."${repo.replace(/"/g, "")}")`)
-    .eq("gitlab_branch", branch ?? "");
+    .eq("gitlab_branch", branch);
 
-  // I commit dell'app e dell'MCP (trailer "Via:") li registra già il service layer.
-  const direct = (event.commits ?? []).filter((c) => !/^Via: (app|mcp)$/m.test(c.message));
+  const commits = event.commits ?? [];
+  // GitLab manda al massimo 20 commit per push: se ne mancano, o il push non ne ha (branch
+  // ricreato, force push), si rilegge tutta la cartella.
+  const complete = commits.length > 0 && (event.total_commits_count ?? commits.length) <= commits.length;
+  const { changed, removed } = changedPaths(commits);
 
   for (const project of projects ?? []) {
-    await indexProject(supabase, project.id);
-    if (direct.length === 0) continue;
+    // Un progetto che fallisce non ferma gli altri.
+    try {
+      if (complete) await indexPaths(supabase, project.id, changed, removed);
+      else await indexProject(supabase, project.id);
+    } catch (error) {
+      console.error("Indice non aggiornato dal webhook", project.id, error);
+      continue;
+    }
+    if (commits.length === 0) continue;
     const { data: documents } = await supabase.from("documents").select("path, document_type").eq("project_id", project.id);
     const types = new Map((documents ?? []).map((d) => [d.path, d.document_type as string | null]));
-    for (const commit of direct) {
+    for (const commit of commits) {
+      // I commit dell'app e dell'MCP (trailer "Via:") li registra già il service layer, con il
+      // tipo della notifica: qui solo se quella registrazione è mancata (il duplicato si ignora).
+      const via = /^Via: (app|mcp)$/m.exec(commit.message)?.[1] as "app" | "mcp" | undefined;
       for (const path of new Set([...(commit.added ?? []), ...(commit.modified ?? [])])) {
         if (!types.has(path)) continue;
         await recordEvent(supabase, {
@@ -61,11 +108,10 @@ export async function POST(request: NextRequest) {
           document_type: types.get(path) ?? null,
           commit_id: commit.id,
           author_name: commit.author?.name || "GitLab",
-          via: "git",
-          message: commit.message,
+          via: via ?? "git",
+          message: commit.message.replace(/\n*^Via: (app|mcp)$/m, ""),
         });
       }
     }
   }
-  return Response.json({ indexed: projects?.length ?? 0 });
 }

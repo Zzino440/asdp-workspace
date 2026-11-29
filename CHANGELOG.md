@@ -25,6 +25,36 @@
 
 ## Storia
 
+## [da numerare] 2026-11-29 — Indice e notifiche più robusti
+
+**Autore**: Lorenzo Belli con Claude Code (branch `feat/indice-robusto`, sopra
+`feat/interventi-rifiniture`; numero al merge, l'MCP non cambia. Blocco 4 dell'analisi di
+frizioni e incoerenze del 2026-11-29)
+
+### Cosa è cambiato
+- **Webhook GitLab**: risponde subito e lavora dopo la risposta (`after`), così non supera i 10
+  secondi di GitLab; rilegge solo i file aggiunti o modificati dal push e toglie quelli rimossi
+  (prima: tutta la cartella a ogni push, e i rimossi restavano finché un reindex non li puliva);
+  reindex completo solo se il push ha più di 20 commit o nessun commit; un progetto che fallisce
+  non ferma gli altri; JSON non valido → 400.
+- **Attività recuperata**: se dopo un salvataggio dall'app o dall'MCP la registrazione
+  dell'attività fallisce, il webhook la scrive dal commit (prima la scartava).
+- **Reindex**: letture da GitLab a gruppi di 8 invece che tutte insieme; righe dei file
+  cancellati tolte per data del reindex, non più con l'elenco di tutti i percorsi nell'URL (che
+  con molti file falliva e lasciava l'indice sporco).
+- **Notifiche**: gli eventi si leggono a pagine e si filtrano per destinatario prima del limite
+  di 100; prima gli eventi per altri ruoli potevano coprire quelli dell'utente.
+- **Coda delle approvazioni** (pagina Approvazioni, dashboard, contatore della barra laterale):
+  due chiamate al database invece di una per progetto e tipo di documento.
+
+### Migrazioni e configurazione
+- `20261129140000_approvable_types.sql`: funzione `my_approvable_types()` e indice
+  `documents (project_id, indexed_at)`.
+
+### Test eseguiti
+- `next typegen` + `tsc --noEmit`, `pnpm lint`, `pnpm test` (76), `pnpm build`: ok.
+- Non eseguiti: pgTAP (nuovo `approvable_types.test.sql`), webhook reale, browser (Supabase spento).
+
 ## [0.32.0] 2026-11-29 — Interventi e Percorso: rifiniture
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/interventi-rifiniture`, sopra
