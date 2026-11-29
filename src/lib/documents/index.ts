@@ -347,8 +347,17 @@ export async function saveDocument(
       // sta solo riprendendo in mano.
       if (kind === "request_changes" && level !== "approve") kind = undefined;
     }
-    if (withdrawsApproval(before.frontMatter, after.frontMatter, bodyChanged)) {
-      note = "\n\nApprovazione annullata: il testo è cambiato, il documento torna In corso.";
+    // Ritiro dell'approvazione da una skill (Approvato → In corso o Completo con il testo cambiato):
+    // il server svuota i dati di approvazione che la skill avesse lasciato. Con Completo il
+    // documento va subito in approvazione (workflowKind lo notifica a chi approva).
+    if (
+      !input.kind &&
+      after.frontMatterSource !== null &&
+      withdrawsApproval(before.frontMatter, after.frontMatter, bodyChanged)
+    ) {
+      const stato = after.frontMatter.stato === "Completo" ? "Completo" : "In corso";
+      content = withFrontMatter(input.content, after.frontMatterSource, clearedApproval(after.frontMatter, stato));
+      note = `\n\nApprovazione annullata: il testo è cambiato, il documento torna ${stato}.`;
     }
     // GUIDA-FRONT: cambiare il testo di un documento Approvato ne annulla l'approvazione.
     if (

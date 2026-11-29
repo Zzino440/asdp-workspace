@@ -11,9 +11,8 @@ pila `feat/` (vedi `docs/STATO.md`). Restano:
 
 - [ ] **Tipi Supabase generati** (`supabase gen types typescript --local`, servono Docker e
   Supabase): togliere i 12 cast `as unknown as`; poi un controllo in CI che i tipi siano allineati.
-- [ ] **Skill su un documento Approvato che scrive direttamente Completo**: oggi rifiutata a chi
-  non approva (`approval_fields`); da ammettere come ritiro + Completo, allineando
-  `changesApproval` e il trigger `documents_approval`.
+- [x] ~~**Skill su un documento Approvato che scrive direttamente Completo**~~: ammessa in 0.32.3
+  (`feat/skill-completo`).
 - [ ] **Intervento chiuso modificabile**: nome e natura si cambiano ancora (`updateIntervention`);
   cambiare la natura cambia i tipi facoltativi.
 - [ ] **File rinominati su GitLab**: eventi, conferme dei documenti di prodotto e pubblicazioni

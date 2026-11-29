@@ -25,6 +25,34 @@
 
 ## Storia
 
+## [0.32.3] 2026-11-29 — Skill su un documento Approvato: Completo ammesso
+
+**Autore**: Lorenzo Belli con Claude Code (branch `feat/skill-completo`, sopra `feat/rifiniture-ux`;
+numero subito perché cambia il server MCP)
+
+### Cosa è cambiato
+- **Skill che aggiorna un documento Approvato**: con il testo cambiato può riportarlo In corso
+  **o Completo** (subito in approvazione, con notifica a chi approva). Prima Completo era
+  rifiutato a chi non approva (`approval_fields`) e chi lavorava con Claude non capiva perché.
+- **Dati di approvazione lasciati dalla skill**: se `approvato_da`, `approvato_il`,
+  `versione_approvata` ed `evidenza_approvazione` restano come erano, il server li svuota (con
+  `gate`) invece di rifiutare il salvataggio; scriverne di diversi resta riservato a chi approva.
+  Senza cambi al testo, togliere l'approvazione resta una revoca (pulsante Revoca).
+- **MCP**: istruzioni del server aggiornate (stato: Completo nel frontespizio per rimandare in
+  approvazione).
+- `vitest.config.ts` → `vitest.config.mts` (avviso di Vite sul formato ESM).
+
+### Migrazioni e configurazione
+- `20261129150000_approval_withdraw_completo.sql`: il trigger `documents_approval` ammette anche
+  Approvato → Completo con i dati di approvazione vuoti.
+
+### Test eseguiti
+- `next typegen` + `tsc --noEmit`, `pnpm lint`, `pnpm test` (99, nuovi su ritiro verso Completo,
+  dati lasciati, `clearedApproval`), `pnpm build`: ok.
+- Simulato il salvataggio di una skill (frontespizio con commenti → regole → frontespizio salvato →
+  notifica): accettato, dati svuotati, commenti intatti, notifica `complete`.
+- Non eseguiti: pgTAP (nuovo `approval_withdraw_completo.test.sql`), skill vera via MCP.
+
 ## [0.32.2] 2026-11-29 — Rifiniture dei flussi: Kickoff, accesso, wizard, notifiche
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/rifiniture-ux`, sopra `feat/test-copertura`;

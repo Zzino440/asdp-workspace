@@ -5,19 +5,22 @@ export const APPROVAL_FIELDS = ["approvato_da", "approvato_il", "versione_approv
 
 const empty = (value: unknown) => value === null || value === undefined || String(value).trim() === "";
 
-// Aggiornamento di un documento Approvato che lo riporta In corso con i dati di approvazione vuoti,
-// insieme a un testo cambiato: è quello che fa una skill in aggiornamento, e ha lo stesso effetto del
-// ritorno automatico a In corso di saveDocument. Lo può fare anche chi non approva.
+// Aggiornamento di un documento Approvato con un testo cambiato che lo riporta In corso o Completo
+// (così va subito in approvazione): è quello che fa una skill in aggiornamento, e ha lo stesso
+// effetto del ritorno automatico a In corso di saveDocument. Lo può fare anche chi non approva. I dati
+// di approvazione possono essere già svuotati o lasciati come erano: li svuota comunque il server
+// (approvalToClear); scriverne di diversi resta riservato a chi approva.
 export function withdrawsApproval(
   before: Record<string, unknown>,
   after: Record<string, unknown>,
   bodyChanged: boolean,
 ) {
+  const same = (key: string) => JSON.stringify(before[key] ?? null) === JSON.stringify(after[key] ?? null);
   return (
     bodyChanged &&
     before.stato === "Approvato" &&
-    after.stato === "In corso" &&
-    APPROVAL_FIELDS.every((key) => empty(after[key]))
+    (after.stato === "In corso" || after.stato === "Completo") &&
+    APPROVAL_FIELDS.every((key) => empty(after[key]) || same(key))
   );
 }
 
@@ -32,9 +35,10 @@ export function changesApproval(before: Record<string, unknown>, after: Record<s
   return approvedBefore !== approvedAfter || !APPROVAL_FIELDS.every(same);
 }
 
-// Stato In corso e dati di approvazione svuotati, solo sulle chiavi già presenti nel frontespizio.
-export function clearedApproval(front: Record<string, unknown>) {
-  const changes: Record<string, FieldValue> = { stato: "In corso" };
+// Stato (In corso, o quello indicato) e dati di approvazione svuotati, solo sulle chiavi già
+// presenti nel frontespizio.
+export function clearedApproval(front: Record<string, unknown>, stato: "In corso" | "Completo" = "In corso") {
+  const changes: Record<string, FieldValue> = { stato };
   for (const key of [...APPROVAL_FIELDS, "gate"]) if (key in front) changes[key] = null;
   return changes;
 }
