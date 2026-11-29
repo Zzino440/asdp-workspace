@@ -33,14 +33,14 @@ export const slug = (code: string) =>
 
 type ProjectRow = { id: string; code: string; name: string; client: string; gitlab_project_path: string | null };
 
-async function manageableProject(supabase: SupabaseClient, projectId: string, adminOnly = false) {
+async function manageableProject(supabase: SupabaseClient, projectId: string, adminOnly: false | string = false) {
   const [{ data: project }, { data: isAdmin }, { data: isPm }] = await Promise.all([
     supabase.from("projects").select("id, code, name, client, gitlab_project_path").eq("id", projectId).maybeSingle<ProjectRow>(),
     supabase.rpc("is_admin"),
     supabase.rpc("has_project_role", { p_project_id: projectId, p_roles: ["pm"] }),
   ]);
   if (!project || !(isAdmin || (isPm && !adminOnly))) {
-    throw new Error(adminOnly ? "Solo l'amministratore crea le repo su GitLab." : "Solo l'amministratore o il PM del progetto possono prepararlo.");
+    throw new Error(adminOnly || "Solo l'amministratore o il PM del progetto possono prepararlo.");
   }
   return project;
 }
@@ -79,7 +79,7 @@ export async function provisionGitLab(
   projectId: string,
   code: { fe: boolean; be: boolean },
 ): Promise<SetupResult> {
-  const project = await manageableProject(supabase, projectId, true);
+  const project = await manageableProject(supabase, projectId, "Solo l'amministratore crea le repo su GitLab.");
   const parentPath = process.env.GITLAB_PROJECTS_GROUP;
   if (!parentPath) throw new Error("Creazione delle repo non configurata (GITLAB_PROJECTS_GROUP).");
   const warnings: string[] = [];
@@ -280,10 +280,10 @@ export async function syncCodeRepositories(supabase: SupabaseClient, projectId: 
   }
 }
 
-// Collega un'altra repo documenti (admin o PM): verifica su GitLab, salva numero e percorso,
+// Collega un'altra repo documenti (solo admin, anche nel database): verifica su GitLab, salva numero e percorso,
 // ricrea il webhook e reindicizza. Il webhook sulla repo vecchia va tolto a mano.
 export async function relinkDocsRepository(supabase: SupabaseClient, projectId: string, path: string): Promise<SetupResult> {
-  await manageableProject(supabase, projectId);
+  await manageableProject(supabase, projectId, "Solo l'amministratore collega la repo documenti.");
   const { data: current } = await supabase.from("projects").select("gitlab_branch").eq("id", projectId).single();
   const remote = await getProject(path);
   if (!remote) throw new Error("Repo non trovata su GitLab o non accessibile all'app.");
@@ -307,12 +307,12 @@ export async function relinkDocsRepository(supabase: SupabaseClient, projectId: 
   return { warnings };
 }
 
-// Suggerimenti per i campi "repo GitLab" (admin o PM di almeno un progetto). Un errore di GitLab
-// non blocca: niente suggerimenti, il percorso si scrive a mano.
+// Suggerimenti per i campi "repo GitLab" (solo admin: elencano tutte le repo che vede il token
+// dell'app). Un errore di GitLab non blocca: niente suggerimenti, il percorso si scrive a mano.
 export async function suggestRepositories(supabase: SupabaseClient, text: string) {
   if (text.trim().length < 2) return [];
-  const [{ data: isAdmin }, { data: isPm }] = await Promise.all([supabase.rpc("is_admin"), supabase.rpc("is_any_project_pm")]);
-  if (!isAdmin && !isPm) return [];
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+  if (!isAdmin) return [];
   try {
     return await searchProjects(text.trim());
   } catch {

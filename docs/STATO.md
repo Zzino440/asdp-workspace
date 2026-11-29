@@ -52,9 +52,12 @@
   PDF, migrazione `20261129110000_security_team.sql` (una repo documenti per progetto, righe
   d'indice solo sotto `docs_root`; si ferma ed elenca i progetti se due hanno già la stessa repo),
   test `security_team.test.sql`, job `rls` in CI con `supabase test db`. Non provato: pgTAP e
-  migrazione mai eseguiti (Supabase spento), job CI da vedere al primo push. Restano aperti, da
-  decidere: colonne `gitlab_*`/`docs_root` scrivibili dal PM e `front_matter` scritto a mano dagli
-  editor.
+  migrazione mai eseguiti (Supabase spento), job CI da vedere al primo push. Secondo commit
+  (decisioni del 2026-11-29): migrazione `20261129120000_security_team_columns.sql`, repo documenti
+  (`gitlab_*`, `docs_root`) cambiata solo dall'admin (il PM riallinea solo il percorso della stessa
+  repo), campo in Impostazioni in sola lettura per il PM, suggerimenti delle repo solo all'admin;
+  stato di approvazione nell'indice scritto solo da chi approva (admin e PM esclusi: fanno il
+  reindex), test `security_team_columns.test.sql`.
 - **Punto 3 dei funzionali urgenti fermo** (decisione del 2026-11-28): RACI di T3.1, T4.1 e T1.4
   (seed o Guida ASDP?) da decidere col team prima della migrazione dei permessi.
 - **Branch**: `master` (principale), `consolidamento` (unito in `master`, si può eliminare), `develop` (fermo a
@@ -77,10 +80,9 @@ profilo progetto Nuovo/Evolutiva). Qui sotto il dettaglio dei lavori già avviat
    documento; le altre schermate hanno ancora il testo accanto ai pulsanti), dashboard «Tocca a
    me» in 0.26.0 e risposta alle D[N] con un clic in 0.27.0 (branch da unire). Poi da valutare:
    notifiche (approvatore e autore), mobile; tipi Supabase generati; reindex più leggero.
-   Prima di dare l'app al team: chiudere in RLS le colonne `gitlab_*`/`docs_root` di `projects`
-   per il PM e il `front_matter` delle righe di `documents` scritto a mano dagli editor (da
-   decidere). Fatti su `feat/sicurezza-team`, da provare: redirect `next`, immagini remote nel PDF,
-   repo unica per progetto, percorsi d'indice solo sotto `docs_root`.
+   Prima di dare l'app al team: fatti su `feat/sicurezza-team`, da provare: redirect `next`,
+   immagini remote nel PDF, repo unica per progetto, percorsi d'indice solo sotto `docs_root`,
+   repo documenti solo dall'admin, stato di approvazione nell'indice solo da chi approva.
 1. Provare a mano la pagina del documento 0.21–0.22 (pannello ridotto, editor) e decidere se fare
    i riquadri D[N] e "Da chiarire" anche in modifica (plugin di decorazioni ProseMirror, senza
    toccare il Markdown salvato). Lampeggio a velo e riquadri tondi sono già in `master`. Con i
@@ -287,6 +289,11 @@ Funzioni committate ma non provate fino in fondo. Prove con file e Teams **sempr
 
 ## Decisioni prese
 
+- **Repo documenti collegata solo dall'admin** (2026-11-29): il PM non la cambia più (Impostazioni
+  in sola lettura, trigger `projects_repository`); chi la cambia decide quali file legge il token
+  dell'app.
+- **Stato di approvazione nell'indice solo da chi approva** (2026-11-29): trigger
+  `documents_approval`, stessa regola di `changesApproval`; admin e PM esclusi perché fanno il reindex.
 - **Documenti ASDP solo su GitLab** (2026-11-27): SharePoint come fonte è escluso (GDPR, RLS,
   evidenza). Gli approvati si esportano e si pubblicano su Teams (0.16.0).
 - **Claude solo con il plugin** (2026-11-25): PM e AF lavorano in Claude Desktop (Cowork o chat)

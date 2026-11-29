@@ -22,7 +22,8 @@ export function withdrawsApproval(
 }
 
 // true se il salvataggio cambia lo stato Approvato o i dati di approvazione in un modo riservato a
-// chi approva (tranne il ritiro dell'approvazione descritto sopra).
+// chi approva (tranne il ritiro dell'approvazione descritto sopra). La stessa regola, senza il testo,
+// sta nel trigger check_document_approval (migrazione security_team_columns): tenerle allineate.
 export function changesApproval(before: Record<string, unknown>, after: Record<string, unknown>, bodyChanged = false) {
   if (withdrawsApproval(before, after, bodyChanged)) return false;
   const same = (key: string) => JSON.stringify(before[key] ?? null) === JSON.stringify(after[key] ?? null);

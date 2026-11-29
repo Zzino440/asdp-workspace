@@ -27,9 +27,9 @@ const toItems = (labels: Record<string, string>) => Object.entries(labels).map((
 const statusItems = toItems(PROJECT_STATUS_LABELS);
 
 // Impostazioni › Generale: dati del progetto, modificabili da admin e PM (lo decide la RLS). La
-// repo documenti si può cambiare (si verifica e si reindicizza); branch e cartella no. Natura e
+// repo documenti la cambia solo l'admin (si verifica e si reindicizza); branch e cartella no. Natura e
 // fase sono degli interventi: si gestiscono nella scheda Percorso.
-export function ProjectSettingsForm({ project }: { project: Project }) {
+export function ProjectSettingsForm({ project, isAdmin }: { project: Project; isAdmin: boolean }) {
   const [state, formAction, pending] = useActionState(
     (prev: FormState, formData: FormData) => updateProject(project.id, prev, formData),
     initialState,
@@ -49,10 +49,19 @@ export function ProjectSettingsForm({ project }: { project: Project }) {
       </div>
       <div className="flex flex-col gap-2 sm:col-span-2 xl:col-span-3">
         <Label htmlFor="gitlab_project_path">Repo documenti (GitLab)</Label>
-        <RepoPathInput id="gitlab_project_path" name="gitlab_project_path" defaultValue={project.gitlab_project_path ?? ""} placeholder="dst/cliente/adsp" />
-        <p className="text-xs text-muted-foreground">
-          Se la cambi l&apos;app la verifica e reindicizza. Il webhook sulla repo vecchia va tolto a mano da GitLab.
-        </p>
+        {isAdmin ? (
+          <>
+            <RepoPathInput id="gitlab_project_path" name="gitlab_project_path" defaultValue={project.gitlab_project_path ?? ""} placeholder="dst/cliente/adsp" />
+            <p className="text-xs text-muted-foreground">
+              Se la cambi l&apos;app la verifica e reindicizza. Il webhook sulla repo vecchia va tolto a mano da GitLab.
+            </p>
+          </>
+        ) : (
+          <>
+            <Input id="gitlab_project_path" value={project.gitlab_project_path ?? "Nessuna"} readOnly disabled />
+            <p className="text-xs text-muted-foreground">La cambia l&apos;amministratore.</p>
+          </>
+        )}
       </div>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2 xl:col-span-3">
         <Button type="submit" disabled={pending}>

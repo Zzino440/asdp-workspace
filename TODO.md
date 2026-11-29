@@ -54,6 +54,12 @@ sposta nella lista ordinata di `docs/ROADMAP.md`; quando viene presa in carico, 
 
 ## Framework e permessi
 
+- [ ] **PM e indice** (dopo `feat/sicurezza-team`, 2026-11-29): il PM scrive ancora tutto l'indice
+  (`documents_write`, serve al reindex), quindi via API potrebbe segnare Approvato un tipo che
+  approva il TL. Si chiude solo con le scritture dell'indice in funzioni del database (RPC).
+- [ ] **Suggerimenti delle repo di codice al PM**: da `feat/sicurezza-team` li vede solo l'admin; il
+  PM scrive il percorso a mano. Se serve, suggerire solo le repo sotto `GITLAB_PROJECTS_GROUP`.
+
 - [ ] **Versione solo nel frontespizio, resti** (dopo `asdp` 0.17.0, 2026-11-27):
   - plugin `ao`: la stima PERT salva ancora `{progetto}-PERT-v0.1.md` / `.json`;
   - `linked_items` delle skill con nomi e versioni (`[T1.4 PrenotaSale v0.3]`) invece degli ID
