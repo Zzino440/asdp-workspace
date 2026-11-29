@@ -7,22 +7,15 @@ sposta nella lista ordinata di `docs/ROADMAP.md`; quando viene presa in carico, 
 ## Dall'analisi del 2026-11-29 (rimasti dopo `feat/sicurezza-bug`)
 
 Analisi di frizioni e incoerenze del 2026-11-29: i blocchi 1–6 e le rifiniture urgenti sono sulla
-pila `feat/` (vedi `docs/STATO.md`). Restano:
+pila `feat/`, unita in `master` e provata. Restano:
 
-- [ ] **Tipi Supabase generati** (`supabase gen types typescript --local`, servono Docker e
-  Supabase): togliere i 12 cast `as unknown as`; poi un controllo in CI che i tipi siano allineati.
-- [x] ~~**Skill su un documento Approvato che scrive direttamente Completo**~~: ammessa in 0.32.3
-  (`feat/skill-completo`).
-- [x] ~~**Intervento chiuso modificabile**~~: bloccato in 0.33.0 (`feat/sicurezza-bug`).
-- [x] ~~**File rinominati su GitLab**~~: seguiti dal webhook in 0.33.0. Resta: un reindex completo
-  (o un push con più di 20 commit) tratta la rinomina come file nuovo e la storia si perde.
-- [x] ~~**Teams, documenti per Feature**~~: nome dal file in 0.33.0. Le copie già pubblicate col
-  nome vecchio restano nella cartella: da togliere a mano dopo la ripubblicazione.
-- [x] ~~**Notifiche dei documenti di I01**~~: codice dall'indice in 0.33.0.
-- [x] ~~**Amministrazione**~~: controllo admin e link «← Utenti» in 0.33.0.
-- [x] ~~**Consenso OAuth**~~: sistemato in 0.33.0 (nome del client dall'indirizzo di ritorno).
-- [x] ~~**Cartelle Teams**~~: `.`/`..` rifiutati in `src/lib/microsoft.ts` per tutti in 0.33.0.
-- [x] ~~**`moveDocument`**~~: un solo update in 0.33.0.
+- [ ] **Rinomine su GitLab fuori dal webhook**: un reindex completo (o un push con più di 20
+  commit) tratta la rinomina come file nuovo e la storia si perde.
+- [ ] **Teams, documenti per Feature**: le copie pubblicate col nome vecchio prima della 0.33.0
+  restano nella cartella, da togliere a mano dopo la ripubblicazione.
+- [ ] **Esito dell'ultima indicizzazione** (resto della ex voce 17 della ROADMAP): salvarlo sul
+  progetto e mostrarlo accanto a «Reindicizza»; oggi un indice non aggiornato dopo un commit
+  finisce solo in `console.error`.
 - [ ] **Token Microsoft**: cifrato a riposo in 0.33.0 (`MICROSOFT_TOKEN_KEY`). Resta un refresh a
   ogni chiamata a Graph (prestazioni) e «Scollega» che non revoca il token su Microsoft (analisi
   GDPR, sotto).
@@ -85,8 +78,6 @@ pila `feat/` (vedi `docs/STATO.md`). Restano:
 
 ## Framework e permessi
 
-- [x] ~~**PM e indice**~~: in 0.33.0 l'indice lo scrive il server (`reindexProject`, service role
-  dopo il controllo admin/PM); `documents_write` solo admin.
 - [ ] **Suggerimenti delle repo di codice al PM**: da `feat/sicurezza-team` li vede solo l'admin; il
   PM scrive il percorso a mano. Se serve, suggerire solo le repo sotto `GITLAB_PROJECTS_GROUP`.
 
@@ -94,10 +85,7 @@ pila `feat/` (vedi `docs/STATO.md`). Restano:
   - plugin `ao`: la stima PERT salva ancora `{progetto}-PERT-v0.1.md` / `.json`;
   - `linked_items` delle skill con nomi e versioni (`[T1.4 PrenotaSale v0.3]`) invece degli ID
     (GUIDA-FRONT riga 87);
-  - progetti reali con file `-vX.Y` nella repo documenti: tenere il più recente, rinominato;
-  - ~~le skill in aggiornamento mettono `stato: In corso` e svuotano l'approvazione: il server
-    rifiutava il salvataggio a chi non approva~~: allineato il server (branch
-    `feat/skill-approvati-t43`), le skill restano come sono.
+  - progetti reali con file `-vX.Y` nella repo documenti: tenere il più recente, rinominato.
 
 - [ ] **RACI del seed diverso dalla Guida ASDP** (`delivery-tech/DST-ASDP-Guida-Framework.md`
   §4.3, confronto del 2026-11-25). Da decidere con il team quale vale, poi correggere la
@@ -114,12 +102,9 @@ pila `feat/` (vedi `docs/STATO.md`). Restano:
   - P1.3 non esiste nella Guida; T1.6 (firma del perimetro) e T2.3 assorbite dalle skill;
   - G1–G6 indicano sia i gate di Fase 4 sia gli artefatti di governance;
   - il kickoff della skill controlla 5 output obbligatori su 9.
-- [ ] **Guida nell'app: cose che oggi non si possono fare** (le pagine lo dicono):
-  - il guscio dell'app non è responsive (barra laterale fissa da 240 px).
-- [x] **Dashboard «Tocca a me»** (milestone 3b): fatta in 0.26.0. Il motivo del rimando si legge
-  da `document_events` (non è servito un campo nell'indice). Resta per dopo: file Teams modificati
-  di recente (milestone 7, sotto) e un contatore «Tocca a te» nella barra laterale, se serve
-  (oggi c'è solo quello di Approvazioni: calcolarlo a ogni pagina costa una lettura per progetto).
+- [ ] **Contatore «Tocca a te» nella barra laterale**, se serve (la dashboard c'è dalla 0.26.0;
+  oggi il contatore c'è solo per Approvazioni: calcolarlo a ogni pagina costa una lettura per
+  progetto). I file Teams modificati di recente sono nella milestone 7, sotto.
 - [ ] **Approvazione assistita da AI e MCP** (milestone 3, passo 2; il flusso manuale c'è da
   0.6.0; primo passo in `docs/ROADMAP.md`, voce 7). Claude non approva mai: prepara,
   l'approvatore decide.
@@ -212,10 +197,3 @@ Dettagli in `docs/ANALISI-TASKVIEW.md`.
   - Ripensare a un guscio Electron sottile (progetto separato che carica l'URL dell'app, mai
     Next.js impacchettato: segreti e MCP restano sul server) solo se emerge un caso concreto
     che richiede programmi locali (es. aprire file in VS Code, lanciare `git` sul PC).
-
-## Codice da sistemare
-
-- [x] **File T4.3 per US non riconosciuti**: `T4.3-F{nn}-US{nn}.md` ora vale `T4.3-part` anche senza
-  `template_origine` (branch `feat/skill-approvati-t43`).
-- [x] ~~**Blocco di Word per il web su elimina/sposta/rinomina**~~: conferma sul 423 e `force`
-  nell'MCP in 0.33.0 (`feat/sicurezza-bug`), provati il 2026-11-29.

@@ -11,56 +11,12 @@
 
 ## Da fare
 
-### 1. [ ] Profilo progetto: Nuovo / Evolutiva
-
-*Milestone 3b. La voce più importante per Lorenzo.*
-
-- **Perché**: oggi tutti i progetti seguono lo stesso percorso completo. Un'evolutiva su un
-  prodotto esistente non ha bisogno di tutti i passi di un progetto nuovo e, con 20 passi
-  obbligatori, il percorso viene abbandonato.
-- **Cosa**: due profili, **Nuovo** (il percorso di oggi) ed **Evolutiva** (un percorso ridotto).
-  BugFix sarà il terzo profilo, più avanti.
-- **Da decidere col team, prima del codice**: quali passi e documenti salta un'Evolutiva, e
-  quali gate cambiano.
-- **Da decidere col team: le evolutive successive sullo stesso prodotto.** Oggi un progetto è un
-  solo percorso: P1.3, T1.4, T2.4 e T4.1 sono un documento per progetto (solo T4.2/T4.3 sono per
-  Feature) e la fase torna indietro solo con l'amministratore. Finita la prima evolutiva, la
-  seconda è:
-  - **un progetto a sé**: le repo di codice si collegano anche a più progetti, ma la repo
-    documenti è una per progetto, quindi T2.4 e T1.4 della volta prima non si riusano;
-  - **un ciclo dentro il progetto del prodotto**: i documenti di base (T2.4, l'AS-IS funzionale)
-    restano, quelli dell'evolutiva (P1.3, T1.4, T4.1) sono nuovi a ogni ciclo, ad esempio con un
-    prefisso come le Feature `F1`, `F2`; da capire come ripartono fasi e Percorso.
-  Senza decisione, la seconda evolutiva rivede gli stessi file dopo che l'admin ha riportato la
-  fase indietro, e il Percorso non distingue un'evolutiva dall'altra.
-  **Proposta**: interventi dentro il progetto (I01, I02…), vedi
-  [`docs/ANALISI-INTERVENTI.md`](ANALISI-INTERVENTI.md); decisi il nome «Intervento», prodotto = T2.2 e
-  T2.4, T3.1 d'intervento e facoltativo nelle evolutive, apertura e chiusura a PM e TL, AS-IS dal codice nel T1.4, T2.4 da rivedere o confermare a ogni intervento.
-  **Codice fatto in 0.30.0–0.37.1**, in `master` dal 2026-11-29, provato da Lorenzo il 2026-11-29.
-- **Dove**:
-  - nuova migrazione: profilo su `projects` (default Nuovo) e, nel catalogo `document_types`,
-    l'indicazione dei profili a cui vale ogni tipo;
-  - scelta del profilo nel wizard (`src/app/(app)/progetti/nuovo/`) e in Impostazioni del
-    progetto;
-  - passi del Percorso filtrati per profilo in `src/lib/project-steps.ts` (`projectSteps`,
-    `nextStep`), così mappa, dashboard e MCP restano allineati;
-  - gate per profilo in `src/lib/gates.ts`, se cambiano;
-  - `get_project` dell'MCP che espone il profilo (bump di versione e CHANGELOG, come da
-    `AGENTS.md`);
-  - Guida nell'app (`/guida`) con i due percorsi;
-  - test pgTAP sulla nuova colonna e test unitari sul filtro.
-- **Fatto quando**: un progetto Evolutiva mostra solo i suoi passi nel Percorso, nella dashboard
-  «Tocca a me» e in `get_project`; un progetto Nuovo è uguale a oggi.
-- **Stato (2026-11-29)**: codice fatto in **0.29.0**, in `master`. Profilo = natura già esistente;
-  in un'evolutiva T0.1a, T0.1, T2.2, T3.1 facoltativi (visibili, non bloccano), il resto e i gate
-  uguali. Provato il 2026-11-29; da confermare col team nella riunione
-  della voce 3.
-
 ### 3. [ ] RACI e divergenze Guida ↔ plugin, col team
 
 - **Perché**: bloccano la migrazione dei permessi e rendono la Guida nell'app ambigua.
 - **Cosa**: una riunione per decidere RACI di T3.1, T4.1, T1.4 e i punti di `TODO.md`
-  ("Framework e permessi"). Può coincidere con la decisione sui passi dell'Evolutiva (voce 1).
+  ("Framework e permessi"), più la conferma dei passi facoltativi dell'Evolutiva e del modello a
+  interventi (ex voce 1, codice fatto e provato).
 - **Fatto quando**: decisioni scritte in `docs/STATO.md` ("Decisioni prese") e migrazione o
   Guida corretta.
 
@@ -118,8 +74,9 @@
 
 - **Perché**: oggi le query non sono tipizzate; una migrazione può rompere una query senza che
   `tsc` se ne accorga.
-- **Cosa**: `supabase gen types` → tipo `Database` nei client di `src/lib/supabase/`, controllo in
-  CI.
+- **Cosa**: `supabase gen types typescript --local` (servono Docker e Supabase) → tipo `Database`
+  nei client di `src/lib/supabase/`, via i 13 cast `as unknown as`, controllo in CI che i tipi
+  siano allineati.
 
 ### 13. [ ] Test end-to-end minimi
 
@@ -132,23 +89,6 @@
 - **Cosa**: oggi in locale falliscono i file che contano righe se ci sono dati oltre il seed (dopo
   le prove su PSW, la maggior parte dei file). Conteggi
   filtrati sugli id del seed, così il risultato vale senza `db reset`.
-
-### 15. [ ] Reindicizzazione più leggera
-
-- **Cosa**: dal webhook aggiornare solo i file cambiati invece di tutta la repo.
-
-### 17. [ ] Webhook GitLab che risponde subito
-
-*Analisi TaskView, B. Proposta: insieme alla 15.*
-
-- **Perché**: il webhook reindicizza tutta la repo dentro la richiesta; GitLab dà timeout a 10 s
-  e disattiva da solo i webhook che falliscono di seguito.
-- **Cosa**: lavoro dopo la risposta con `after()` di Next (leggere prima la guida in
-  `node_modules/next/dist/docs/`); ultima indicizzazione ed esito salvati sul progetto e mostrati
-  accanto a «Reindicizza».
-- **Fatto quando**: un push su PSW riceve risposta in meno di un secondo e l'indice si aggiorna.
-- **Stato (2026-11-29)**: risposta subito con `after()` e rilettura dei soli file del push in
-  `master`; manca ultima indicizzazione ed esito accanto a «Reindicizza».
 
 ### 19. [ ] «Tocca a me» e link all'app nell'MCP
 
@@ -168,6 +108,13 @@
 
 ## Fatte
 
+- [x] **Profilo progetto: Nuovo / Evolutiva** (ex voce 1): natura del progetto con passi
+  facoltativi nell'evolutiva (0.29.0) e interventi I01, I02… (0.30.0–0.37.2), progettati in
+  `docs/ANALISI-INTERVENTI.md`; provati da Lorenzo il 2026-11-29. La conferma col team è nella
+  voce 3; BugFix come terzo profilo resta per dopo.
+- [x] **Reindicizzazione più leggera** e **webhook GitLab che risponde subito** (ex voci 15 e
+  17): risposta immediata con `after()` e rilettura dei soli file del push; provati il
+  2026-11-29. L'esito dell'ultima indicizzazione accanto a «Reindicizza» è in `TODO.md`.
 - [x] **Notifiche nell'app** (ex voce 4): campanella con contatore e `/notifiche` con Nuove/Lette e
   filtri (0.30.0, 0.35.0); provate da Lorenzo il 2026-11-29. Email e avvisi su Teams restano in
   `TODO.md`.

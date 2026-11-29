@@ -114,8 +114,6 @@ Nessuna: tutte le funzioni in `master` fino a 0.38.0 sono state provate da Loren
 
 ## Rischi e problemi aperti
 
-- **Blocco dei file di Word per il web**: dalla 0.33.0 rinomina, sposta ed elimina provano senza
-  scavalcare il blocco e chiedono conferma sul 423 (`force` nell'MCP). Provato il 2026-11-29.
 - **Tag mancanti**: le versioni `0.12.0`, `0.14.0`, `0.16.0`–`0.19.2` sono su `master` senza tag
   (e `0.21.0`, che non ha un commit suo). Da decidere se taggarle sui commit di rilascio.
 - **MCP di sviluppo su 127.0.0.1**: il connettore e gli URL di ritorno (OAuth, Microsoft) che
