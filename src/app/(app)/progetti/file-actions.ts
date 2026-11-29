@@ -9,6 +9,7 @@ import {
   deleteItem,
   getItem,
   graphClient,
+  INVALID_PATH,
   itemInFolder,
   listChildren,
   listVersions,
@@ -141,6 +142,7 @@ async function location(projectId: string, locationId: string) {
 function failure(e: unknown): FileResult {
   if (!(e instanceof MicrosoftError)) throw e;
   if (e.reconnect) return { error: "Il collegamento a Microsoft è scaduto: ricarica la pagina e ricollega l'account." };
+  if (e.message === INVALID_PATH) return { error: "Percorso non valido: niente «.» o «..» tra le cartelle." };
   if (e.status === 409) return { error: "Esiste già un elemento con questo nome." };
   if (e.status === 423) return { error: "Il file è aperto in modifica in Office: chiudilo e riprova." };
   if (e.isForbidden) return { error: "Non hai i permessi per questa operazione su Teams." };

@@ -182,10 +182,16 @@ export async function channelFolder(graph: Graph, teamId: string, channelId: str
   return graph<DriveItem>(`/teams/${teamId}/channels/${channelId}/filesFolder`);
 }
 
+export const INVALID_PATH = "Percorso non valido";
+
 // Percorso relativo a una cartella ("Analisi/Bozze"): ogni parte codificata, i nomi SharePoint
-// possono contenere # % & '.
-const relative = (path: string) =>
-  path ? `:/${path.split("/").filter(Boolean).map(encodeURIComponent).join("/")}:` : "";
+// possono contenere # % & '. "." e ".." non sono ammessi: porterebbero fuori dalla cartella
+// collegata al progetto (Graph risolve il percorso).
+function relative(path: string) {
+  const parts = path.split("/").map((p) => p.trim()).filter(Boolean);
+  if (parts.some((p) => p === "." || p === ".." || p.includes("\\"))) throw new MicrosoftError(400, INVALID_PATH);
+  return parts.length ? `:/${parts.map(encodeURIComponent).join("/")}:` : "";
+}
 
 export async function getItem(graph: Graph, driveId: string, itemId: string, path = "") {
   return graph<DriveItem>(`/drives/${driveId}/items/${itemId}${relative(path)}?$select=${ITEM_FIELDS}`);
