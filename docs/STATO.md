@@ -8,10 +8,20 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (2026-11-29 sera: **`unificazione`** = tutta la pila + `feat/percorso-parallelo` (0.34.0), migrazioni locali applicate, vedi «Unificazione»; 2026-11-29: sicurezza e bug noti su **`feat/sicurezza-bug`** (0.33.0), da provare al PC con la sezione «Prova al PC di `feat/sicurezza-bug`»; analisi di frizioni e incoerenze, piano a 6 blocchi; skill su Approvato su **`feat/skill-completo`** (0.32.3); rifiniture su **`feat/rifiniture-ux`** (0.32.2); blocco 6 su **`feat/test-copertura`**; blocco 5 su **`feat/ux-coerenza`** (0.32.1); blocco 4 su **`feat/indice-robusto`**; blocco 3 su **`feat/interventi-rifiniture`** (0.32.0); blocco 2 su **`feat/approvazione-unica`** (0.31.0); blocco 1 sicurezza su **`feat/sicurezza-team`**, sopra `feat/interventi`, «[da numerare]», da provare; **interventi** fatti in 0.30.0 su `feat/interventi`, solo controlli statici, da provare; design in `docs/ANALISI-INTERVENTI.md`, voce 1 della roadmap; nuovo branch **`feat/interventi`** sopra `feat/notifiche`, per ora solo documentazione; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
+**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (2026-11-29 sera: file di supporto come Teams e MCP a lotti, 0.36.0, non committato; 2026-11-29 sera: **`unificazione`** = tutta la pila + `feat/percorso-parallelo` (0.34.0), migrazioni locali applicate, vedi «Unificazione»; 2026-11-29: sicurezza e bug noti su **`feat/sicurezza-bug`** (0.33.0), da provare al PC con la sezione «Prova al PC di `feat/sicurezza-bug`»; analisi di frizioni e incoerenze, piano a 6 blocchi; skill su Approvato su **`feat/skill-completo`** (0.32.3); rifiniture su **`feat/rifiniture-ux`** (0.32.2); blocco 6 su **`feat/test-copertura`**; blocco 5 su **`feat/ux-coerenza`** (0.32.1); blocco 4 su **`feat/indice-robusto`**; blocco 3 su **`feat/interventi-rifiniture`** (0.32.0); blocco 2 su **`feat/approvazione-unica`** (0.31.0); blocco 1 sicurezza su **`feat/sicurezza-team`**, sopra `feat/interventi`, «[da numerare]», da provare; **interventi** fatti in 0.30.0 su `feat/interventi`, solo controlli statici, da provare; design in `docs/ANALISI-INTERVENTI.md`, voce 1 della roadmap; nuovo branch **`feat/interventi`** sopra `feat/notifiche`, per ora solo documentazione; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
 
 ## Dove siamo
 
+- **File di supporto come Teams** (2026-11-29, su `unificazione`, 0.36.0, non committato): trascinamento di file e
+  cartelle, Carica, Nuova cartella provvisoria, Sostituisci/Mantieni entrambi, tasto destro, selezione multipla;
+  pezzi UI condivisi in `src/components/file-browser.tsx`; MCP `upload_support_files`, cartelle in
+  `move_document`/`delete_document`. Nessuna migrazione. Provato nel browser su PSW (vedi CHANGELOG). **Da provare**:
+  trascinare una vera cartella con sottocartelle (supporto e Teams), Carica/trascina su Teams, MCP dopo aver
+  ricollegato il connettore (`serverInfo` 0.36.0): «carica la cartella X del mio PC nei file di supporto di PSW»,
+  `on_existing` replace/keep, sposta/elimina una cartella, «copia da Teams il file Y nei file di supporto»; un
+  membro non admin né PM che carica un `.md` con `stato: Approvato` (deve comparire in lista). Limiti noti: una
+  cartella provvisoria non si sceglie in «Sposta» (si usa Rinomina con `cartella/nome`); su Teams trascinando una
+  cartella che esiste già i file uguali dentro non chiedono Sostituisci (Graph crea copie numerate).
 - **Notifiche lette** (2026-11-29, su `unificazione`, 0.35.0, commit 6a87962, non pushato): una notifica diventa letta aprendo
   il documento, con il suo pulsante «Segna come letta» / «Segna come non letta» o con «Segna tutte»; vince
   l'ultima azione (`isUnread` in `src/lib/notifications.ts`). Migrazione `20261129174138_notification_marks.sql`
@@ -421,6 +431,11 @@ Funzioni committate ma non provate fino in fondo. Prove con file e Teams **sempr
 
 ## Decisioni prese
 
+- **File di Teams nei file di supporto solo su richiesta** (2026-11-29, Lorenzo): l'MCP può copiare o spostare file
+  del cliente da Teams ai file di supporto su GitLab, convertiti in Markdown, solo se l'utente lo chiede in modo
+  esplicito (prima era vietato). Da coprire nell'analisi GDPR per l'IT (`TODO.md`).
+- **File di supporto**: si caricano solo `.md` e `.txt`; «Nuova cartella» è provvisoria (git non tiene cartelle
+  vuote), niente `.gitkeep` (2026-11-29, Lorenzo).
 - **Indice scritto solo dal server** (2026-11-29, Lorenzo): «Reindicizza» e il primo indice usano
   la service role dopo il controllo admin/PM con il client dell'utente; il PM non ha più la
   scrittura libera delle righe (`documents_write` solo admin). Regola aggiornata in `AGENTS.md`.

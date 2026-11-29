@@ -94,10 +94,16 @@ La casella **Cerca un documento** filtra per nome, codice o titolo; premi **/** 
 
 Nella scheda **File** → **File di supporto** ci sono note, checklist, verbali e appunti in Markdown, salvati su GitLab nella cartella `asdp/supporto/` della repo documenti. Sono fuori dal flusso ASDP: non hanno stato, approvazione né domande D[N], e non contano nelle fasi. Li può modificare ogni membro del progetto.
 
+Funziona come la scheda Teams:
+
 - Le cartelle si aprono con un clic; **Nuovo file** crea un file `.md` nella cartella corrente (con «/» nel nome crei anche le sottocartelle, per esempio `riunioni/kickoff`).
+- **Carica**, o trascina sulla tabella file e intere cartelle dal computer: si caricano i `.md` e i `.txt` (che diventano `.md`), con le sottocartelle; gli altri file vanno su Teams. Se un nome esiste già scegli **Sostituisci** (la versione precedente resta nello storico di GitLab) o **Mantieni entrambi** (copia con un numero nel nome).
+- **Nuova cartella** ti porta dentro una cartella vuota: diventa reale quando ci crei o trascini il primo file (git non conserva le cartelle vuote).
 - Un clic sul file lo apre con lo stesso editor dei documenti ASDP: **Modifica testo**, **Cronologia**, salvataggio con commit a tuo nome.
-- Dal **⋯** della riga: **Rinomina o sposta** (il percorso dentro i file di supporto) ed **Elimina**. Un file eliminato resta nello storico di GitLab.
-- Claude li legge e li scrive con il connettore, come i documenti: per esempio «salva questi appunti come file di supporto del progetto PFS».
+- **Tasto destro** o **⋯** su file e cartelle: Apri, Copia link, Apri in GitLab, **Rinomina**, **Sposta**, **Elimina**. Una cartella si rinomina, sposta o elimina con tutto il contenuto.
+- **Selezione multipla** con le caselle (Maiusc+clic per un intervallo): **Sposta** o **Elimina** tutti insieme.
+- Ogni operazione è un solo commit a tuo nome; un file eliminato resta nello storico di GitLab.
+- Claude li legge e li scrive con il connettore, come i documenti: per esempio «salva questi appunti come file di supporto del progetto PFS», «carica nei file di supporto di PFS la cartella Verbali del mio computer» o, solo se lo chiedi, «copia nei file di supporto il verbale che sta su Teams».
 
 ### Dati del progetto, team e repository
 

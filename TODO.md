@@ -141,7 +141,9 @@ l'analisi GDPR per l'IT.
 - [ ] **Analisi GDPR per l'IT** (condizione per altri utenti e cloud): flussi, trasferimenti extra
   UE (Vercel `iad1` → `fra1`, Anthropic), contratti dei clienti, refresh token (cifrarlo a
   riposo; Scollega lo cancella nell'app ma non lo revoca su Microsoft), minimizzazione, registro
-  dei trattamenti, informativa, DPIA per l'AI. Deve includere le voci qui sotto.
+  dei trattamenti, informativa, DPIA per l'AI. Deve includere le voci qui sotto e, dalla 0.36.0,
+  la copia su richiesta di file del cliente da Teams ai file di supporto su GitLab (via MCP,
+  convertiti in Markdown): dati del cliente che finiscono nella repo documenti.
 - [ ] **Avviso nel canale Teams** quando un documento va in approvazione o è approvato
   (`ChannelMessage.Send`, già concesso). Lo vedono altri, anche ospiti del cliente: prima un
   Team di test, poi solo dopo l'analisi GDPR.

@@ -131,12 +131,9 @@ export async function moveFile(
   file: { from: string; to: string; lastCommitId: string },
   commit: { message: string; authorName: string; authorEmail: string },
 ) {
-  return commitAction(projectPath, branch, commit, {
-    action: "move",
-    previous_path: file.from,
-    file_path: file.to,
-    last_commit_id: file.lastCommitId,
-  });
+  return commitActions(projectPath, branch, commit, [
+    { action: "move", previous_path: file.from, file_path: file.to, last_commit_id: file.lastCommitId },
+  ]);
 }
 
 // Commit che elimina un file; GitLab rifiuta se è cambiato dopo last_commit_id.
@@ -146,18 +143,17 @@ export async function deleteFile(
   file: { path: string; lastCommitId: string },
   commit: { message: string; authorName: string; authorEmail: string },
 ) {
-  return commitAction(projectPath, branch, commit, {
-    action: "delete",
-    file_path: file.path,
-    last_commit_id: file.lastCommitId,
-  });
+  return commitActions(projectPath, branch, commit, [
+    { action: "delete", file_path: file.path, last_commit_id: file.lastCommitId },
+  ]);
 }
 
-async function commitAction(
+// Un solo commit con più azioni (create, update, move, delete): o passano tutte o nessuna.
+export async function commitActions(
   projectPath: string,
   branch: string,
   commit: { message: string; authorName: string; authorEmail: string },
-  action: Record<string, string>,
+  actions: Record<string, string>[],
 ) {
   const response = await gitlab(`${project(projectPath)}/repository/commits`, {
     method: "POST",
@@ -167,7 +163,7 @@ async function commitAction(
       commit_message: commit.message,
       author_name: commit.authorName,
       author_email: commit.authorEmail,
-      actions: [action],
+      actions,
     }),
   });
   const created = (await response.json()) as { id: string };

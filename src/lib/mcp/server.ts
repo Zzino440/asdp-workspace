@@ -14,7 +14,9 @@ import {
   moveDocument,
   readDocument,
   saveDocument,
+  uploadSupportFiles,
 } from "@/lib/documents";
+import { SUPPORT_FOLDER } from "@/lib/document-type";
 import { GUIDA, guidaHref } from "@/lib/guida";
 import { defaultIntervention, type Intervention, INTERVENTION_COLUMNS } from "@/lib/interventions";
 import { microsoftEnabled } from "@/lib/microsoft";
@@ -97,7 +99,7 @@ const BASE_INSTRUCTIONS = `Server MCP di ASDP Workspace: progetti e documenti de
 - Prima di modificare un documento leggilo con read_document; poi cambia solo le parti necessarie di content e passalo intero a update_document con il last_commit_id letto. Lascia invariato tutto il resto, commenti del frontespizio compresi.
 - Stati del documento: Da fare, In corso, Completo, Approvato. Completo = pronto per l'approvazione: salvarlo così notifica chi approva. Lo stato Approvato e i campi approvato_da, approvato_il, versione_approvata, evidenza_approvazione non si cambiano dal connettore, nemmeno se l'utente approva: approvazione e revoca si fanno nell'app (checklist del gate ed evidenza). Non modificare versione_frontespizio. Se cambi il testo di un documento Approvato, il server svuota i dati di approvazione e lo riporta In corso, oppure Completo se nel frontespizio scrivi stato: Completo (così va subito a chi approva): va riapprovato.
 - Quando una skill ASDP legge o scrive un file asdp/..., di norma usa questo server: read_document per gli input, create_document per un file nuovo, update_document per uno esistente, con lo stesso percorso. Quando una skill aggiorna un documento esistente lo salva sullo stesso file con update_document e porta versione da vX.Y a vX.Y+1 nel frontespizio, senza chiedere la modalità di salvataggio. I nomi dei file non contengono la versione. Salva su file locale solo se l'utente lo chiede o se la cartella di lavoro è un clone della repo documenti (il push lo porta nell'app). Il server non cancella documenti ASDP.
-- File di supporto: Markdown liberi in <docs_root>supporto/ (es. asdp/supporto/note/riunione-kickoff.md), tipo SUPPORTO in list_documents. Note, checklist, appunti: fuori dal flusso ASDP, senza frontespizio obbligatorio, stato o approvazione; li modifica ogni membro del progetto. Si creano con create_document, si salvano con update_document, si rinominano o spostano con move_document e si eliminano con delete_document (solo questi; elimina solo se l'utente lo chiede).
+- File di supporto: Markdown liberi in <docs_root>supporto/ (es. asdp/supporto/note/riunione-kickoff.md), tipo SUPPORTO in list_documents. Note, checklist, appunti: fuori dal flusso ASDP, senza frontespizio obbligatorio, stato o approvazione; li modifica ogni membro del progetto. Si creano con create_document (uno) o upload_support_files (più file in un solo commit, anche con sottocartelle), si salvano con update_document, si rinominano o spostano con move_document e si eliminano con delete_document (solo questi; elimina solo se l'utente lo chiede); move_document e delete_document valgono anche per una cartella intera. Per portare nei file di supporto una cartella del computer dell'utente: leggi i file locali (.md e .txt così come sono; gli altri formati solo se l'utente lo chiede, convertiti in Markdown) e caricali con upload_support_files mantenendo le sottocartelle.
 - Ogni salvataggio è un commit a nome dell'utente: scrivi messaggi di commit brevi e chiari in italiano.
 - Se get_project.setup.missing contiene docs_repository il progetto non ha una repo documenti e non si può salvare: dillo all'utente e rimandalo alla scheda "Prepara l'area di lavoro" del progetto nell'app. Gli altri passi di setup.missing citali solo se servono a ciò che l'utente chiede. Il server non crea repo, canali o team.`;
 
@@ -106,7 +108,7 @@ const FILES_INSTRUCTIONS = `
 - I file del cliente (offerta, RFP, trascrizioni, verbali) stanno nelle cartelle Teams del progetto (get_project.setup.teams_folders), non su GitLab. Per gli input di una skill elenca con list_project_files la cartella indicata nella richiesta (es. "Input cliente", "Verbali e trascrizioni"), leggi con read_project_file i file utili e dì all'utente quali hai usato. Se la cartella è vuota o manca, chiedi all'utente invece di inventare.
 - I percorsi dei file sono relativi alla cartella collegata (es. "Input cliente/Offerta.docx"). Il server non esce mai da quella cartella.
 - Per i file Office usa prima read_project_file, edit_word_file / edit_powerpoint_file / edit_excel_file e create_office_file. Se non bastano (righe o tabelle nuove, formattazione, immagini, commenti, intestazioni, caselle di testo, PDF scansionati, altri formati) e hai una shell con accesso alla rete: scarica il file con get_project_file_link in una cartella temporanea, lavoralo con le tue skill locali (docx, pptx, xlsx, pdf), poi salvalo con create_project_upload_link (con l'etag per sostituire lo stesso file). Su un documento del cliente usa anche lì le revisioni di Word. Senza shell dillo all'utente invece di ripiegare su altro.
-- Sposta, rinomina, copia ed elimina file solo se l'utente lo chiede in modo esplicito. Non copiare i file del cliente nella repo documenti: i documenti ASDP li citano per nome.
+- Sposta, rinomina, copia ed elimina file solo se l'utente lo chiede in modo esplicito. Di norma non copiare i file del cliente nella repo documenti: i documenti ASDP li citano per nome. Solo se l'utente chiede esplicitamente di portarli nei file di supporto: leggili con read_project_file, convertili in Markdown (titoli, elenchi, tabelle) e salvali con upload_support_files; se chiede di spostarli, elimina gli originali con delete_project_file solo dopo il caricamento riuscito e una sua conferma.
 - Se un tool dei file risponde che l'account Microsoft non è collegato, rimanda l'utente alla scheda File del progetto nell'app.`;
 
 export const INSTRUCTIONS = BASE_INSTRUCTIONS + (microsoftEnabled() ? FILES_INSTRUCTIONS : "");
@@ -507,18 +509,88 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
   );
 
   server.registerTool(
-    "move_document",
+    "upload_support_files",
     {
-      title: "Rinomina o sposta file di supporto",
+      title: "Carica file di supporto",
       description:
-        "Rinomina o sposta un file di supporto (<docs_root>supporto/) dentro la stessa cartella supporto/, con un " +
-        "commit a nome dell'utente. Passa il last_commit_id di read_document. I documenti ASDP " +
-        "non si spostano.",
+        "Carica uno o più file di supporto (<docs_root>supporto/) in un solo commit a nome dell'utente: Markdown " +
+        "libero, senza frontespizio obbligatorio né approvazione. I percorsi sono relativi a folder (o a supporto/) e " +
+        'possono contenere sottocartelle (es. "riunioni/2026-11-29.md"); un .txt diventa .md, altri formati sono ' +
+        "rifiutati (convertili prima in Markdown). Massimo 50 file e 4 MB per chiamata: per una cartella più grande " +
+        'fai più chiamate. Con on_existing "fail" (default) un nome già presente blocca tutto e la risposta elenca ' +
+        'i file esistenti: chiedi all\'utente se sostituirli ("replace", nuova versione dello stesso file) o tenere ' +
+        'entrambi ("keep", copia con un numero nel nome).',
       inputSchema: z.object({
         project: z.string().describe("Codice del progetto, es. PFS"),
-        path: z.string().describe("Percorso attuale, es. asdp/supporto/note.md"),
-        to: z.string().describe("Nuovo percorso, sempre sotto supporto/ e .md, es. asdp/supporto/archivio/note.md"),
-        last_commit_id: z.string().describe("last_commit_id restituito da read_document"),
+        folder: z.string().optional().describe('Cartella dentro supporto/, es. "riunioni"; vuota = supporto/ stessa'),
+        files: z
+          .array(
+            z.object({
+              path: z.string().describe('Percorso relativo a folder, es. "kickoff.md" o "verbali/kickoff.md"'),
+              content: z.string().describe("Testo completo del file"),
+            }),
+          )
+          .min(1)
+          .max(50),
+        on_existing: z.enum(["fail", "replace", "keep"]).optional().describe("Cosa fare se un file esiste già (default fail)"),
+        message: z.string().max(200).optional().describe("Messaggio di commit (facoltativo)"),
+      }),
+    },
+    async ({ project, folder, files, on_existing, message }, ctx) => {
+      const { supabase, userId } = clientFor(ctx);
+      const id = await projectId(supabase, project);
+      if (!id) return failure(NOT_FOUND);
+      const { data: info } = await supabase.from("projects").select("docs_root").eq("id", id).single();
+      const root = `${(info?.docs_root ?? "asdp/").replace(/\/?$/, "/")}${SUPPORT_FOLDER}`;
+      const base = (folder ?? "").replace(/^\/+|\/+$/g, "");
+      try {
+        const uploaded = await uploadSupportFiles(supabase, {
+          projectId: id,
+          files: files.map((f) => ({ path: `${root}${base ? `${base}/` : ""}${f.path.replace(/^\/+/, "")}`, content: f.content })),
+          onExisting: on_existing ?? "fail",
+          message,
+          via: "mcp",
+          userId,
+        });
+        return text({ uploaded: uploaded.files, last_commit_id: uploaded.commitId });
+      } catch (e) {
+        if (!(e instanceof DocumentError)) throw e;
+        if (e.code === "exists" && e.paths.length)
+          return failure(
+            `File già presenti, niente è stato caricato: ${e.paths.join(", ")}. Chiedi all'utente se sostituirli ` +
+              '(on_existing "replace") o tenere entrambi (on_existing "keep").',
+          );
+        return failure(
+          e.code === "invalid_path"
+            ? 'Percorso non valido: i file devono stare sotto supporto/, finire in .md o .txt e non contenere "..".'
+            : SAVE_ERRORS[e.code],
+        );
+      }
+    },
+  );
+
+  server.registerTool(
+    "move_document",
+    {
+      title: "Rinomina o sposta file o cartella di supporto",
+      description:
+        "Rinomina o sposta un file di supporto (<docs_root>supporto/), o una cartella intera con tutto il contenuto, " +
+        "dentro la stessa cartella supporto/, con un solo commit a nome dell'utente. I documenti ASDP non si spostano.",
+      inputSchema: z.object({
+        project: z.string().describe("Codice del progetto, es. PFS"),
+        path: z
+          .string()
+          .describe("Percorso attuale di un file o di una cartella, es. asdp/supporto/note.md o asdp/supporto/riunioni"),
+        to: z
+          .string()
+          .describe(
+            "Nuovo percorso, sempre sotto supporto/: per un file finisce in .md (es. asdp/supporto/archivio/note.md), " +
+              "per una cartella è la cartella nuova (es. asdp/supporto/archivio/riunioni)",
+          ),
+        last_commit_id: z
+          .string()
+          .optional()
+          .describe("Solo per un file: last_commit_id di read_document; se il file è cambiato dopo, lo spostamento è rifiutato"),
       }),
     },
     async ({ project, path, to, last_commit_id }, ctx) => {
@@ -527,12 +599,13 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
       if (!id) return failure(NOT_FOUND);
       try {
         const moved = await moveDocument(supabase, { projectId: id, from: path, to, lastCommitId: last_commit_id, via: "mcp", userId });
-        return text({ moved: true, path: moved.path, last_commit_id: moved.lastCommitId });
+        return text({ moved: moved.moves, last_commit_id: moved.lastCommitId });
       } catch (e) {
         if (!(e instanceof DocumentError)) throw e;
         return failure(
           e.code === "invalid_path"
-            ? "Percorso non valido: la destinazione deve stare sotto <docs_root>supporto/, finire in .md ed essere diversa dall'origine."
+            ? "Percorso non valido: la destinazione deve stare sotto <docs_root>supporto/, finire in .md (per un file), " +
+                "essere diversa dall'origine e, per una cartella, non stare dentro la cartella stessa."
             : e.code === "exists"
               ? "Esiste già un file alla destinazione: scegli un altro nome."
               : SAVE_ERRORS[e.code],
@@ -544,14 +617,18 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
   server.registerTool(
     "delete_document",
     {
-      title: "Elimina file di supporto",
+      title: "Elimina file o cartella di supporto",
       description:
-        "Elimina un file di supporto (<docs_root>supporto/) con un commit a nome dell'utente; resta nello storico di " +
-        "GitLab. Solo se l'utente lo chiede. I documenti ASDP non si eliminano.",
+        "Elimina un file di supporto (<docs_root>supporto/), o una cartella intera con tutto il contenuto, con un " +
+        "commit a nome dell'utente; resta nello storico di GitLab. Solo se l'utente lo chiede (per una cartella " +
+        "conferma prima quanti file contiene). I documenti ASDP non si eliminano.",
       inputSchema: z.object({
         project: z.string().describe("Codice del progetto, es. PFS"),
-        path: z.string().describe("Percorso del file, es. asdp/supporto/note.md"),
-        last_commit_id: z.string().describe("last_commit_id restituito da read_document"),
+        path: z.string().describe("Percorso del file o della cartella, es. asdp/supporto/note.md o asdp/supporto/riunioni"),
+        last_commit_id: z
+          .string()
+          .optional()
+          .describe("Solo per un file: last_commit_id di read_document; se il file è cambiato dopo, l'eliminazione è rifiutata"),
       }),
     },
     async ({ project, path, last_commit_id }, ctx) => {
@@ -560,7 +637,7 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
       if (!id) return failure(NOT_FOUND);
       try {
         const deleted = await deleteDocument(supabase, { projectId: id, path, lastCommitId: last_commit_id, via: "mcp", userId });
-        return text({ deleted: true, path, last_commit_id: deleted.lastCommitId });
+        return text({ deleted: deleted.paths, last_commit_id: deleted.lastCommitId });
       } catch (e) {
         if (!(e instanceof DocumentError)) throw e;
         return failure(SAVE_ERRORS[e.code]);
@@ -1019,6 +1096,7 @@ const SAVE_ERRORS = {
   intervention_closed:
     "L'intervento indicato è chiuso: non vi si creano documenti. Chiedi all'utente se va riaperto (Percorso " +
     "nell'app, «Riapri intervento») o se il documento è di un altro intervento aperto.",
+  too_large: "Troppi file o troppo testo in una chiamata: massimo 50 file e 4 MB. Dividi il caricamento in più chiamate.",
   intervention_required:
     "Indica l'intervento del documento con il parametro intervention (es. I02): il progetto ha più interventi " +
     "aperti, o quello indicato non esiste. Se non è chiaro a quale si riferisce la richiesta, chiedilo all'utente.",

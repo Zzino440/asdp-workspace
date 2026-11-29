@@ -22,16 +22,8 @@ import { disconnectMicrosoft } from "../file-actions";
 import { CopyLinkButton } from "./copy-link-button";
 import { FileActivityList } from "./file-activity";
 import { FileSearch } from "./file-search";
-import {
-  FileSelection,
-  FolderToolbar,
-  ItemActions,
-  ItemRow,
-  RowCheckbox,
-  SelectAllCheckbox,
-  SelectionBar,
-  UploadArea,
-} from "./file-manager";
+import { FileSelection, RowCheckbox, SelectAllCheckbox } from "@/components/file-browser";
+import { FolderToolbar, ItemActions, ItemRow, SelectionBar, UploadArea } from "./file-manager";
 
 export type FilesParams = {
   file?: string;

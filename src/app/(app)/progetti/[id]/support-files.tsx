@@ -2,13 +2,14 @@ import Link from "next/link";
 import { ChevronRight, ExternalLink } from "lucide-react";
 import { FileIcon, SortHead } from "@/components/file-table";
 import { buttonVariants } from "@/components/ui/button";
+import { FileSelection, RowCheckbox, RowMenuButton, SelectAllCheckbox } from "@/components/file-browser";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { documentLevel, listDocuments } from "@/lib/documents";
 import { SUPPORT_FOLDER, SUPPORT_TYPE } from "@/lib/document-type";
 import { createClient } from "@/lib/supabase/server";
 import { fullDateTime, modifiedLabel } from "@/lib/time";
 import { gitlabHref } from "./project-data";
-import { NewSupportFile, SupportFileActions } from "./support-actions";
+import { SupportRow, SupportSelectionBar, SupportToolbar, SupportUploadArea } from "./support-actions";
 
 export type SupportParams = { supporto?: string; ordina?: string; verso?: string };
 
@@ -17,7 +18,6 @@ type Row = {
   folder: boolean;
   // Percorso completo nella repo (file) o relativo a supporto/ (cartella).
   path: string;
-  lastCommitId?: string;
   count?: number;
   modifiedAt: string;
   modifiedBy: string | null;
@@ -70,7 +70,6 @@ export async function SupportFiles({
       return {
         path: d.path,
         relative: d.path.slice(root.length),
-        lastCommitId: d.last_commit_id,
         modifiedAt: event?.at ?? d.indexed_at,
         modifiedBy: event?.author ?? null,
       };
@@ -83,7 +82,7 @@ export async function SupportFiles({
     const rest = f.relative.slice(prefix.length);
     const slash = rest.indexOf("/");
     if (slash < 0) {
-      rows.push({ name: rest, folder: false, path: f.path, lastCommitId: f.lastCommitId, modifiedAt: f.modifiedAt, modifiedBy: f.modifiedBy });
+      rows.push({ name: rest, folder: false, path: f.path, modifiedAt: f.modifiedAt, modifiedBy: f.modifiedBy });
       continue;
     }
     const name = rest.slice(0, slash);
@@ -128,6 +127,12 @@ export async function SupportFiles({
   );
   const segments = folder.split("/").filter(Boolean);
   const gitlab = gitlabHref(`${gitlabPath}/-/tree/${gitlabBranch}/${root}${folder}`);
+  // Percorsi relativi a supporto/: per il dialogo Sposta e, sotto la cartella aperta, per chiedere
+  // se sostituire i file caricati con lo stesso nome. id della riga: cartella con "/" finale.
+  const paths = files.map((f) => f.relative);
+  const existing = paths.filter((p) => p.startsWith(prefix)).map((p) => p.slice(prefix.length));
+  const relativeOf = (row: Row) => (row.folder ? `${row.path}/` : row.path.slice(root.length));
+  const items = rows.map((row) => ({ id: relativeOf(row), name: row.name, folder: row.folder }));
 
   return (
     <div className="flex flex-col gap-4">
@@ -145,7 +150,6 @@ export async function SupportFiles({
             </span>
           ))}
         </nav>
-        {canEdit && <NewSupportFile projectId={projectId} folder={folder} />}
         {gitlab && (
           <a href={gitlab} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline", size: "sm" })}>
             <ExternalLink /> Apri in GitLab
@@ -158,55 +162,89 @@ export async function SupportFiles({
         approvazione. Li modifica ogni membro del progetto, anche Claude.
       </p>
 
-      <Table className="table-fixed">
-        <TableHeader>
-          <TableRow>
-            {sortHead("nome", "Nome")}
-            <TableHead className="hidden w-44 lg:table-cell">Modificato da</TableHead>
-            {sortHead("modificato", "Modificato", "hidden w-36 sm:table-cell")}
-            <TableHead className="w-12" />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map((row) => (
-            <TableRow key={row.path}>
-              <TableCell>
-                <Link
-                  href={row.folder ? folderHref(row.path) : documentHref(row.path)}
-                  scroll={!row.folder}
-                  title={row.name}
-                  className="flex items-center gap-2 hover:underline"
-                >
-                  <FileIcon item={row} />
-                  <span className="truncate">{row.name}</span>
-                  {row.folder && <span className="shrink-0 text-xs text-muted-foreground">{row.count} file</span>}
-                </Link>
-              </TableCell>
-              <TableCell className="hidden truncate text-muted-foreground lg:table-cell">{row.modifiedBy ?? "—"}</TableCell>
-              <TableCell className="hidden truncate text-muted-foreground sm:table-cell" title={fullDateTime(row.modifiedAt)}>
-                {modifiedLabel(row.modifiedAt)}
-              </TableCell>
-              <TableCell>
-                {!row.folder && canEdit && (
-                  <SupportFileActions
-                    projectId={projectId}
-                    path={row.path}
-                    relative={row.path.slice(root.length)}
-                    lastCommitId={row.lastCommitId!}
-                  />
-                )}
-              </TableCell>
-            </TableRow>
-          ))}
-          {rows.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={4} className="text-muted-foreground">
-                {folder ? "Cartella vuota." : "Ancora nessun file di supporto."}
-              </TableCell>
-            </TableRow>
+      <FileSelection key={folder} items={items}>
+        <SupportUploadArea
+          projectId={projectId}
+          folder={folder}
+          folderLabel={segments.at(-1) ?? "File di supporto"}
+          existing={existing}
+          enabled={canEdit}
+        >
+          {canEdit && (
+            <SupportSelectionBar projectId={projectId} paths={paths}>
+              <SupportToolbar projectId={projectId} folder={folder} base={base} />
+            </SupportSelectionBar>
           )}
-        </TableBody>
-      </Table>
+          <Table className="table-fixed">
+            <TableHeader>
+              <TableRow>
+                {canEdit && (
+                  <TableHead className="w-8">
+                    <SelectAllCheckbox />
+                  </TableHead>
+                )}
+                {sortHead("nome", "Nome")}
+                <TableHead className="hidden w-44 lg:table-cell">Modificato da</TableHead>
+                {sortHead("modificato", "Modificato", "hidden w-36 sm:table-cell")}
+                <TableHead className="w-12" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row, i) => (
+                <SupportRow
+                  key={row.path}
+                  projectId={projectId}
+                  item={items[i]}
+                  href={row.folder ? folderHref(row.path) : documentHref(row.path)}
+                  gitlab={
+                    gitlabHref(`${gitlabPath}/-/${row.folder ? "tree" : "blob"}/${gitlabBranch}/${row.folder ? `${root}${row.path}` : row.path}`) ??
+                    undefined
+                  }
+                  canEdit={canEdit}
+                  paths={paths}
+                  className="has-data-checked:bg-muted/50"
+                >
+                  {canEdit && (
+                    <TableCell className="w-8">
+                      <RowCheckbox id={items[i].id} name={row.name} />
+                    </TableCell>
+                  )}
+                  <TableCell>
+                    <Link
+                      href={row.folder ? folderHref(row.path) : documentHref(row.path)}
+                      scroll={!row.folder}
+                      title={row.name}
+                      className="flex items-center gap-2 hover:underline"
+                    >
+                      <FileIcon item={row} />
+                      <span className="truncate">{row.name}</span>
+                      {row.folder && <span className="shrink-0 text-xs text-muted-foreground">{row.count} file</span>}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="hidden truncate text-muted-foreground lg:table-cell">{row.modifiedBy ?? "—"}</TableCell>
+                  <TableCell className="hidden truncate text-muted-foreground sm:table-cell" title={fullDateTime(row.modifiedAt)}>
+                    {modifiedLabel(row.modifiedAt)}
+                  </TableCell>
+                  <TableCell>
+                    <RowMenuButton />
+                  </TableCell>
+                </SupportRow>
+              ))}
+              {rows.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-muted-foreground">
+                    {folder
+                      ? "Cartella nuova: diventa reale quando ci crei o trascini il primo file."
+                      : canEdit
+                        ? "Ancora nessun file di supporto: creane uno o trascina qui file .md e .txt, anche intere cartelle."
+                        : "Ancora nessun file di supporto."}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </SupportUploadArea>
+      </FileSelection>
     </div>
   );
 }

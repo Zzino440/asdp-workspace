@@ -2,21 +2,20 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   branchExists,
+  commitActions,
   compareFile,
   createFile,
-  deleteFile,
   ensurePushWebhook,
   getProject,
   GitLabError,
   listFileCommits,
   listFiles,
-  moveFile,
   readFile,
   updateFile,
 } from "@/lib/gitlab";
 import { type FieldValue, setFrontMatterFields, splitFrontMatter } from "@/lib/front-matter";
-import { changesApproval, clearedApproval, withdrawsApproval } from "@/lib/approval-fields";
-import { detectType, SUPPORT_TYPE, validSupportPath } from "@/lib/document-type";
+import { APPROVAL_FIELDS, changesApproval, clearedApproval, withdrawsApproval } from "@/lib/approval-fields";
+import { detectType, SUPPORT_FOLDER, SUPPORT_TYPE, validSupportPath } from "@/lib/document-type";
 import {
   type DocumentScope,
   FIRST_INTERVENTION,
@@ -31,6 +30,7 @@ import { type NotificationKind, workflowKind } from "@/lib/notifications";
 import { answerQuestion as withAnswer, optionsOf, questionsOf } from "@/lib/questions";
 import { netRenames, type Rename } from "@/lib/renames";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { expandMoves, type Move, planUploads, supportUploadName } from "@/lib/support-paths";
 
 // Livello di servizio unico per i documenti: lo usano le server action della UI e i tool MCP.
 // Riceve sempre un client Supabase: quello dell'utente (RLS) oppure, solo nel webhook, quello
@@ -303,7 +303,10 @@ export class DocumentError extends Error {
       | "missing_front_matter"
       | "not_supported"
       | "intervention_required"
-      | "intervention_closed",
+      | "intervention_closed"
+      | "too_large",
+    // exists in un caricamento: i percorsi già presenti.
+    readonly paths: string[] = [],
   ) {
     super(code);
   }
@@ -776,50 +779,95 @@ export async function confirmProductDocument(
   if (error) throw new Error("Conferma non registrata.");
 }
 
-// File di supporto su cui l'utente ha "edit", con progetto e autore per il commit. Rinomina,
-// spostamento ed eliminazione valgono solo per questi: i documenti ASDP restano dove li vuole la Guida.
-async function editableSupportFile(supabase: SupabaseClient, projectId: string, path: string, userId: string) {
-  const [{ data: indexed }, { data: project }, { data: profile }] = await Promise.all([
-    supabase.from("documents").select("document_type, front_matter, questions").eq("project_id", projectId).eq("path", path).maybeSingle(),
+// File di supporto: contesto dei lotti (caricamento, spostamento, eliminazione), con una query per
+// tipo invece che una per file: progetto, autore del commit, permesso "edit" e i file di supporto
+// dell'indice (percorso → last_commit_id). Rinomina, spostamento ed eliminazione valgono solo per
+// questi: i documenti ASDP restano dove li vuole la Guida.
+async function supportBatch(supabase: SupabaseClient, projectId: string, userId: string) {
+  const [{ data: project }, { data: profile }, level, { data: rows }] = await Promise.all([
     loadProject(supabase, projectId),
     supabase.from("profiles").select("full_name, email").eq("id", userId).single(),
+    documentLevel(supabase, projectId, SUPPORT_TYPE),
+    supabase.from("documents").select("path, last_commit_id").eq("project_id", projectId).eq("document_type", SUPPORT_TYPE),
   ]);
-  if (!indexed || !project?.repo || !profile) throw new DocumentError("not_found");
-  if (indexed.document_type !== SUPPORT_TYPE) throw new DocumentError("not_supported");
-  const level = await documentLevel(supabase, projectId, SUPPORT_TYPE);
+  if (!project?.repo || !profile) throw new DocumentError("not_found");
   if (level !== "edit" && level !== "approve") throw new DocumentError("forbidden");
   const docsRoot = project.docs_root.replace(/\/?$/, "/");
+  const root = `${docsRoot}${SUPPORT_FOLDER}`;
+  const files = new Map(
+    (rows ?? []).filter((r) => r.path.startsWith(root)).map((r) => [r.path as string, r.last_commit_id as string]),
+  );
+  const authorName = profile.full_name || profile.email;
+  // Percorso di una cartella con "/" finale: è cartella se nessun file coincide e ce ne sono sotto
+  // (così l'MCP può ometterlo). Fuori da supporto/ → not_supported, come per un documento ASDP.
+  const item = (path: string) => {
+    if (!path.startsWith(root)) throw new DocumentError("not_supported");
+    if (files.has(path)) return path;
+    const folder = path.replace(/\/?$/, "/");
+    if ([...files.keys()].some((p) => p.startsWith(folder))) return folder;
+    throw new DocumentError("not_found");
+  };
   return {
-    indexed,
     project: { ...project, repo: project.repo },
     docsRoot,
-    author: { authorName: profile.full_name || profile.email, authorEmail: profile.email },
+    files,
+    item,
+    authorName,
+    relative: (path: string) => path.slice(root.length),
+    commit: (message: string, via: "app" | "mcp") => ({
+      message: `${message}\n\nVia: ${via}`,
+      authorName,
+      authorEmail: profile.email,
+    }),
   };
 }
 
-// Rinomina o sposta un file di supporto dentro la cartella supporto/, con un commit a nome dell'utente.
-export async function moveDocument(
-  supabase: SupabaseClient,
-  input: { projectId: string; from: string; to: string; lastCommitId: string; via: "app" | "mcp"; userId: string },
-) {
-  const { project, docsRoot, author } = await editableSupportFile(supabase, input.projectId, input.from, input.userId);
-  if (!validSupportPath(input.to, docsRoot) || input.to === input.from) throw new DocumentError("invalid_path");
-  const { data: existing } = await supabase
-    .from("documents")
-    .select("path")
-    .eq("project_id", input.projectId)
-    .eq("path", input.to)
-    .maybeSingle();
-  if (existing) throw new DocumentError("exists");
+const SUPPORT_MAX_FILES = 50;
+const SUPPORT_MAX_BYTES = 4 * 1024 * 1024;
 
-  const message = `Sposta ${input.from.slice(docsRoot.length)} in ${input.to.slice(docsRoot.length)}`;
+// Carica uno o più file di supporto (percorsi completi; .txt diventa .md) in un solo commit.
+// onExisting per i nomi già presenti: fail → exists con i percorsi, replace → nuova versione dello
+// stesso file, keep → copia con un numero nel nome. Limite: 50 file e 4 MB per volta.
+export async function uploadSupportFiles(
+  supabase: SupabaseClient,
+  input: {
+    projectId: string;
+    files: { path: string; content: string }[];
+    onExisting: "fail" | "replace" | "keep";
+    message?: string;
+    via: "app" | "mcp";
+    userId: string;
+  },
+) {
+  if (!input.files.length) throw new DocumentError("invalid_path");
+  const bytes = input.files.reduce((sum, f) => sum + Buffer.byteLength(f.content), 0);
+  if (input.files.length > SUPPORT_MAX_FILES || bytes > SUPPORT_MAX_BYTES) throw new DocumentError("too_large");
+  const batch = await supportBatch(supabase, input.projectId, input.userId);
+  const files = input.files.map((f) => {
+    const name = supportUploadName(f.path.split("/").pop()!);
+    const path = name && `${f.path.slice(0, f.path.lastIndexOf("/") + 1)}${name}`;
+    if (!path || !validSupportPath(path, batch.docsRoot)) throw new DocumentError("invalid_path");
+    return { path, content: f.content };
+  });
+  const result = planUploads(files, [...batch.files.keys()], input.onExisting);
+  if (result.existing) throw new DocumentError("exists", result.existing);
+
+  const message =
+    input.message?.trim() ||
+    (result.plan.length === 1
+      ? `Carica ${batch.relative(result.plan[0].path)}`
+      : `Carica ${result.plan.length} file di supporto`);
   let commitId: string;
   try {
-    commitId = await moveFile(
-      project.repo,
-      project.gitlab_branch,
-      { from: input.from, to: input.to, lastCommitId: input.lastCommitId },
-      { message: `${message}\n\nVia: ${input.via}`, ...author },
+    commitId = await commitActions(
+      batch.project.repo,
+      batch.project.gitlab_branch,
+      batch.commit(message, input.via),
+      result.plan.map((u): Record<string, string> =>
+        u.action === "update"
+          ? { action: "update", file_path: u.path, content: u.content, last_commit_id: batch.files.get(u.path)! }
+          : { action: "create", file_path: u.path, content: u.content },
+      ),
     );
   } catch (error) {
     if (error instanceof GitLabError && error.isConflict) throw new DocumentError("conflict");
@@ -827,58 +875,194 @@ export async function moveDocument(
     throw error;
   }
 
-  // Indice aggiornato subito con un solo update (la riga cambia percorso, mai due righe o
-  // nessuna); se fallisce lo ripara il webhook (o «Reindicizza»).
-  const { error: indexError } = await supabase
-    .from("documents")
-    .update({ path: input.to, last_commit_id: commitId, indexed_at: new Date().toISOString() })
-    .eq("project_id", input.projectId)
-    .eq("path", input.from);
-  if (indexError) console.error("Indice non aggiornato dopo lo spostamento", indexError);
-  await recordEvent(supabase, {
-    project_id: input.projectId,
-    path: input.to,
-    document_type: SUPPORT_TYPE,
-    commit_id: commitId,
-    author_name: author.authorName,
-    via: input.via,
-    message,
+  // Indice aggiornato subito (in locale il webhook non arriva); se fallisce lo ripara il webhook.
+  // Un file di supporto non ha approvazione: le righe nuove non portano stato e dati di approvazione
+  // (un file caricato può venire da un documento Approvato, e il trigger documents_approval
+  // rifiuterebbe la riga a chi non approva); quelle sostituite non toccano front_matter.
+  const now = new Date().toISOString();
+  const rows = result.plan.map((u) => {
+    const { frontMatter, frontMatterError, body } = splitFrontMatter(u.content);
+    const front = Object.fromEntries(
+      Object.entries(frontMatterError ? {} : frontMatter).filter(([key]) => key !== "stato" && !APPROVAL_FIELDS.includes(key)),
+    );
+    return { ...u, front, questions: questionsOf(body) };
   });
-  return { path: input.to, lastCommitId: commitId };
+  const created = rows.filter((r) => r.action === "create");
+  const results = await Promise.all([
+    ...(created.length
+      ? [
+          supabase.from("documents").insert(
+            created.map((r) => ({
+              project_id: input.projectId,
+              path: r.path,
+              document_type: SUPPORT_TYPE,
+              front_matter: r.front,
+              questions: r.questions,
+              last_commit_id: commitId,
+              indexed_at: now,
+            })),
+          ),
+        ]
+      : []),
+    ...rows
+      .filter((r) => r.action === "update")
+      .map((r) =>
+        supabase
+          .from("documents")
+          .update({ questions: r.questions, last_commit_id: commitId, indexed_at: now })
+          .eq("project_id", input.projectId)
+          .eq("path", r.path),
+      ),
+  ]);
+  const failed = results.find((r) => r.error);
+  if (failed) console.error("Indice non aggiornato dopo il caricamento", failed.error);
+  await recordSupportEvents(supabase, input.projectId, result.plan.map((u) => u.path), commitId, batch.authorName, input.via, message);
+  return { commitId, files: result.plan.map((u) => ({ path: u.path, replaced: u.action === "update" })) };
 }
 
-// Elimina un file di supporto con un commit a nome dell'utente (resta nello storico di GitLab).
-export async function deleteDocument(
+// Rinomina o sposta file e cartelle di supporto dentro supporto/, in un solo commit a nome
+// dell'utente. Una cartella ("/" finale, o riconosciuta dall'indice) porta con sé tutti i suoi
+// file. lastCommitId di una mossa: quello visto dal client (MCP), altrimenti quello dell'indice.
+export async function moveSupportFiles(
   supabase: SupabaseClient,
-  input: { projectId: string; path: string; lastCommitId: string; via: "app" | "mcp"; userId: string },
+  input: { projectId: string; moves: (Move & { lastCommitId?: string })[]; via: "app" | "mcp"; userId: string },
 ) {
-  const { project, docsRoot, author } = await editableSupportFile(supabase, input.projectId, input.path, input.userId);
-  const message = `Elimina ${input.path.slice(docsRoot.length)}`;
+  const batch = await supportBatch(supabase, input.projectId, input.userId);
+  const moves = input.moves.map((m) => {
+    const from = batch.item(m.from);
+    const to = from.endsWith("/") ? m.to.replace(/\/?$/, "/") : m.to;
+    // La destinazione di una cartella non finisce in .md: si controlla con un file al suo interno.
+    if (!validSupportPath(from.endsWith("/") ? `${to}x.md` : to, batch.docsRoot)) throw new DocumentError("invalid_path");
+    return { from, to, lastCommitId: m.lastCommitId };
+  });
+  const expanded = expandMoves(moves, [...batch.files.keys()]);
+  if (expanded.error) throw new DocumentError(expanded.error);
+  const seen = new Map(moves.filter((m) => m.lastCommitId).map((m) => [m.from, m.lastCommitId!]));
+
+  const message =
+    moves.length === 1
+      ? `Sposta ${batch.relative(moves[0].from)} in ${batch.relative(moves[0].to)}`
+      : `Sposta ${moves.length} elementi`;
   let commitId: string;
   try {
-    commitId = await deleteFile(
-      project.repo,
-      project.gitlab_branch,
-      { path: input.path, lastCommitId: input.lastCommitId },
-      { message: `${message}\n\nVia: ${input.via}`, ...author },
+    commitId = await commitActions(
+      batch.project.repo,
+      batch.project.gitlab_branch,
+      batch.commit(message, input.via),
+      expanded.moves.map((m) => ({
+        action: "move",
+        previous_path: m.from,
+        file_path: m.to,
+        last_commit_id: seen.get(m.from) ?? batch.files.get(m.from)!,
+      })),
+    );
+  } catch (error) {
+    if (error instanceof GitLabError && error.isConflict) throw new DocumentError("conflict");
+    if (error instanceof GitLabError && error.isExisting) throw new DocumentError("exists");
+    throw error;
+  }
+
+  // Ogni riga cambia percorso con un update (mai due righe o nessuna); se fallisce lo ripara il
+  // webhook (o «Reindicizza»).
+  const now = new Date().toISOString();
+  const results = await Promise.all(
+    expanded.moves.map((m) =>
+      supabase
+        .from("documents")
+        .update({ path: m.to, last_commit_id: commitId, indexed_at: now })
+        .eq("project_id", input.projectId)
+        .eq("path", m.from),
+    ),
+  );
+  const failed = results.find((r) => r.error);
+  if (failed) console.error("Indice non aggiornato dopo lo spostamento", failed.error);
+  await recordSupportEvents(supabase, input.projectId, expanded.moves.map((m) => m.to), commitId, batch.authorName, input.via, message);
+  return { commitId, moves: expanded.moves };
+}
+
+// Elimina file e cartelle di supporto in un solo commit (restano nello storico di GitLab).
+// lastCommitId vale solo con un file singolo (MCP); negli altri casi quello dell'indice.
+export async function deleteSupportFiles(
+  supabase: SupabaseClient,
+  input: { projectId: string; paths: string[]; lastCommitId?: string; via: "app" | "mcp"; userId: string },
+) {
+  const batch = await supportBatch(supabase, input.projectId, input.userId);
+  const items = [...new Set(input.paths.map(batch.item))];
+  const all = [...batch.files.keys()];
+  const paths = [...new Set(items.flatMap((i) => (i.endsWith("/") ? all.filter((p) => p.startsWith(i)) : [i])))];
+  const single = items.length === 1 && !items[0].endsWith("/") ? input.lastCommitId : undefined;
+
+  const message = items.length === 1 ? `Elimina ${batch.relative(items[0])}` : `Elimina ${items.length} elementi`;
+  let commitId: string;
+  try {
+    commitId = await commitActions(
+      batch.project.repo,
+      batch.project.gitlab_branch,
+      batch.commit(message, input.via),
+      paths.map((p) => ({ action: "delete", file_path: p, last_commit_id: single ?? batch.files.get(p)! })),
     );
   } catch (error) {
     if (error instanceof GitLabError && error.isConflict) throw new DocumentError("conflict");
     throw error;
   }
 
-  const { error } = await supabase.from("documents").delete().eq("project_id", input.projectId).eq("path", input.path);
+  const { error } = await supabase.from("documents").delete().eq("project_id", input.projectId).in("path", paths);
   if (error) console.error("Indice non aggiornato dopo l'eliminazione", error);
-  await recordEvent(supabase, {
-    project_id: input.projectId,
-    path: input.path,
-    document_type: SUPPORT_TYPE,
-    commit_id: commitId,
-    author_name: author.authorName,
+  await recordSupportEvents(supabase, input.projectId, paths, commitId, batch.authorName, input.via, message);
+  return { commitId, paths };
+}
+
+// Attività di un commit dei file di supporto: una riga per file, stesso titolo.
+const recordSupportEvents = (
+  supabase: SupabaseClient,
+  projectId: string,
+  paths: string[],
+  commitId: string,
+  authorName: string,
+  via: "app" | "mcp",
+  message: string,
+) =>
+  Promise.all(
+    paths.map((path) =>
+      recordEvent(supabase, {
+        project_id: projectId,
+        path,
+        document_type: SUPPORT_TYPE,
+        commit_id: commitId,
+        author_name: authorName,
+        via,
+        message,
+      }),
+    ),
+  );
+
+// Rinomina o sposta un file o una cartella di supporto (tool MCP move_document).
+export async function moveDocument(
+  supabase: SupabaseClient,
+  input: { projectId: string; from: string; to: string; lastCommitId?: string; via: "app" | "mcp"; userId: string },
+) {
+  const { commitId, moves } = await moveSupportFiles(supabase, {
+    projectId: input.projectId,
+    moves: [{ from: input.from, to: input.to, lastCommitId: input.lastCommitId }],
     via: input.via,
-    message,
+    userId: input.userId,
   });
-  return { lastCommitId: commitId };
+  return { path: input.to, lastCommitId: commitId, moves };
+}
+
+// Elimina un file o una cartella di supporto (tool MCP delete_document).
+export async function deleteDocument(
+  supabase: SupabaseClient,
+  input: { projectId: string; path: string; lastCommitId?: string; via: "app" | "mcp"; userId: string },
+) {
+  const { commitId, paths } = await deleteSupportFiles(supabase, {
+    projectId: input.projectId,
+    paths: [input.path],
+    lastCommitId: input.lastCommitId,
+    via: input.via,
+    userId: input.userId,
+  });
+  return { lastCommitId: commitId, paths };
 }
 
 // Progetto del documento, solo se la RLS rende visibile la riga d'indice all'utente.

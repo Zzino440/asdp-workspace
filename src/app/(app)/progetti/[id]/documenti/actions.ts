@@ -7,11 +7,12 @@ import {
   changeApproval,
   confirmProductDocument,
   createDocument,
-  deleteDocument,
+  deleteSupportFiles,
   DocumentError,
   listVersions,
-  moveDocument,
+  moveSupportFiles,
   saveDocument,
+  uploadSupportFiles,
 } from "@/lib/documents";
 import { SUPPORT_FOLDER, validSupportPath } from "@/lib/document-type";
 import { EXPORT_FORMATS } from "@/lib/documents/export";
@@ -220,6 +221,7 @@ const SUPPORT_MESSAGES = {
   invalid_path: "Nome non valido: usa lettere, numeri, spazi o trattini; le cartelle si separano con «/».",
   not_supported: "Si possono spostare o eliminare solo i file di supporto.",
   unknown_type: "Il file non è nella cartella dei file di supporto.",
+  too_large: "Troppi file o troppo grandi per un solo caricamento: massimo 50 file e 4 MB.",
 };
 
 const relativePath = z
@@ -278,24 +280,64 @@ export async function createSupportFileAction(input: z.input<typeof createSuppor
   return { error: null, href: documentHref(parsed.data.projectId, path) };
 }
 
-const moveSupportSchema = z.object({
+const supportPath = z
+  .string()
+  .trim()
+  .min(1)
+  .max(200)
+  .transform((p) => p.replace(/^\/+/, "").replace(/\s*\/\s*/g, "/"));
+
+// Percorso di un elemento: una cartella finisce con "/", un file prende .md se manca.
+const itemPath = supportPath.transform((p) => (p.endsWith("/") ? p : /\.md$/i.test(p) ? p : `${p}.md`));
+
+const uploadSupportSchema = z.object({
   projectId: z.guid(),
-  path: z.string().min(1),
-  lastCommitId: z.string().min(1),
-  to: relativePath,
+  files: z.array(z.object({ path: supportPath, content: z.string() })).min(1),
+  onExisting: z.enum(["fail", "replace", "keep"]),
 });
 
-export async function moveSupportFileAction(input: z.input<typeof moveSupportSchema>): Promise<SupportResult> {
+// Caricamento dal computer (file e cartelle trascinati o scelti): un commit per chiamata; il client
+// manda i file a gruppi sotto il limite del corpo delle server action. existing: i percorsi
+// (relativi a supporto/) già presenti, per chiedere se sostituirli.
+export async function uploadSupportFilesAction(
+  input: z.input<typeof uploadSupportSchema>,
+): Promise<SupportResult & { existing?: string[] }> {
+  const parsed = uploadSupportSchema.safeParse(input);
+  if (!parsed.success) return { error: SUPPORT_MESSAGES.invalid_path };
+  const context = await supportContext(parsed.data.projectId);
+  if (!context) return { error: "Sessione scaduta: rifai il login." };
+  try {
+    await uploadSupportFiles(context.supabase, {
+      projectId: parsed.data.projectId,
+      files: parsed.data.files.map((f) => ({ path: `${context.root}${f.path}`, content: f.content })),
+      onExisting: parsed.data.onExisting,
+      via: "app",
+      userId: context.userId,
+    });
+  } catch (e) {
+    if (e instanceof DocumentError && e.code === "exists" && e.paths.length)
+      return { error: SUPPORT_MESSAGES.exists, existing: e.paths.map((p) => p.slice(context.root.length)) };
+    return supportError(e, "Caricamento non riuscito.");
+  }
+  revalidatePath(`/progetti/${parsed.data.projectId}/file`);
+  return { error: null };
+}
+
+const moveSupportSchema = z.object({
+  projectId: z.guid(),
+  moves: z.array(z.object({ from: itemPath, to: itemPath })).min(1),
+});
+
+// Rinomina o sposta file e cartelle (percorsi relativi a supporto/, cartelle con "/" finale).
+export async function moveSupportItemsAction(input: z.input<typeof moveSupportSchema>): Promise<SupportResult> {
   const parsed = moveSupportSchema.safeParse(input);
   if (!parsed.success) return { error: SUPPORT_MESSAGES.invalid_path };
   const context = await supportContext(parsed.data.projectId);
   if (!context) return { error: "Sessione scaduta: rifai il login." };
   try {
-    await moveDocument(context.supabase, {
+    await moveSupportFiles(context.supabase, {
       projectId: parsed.data.projectId,
-      from: parsed.data.path,
-      to: `${context.root}${parsed.data.to}`,
-      lastCommitId: parsed.data.lastCommitId,
+      moves: parsed.data.moves.map((m) => ({ from: `${context.root}${m.from}`, to: `${context.root}${m.to}` })),
       via: "app",
       userId: context.userId,
     });
@@ -306,15 +348,20 @@ export async function moveSupportFileAction(input: z.input<typeof moveSupportSch
   return { error: null };
 }
 
-const deleteSupportSchema = z.object({ projectId: z.guid(), path: z.string().min(1), lastCommitId: z.string().min(1) });
+const deleteSupportSchema = z.object({ projectId: z.guid(), paths: z.array(itemPath).min(1) });
 
-export async function deleteSupportFileAction(input: z.input<typeof deleteSupportSchema>): Promise<SupportResult> {
+export async function deleteSupportItemsAction(input: z.input<typeof deleteSupportSchema>): Promise<SupportResult> {
   const parsed = deleteSupportSchema.safeParse(input);
   if (!parsed.success) return { error: "Dati non validi." };
   const context = await supportContext(parsed.data.projectId);
   if (!context) return { error: "Sessione scaduta: rifai il login." };
   try {
-    await deleteDocument(context.supabase, { ...parsed.data, via: "app", userId: context.userId });
+    await deleteSupportFiles(context.supabase, {
+      projectId: parsed.data.projectId,
+      paths: parsed.data.paths.map((p) => `${context.root}${p}`),
+      via: "app",
+      userId: context.userId,
+    });
   } catch (e) {
     return supportError(e, "Eliminazione non riuscita.");
   }

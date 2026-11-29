@@ -25,6 +25,47 @@
 
 ## Storia
 
+## [0.36.0] 2026-11-29 — File di supporto come la scheda Teams, MCP a lotti
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **File di supporto** (scheda File): trascinamento di file e intere cartelle dal computer (solo `.md` e `.txt`,
+  che diventa `.md`; gli altri rifiutati con messaggio), **Carica**, **Nuova cartella** (provvisoria: diventa reale
+  col primo file), **Sostituisci / Mantieni entrambi**, tasto destro e ⋯ su file e cartelle (Apri, Copia link, Apri
+  in GitLab, Rinomina, Sposta, Elimina), selezione multipla con Sposta ed Elimina. Cartelle rinominate, spostate o
+  eliminate con tutto il contenuto. Ogni operazione è un solo commit a nome dell'utente.
+- **Codice condiviso**: i pezzi del navigatore (caricamento e trascinamento, menu della riga, selezione, dialoghi)
+  stanno in `src/components/file-browser.tsx` e li usano sia Teams (`file-manager.tsx`) sia i file di supporto
+  (`support-actions.tsx`). Service layer: `uploadSupportFiles`, `moveSupportFiles`, `deleteSupportFiles` in
+  `src/lib/documents/` (lotti in un commit con `commitActions` di `src/lib/gitlab.ts`); `moveDocument` e
+  `deleteDocument` ci si appoggiano. Calcoli puri in `src/lib/support-paths.ts`.
+- **Teams**: le cartelle trascinate ora si caricano con le sottocartelle (prima venivano saltate).
+- **MCP**: nuovo tool `upload_support_files` (fino a 50 file e 4 MB in un commit, sottocartelle, `on_existing`
+  fail/replace/keep); `move_document` e `delete_document` valgono anche per una cartella, `last_commit_id`
+  facoltativo. Istruzioni: caricare una cartella del computer; copiare file da Teams nei file di supporto solo su
+  richiesta esplicita, convertiti in Markdown (prima era vietato; vedi STATO, «Decisioni prese»).
+- Guida («Come usare l'app» → File di supporto) aggiornata.
+
+### Migrazioni e configurazione
+- Nessuna (le policy `documents_*_editor` coprono già le scritture a lotti).
+
+### Test eseguiti
+- `tsc --noEmit`, `pnpm lint`, `pnpm build`: ok. Vitest: nuovi test di `support-paths.ts` ok; 2 file
+  (`project-steps.test.ts`, `documents/export/index.test.ts`) non partono in locale per l'alias `@/lib/documents`,
+  uguale senza queste modifiche.
+- pgTAP `support_files.test.sql`: i due casi nuovi (lotti di upsert ed eliminazioni) passano; il caso 2 fallisce in
+  locale solo per i dati oltre il seed (noto).
+- Browser su PSW (`admin@`): caricamento di `.md` + `.txt` + `.pdf` (PDF rifiutato), stesso nome → Mantieni
+  entrambi, drop sulla tabella, Nuova cartella → file caricati dentro, tasto destro → Rinomina cartella, selezione
+  multipla → Sposta ed Elimina (cartella compresa), file con frontespizio `stato: Approvato` caricato e poi
+  sostituito, ⋯ → Elimina. Scheda Teams: si apre e il tasto destro è come prima.
+- Indice: i file caricati non portano stato e dati di approvazione (il trigger `documents_approval` rifiuterebbe
+  la riga a un membro che non approva, lasciando il file su GitLab ma fuori dalla lista); i file sostituiti non
+  toccano `front_matter`. Provato solo come admin (escluso dal trigger): da riprovare con un membro semplice.
+- **Non provati**: trascinamento reale di una cartella con sottocartelle (il browser di prova non simula le
+  cartelle), caricamento su Teams, tool MCP (serve ricollegare il connettore).
+
 ## [0.35.0] 2026-11-29 — Notifiche lette all'apertura del documento, letta/non letta su ognuna
 
 **Autore**: Lorenzo Belli con Claude Code
