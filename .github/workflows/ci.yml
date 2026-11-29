@@ -1,5 +1,5 @@
-# Controlli di AGENTS.md ("Run typecheck, lint, unit tests and build") a ogni push e pull request.
-# I test RLS (pgTAP) restano in locale: servono Supabase e Docker.
+# Controlli di AGENTS.md ("Run typecheck, lint, unit tests and build") a ogni push e pull request,
+# e i test RLS (pgTAP) su un Supabase locale: la RLS è l'unico livello dei permessi.
 name: CI
 
 on:
@@ -28,3 +28,22 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+
+  rls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      # Il provider Microsoft di config.toml le legge: per i test bastano valori finti.
+      MICROSOFT_CLIENT_ID: ci
+      MICROSOFT_CLIENT_SECRET: ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Stessa CLI del progetto; migrazioni e seed si applicano all'avvio.
+      - run: pnpm exec supabase start
+      - run: pnpm exec supabase test db

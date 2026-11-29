@@ -25,8 +25,14 @@ export async function htmlToPdf(html: string) {
   const browser = await launch();
   try {
     const page = await browser.newPage();
-    // Nessuna risorsa esterna: l'HTML è autosufficiente, niente richieste di rete.
+    // Nessuna risorsa esterna: l'HTML è autosufficiente. Le richieste di rete (es. un'immagine
+    // remota scritta nel documento) si bloccano, così il server non chiama indirizzi interni.
     await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    page.on("request", (request) => {
+      if (/^(data|about):/.test(request.url())) void request.continue();
+      else void request.abort();
+    });
     await page.setContent(html, { waitUntil: "load" });
     return await page.pdf({
       format: "A4",

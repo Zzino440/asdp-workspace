@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
 // Ritorno dall'accesso con Microsoft: scambia il codice con la sessione. Se Supabase ha rifiutato
@@ -11,8 +12,7 @@ export async function GET(request: NextRequest) {
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    // Solo percorsi interni: niente redirect verso altri siti.
-    if (!error) redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
+    if (!error) redirect(safeNext(next));
   }
 
   redirect("/login?error=microsoft");

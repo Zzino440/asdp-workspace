@@ -8,7 +8,7 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (2026-11-29: **interventi** fatti in 0.30.0 su `feat/interventi`, solo controlli statici, da provare; design in `docs/ANALISI-INTERVENTI.md`, voce 1 della roadmap; nuovo branch **`feat/interventi`** sopra `feat/notifiche`, per ora solo documentazione; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
+**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (2026-11-29: analisi di frizioni e incoerenze, piano a 6 blocchi; blocco 1 sicurezza in parte su **`feat/sicurezza-team`**, sopra `feat/interventi`, «[da numerare]», da provare; **interventi** fatti in 0.30.0 su `feat/interventi`, solo controlli statici, da provare; design in `docs/ANALISI-INTERVENTI.md`, voce 1 della roadmap; nuovo branch **`feat/interventi`** sopra `feat/notifiche`, per ora solo documentazione; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
 
 ## Dove siamo
 
@@ -47,6 +47,14 @@
   confermare, cartelle `asdp/interventi/<codice>/`; migrazione `20261129100000_interventions.sql`;
   design e differenze in `docs/ANALISI-INTERVENTI.md`). Non provato: niente db reset, pgTAP,
   browser né MCP (Docker e Supabase spenti); dopo la migrazione serve «Reindicizza».
+  → **`feat/sicurezza-team`** («[da numerare]», PATCH: blocco 1 dell'analisi del 2026-11-29):
+  redirect `next` con `src/lib/safe-next.ts` (niente `/\`), richieste remote bloccate nell'export
+  PDF, migrazione `20261129110000_security_team.sql` (una repo documenti per progetto, righe
+  d'indice solo sotto `docs_root`; si ferma ed elenca i progetti se due hanno già la stessa repo),
+  test `security_team.test.sql`, job `rls` in CI con `supabase test db`. Non provato: pgTAP e
+  migrazione mai eseguiti (Supabase spento), job CI da vedere al primo push. Restano aperti, da
+  decidere: colonne `gitlab_*`/`docs_root` scrivibili dal PM e `front_matter` scritto a mano dagli
+  editor.
 - **Punto 3 dei funzionali urgenti fermo** (decisione del 2026-11-28): RACI di T3.1, T4.1 e T1.4
   (seed o Guida ASDP?) da decidere col team prima della migrazione dei permessi.
 - **Branch**: `master` (principale), `consolidamento` (unito in `master`, si può eliminare), `develop` (fermo a
@@ -70,8 +78,9 @@ profilo progetto Nuovo/Evolutiva). Qui sotto il dettaglio dei lavori già avviat
    me» in 0.26.0 e risposta alle D[N] con un clic in 0.27.0 (branch da unire). Poi da valutare:
    notifiche (approvatore e autore), mobile; tipi Supabase generati; reindex più leggero.
    Prima di dare l'app al team: chiudere in RLS le colonne `gitlab_*`/`docs_root` di `projects`
-   per il PM e le righe di `documents` scritte a mano dagli editor; redirect `next` al login che
-   accetta `/` seguito da backslash; immagini remote nell'export PDF.
+   per il PM e il `front_matter` delle righe di `documents` scritto a mano dagli editor (da
+   decidere). Fatti su `feat/sicurezza-team`, da provare: redirect `next`, immagini remote nel PDF,
+   repo unica per progetto, percorsi d'indice solo sotto `docs_root`.
 1. Provare a mano la pagina del documento 0.21–0.22 (pannello ridotto, editor) e decidere se fare
    i riquadri D[N] e "Da chiarire" anche in modifica (plugin di decorazioni ProseMirror, senza
    toccare il Markdown salvato). Lampeggio a velo e riquadri tondi sono già in `master`. Con i

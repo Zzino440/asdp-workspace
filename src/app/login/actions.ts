@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
 const credentialsSchema = z.object({
@@ -30,9 +31,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     return { error: "Credenziali non valide." };
   }
 
-  // Solo percorsi interni: niente redirect verso altri siti.
-  const next = String(formData.get("next") ?? "");
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
+  redirect(safeNext(String(formData.get("next") ?? "")));
 }
 
 // Accesso con Microsoft (provider azure di Supabase Auth): al primo accesso crea l'utente, se
@@ -40,7 +39,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 export async function loginWithMicrosoft(formData: FormData) {
   const next = String(formData.get("next") ?? "");
   const callback = new URL("/auth/callback", (await headers()).get("origin") ?? "");
-  if (next.startsWith("/") && !next.startsWith("//")) callback.searchParams.set("next", next);
+  if (safeNext(next, "")) callback.searchParams.set("next", next);
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({

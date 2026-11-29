@@ -120,11 +120,12 @@ export async function provisionGitLab(
     }
 
     if (project.gitlab_project_path !== docsPath) {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("projects")
         .update({ gitlab_project_id: docs.id, gitlab_project_path: docsPath, gitlab_branch: "main", docs_root: "asdp/" })
         .eq("id", projectId)
         .select("id");
+      if (error?.code === "23505") throw new Error(`${docsPath} è già la repo documenti di un altro progetto.`);
       if (!data?.length) throw new Error("Impossibile collegare la repo documenti al progetto.");
     }
 
@@ -291,11 +292,12 @@ export async function relinkDocsRepository(supabase: SupabaseClient, projectId: 
   }
   const { data: others } = await supabase.from("projects").select("id").eq("gitlab_project_id", remote.id).neq("id", projectId);
   if (others?.length) throw new Error("Questa repo è già la repo documenti di un altro progetto.");
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("projects")
     .update({ gitlab_project_id: remote.id, gitlab_project_path: remote.path_with_namespace })
     .eq("id", projectId)
     .select("id");
+  if (error?.code === "23505") throw new Error("Questa repo è già la repo documenti di un altro progetto.");
   if (!data?.length) throw new Error("Non hai i permessi per modificare questo progetto.");
 
   const warnings: string[] = [];
