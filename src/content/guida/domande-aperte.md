@@ -5,10 +5,14 @@ Quando una skill trova qualcosa che le fonti non dicono, non lo inventa: scrive 
 Le domande nascono soprattutto in questi documenti:
 
 - **[Requisiti Consolidati](/guida/p1-3)**: i dubbi su bisogni, attori, requisiti, regole e requisiti non funzionali.
+- **[Architettura](/guida/t2-2)**: le scelte che le fonti non chiudono, per esempio un vincolo non indicato o una decisione da confermare.
+- **[Contesto Tecnico](/guida/t2-4)**: le incoerenze del codice che il TL non ha ancora risolto.
 - **[Analisi Tecnica](/guida/t4-2)**: le lacune tecniche di una Feature, per esempio un percorso di file o un dato che manca.
 - **[Analisi Funzionale](/guida/t1-4)**: non ne crea di nuove. Riporta invariate quelle del consolidato nella sezione dei punti aperti.
 
-Nei Requisiti Consolidati la riga di riepilogo in testa al documento dice quante **Domande aperte** restano.
+La riga di riepilogo in testa al documento dice quante domande restano: **Domande aperte** nei Requisiti Consolidati, **Punti aperti** negli altri documenti.
+
+In tutti questi documenti le domande hanno lo stesso formato e si rispondono nello stesso modo.
 
 ## Come sono fatte
 
@@ -65,6 +69,8 @@ Una domanda si chiude nel documento in cui è nata. Se la incontri altrove, torn
 |---|---|---|
 | Requisiti Consolidati | Requisiti Consolidati | Rilancia la p1-3 in aggiornamento |
 | Analisi Funzionale | Requisiti Consolidati, non nella T1.4 | Aggiorna prima il consolidato, poi la T1.4 |
+| Architettura | Architettura | Rilancia la t2-2 in revisione, prima dell'approvazione |
+| Contesto Tecnico | Contesto Tecnico | Rilancia la t2-4 in revisione, prima della validazione |
 | Analisi Tecnica | Analisi Tecnica | Rilancia la t4-2, prima del gate G2 |
 
 Nella T1.4 una casella spuntata non basta: la skill si ferma e ti rimanda al consolidato, perché i requisiti vivono solo lì.

@@ -1,4 +1,6 @@
 import "server-only";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
@@ -13,6 +15,7 @@ import {
   readDocument,
   saveDocument,
 } from "@/lib/documents";
+import { GUIDA, guidaHref } from "@/lib/guida";
 import { defaultIntervention, type Intervention, INTERVENTION_COLUMNS } from "@/lib/interventions";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { questionsOf } from "@/lib/questions";
@@ -84,8 +87,9 @@ const commitMessage = (message: string) => message.replace(/\n+Via: (app|mcp)\s*
 
 // Regole minime che il client riceve alla connessione: valgono per ogni modifica.
 const BASE_INSTRUCTIONS = `Server MCP di ASDP Workspace: progetti e documenti del framework ASDP di DST, con gli stessi permessi che l'utente ha nell'app.
+- Per domande su come funziona il framework o l'app (fasi, documenti, chi scrive e chi approva, gate, stati, domande D[N], glossario) leggi la Guida con read_guide (senza slug per l'indice) e rispondi da lì, citando la pagina; non rispondere a memoria.
 - I progetti si indicano con il codice (es. PFS): usa list_projects, poi get_project per team, repo di codice, tipi di documento e permessi dell'utente.
-- Per "cosa devo fare" o "a che punto siamo" usa get_project: next_step è il prossimo passo come lo mostra l'app (con la skill da lanciare), behind i passi rimasti indietro; il percorso dipende dalla natura (in un'evolutiva i tipi con optional = true si fanno solo se servono); per ogni documento ci sono owner, scadenza, domande D[N] e changes_requested. list_activity dice chi ha salvato cosa di recente.
+- Per "cosa devo fare" o "a che punto siamo" usa get_project: next_step è il prossimo passo consigliato come lo mostra l'app (con la skill da lanciare), parallel_steps i passi di fasi successive che si possono anticipare (es. il Backlog subito dopo l'Analisi Funzionale): anticiparli non cambia la fase dell'intervento, behind i passi rimasti indietro, che restano da fare. requires_missing dice quali documenti servono prima di un passo: un passo con requires_missing non vuoto non si avvia (es. l'Analisi Tecnica senza Architettura). Proponi sempre il passo consigliato e cita i paralleli come alternativa. Il percorso dipende dalla natura (in un'evolutiva i tipi con optional = true si fanno solo se servono e, finché mancano, non sono prerequisiti); per ogni documento ci sono owner, scadenza, domande D[N] e changes_requested. list_activity dice chi ha salvato cosa di recente.
 - Un progetto ha uno o più interventi (I01 sviluppo iniziale o prima evolutiva, poi I02, I03…: evolutive successive dello stesso prodotto), ognuno con natura, fase e documenti suoi; più interventi possono essere aperti insieme. get_project descrive un intervento alla volta (parametro intervention, di default l'aperto più recente) e in interventions elenca tutti con il loro next_step. I documenti con scope prodotto (Architettura T2.2, Contesto tecnico T2.4) sono uno per progetto: in ogni intervento dopo I01 vanno rivisti (next_step con action review) e aggiornati sullo stesso file, oppure l'utente conferma nell'app che non cambiano. Prima di creare un documento d'intervento deduci l'intervento dalla richiesta o da get_project e passalo a create_document con intervention; se ce ne sono più aperti e non è chiaro, chiedilo. Nelle evolutive lo stato attuale del sistema si ricava dal codice delle repo in code_repositories, con T2.4 come mappa; i documenti degli interventi precedenti servono per il perché delle scelte.
 - Domande D[N] (in get_project, list_documents e read_document), campo status: aperta = nessuna risposta, lascia il blocco; rimandata = spuntato "Da decidere in fase di analisi", lascia il blocco, passa all'analisi; da_applicare = answer è l'opzione spuntata, va applicata rilanciando la skill sul documento; da_correggere = più opzioni spuntate o "Altro:" senza testo, non applicare nulla e chiedi all'utente di correggere. answered = true solo per da_applicare. Nella T1.4 le D[N] sono copie di quelle dei Requisiti Consolidati (P1.3): si rispondono lì, poi si aggiorna la T1.4.
 - Se un documento ha changes_requested, chi l'ha approvato ha chiesto modifiche: parti dal motivo quando lo aggiorni.
@@ -135,6 +139,39 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
     },
   );
 
+  // Contenuto statico, uguale per tutti: non serve il client dell'utente.
+  server.registerTool(
+    "read_guide",
+    {
+      title: "Leggi la Guida",
+      description:
+        "Guida al framework ASDP mostrata nell'app (/guida): fasi, documenti, ruoli e approvazioni, gate, stati, " +
+        "domande D[N], glossario, uso dell'app e di Claude. Senza slug restituisce l'indice delle pagine " +
+        '(slug "" è la pagina iniziale); con slug il testo Markdown della pagina e, per i documenti, chi scrive, ' +
+        "chi approva, input e skill.",
+      inputSchema: z.object({
+        slug: z.string().optional().describe('Pagina, es. "gate" o "t1-4"; omesso = indice'),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ slug }) => {
+      if (slug === undefined)
+        return text(
+          GUIDA.map((p) => ({ slug: p.slug, sezione: p.sezione, titolo: p.titolo, sottotitolo: p.sottotitolo })),
+        );
+      const page = GUIDA.find((p) => p.slug === slug);
+      if (!page) return failure("Pagina della Guida non trovata. Chiama read_guide senza slug per l'indice.");
+      const body = readFileSync(path.join(process.cwd(), "src/content/guida", `${page.file}.md`), "utf-8");
+      return text({
+        url: guidaHref(page.slug),
+        titolo: page.titolo,
+        sottotitolo: page.sottotitolo,
+        documento: page.documento,
+        testo: body,
+      });
+    },
+  );
+
   server.registerTool(
     "get_project",
     {
@@ -143,11 +180,13 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
         "Dati del progetto (con descrizione e date), team con ruoli, repo dei documenti e repo di codice collegate, " +
         "ruoli dell'utente e interventions (tutti gli interventi, con next_step per quelli aperti). intervention è " +
         "l'intervento descritto nel resto della risposta (quello indicato, di default l'aperto più recente), con la " +
-        "sua natura e fase: next_step (il prossimo passo del percorso, come nella mappa dell'app, con la skill da " +
-        "usare; action create, complete o review = documento di prodotto da rivedere per l'intervento) e behind " +
-        "(passi aperti delle fasi precedenti). Per ogni tipo di documento del framework: fase, " +
+        "sua natura e fase: next_step (il prossimo passo consigliato del percorso, come nella mappa dell'app, con la skill da " +
+        "usare; action create, complete o review = documento di prodotto da rivedere per l'intervento), parallel_steps " +
+        "(passi di fasi successive che si possono anticipare, senza cambiare la fase dell'intervento) e behind " +
+        "(passi aperti delle fasi precedenti, restano da fare); ogni passo ha requires_missing (tipi da preparare prima). " +
+        "Per ogni tipo di documento del framework: fase, " +
         "cartella, skill, scope (prodotto = un file per progetto, rivisto a ogni intervento; intervento = uno per " +
-        "intervento), per_feature (un documento per Feature), optional (facoltativo per la natura dell'intervento: " +
+        "intervento), per_feature (un documento per Feature), requires (tipi che devono essere pronti prima), optional (facoltativo per la natura dell'intervento: " +
         "in un'evolutiva kickoff, architettura e rischi; finché manca non è mai next_step né behind), livello dell'utente (none/view/edit/approve) e " +
         "documenti dell'intervento (e di prodotto) con stato, versione, owner, scadenza, domande D[N] (status, answer: vedi " +
         "le istruzioni del server) e changes_requested (motivo di chi ha chiesto modifiche). setup.missing elenca i passi di preparazione mancanti " +
@@ -177,7 +216,10 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
           .single(),
         supabase.from("project_members").select("user_id, roles, profiles(full_name, email)").eq("project_id", id),
         supabase.from("project_repositories").select("gitlab_path, role, branch").eq("project_id", id),
-        supabase.from("document_types").select("code, name, phase, folder, skill_name, per_feature, scope").order("sort_order"),
+        supabase
+          .from("document_types")
+          .select("code, name, phase, folder, skill_name, per_feature, scope, requires")
+          .order("sort_order"),
         projectSteps(supabase, id, selected?.code),
         loadSetupState(supabase, id),
         supabase.from("project_file_locations").select("label, web_url").eq("project_id", id).order("created_at"),
@@ -188,10 +230,15 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
         const profile = m.profiles as unknown as { full_name: string; email: string } | null;
         return { name: profile?.full_name || profile?.email, email: profile?.email, roles: m.roles };
       });
-      const documents = [...steps.mapTypes.flatMap((t) => t.docs), ...steps.otherFiles, ...steps.supportFiles];
-      // Un intervento chiuso non ha prossimo passo né arretrati, come nel Percorso dell'app.
-      const { next, behind } =
-        selected?.status === "chiuso" ? { next: null, behind: [] } : nextStep(steps.open, selected?.current_phase ?? 0);
+      // File collegati a un documento (es. il CSV del backlog) elencati sotto il loro tipo: le skill li leggono.
+      const documents = [...steps.mapTypes.flatMap((t) => t.docs), ...steps.otherFiles, ...steps.supportFiles].flatMap(
+        (d) => [d, ...d.attachments],
+      );
+      // Un intervento chiuso non ha prossimo passo, arretrati né passi da anticipare, come nel Percorso dell'app.
+      const { next, behind, parallel } =
+        selected?.status === "chiuso"
+          ? { next: null, behind: [], parallel: [] }
+          : nextStep(steps.open, selected?.current_phase ?? 0);
       const step = (s: NonNullable<typeof next>) => ({
         type: s.code,
         name: s.name,
@@ -200,6 +247,7 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
         feature: s.feature,
         action: s.review ? "review" : s.doc ? "complete" : "create",
         document: s.doc ? docInfo(s.doc) : null,
+        requires_missing: s.missing.map((m) => m.code),
       });
       const nextOf = (i: Intervention) => {
         if (i.status !== "aperto") return undefined;
@@ -212,6 +260,7 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
         intervention: selected ? interventionInfo(selected) : null,
         interventions: interventions.map((i) => ({ ...interventionInfo(i), next_step: nextOf(i) })),
         next_step: next ? step(next) : null,
+        parallel_steps: parallel.map(step),
         behind: behind.map(step),
         team,
         my_roles: (members ?? []).find((m) => m.user_id === userId)?.roles ?? [],
@@ -261,7 +310,9 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
       const all = await Promise.all(codes.map((code) => projectSteps(supabase, id, code)));
       const byPath = new Map(
         all.flatMap(({ mapTypes, otherFiles, supportFiles }) =>
-          [...mapTypes.flatMap((t) => t.docs), ...otherFiles, ...supportFiles].map((d) => [d.path, d] as const),
+          [...mapTypes.flatMap((t) => t.docs), ...otherFiles, ...supportFiles]
+            .flatMap((d) => [d, ...d.attachments])
+            .map((d) => [d.path, d] as const),
         ),
       );
       return text([...byPath.values()].sort((a, b) => a.path.localeCompare(b.path)).map(docInfo));

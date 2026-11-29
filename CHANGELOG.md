@@ -25,6 +25,54 @@
 
 ## Storia
 
+## [0.34.0] 2026-11-29 — Percorso con passi in parallelo, Guida via MCP, CSV del backlog (unione di feat/percorso-parallelo)
+
+**Autore**: Lorenzo Belli con Claude Code
+
+Unisce in `unificazione` il branch `feat/percorso-parallelo` (27-28/11, rimasto fuori dalla pila). Le sue
+versioni 0.26.0–0.28.1 non sono mai state rilasciate e i numeri erano già usati dalla pila: il contenuto
+entra tutto qui.
+
+### Cosa è cambiato
+- **Percorso: prerequisiti e passi da anticipare** (ex 0.26.0/0.26.1):
+  - nuova colonna `document_types.requires`, i tipi da avere pronti (Completo o Approvato) prima; l'ordine
+    consigliato resta `sort_order`. Backlog ← Analisi Funzionale; Risk Register ← Analisi Funzionale e
+    Architettura; Analisi Tecnica ← Backlog e Architettura; Piano di lavoro ← Analisi Tecnica; Task + Scaffold
+    ← Piano di lavoro e Contesto Tecnico;
+  - mappa: riquadro **Puoi anticipare** sotto il Prossimo passo (passi di fasi successive con i prerequisiti
+    pronti, es. il Backlog dopo l'Analisi Funzionale; la fase dell'intervento non cambia) e **Serve prima** sui
+    documenti con prerequisiti mancanti, senza Copia prompt;
+  - con gli interventi: un tipo facoltativo per la natura (in un'evolutiva Architettura e Risk Register) che manca
+    non è un prerequisito; un documento di prodotto da rivedere nell'intervento conta come pronto (decisione del
+    2026-11-29); un intervento chiuso non ha passi da anticipare; le revisioni di prodotto non sono «da anticipare».
+- **MCP**:
+  - `get_project`: `parallel_steps`, `requires_missing` su ogni passo, `requires` su ogni tipo; istruzioni del
+    server: proporre il passo consigliato e citare i paralleli come alternativa;
+  - nuovo tool `read_guide` (ex 0.27.0): indice della Guida o testo di una pagina con chi scrive, chi approva,
+    input e skill; le istruzioni dicono di usarlo per le domande sul framework. I testi di `src/content/guida/`
+    sono inclusi nella route `/api/mcp` (`next.config.ts`);
+  - `get_project` e `list_documents` elencano anche i file collegati ai documenti (il CSV del backlog), per le
+    skill T4.2 e T4.3.
+- **Il CSV del backlog non blocca più T4.1** (ex 0.27.1): solo i Markdown contano come documenti di un passo,
+  anche nell'avanzamento dell'elenco Progetti. Il bug c'era ancora nella pila.
+- **File collegati a un documento** (ex 0.28.0): un file non Markdown con lo stesso nome di un documento
+  (`T4.1-BACKLOG.csv` accanto a `T4.1-BACKLOG.md`) sta dentro il documento: niente voce a sé in mappa, «Altri
+  file» e albero; nel Backlog il pulsante «Tabella US (CSV)»; la pagina del CSV ha il link al documento, Scarica e
+  la tabella in sola lettura. Nel codice si chiamano `attachments`: non sono la cartella Allegati (tipo `ALLEGATI`).
+- **Domande D[N]** (ex 0.28.1): niente «copia prompt» sulle D[N] della T1.4 (si rispondono nei Requisiti
+  Consolidati); la Guida «Domande aperte» copre anche T2.2 e T2.4. Va con il plugin `asdp` 0.19.0.
+- **Sviluppo locale solo su 127.0.0.1**: `pnpm dev` parte su `127.0.0.1:4100` e `src/proxy.ts` rimanda
+  `localhost` a `127.0.0.1` (header Refresh). I cookie di sessione su `localhost` arrivavano anche a Supabase
+  (`localhost:54321`) e Kong rispondeva 400 «Bad request» all'accesso Microsoft.
+
+### Migrazioni e configurazione
+- `20261127213601_document_type_requires.sql` (nome originale, già applicata al DB locale dal branch; viene prima
+  delle migrazioni della pila e non le tocca).
+- Plugin `asdp` 0.19.0 su `main` di `dst-claude-skills`: committato, non pushato.
+
+### Test eseguiti
+TEST_PLACEHOLDER
+
 ## [0.33.0] 2026-11-29 — Sicurezza e bug noti prima del team
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/sicurezza-bug`, sopra `feat/skill-completo`;

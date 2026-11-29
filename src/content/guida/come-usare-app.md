@@ -72,7 +72,9 @@ In alto c'è il riquadro **Prossimo passo**: il primo documento non ancora pront
 - **Completa** un documento che esiste ma non è ancora Completo: **Apri documento**, oppure **Copia prompt** per farlo completare a Claude.
 - **Rivedi** un documento di prodotto per l'intervento: aggiornalo o conferma che non cambia (vedi sopra).
 
-Se documenti di fasi precedenti non sono pronti, sotto il riquadro compare un avviso: cliccalo per aprire la prima fase con documenti da finire.
+Il Prossimo passo segue l'ordine consigliato del percorso. Se un passo di una fase successiva ha già tutto quello che gli serve, sotto compare **Puoi anticipare**: per esempio il Backlog, appena l'Analisi Funzionale è pronta. Anticiparlo non cambia la fase, che avanza solo con **Passa alla Fase N**; i documenti delle fasi intermedie restano da fare (vedi [Cosa si può anticipare](/guida/percorso)).
+
+Se documenti di fasi precedenti non sono pronti, sotto il riquadro compare un avviso: restano nel percorso, cliccalo per aprire la prima fase con documenti da finire.
 
 ### Le fasi
 
@@ -80,7 +82,7 @@ Sotto ci sono tutte e cinque le fasi, una sotto l'altra. Ogni fase mostra quanti
 
 Le fasi complete sono chiuse, con un pallino colorato per lo stato di ogni documento; le altre sono aperte. Clicca il nome di una fase per aprirla o chiuderla.
 
-Per ogni tipo di documento della fase vedi il documento, con versione e stato, se esiste; se manca, la skill da usare e **Copia prompt**.
+Per ogni tipo di documento della fase vedi il documento, con versione e stato, se esiste; se manca, la skill da usare e **Copia prompt**. Se per crearlo serve prima un altro documento, compare **Serve prima** con il documento mancante: cliccalo per aprire la sua fase. Finché manca, il prompt non c'è.
 
 Nella [Fase 4](/guida/fase-4) l'Analisi Tecnica, il Piano di lavoro e i Task + Scaffold sono raggruppati per Feature.
 

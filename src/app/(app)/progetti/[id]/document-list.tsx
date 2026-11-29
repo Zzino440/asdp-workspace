@@ -26,9 +26,9 @@ export async function DocumentList({
 }) {
   const { mapTypes, otherFiles, features, open } = await loadProjectSteps(projectId, intervention?.code);
   const currentPhase = intervention?.current_phase ?? 0;
-  // Un intervento chiuso non ha prossimo passo né arretrati: la mappa resta in consultazione.
+  // Un intervento chiuso non ha prossimo passo, arretrati né passi da anticipare: la mappa resta in consultazione.
   const closed = intervention?.status === "chiuso";
-  const { next, behind } = closed ? { next: null, behind: [] } : nextStep(open, currentPhase);
+  const { next, behind, parallel } = closed ? { next: null, behind: [], parallel: [] } : nextStep(open, currentPhase);
 
   return (
     <ProjectMap
@@ -44,6 +44,7 @@ export async function DocumentList({
       features={features}
       otherFiles={otherFiles}
       next={next}
+      parallel={parallel}
       turn={next ? await stepTurn(projectId, next.code, next.review) : null}
       behind={behind.length}
     />

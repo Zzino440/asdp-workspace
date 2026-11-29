@@ -159,7 +159,9 @@ async function Projects() {
       phase: t.phase as number,
       perFeature: t.per_feature as boolean,
       optional: ((t.optional_for ?? []) as string[]).includes(nature),
-      docs: current.filter((d) => d.document_type === t.code).map((d) => ({ state: d.stato, feature: featureOf(d.path) })),
+      docs: current
+        .filter((d) => d.document_type === t.code && d.path.endsWith(".md"))
+        .map((d) => ({ state: d.stato, feature: featureOf(d.path) })),
     }));
     const features = [...new Set(mapTypes.filter((t) => t.perFeature).flatMap((t) => t.docs.map((d) => d.feature ?? "")))].sort();
     const progress = phaseProgress(mapTypes, features, phase);

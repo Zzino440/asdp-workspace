@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { listActivity, listDocuments } from "@/lib/documents";
 import { SUPPORT_TYPE } from "@/lib/document-type";
+import { attachmentParent } from "@/lib/attachments";
 import { featureOf } from "@/lib/features";
 import {
   defaultIntervention,
@@ -13,6 +14,7 @@ import {
 } from "@/lib/interventions";
 import { isDone } from "@/lib/phase-progress";
 import type { Question } from "@/lib/questions";
+import { missingRequires, parallelSteps, type MissingType } from "@/lib/step-requires";
 
 // Percorso di un intervento del progetto: catalogo dei tipi con skill (document_types) incrociato
 // con l'indice dei documenti e passi aperti. Lo usano la mappa del Percorso, la Dashboard e i tool
@@ -33,6 +35,7 @@ export type MapDoc = {
   deadline: string | null;
   questions: Question[];
   changesRequested: { by: string; reason: string } | null;
+  attachments: MapDoc[];
 };
 export type MapType = {
   code: string;
@@ -45,6 +48,8 @@ export type MapType = {
   scope: DocumentScope;
   // Documento di prodotto pronto ma non ancora rivisto o confermato in questo intervento.
   pendingReview: boolean;
+  // Tipi che devono essere pronti prima (document_types.requires).
+  requires: string[];
   docs: MapDoc[];
 };
 export type NextStep = {
@@ -57,6 +62,8 @@ export type NextStep = {
   doc: MapDoc | null;
   // Documento di prodotto da rivedere (nuova versione) o confermare in questo intervento.
   review: boolean;
+  // Prerequisiti non ancora pronti.
+  missing: MissingType[];
 };
 
 const text = (value: unknown) => (value === null || value === undefined ? "" : String(value).trim());
@@ -67,7 +74,7 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string, 
     listDocuments(supabase, projectId),
     supabase
       .from("document_types")
-      .select("code, name, phase, skill_name, per_feature, sort_order, optional_for, scope")
+      .select("code, name, phase, skill_name, per_feature, requires, sort_order, optional_for, scope")
       .not("skill_name", "is", null)
       .order("sort_order"),
     listActivity(supabase, projectId, 200),
@@ -122,12 +129,22 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string, 
         state === "In corso" && review?.kind === "request_changes"
           ? { by: review.author_name, reason: review.detail ?? "" }
           : null,
+      attachments: [],
     };
   };
 
+  // Il passo conta solo i Markdown (con frontespizio e stato). Un file con lo stesso nome di un
+  // Markdown (es. il CSV del backlog) è un file collegato a quel documento; gli altri file non Markdown
+  // restano tra gli altri file: senza stato terrebbero il passo sempre aperto.
+  const paths = documents.map((d) => d.path);
+  const parents = new Map(documents.map((d) => [d.path, attachmentParent(d.path, paths)]));
+  const withAttachments = (d: (typeof documents)[number]): MapDoc => ({
+    ...toDoc(d),
+    attachments: documents.filter((a) => parents.get(a.path) === d.path).map(toDoc),
+  });
   const nature = intervention?.nature ?? project?.nature ?? "";
   const mapTypes: MapType[] = (types ?? []).map((t) => {
-    const docs = documents.filter((d) => d.document_type === t.code).map(toDoc);
+    const docs = documents.filter((d) => d.document_type === t.code && d.path.endsWith(".md")).map(withAttachments);
     const optional = ((t.optional_for ?? []) as string[]).includes(nature);
     const scope = (t.scope ?? "intervento") as DocumentScope;
     // Un documento di prodotto facoltativo per l'intervento (T2.2 in un'evolutiva) non va rivisto.
@@ -147,6 +164,7 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string, 
       optional,
       scope,
       pendingReview,
+      requires: t.requires ?? [],
       docs,
     };
   });
@@ -154,8 +172,13 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string, 
   // I file di supporto hanno il loro navigatore nella scheda File: nel Percorso restano fuori.
   const supportFiles = documents.filter((d) => d.document_type === SUPPORT_TYPE).map(toDoc);
   const otherFiles = documents
-    .filter((d) => (!d.document_type || !catalog.has(d.document_type)) && d.document_type !== SUPPORT_TYPE)
-    .map(toDoc);
+    .filter(
+      (d) =>
+        d.document_type !== SUPPORT_TYPE &&
+        !parents.get(d.path) &&
+        (!d.document_type || !catalog.has(d.document_type) || !d.path.endsWith(".md")),
+    )
+    .map(withAttachments);
   const features = [
     ...new Set(mapTypes.filter((t) => t.perFeature).flatMap((t) => t.docs.map((d) => d.feature ?? ""))),
   ].sort();
@@ -171,18 +194,20 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string, 
     for (const feature of groups) {
       const docs = type.perFeature && feature !== null ? type.docs.filter((d) => (d.feature ?? "") === feature) : type.docs;
       const step = { code: type.code, name: type.name, phase: type.phase, skill: type.skill, perFeature: type.perFeature, feature };
+      const missing = missingRequires(mapTypes, type.requires, feature);
       if (docs.length === 0 || docs.some((d) => !isDone(d)))
-        open.push({ ...step, doc: docs.find((d) => !isDone(d)) ?? null, review: false });
-      else if (type.pendingReview) open.push({ ...step, doc: docs[0], review: true });
+        open.push({ ...step, doc: docs.find((d) => !isDone(d)) ?? null, review: false, missing });
+      else if (type.pendingReview) open.push({ ...step, doc: docs[0], review: true, missing });
     }
   }
   return { mapTypes, otherFiles, supportFiles, features, open, activity, intervention, interventions };
 }
 
-// Prossimo passo: il primo aperto dalla fase attuale in poi (se non ce ne sono, il primo arretrato).
-// Gli aperti delle fasi precedenti contano come arretrati.
+// Prossimo passo (consigliato): il primo aperto dalla fase attuale in poi (se non ce ne sono, il
+// primo arretrato). Gli aperti delle fasi precedenti contano come arretrati: restano da fare.
+// In parallelo: passi delle fasi successive con i prerequisiti già pronti (es. il Backlog).
 export function nextStep(open: NextStep[], currentPhase: number) {
   const next = open.find((s) => s.phase >= currentPhase) ?? open[0] ?? null;
   const behind = open.filter((s) => s.phase < currentPhase && s !== next);
-  return { next, behind };
+  return { next, behind, parallel: parallelSteps(open, next) };
 }

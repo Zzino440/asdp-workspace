@@ -165,7 +165,7 @@ Già nello schema (`supabase/migrations/`):
 | `project_repositories` | Repo di codice del progetto: percorso GitLab, ruolo (be, fe, altro), branch |
 | `documents` | Indice derivato da GitLab: path, tipo, intervento (null per i documenti di prodotto e di supporto), frontespizio, ultimo commit |
 | `project_members` | Ruoli ASDP della persona nel progetto (`asdp_role[]`: pm, tl, af, designer, developer, qa) |
-| `document_types` | Catalogo dei documenti ASDP con cartella, skill che li produce e `scope` (prodotto: T2.2, T2.4, uno per progetto e rivisto a ogni intervento; intervento: uno per intervento) |
+| `document_types` | Catalogo dei documenti ASDP con cartella, skill che li produce, ordine consigliato (`sort_order`), prerequisiti (`requires`: tipi che devono essere pronti prima; dicono cosa si può avviare in parallelo e cosa serve prima, calcolati in `src/lib/step-requires.ts`; un tipo facoltativo per la natura che manca non è un prerequisito) e `scope` (prodotto: T2.2, T2.4, uno per progetto e rivisto a ogni intervento; intervento: uno per intervento) |
 | `role_permissions` | Livello `none/view/edit/approve` per ruolo e tipo documento; `default_level` dal RACI per "Ripristina default framework" |
 | `document_events` | Attività dei documenti: un salvataggio (commit) per riga, con autore (`author_id`, vuoto per i push diretti su GitLab), canale e tipo di notifica (`kind`, solo per i passi del flusso e le risposte alle D[N] fatti da app o MCP); da qui la scheda Attività e le notifiche |
 | `notification_reads` | Notifiche lette: una data "letto fino a" per utente. Le notifiche si calcolano in lettura da `document_events` (`src/lib/notifications.ts`) |

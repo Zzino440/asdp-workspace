@@ -10,6 +10,7 @@ const step = (code: string, phase: number): NextStep => ({
   feature: null,
   doc: null,
   review: false,
+  missing: [],
 });
 
 describe("nextStep", () => {
