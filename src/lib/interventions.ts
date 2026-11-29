@@ -40,6 +40,10 @@ export function interventionInPath(path: string, docsRoot: string) {
   return FOLDER.exec(path.slice(root.length))?.[1] ?? null;
 }
 
+// Intervento scritto nel percorso senza conoscere docs_root (etichette di notifiche e liste):
+// "…/interventi/I02/…" → "I02". I documenti di I01 alla radice non ce l'hanno.
+export const interventionLabelOfPath = (path: string) => /(^|\/)interventi\/(I\d{2,})\//.exec(path)?.[2] ?? null;
+
 // Intervento di un documento per l'indice: null per i documenti di prodotto; dal percorso se c'è;
 // I01 per i documenti d'intervento alla radice; null per i file senza tipo fuori dagli interventi.
 export function interventionOf(path: string, docsRoot: string, scope: DocumentScope | null) {

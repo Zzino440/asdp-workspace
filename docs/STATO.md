@@ -8,7 +8,7 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (2026-11-29: analisi di frizioni e incoerenze, piano a 6 blocchi; blocco 2 su **`feat/approvazione-unica`** (0.31.0); blocco 1 sicurezza su **`feat/sicurezza-team`**, sopra `feat/interventi`, «[da numerare]», da provare; **interventi** fatti in 0.30.0 su `feat/interventi`, solo controlli statici, da provare; design in `docs/ANALISI-INTERVENTI.md`, voce 1 della roadmap; nuovo branch **`feat/interventi`** sopra `feat/notifiche`, per ora solo documentazione; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
+**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (2026-11-29: analisi di frizioni e incoerenze, piano a 6 blocchi; blocco 3 su **`feat/interventi-rifiniture`** (0.32.0); blocco 2 su **`feat/approvazione-unica`** (0.31.0); blocco 1 sicurezza su **`feat/sicurezza-team`**, sopra `feat/interventi`, «[da numerare]», da provare; **interventi** fatti in 0.30.0 su `feat/interventi`, solo controlli statici, da provare; design in `docs/ANALISI-INTERVENTI.md`, voce 1 della roadmap; nuovo branch **`feat/interventi`** sopra `feat/notifiche`, per ora solo documentazione; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
 
 ## Dove siamo
 
@@ -63,6 +63,11 @@
   le notifiche come i pulsanti; approvazione e revoca solo dai pulsanti dell'app, anche per chi
   approva (via MCP rifiutate); «modifiche richieste» dal tipo dell'evento; revisione del
   prodotto chiusa solo da approvazione o «Nessuna modifica». Solo controlli statici, da provare.
+  → **`feat/interventi-rifiniture`** (**0.32.0**, numero subito perché cambia l'MCP; blocco 3):
+  interventi chiusi senza prossimo passo e fuori da Approvazioni, `create_document` rifiutato su un
+  intervento chiuso, «fase completa» con una sola regola, fasi una alla volta (migrazione
+  `20261129130000_intervention_rules.sql`), `?intervento=` tra le schede e dal documento, codice
+  dell'intervento nelle liste, cartella Teams `ASDP/<Ixx>/<Fase>/`. Solo controlli statici.
 - **Punto 3 dei funzionali urgenti fermo** (decisione del 2026-11-28): RACI di T3.1, T4.1 e T1.4
   (seed o Guida ASDP?) da decidere col team prima della migrazione dei permessi.
 - **Branch**: `master` (principale), `consolidamento` (unito in `master`, si può eliminare), `develop` (fermo a

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
+import { interventionLabelOfPath } from "@/lib/interventions";
 import type { NotificationProject } from "@/lib/my-notifications";
 import { NOTIFICATION_LABELS, type Notification } from "@/lib/notifications";
 import { markRead } from "./actions";
@@ -34,6 +35,7 @@ export function NotificationList({ items, unread }: { items: Item[]; unread: num
         >
           <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             {item.projects.name} · {item.projects.code}
+            {interventionLabelOfPath(item.path) ? ` · ${interventionLabelOfPath(item.path)}` : ""}
             <Badge variant={item.kind === "request_changes" || item.kind === "revoke" ? "destructive" : "secondary"}>
               {NOTIFICATION_LABELS[item.kind]}
             </Badge>

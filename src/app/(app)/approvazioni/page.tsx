@@ -118,7 +118,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/approvazion
     const deadline = isoDate(front.scadenza);
     return {
       key: `${d.project_id}/${d.path}`,
-      project: project ? `${project.name} · ${project.code}` : "—",
+      project: project ? `${project.name} · ${project.code}${d.intervention ? ` · ${d.intervention}` : ""}` : "—",
       docs: [{ title: titleOf(d), type: typeOf(d.document_type)?.name ?? "", href: hrefOf(d) }],
       gate: gateFor(d.document_type).name,
       // Senza completato_il nel frontespizio: data dell'ultimo salvataggio indicizzato.

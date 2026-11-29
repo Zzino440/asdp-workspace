@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSelectedLayoutSegment } from "next/navigation";
+import { useSearchParams, useSelectedLayoutSegment } from "next/navigation";
 import { cn } from "cn";
 
 const TABS = [
@@ -11,8 +11,12 @@ const TABS = [
 ] as const;
 
 // Schede del progetto; la scheda attiva è il segmento sotto il layout (null = Percorso).
+// L'intervento scelto (?intervento=I02) passa da una scheda all'altra, così tornando al Percorso
+// non si finisce sull'intervento di default.
 export function ProjectTabs({ projectId, files, settings }: { projectId: string; files: boolean; settings: boolean }) {
   const segment = useSelectedLayoutSegment();
+  const intervention = useSearchParams().get("intervento");
+  const query = intervention && /^I\d{2,}$/.test(intervention) ? `?intervento=${intervention}` : "";
   const tabs = TABS.filter((t) => (t.segment === "file" ? files : t.segment === "impostazioni" ? settings : true));
 
   return (
@@ -22,7 +26,7 @@ export function ProjectTabs({ projectId, files, settings }: { projectId: string;
         return (
           <Link
             key={t.label}
-            href={`/progetti/${projectId}${t.path}`}
+            href={`/progetti/${projectId}${t.path}${query}`}
             aria-current={active ? "page" : undefined}
             className={cn(
               "-mb-px border-b-2 pb-2 text-sm transition-colors",

@@ -25,6 +25,45 @@
 
 ## Storia
 
+## [0.32.0] 2026-11-29 — Interventi e Percorso: rifiniture
+
+**Autore**: Lorenzo Belli con Claude Code (branch `feat/interventi-rifiniture`, sopra
+`feat/approvazione-unica`; numero subito perché cambia il server MCP. Blocco 3 dell'analisi di
+frizioni e incoerenze del 2026-11-29)
+
+### Cosa è cambiato
+- **Interventi chiusi**: niente più «Prossimo passo», «Tocca a te» e arretrati nel Percorso e in
+  `get_project`; `create_document` su un intervento chiuso è rifiutato (`intervention_closed`);
+  i loro documenti Completo escono da Approvazioni e dal contatore (anche quelli dei progetti
+  chiusi); la fase di un intervento chiuso non si cambia (va riaperto).
+- **Fase completa con una sola regola** (`phaseComplete` in `src/lib/phase-progress.ts`) per
+  barra degli interventi, mappa e lista Progetti: una fase di soli documenti facoltativi è
+  completa (prima, in un'evolutiva, la Fase 0 restava «indietro» e «Torna alla Fase» puntava lì);
+  in Fase 4 senza Feature il T4.2 della prima Feature è atteso (prima la fase risultava completa
+  col solo backlog).
+- **Fasi**: chi non è admin passa avanti una fase alla volta (controllo nel database); I01 di un
+  progetto nuovo Evolutiva parte dalla Fase 1, come gli interventi aperti dopo.
+- **Intervento scelto che resta**: le schede del progetto portano `?intervento=`; «torna al
+  progetto» dalla pagina del documento apre il Percorso del suo intervento.
+- **Codice dell'intervento** nelle righe di Dashboard, Approvazioni e Notifiche.
+- **Dashboard**: con tutti gli interventi chiusi dice che non ci sono interventi aperti (prima:
+  «non fai parte di nessun progetto»).
+- **Revisione dei documenti di prodotto**: «Tocca a te» va a chi li approva (chi può usare
+  «Nessuna modifica»), non a chi li modifica.
+- **Lista Progetti**: «in approvazione» e «scaduti» contano solo gli interventi aperti.
+- **Pubblicazione su Teams**: i documenti degli interventi dopo I01 vanno in `ASDP/<Ixx>/<Fase>/`
+  e non sostituiscono più la copia dell'intervento precedente.
+
+### Migrazioni e configurazione
+- `20261129130000_intervention_rules.sql`: trigger `interventions_phase` (una fase alla volta,
+  indietro solo l'admin, niente cambi su un intervento chiuso) al posto di
+  `interventions_phase_back`; I01 dalla Fase 1 per le evolutive nuove.
+
+### Test eseguiti
+- `next typegen` + `tsc --noEmit`, `pnpm lint`, `pnpm test` (76, nuovi su `phaseComplete`,
+  `phaseProgress` per-feature, `interventionLabelOfPath`), `pnpm build`: ok.
+- Non eseguiti: pgTAP (nuovo `intervention_rules.test.sql`), browser, MCP (Supabase spento).
+
 ## [0.31.0] 2026-11-29 — Approvazione con un solo binario: app e MCP allineati
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/approvazione-unica`, sopra

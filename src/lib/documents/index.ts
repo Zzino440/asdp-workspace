@@ -127,13 +127,23 @@ export async function listDocuments(supabase: SupabaseClient, projectId: string)
 
 // Coda delle approvazioni: documenti Completo (= in approvazione) visibili all'utente, tenuti solo
 // dove ha "approve". Il filtro serve a mostrare la coda giusta; il permesso lo verifica changeApproval.
+// Fuori i progetti chiusi e gli interventi chiusi, come in dashboard e notifiche.
 export async function listToApprove(supabase: SupabaseClient) {
   const { data } = await supabase
     .from("documents")
-    .select("project_id, path, document_type, front_matter, indexed_at, projects(name, code)")
+    .select("project_id, path, document_type, intervention, front_matter, indexed_at, projects(name, code, status)")
     .eq("front_matter->>stato", "Completo")
     .order("indexed_at", { ascending: false });
-  const rows = data ?? [];
+  const ids = [...new Set((data ?? []).map((r) => r.project_id as string))];
+  const { data: closed } = ids.length
+    ? await supabase.from("interventions").select("project_id, code").in("project_id", ids).eq("status", "chiuso")
+    : { data: [] };
+  const closedKeys = new Set((closed ?? []).map((i) => `${i.project_id}|${i.code}`));
+  const rows = (data ?? []).filter(
+    (r) =>
+      (r.projects as unknown as { status: string } | null)?.status !== "chiuso" &&
+      !(r.intervention && closedKeys.has(`${r.project_id}|${r.intervention}`)),
+  );
   const keys = [...new Set(rows.map((r) => `${r.project_id}|${r.document_type ?? ""}`))];
   const levels = new Map(
     await Promise.all(
@@ -207,7 +217,8 @@ export class DocumentError extends Error {
       | "invalid_front_matter"
       | "missing_front_matter"
       | "not_supported"
-      | "intervention_required",
+      | "intervention_required"
+      | "intervention_closed",
   ) {
     super(code);
   }
@@ -616,6 +627,8 @@ async function resolveIntervention(
     throw new DocumentError("intervention_required");
   }
   if (inPath && inPath !== code) throw new DocumentError("invalid_path");
+  // In un intervento chiuso non nascono documenti: va riaperto (Percorso, «Riapri intervento»).
+  if (interventions.find((i) => i.code === code)?.status !== "aperto") throw new DocumentError("intervention_closed");
   return code as string;
 }
 

@@ -187,7 +187,9 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
         return { name: profile?.full_name || profile?.email, email: profile?.email, roles: m.roles };
       });
       const documents = [...steps.mapTypes.flatMap((t) => t.docs), ...steps.otherFiles, ...steps.supportFiles];
-      const { next, behind } = nextStep(steps.open, selected?.current_phase ?? 0);
+      // Un intervento chiuso non ha prossimo passo né arretrati, come nel Percorso dell'app.
+      const { next, behind } =
+        selected?.status === "chiuso" ? { next: null, behind: [] } : nextStep(steps.open, selected?.current_phase ?? 0);
       const step = (s: NonNullable<typeof next>) => ({
         type: s.code,
         name: s.name,
@@ -944,6 +946,9 @@ const SAVE_ERRORS = {
   not_supported:
     "Si possono spostare o eliminare solo i file di supporto (cartella supporto/ dentro docs_root); i documenti " +
     "ASDP restano dove li prevede la Guida.",
+  intervention_closed:
+    "L'intervento indicato è chiuso: non vi si creano documenti. Chiedi all'utente se va riaperto (Percorso " +
+    "nell'app, «Riapri intervento») o se il documento è di un altro intervento aperto.",
   intervention_required:
     "Indica l'intervento del documento con il parametro intervention (es. I02): il progetto ha più interventi " +
     "aperti, o quello indicato non esiste. Se non è chiaro a quale si riferisce la richiesta, chiedilo all'utente.",

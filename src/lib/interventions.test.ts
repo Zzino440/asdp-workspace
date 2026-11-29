@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   defaultIntervention,
   interventionInPath,
+  interventionLabelOfPath,
   interventionOf,
   nextInterventionCode,
   pathForIntervention,
@@ -97,5 +98,12 @@ describe("productReviewed", () => {
     expect(
       productReviewed(path, i02, [{ path, kind: "confirm", intervention: "I03", created_at: "2026-11-21T10:00:00Z" }]),
     ).toBe(false);
+  });
+});
+
+describe("interventionLabelOfPath", () => {
+  it("legge l'intervento dalla cartella", () => {
+    expect(interventionLabelOfPath("asdp/interventi/I02/functional-analysis/T1.4.md")).toBe("I02");
+    expect(interventionLabelOfPath("asdp/functional-analysis/T1.4.md")).toBeNull();
   });
 });

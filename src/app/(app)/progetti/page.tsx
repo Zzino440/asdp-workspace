@@ -149,6 +149,9 @@ async function Projects() {
     const nature = intervention?.nature ?? p.nature;
     const phase = intervention?.current_phase ?? p.current_phase;
     const current = intervention ? docs.filter((d) => !d.intervention || d.intervention === intervention.code) : docs;
+    // In approvazione e scaduti: documenti degli interventi aperti (e di prodotto), come in dashboard.
+    const closedCodes = new Set(projectInterventions.filter((i) => i.status === "chiuso").map((i) => i.code));
+    const active = docs.filter((d) => !d.intervention || !closedCodes.has(d.intervention));
 
     // Avanzamento della fase attuale dell'intervento, come nella mappa del progetto (senza il
     // controllo delle revisioni dei documenti di prodotto, che resta nel Percorso).
@@ -185,8 +188,8 @@ async function Projects() {
       phaseName: PHASES[phase]?.name ?? "",
       ready: progress.ready,
       expected: progress.expected,
-      inApproval: docs.filter((d) => d.stato === "Completo").length,
-      overdue: docs.filter((d) => {
+      inApproval: active.filter((d) => d.stato === "Completo").length,
+      overdue: active.filter((d) => {
         const deadline = isoDate(d.scadenza);
         return deadline !== null && deadline < today && !isDone({ state: d.stato });
       }).length,

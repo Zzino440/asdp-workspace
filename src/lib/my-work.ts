@@ -78,7 +78,10 @@ export async function myWork(supabase: SupabaseClient, userId: string) {
       ready,
       expected,
       next,
-      turn: next ? turnOf(members, workerRoles(permissions ?? [], next.code), userId) : null,
+      // La revisione di un documento di prodotto tocca a chi lo approva (come nel Percorso).
+      turn: next
+        ? turnOf(members, (next.review ? approverRoles : workerRoles)(permissions ?? [], next.code), userId)
+        : null,
     });
 
     for (const type of mapTypes) {
@@ -96,5 +99,6 @@ export async function myWork(supabase: SupabaseClient, userId: string) {
   });
   deadlines.sort((a, b) => a.doc.deadline!.localeCompare(b.doc.deadline!));
 
-  return { overview, changesRequested, waiting, deadlines, toApprove: toApprove.length };
+  // projects: progetti aperti dell'utente, anche se hanno tutti gli interventi chiusi.
+  return { overview, changesRequested, waiting, deadlines, toApprove: toApprove.length, projects: projects.length };
 }

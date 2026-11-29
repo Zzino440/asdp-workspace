@@ -38,7 +38,19 @@ async function Content() {
   const userId = claims?.claims.sub;
   if (!userId) redirect("/login");
 
-  const { overview, changesRequested, waiting, deadlines, toApprove } = await myWork(supabase, userId);
+  const { overview, changesRequested, waiting, deadlines, toApprove, projects } = await myWork(supabase, userId);
+  if (overview.length === 0 && projects > 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        I tuoi progetti non hanno interventi aperti. Un nuovo intervento lo apre il PM o il TL dal Percorso del
+        progetto, in{" "}
+        <Link href="/progetti" className="underline hover:text-foreground">
+          Progetti
+        </Link>
+        .
+      </p>
+    );
+  }
   if (overview.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -241,7 +253,11 @@ const percorsoHref = (project: WorkDoc["project"]) =>
 
 const ProjectLabel = ({ item }: { item: WorkDoc }) => (
   <span>
-    {item.project.name} <span className="text-muted-foreground">· {item.project.code}</span>
+    {item.project.name}{" "}
+    <span className="text-muted-foreground">
+      · {item.project.code}
+      {item.doc.intervention ? ` · ${item.doc.intervention}` : ""}
+    </span>
   </span>
 );
 

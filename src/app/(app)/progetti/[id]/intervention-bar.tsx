@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { type Intervention } from "@/lib/interventions";
 import { NATURE_LABELS, PHASES } from "@/lib/labels";
+import { phaseComplete } from "@/lib/phase-progress";
 import { PhaseChangeButton } from "./advance-phase";
 import { loadProjectSteps } from "./document-list";
 import { InterventionDialog, InterventionStatusButton } from "./intervention-actions";
@@ -23,10 +24,10 @@ export async function InterventionBar({
   canManage: boolean;
   isAdmin: boolean;
 }) {
-  const { mapTypes, open } = await loadProjectSteps(projectId, selected.code);
+  const { mapTypes, features, open } = await loadProjectSteps(projectId, selected.code);
   const phase = selected.current_phase;
-  // "Passa alla Fase N+1" quando la fase corrente ha documenti attesi e nessun passo aperto.
-  const phaseComplete = mapTypes.some((t) => t.phase === phase) && !open.some((s) => s.phase === phase);
+  // "Passa alla Fase N+1" quando la fase corrente è completa (stessa regola di mappa e lista).
+  const ready = phaseComplete(mapTypes, features, phase);
   const isOpen = selected.status === "aperto";
   const dates = [selected.start_date, selected.end_date].filter(Boolean).map((d) => formatDate(d!));
 
@@ -64,10 +65,10 @@ export async function InterventionBar({
             <span>{dates.join(" – ")}</span>
           </>
         )}
-        {canManage && isOpen && phase < 4 && phaseComplete && (
+        {canManage && isOpen && phase < 4 && ready && (
           <PhaseChangeButton interventionId={selected.id} from={phase} to={phase + 1} />
         )}
-        {isAdmin && phase > 0 && <PhaseChangeButton interventionId={selected.id} from={phase} to={phase - 1} />}
+        {isAdmin && isOpen && phase > 0 && <PhaseChangeButton interventionId={selected.id} from={phase} to={phase - 1} />}
         {canManage && (
           <>
             <InterventionDialog projectId={projectId} intervention={selected} />

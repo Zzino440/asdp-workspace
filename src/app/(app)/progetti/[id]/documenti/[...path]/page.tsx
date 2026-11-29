@@ -174,7 +174,8 @@ async function DocumentView({
       breadcrumb={
         <nav aria-label="Percorso" className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
           <Link
-            href={`/progetti/${id}`}
+            // Torna al Percorso dell'intervento del documento, non a quello di default.
+            href={`/progetti/${id}${intervention ? `?intervento=${intervention}` : ""}`}
             aria-label={`Torna al progetto ${project?.name ?? ""}`.trim()}
             className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2 font-medium text-foreground")}
           >

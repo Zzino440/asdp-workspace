@@ -10,7 +10,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PHASES } from "@/lib/labels";
 import { guidaHref, guidaHrefForType } from "@/lib/guida";
-import { isDone, phaseProgress } from "@/lib/phase-progress";
+import { isDone, phaseComplete, phaseProgress } from "@/lib/phase-progress";
 import { answersPrompt, stepPrompt } from "@/lib/prompts";
 import { QUESTION_STATUS_LABEL, statusOf, type QuestionStatus } from "@/lib/questions";
 import type { MapDoc, MapType, NextStep } from "@/lib/project-steps";
@@ -61,10 +61,7 @@ export function ProjectMap({
   const search = useRef<HTMLInputElement>(null);
 
   const progress = (phase: number) => phaseProgress(types, features, phase);
-  const complete = (phase: number) => {
-    const p = progress(phase);
-    return p.expected > 0 && p.ready === p.expected;
-  };
+  const complete = (phase: number) => phaseComplete(types, features, phase);
 
   const [open, setOpen] = useState(() => new Set(PHASES.map((p) => p.n).filter((n) => !complete(n))));
   const toggle = (n: number) =>

@@ -2,7 +2,7 @@ import { cache } from "react";
 import type { Intervention } from "@/lib/interventions";
 import { nextStep, projectSteps } from "@/lib/project-steps";
 import { createClient } from "@/lib/supabase/server";
-import { type StepTurn, turnOf, workerRoles } from "@/lib/turn";
+import { approverRoles, type StepTurn, turnOf, workerRoles } from "@/lib/turn";
 import { loadProject } from "./project-data";
 import { ProjectMap } from "./project-map";
 
@@ -26,7 +26,9 @@ export async function DocumentList({
 }) {
   const { mapTypes, otherFiles, features, open } = await loadProjectSteps(projectId, intervention?.code);
   const currentPhase = intervention?.current_phase ?? 0;
-  const { next, behind } = nextStep(open, currentPhase);
+  // Un intervento chiuso non ha prossimo passo né arretrati: la mappa resta in consultazione.
+  const closed = intervention?.status === "chiuso";
+  const { next, behind } = closed ? { next: null, behind: [] } : nextStep(open, currentPhase);
 
   return (
     <ProjectMap
@@ -42,19 +44,22 @@ export async function DocumentList({
       features={features}
       otherFiles={otherFiles}
       next={next}
-      turn={next ? await stepTurn(projectId, next.code) : null}
+      turn={next ? await stepTurn(projectId, next.code, next.review) : null}
       behind={behind.length}
     />
   );
 }
 
 // A chi tocca il prossimo passo (regola in src/lib/turn.ts).
-async function stepTurn(projectId: string, documentType: string): Promise<StepTurn> {
+// La revisione di un documento di prodotto («Nessuna modifica» o nuova approvazione) tocca a chi
+// lo approva; gli altri passi a chi ci lavora.
+async function stepTurn(projectId: string, documentType: string, review: boolean): Promise<StepTurn> {
   const supabase = await createClient();
   const [{ members }, { data: claims }, { data: permissions }] = await Promise.all([
     loadProject(projectId),
     supabase.auth.getClaims(),
     supabase.from("role_permissions").select("role, document_type, level").eq("document_type", documentType),
   ]);
-  return turnOf(members, workerRoles(permissions ?? [], documentType), claims?.claims.sub);
+  const roles = review ? approverRoles(permissions ?? [], documentType) : workerRoles(permissions ?? [], documentType);
+  return turnOf(members, roles, claims?.claims.sub);
 }

@@ -2,11 +2,12 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { DocumentError, documentLevel } from "@/lib/documents";
 import { type ExportFormat, FORMATS, exportFileName, exportSource } from "@/lib/documents/export";
+import { interventionLabelOfPath } from "@/lib/interventions";
 import { PHASES } from "@/lib/labels";
 import { ensureFolderPath, graphClient, uploadFile } from "@/lib/microsoft";
 
 // Pubblicazione su Teams (milestone 6): copie di un documento Approvato nella cartella collegata al
-// progetto, in ASDP/<Fase>/, con nome stabile. Ripubblicare sostituisce i file (stesso link, le
+// progetto, in ASDP/<Fase>/ (ASDP/<Ixx>/<Fase>/ dopo I01), con nome stabile. Ripubblicare sostituisce i file (stesso link, le
 // versioni le tiene SharePoint). La fonte resta GitLab.
 
 export class PublishError extends Error {
@@ -54,8 +55,12 @@ export async function publishDocument(
   const graph = await graphClient(supabase);
   if (!graph) throw new PublishError("no_account");
 
+  // I documenti di I01 restano in ASDP/<Fase>/ (come prima degli interventi); quelli degli altri
+  // interventi in ASDP/<Ixx>/<Fase>/, così non sostituiscono la copia dell'intervento precedente.
+  const intervention = interventionLabelOfPath(input.path);
   const folder = await ensureFolderPath(graph, location.drive_id, location.item_id, [
     "ASDP",
+    ...(intervention ? [intervention] : []),
     phaseFolderName(await phaseOf(supabase, data.documentType)),
   ]);
   const items: Publication["items"] = {};

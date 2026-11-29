@@ -187,12 +187,13 @@ export async function updateProject(projectId: string, _prev: FormState, formDat
   return { error: null, ok: true, warning };
 }
 
-// Il trigger interventions_phase_back rifiuta con 42501 il ritorno a una fase precedente a chi non è admin.
-const PHASE_BACK_ERROR = "Solo un amministratore può riportare l'intervento a una fase precedente.";
+// Il trigger interventions_phase rifiuta con 42501 e un messaggio in italiano: ritorno a una fase
+// precedente (solo admin), salto di fasi, intervento chiuso.
+const PHASE_ERROR = "Cambio di fase non consentito.";
 const INTERVENTION_FORBIDDEN = "Solo l'amministratore, il PM o il TL del progetto gestiscono gli interventi.";
 
-// Fase di un intervento. Avanti (admin, PM o TL) o indietro (solo admin): la direzione la
-// controlla il database.
+// Fase di un intervento. Avanti di una fase (admin, PM o TL) o indietro (solo admin), non su un
+// intervento chiuso: le regole le controlla il database.
 export async function setInterventionPhase(interventionId: string, phase: number): Promise<FormState> {
   const parsed = z.number().int().min(0).max(4).safeParse(phase);
   if (!parsed.success) return { error: "Fase non valida." };
@@ -203,7 +204,7 @@ export async function setInterventionPhase(interventionId: string, phase: number
     .update({ current_phase: parsed.data })
     .eq("id", interventionId)
     .select("id");
-  if (error?.code === "42501") return { error: PHASE_BACK_ERROR };
+  if (error?.code === "42501") return { error: error.message || PHASE_ERROR };
   if (!data?.length) return { error: INTERVENTION_FORBIDDEN };
   refresh();
   return { error: null, ok: true };
