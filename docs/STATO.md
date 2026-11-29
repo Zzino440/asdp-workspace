@@ -26,7 +26,8 @@
   cartella che esiste già i file uguali dentro non chiedono Sostituisci (Graph crea copie numerate).
 - **Notifiche lette** (2026-11-29, su `unificazione`, 0.35.0, commit 6a87962, non pushato): una notifica diventa letta aprendo
   il documento, con il suo pulsante «Segna come letta» / «Segna come non letta» o con «Segna tutte»; vince
-  l'ultima azione (`isUnread` in `src/lib/notifications.ts`). Migrazione `20261129174138_notification_marks.sql`
+  l'ultima azione (`isUnread` in `src/lib/notifications.ts`). Poi sezioni Nuove/Lette, ricerca e filtri
+  Progetto/Tipo in `notification-list.tsx` (solo client, in memoria e nell'URL). Migrazione `20261129174138_notification_marks.sql`
   (`document_reads`, `notification_marks`) applicata in locale con `migration up`; cloud no. Provato nel browser
   in locale (vedi CHANGELOG 0.35.0); manca la prova con due utenti, dove un evento nuovo torna Nuova.
 - **Unificazione** (2026-11-29, branch `unificazione`, non unito in `master`, non pushato): contiene tutta la

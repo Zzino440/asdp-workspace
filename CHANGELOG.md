@@ -86,6 +86,9 @@
 - Ogni notifica ha **Segna come letta** / **Segna come non letta**. Regola unica: vince l'ultima azione tra
   evento, «Segna tutte», apertura del documento e segno manuale (`isUnread` in `src/lib/notifications.ts`);
   una notifica rimessa non letta torna letta riaprendo il documento, un evento nuovo torna Nuova.
+- Pagina Notifiche: sezioni **Nuove** (con «Segna tutte come lette») e **Lette**, ricerca (documento,
+  dettaglio, progetto, autore) e filtri Progetto e Tipo, in memoria e salvati nell'URL. Aggiunto a 0.35.0, non
+  ancora rilasciata e sullo stesso tema, invece di una versione nuova.
 - Guida («Come usare l'app»): testo delle notifiche allineato (diceva ancora che aprire la pagina segna tutto come letto).
 
 ### Migrazioni e configurazione
