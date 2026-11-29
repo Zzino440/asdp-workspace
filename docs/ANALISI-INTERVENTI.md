@@ -54,6 +54,7 @@ Deciso da Lorenzo il 2026-11-28:
 |---|---|---|
 | Prodotto | T2.2 Architettura, T2.4 Contesto tecnico | Un file per progetto. Ogni intervento lo rivede (nuova versione nel frontespizio, stesso file). |
 | Intervento | T0.1a, T0.1, P1.3, T1.4, T3.1, T4.1 | Uno per intervento. In un'evolutiva T0.1a, T0.1 e T3.1 restano facoltativi (`optional_for` della 0.29.0). |
+| Intervento, per meccanismo | T2.7 Progetto di dettaglio | Facoltativa in entrambe le nature: una per riga della mappa degli approfondimenti della T2.2 (di prodotto), in `design/` dell'intervento che la crea (0.39.0). |
 | Intervento + Feature | T4.2, T4.3-INDEX, T4.3-part | Per Feature dentro l'intervento. Le Feature ripartono da F01 in ogni intervento. |
 | Fuori flusso | SUPPORTO, ALLEGATI | Di progetto, come oggi. |
 

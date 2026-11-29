@@ -13,6 +13,7 @@ Nella mappa del progetto (vedi [Come si usa questa app](/guida/come-usare-app)) 
 | [Analisi Funzionale](/guida/t1-4) | `asdp:t1-4-functional-analysis` |
 | [Architettura](/guida/t2-2) | `asdp:t2-2-architecture` |
 | [Contesto Tecnico](/guida/t2-4) | `asdp:t2-4-technical-context` |
+| [Progetto di dettaglio](/guida/t2-7) | `asdp:t2-7-detailed-design` |
 | [Risk Register](/guida/t3-1) | `asdp:t3-1-risk-register` |
 | [Backlog](/guida/t4-1) | `asdp:t4-1-user-story-backlog` |
 | [Analisi Tecnica](/guida/t4-2) | `asdp:t4-2-technical-analysis` |

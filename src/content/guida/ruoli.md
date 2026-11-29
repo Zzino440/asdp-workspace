@@ -25,6 +25,7 @@ PO del cliente e sponsor non sono utenti dell'app. La loro approvazione si regis
 | [Analisi Funzionale](/guida/t1-4) | AF | PO del cliente, dopo una revisione interna del TL |
 | [Architettura](/guida/t2-2) | TL | TL |
 | [Contesto Tecnico](/guida/t2-4) | TL | TL |
+| [Progetto di dettaglio](/guida/t2-7) | TL | TL |
 | [Risk Register](/guida/t3-1) | PM, con il TL | PM; si condivide con sponsor e PO |
 | [Backlog](/guida/t4-1) | AF | PM, al [gate G1](/guida/gate) |
 | [Analisi Tecnica](/guida/t4-2) | TL | TL, al gate G2 |
@@ -48,7 +49,7 @@ I permessi predefiniti seguono il framework:
 |---|---|---|
 | Kickoff Pack, Verbale Kickoff | TL | PM |
 | Requisiti Consolidati, Analisi Funzionale | AF | PM |
-| Architettura, Contesto Tecnico | — | TL |
+| Architettura, Contesto Tecnico, Progetto di dettaglio | — | TL |
 | Risk Register | TL | PM |
 | Backlog | AF, TL | PM |
 | Analisi Tecnica, Piano di lavoro, Task + Scaffold | — | TL |

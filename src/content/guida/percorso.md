@@ -10,6 +10,7 @@ Un progetto ASDP attraversa cinque fasi, dal kickoff al lavoro pronto per lo svi
 | | [T1.4 Analisi Funzionale](/guida/t1-4) | AF | PO del cliente, dopo la revisione interna del TL |
 | [2 · Architettura](/guida/fase-2) | [T2.2 Architettura](/guida/t2-2) | TL | TL |
 | | [T2.4 Contesto Tecnico](/guida/t2-4) | TL | TL |
+| | [T2.7 Progetto di dettaglio](/guida/t2-7), uno per riga della mappa dell'Architettura | TL | TL |
 | [3 · Rischi](/guida/fase-3) | [T3.1 Risk Register](/guida/t3-1) | PM, con il TL | PM |
 | [4 · Preparazione delivery](/guida/fase-4) | [T4.1 Backlog](/guida/t4-1) | AF | PM, al gate G1 |
 | | [T4.2 Analisi Tecnica](/guida/t4-2), una per Feature | TL | TL, al gate G2 |
@@ -25,6 +26,7 @@ Ogni documento si produce con una skill dedicata: la trovi nella pagina del docu
 3. **Analisi Funzionale (T1.4).** Nasce solo dai Requisiti Consolidati: è il suo unico input.
 4. **Architettura (T2.2).** Parte dall'Analisi Funzionale e dai suoi requisiti non funzionali.
 5. **Contesto Tecnico (T2.4).** Si ricava dal codice esistente; in un progetto nuovo, dall'Architettura.
+   **Progetto di dettaglio (T2.7)**, uno per riga della mappa degli approfondimenti: facoltativo, si fa solo se la mappa ha righe, prima della prima Feature correlata.
 6. **Risk Register (T3.1).** Usa Analisi Funzionale e Architettura.
 7. **Backlog (T4.1).** Deriva le User Story dall'Analisi Funzionale e si approva al gate G1.
 8. **Per ogni Feature che entra in sprint:**
@@ -47,7 +49,8 @@ Le Fasi 2 e 3 però **non si saltano**: restano nel percorso e prima o poi vanno
 |---|---|
 | [Backlog (T4.1)](/guida/t4-1) | [Analisi Funzionale](/guida/t1-4) |
 | [Risk Register (T3.1)](/guida/t3-1) | Analisi Funzionale e [Architettura](/guida/t2-2) |
-| [Analisi Tecnica (T4.2)](/guida/t4-2) | Backlog e Architettura |
+| [Progetto di dettaglio (T2.7)](/guida/t2-7) | Architettura, con la riga nella mappa degli approfondimenti |
+| [Analisi Tecnica (T4.2)](/guida/t4-2) | Backlog e Architettura; per una Feature citata nella mappa, anche il suo Progetto di dettaglio approvato (lo controlla la skill dell'Analisi Tecnica) |
 | [Piano di lavoro (T4.3-INDEX)](/guida/t4-3-index) | Analisi Tecnica della stessa Feature |
 | [Task + Scaffold (T4.3-part)](/guida/t4-3-part) | Piano di lavoro e [Contesto Tecnico](/guida/t2-4) |
 
@@ -67,6 +70,7 @@ La **natura** dell'intervento (Greenfield o Evolutiva: per I01 si sceglie alla c
 | [P1.3 Requisiti Consolidati](/guida/p1-3) e [T1.4 Analisi Funzionale](/guida/t1-4) | Obbligatori | Obbligatori, in modalità delta |
 | [T2.2 Architettura](/guida/t2-2) | Obbligatoria | Facoltativa |
 | [T2.4 Contesto Tecnico](/guida/t2-4) | Obbligatorio | Obbligatorio, dal codice esistente; documento di prodotto: dopo I01 si rivede o si conferma |
+| [T2.7 Progetto di dettaglio](/guida/t2-7) | Facoltativo: uno per riga della mappa | Facoltativo: uno per riga della mappa, se c'è l'Architettura |
 | [T3.1 Risk Register](/guida/t3-1) | Obbligatorio | Facoltativo |
 | Fase 4: [Backlog](/guida/t4-1), [Analisi Tecnica](/guida/t4-2), [Piano di lavoro](/guida/t4-3-index), [Task + Scaffold](/guida/t4-3-part) | Obbligatori | Obbligatori |
 

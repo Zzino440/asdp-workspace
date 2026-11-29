@@ -188,6 +188,26 @@ export const GUIDA: GuidaPagina[] = [
     },
   },
   {
+    slug: "t2-7",
+    file: "t2-7",
+    sezione: "I documenti",
+    titolo: "T2.7 · Progetto di dettaglio",
+    sottotitolo: "Il disegno di un meccanismo che l'Architettura ha lasciato da progettare.",
+    documento: {
+      code: "T2.7",
+      fase: 2,
+      scrive: "TL",
+      approva: "TL",
+      input: [
+        "Riga della mappa degli approfondimenti e ADR dell'Architettura (T2.2)",
+        "Analisi Funzionale (T1.4) delle Feature correlate",
+        "Codice del progetto",
+      ],
+      skill: "asdp:t2-7-detailed-design",
+      output: "Progetto di dettaglio del meccanismo",
+    },
+  },
+  {
     slug: "t3-1",
     file: "t3-1",
     sezione: "I documenti",

@@ -8,20 +8,29 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-29 notte — Lorenzo Belli con Claude Code (tutto `master`
-0.38.0 provato da Lorenzo: «Da provare» svuotata).
+**Ultimo aggiornamento**: 2026-11-29 notte — Lorenzo Belli con Claude Code (0.39.0 Progetto di
+dettaglio T2.7 committato sul branch `feature/t2-7-progetto-dettaglio`, non pushato; skill sul branch
+`feature/t2-7-detailed-design` di `dst-claude-skills`, committata, non pushata).
 
 ## Dove siamo
 
 - **Versione**: `0.38.0` su `master`, pushata e taggata (domanda e risposta dei punti risolti, dal
   registro `## Domande risolte` che scrivono le skill). Tutta la pila `feat/*` (0.25.0–0.34.0) e il lavoro della sera
   (0.35.0–0.37.1) sono in `master`; la storia di ogni versione è nel CHANGELOG.
+- **In corso**: `0.39.0` Progetto di dettaglio (T2.7) sul branch `feature/t2-7-progetto-dettaglio`
+  (da `master`): tipo T2.7 facoltativo in entrambe le nature, gate del TL, guida, MCP. Insieme alla
+  skill `asdp:t2-7-detailed-design` (plugin `asdp` 0.22.0, `asdp-project` 0.2.8) sul branch
+  `feature/t2-7-detailed-design` di `dst-claude-skills` (da `main`). Decisioni prese con Lorenzo: uno
+  stato solo (Approvato = design chiuso), mappa in T2.2 con il solo file, niente recap nell'ADR,
+  scope intervento, gate proprio del TL. Versione snella per scelta: niente passi per riga della
+  mappa né prerequisito della T4.2 nel Percorso finché l'uso reale non lo chiede (la prima versione,
+  con parser della mappa, è stata scartata prima del commit).
 - **Branch**: `master` (principale) e `develop` (fermo a `0.19.1`, `c62abf0`). I branch `feat/*` e
   `unificazione` sono eliminati in locale e su origin. Lo sviluppo nuovo parte da `master`.
 - **Tag**: solo le MINOR da `0.25.0` a `0.37.0` sui commit di `master` che alzano la versione,
   più `0.37.1`. Le PATCH intermedie non hanno tag (decisione di Lorenzo del 2026-11-29).
 - **DB locale**: tutte le migrazioni applicate fino a
-  `20261129193000_intervention_codes_retired.sql`. Cloud: fermo alle prime 5 (sezione «Da fare sul cloud»).
+  `20261129212913_design_type.sql` (branch T2.7). Cloud: fermo alle prime 5 (sezione «Da fare sul cloud»).
 - **pgTAP**: in CI su DB pulito passano tutti (job `rls`, dal run #42 con `security_team_columns`
   corretto). In locale falliscono i file che contano righe, perché ci sono dati oltre il seed
   (PSW, `admin@asdp.test` non più admin): non dipende dalle migrazioni. Per un risultato pulito
@@ -77,8 +86,15 @@ Setup Workspace), mai su PFS. Quando una voce è provata si toglie da qui.
 
 ### Voci aperte
 
-Nessuna: tutte le funzioni in `master` fino a 0.38.0 sono state provate da Lorenzo il
-2026-11-29.
+Tutte le funzioni in `master` fino a 0.38.0 sono state provate da Lorenzo il 2026-11-29. Sul branch
+T2.7 (0.39.0):
+
+1. PSW, I01: in Fase 2 compare «Progetto di dettaglio · Facoltativo». Dopo l'approvazione della T2.2,
+   lanciare `asdp:t2-7-detailed-design` su APP-01 (plugin dal branch `feature/t2-7-detailed-design`):
+   deve salvare `asdp/design/T2.7-OUTLOOK-SYNC.md`, riconosciuto come T2.7 e approvabile dal TL con
+   il gate «Progetto di dettaglio approvato».
+2. Valutare dopo la prova se servono i passi per riga della mappa e il prerequisito della T4.2 nel
+   Percorso (versione scartata prima del commit).
 
 ## Da fare sul cloud (alla prossima riaccensione)
 

@@ -31,6 +31,13 @@ describe("detectType", () => {
     expect(detectType("asdp/interventi/I02/delivery/F01/T4.3-F01-US01.md", root, {}, types)).toBe("T4.3-part");
   });
 
+  it("progetto di dettaglio: prefisso T2.7 o cartella design, anche dentro un intervento", () => {
+    const withDesign = [...types, { code: "T2.7", folder: "asdp/design" }];
+    expect(detectType("asdp/design/T2.7-OUTLOOK-SYNC.md", root, {}, withDesign)).toBe("T2.7");
+    expect(detectType("asdp/interventi/I02/design/sync.md", root, {}, withDesign)).toBe("T2.7");
+    expect(detectType("asdp/x/y.md", root, { template_origine: "T2.7 Detailed Design" }, withDesign)).toBe("T2.7");
+  });
+
   it("senza T4.3-part nel catalogo il nome US non basta", () => {
     expect(detectType("asdp/x/T4.3-F02-US01.md", root, {}, types.filter((t) => t.code !== "T4.3-part"))).toBeNull();
   });
