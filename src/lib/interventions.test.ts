@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import {
+  defaultIntervention,
+  interventionInPath,
+  interventionOf,
+  nextInterventionCode,
+  pathForIntervention,
+  productReviewed,
+  withoutInterventionFolder,
+} from "./interventions";
+
+const root = "asdp/";
+
+describe("interventionOf", () => {
+  it("i documenti d'intervento alla radice sono di I01", () => {
+    expect(interventionOf("asdp/functional-analysis/T1.4-AF.md", root, "intervento")).toBe("I01");
+  });
+
+  it("la cartella interventi/<codice>/ dice l'intervento", () => {
+    expect(interventionOf("asdp/interventi/I02/functional-analysis/T1.4-AF.md", root, "intervento")).toBe("I02");
+    expect(interventionOf("asdp/interventi/I12/delivery/F01/T4.3-F01-US01.md", root, "intervento")).toBe("I12");
+    expect(interventionInPath("asdp/interventi/I02/note.md", root)).toBe("I02");
+  });
+
+  it("i documenti di prodotto e i file senza tipo alla radice non hanno intervento", () => {
+    expect(interventionOf("asdp/technical-context/T2.4-CT.md", root, "prodotto")).toBeNull();
+    expect(interventionOf("asdp/interventi/I02/technical-context/T2.4-CT.md", root, "prodotto")).toBeNull();
+    expect(interventionOf("asdp/note.md", root, null)).toBeNull();
+  });
+
+  it("un codice non valido non è una cartella d'intervento", () => {
+    expect(interventionInPath("asdp/interventi/2/x.md", root)).toBeNull();
+    expect(interventionInPath("altro/interventi/I02/x.md", root)).toBeNull();
+  });
+});
+
+describe("pathForIntervention", () => {
+  it("I01 resta alla radice, gli altri nella loro cartella", () => {
+    expect(pathForIntervention("asdp/backlog/T4.1-BACKLOG.md", root, "I01")).toBe("asdp/backlog/T4.1-BACKLOG.md");
+    expect(pathForIntervention("asdp/backlog/T4.1-BACKLOG.md", "asdp", "I02")).toBe(
+      "asdp/interventi/I02/backlog/T4.1-BACKLOG.md",
+    );
+  });
+
+  it("non tocca un percorso che ha già la cartella o sta fuori dalla radice", () => {
+    expect(pathForIntervention("asdp/interventi/I03/x.md", root, "I02")).toBe("asdp/interventi/I03/x.md");
+    expect(pathForIntervention("docs/x.md", root, "I02")).toBe("docs/x.md");
+  });
+
+  it("le cartelle dei tipi restano quelle del catalogo", () => {
+    expect(withoutInterventionFolder("interventi/I02/functional-analysis/T1.4.md")).toBe("functional-analysis/T1.4.md");
+  });
+});
+
+describe("codici e intervento di default", () => {
+  it("il prossimo codice segue il più alto", () => {
+    expect(nextInterventionCode(["I01"])).toBe("I02");
+    expect(nextInterventionCode(["I01", "I09", "x"])).toBe("I10");
+    expect(nextInterventionCode([])).toBe("I01");
+  });
+
+  it("di default l'aperto più recente, altrimenti l'ultimo", () => {
+    const list = [
+      { code: "I01", status: "chiuso" },
+      { code: "I10", status: "aperto" },
+      { code: "I02", status: "aperto" },
+    ];
+    expect(defaultIntervention(list)?.code).toBe("I10");
+    expect(defaultIntervention(list.map((i) => ({ ...i, status: "chiuso" })))?.code).toBe("I10");
+    expect(defaultIntervention([])).toBeNull();
+  });
+});
+
+describe("productReviewed", () => {
+  const path = "asdp/technical-context/T2.4-CT.md";
+  const i02 = { code: "I02", created_at: "2026-11-20T10:00:00Z" };
+
+  it("in I01 il documento di prodotto vale come gli altri", () => {
+    expect(productReviewed(path, { code: "I01", created_at: "2026-11-20T10:00:00Z" }, [])).toBe(true);
+  });
+
+  it("dopo I01 va rivisto: nuova approvazione nell'intervento o conferma", () => {
+    expect(productReviewed(path, i02, [])).toBe(false);
+    expect(
+      productReviewed(path, i02, [{ path, kind: "approve", intervention: null, created_at: "2026-11-01T10:00:00Z" }]),
+    ).toBe(false);
+    expect(
+      productReviewed(path, i02, [{ path, kind: "approve", intervention: null, created_at: "2026-11-21T10:00:00Z" }]),
+    ).toBe(true);
+    expect(
+      productReviewed(path, i02, [{ path, kind: "confirm", intervention: "I02", created_at: "2026-11-01T10:00:00Z" }]),
+    ).toBe(true);
+    expect(
+      productReviewed(path, i02, [{ path, kind: "confirm", intervention: "I03", created_at: "2026-11-21T10:00:00Z" }]),
+    ).toBe(false);
+  });
+});

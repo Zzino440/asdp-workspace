@@ -26,6 +26,11 @@ describe("detectType", () => {
     expect(detectType("asdp/delivery/note.md", root, {}, types)).toBeNull();
   });
 
+  it("dentro un intervento valgono le cartelle del catalogo", () => {
+    expect(detectType("asdp/interventi/I02/analisi/qualcosa.md", root, {}, types)).toBe("T1.4");
+    expect(detectType("asdp/interventi/I02/delivery/F01/T4.3-F01-US01.md", root, {}, types)).toBe("T4.3-part");
+  });
+
   it("senza T4.3-part nel catalogo il nome US non basta", () => {
     expect(detectType("asdp/x/T4.3-F02-US01.md", root, {}, types.filter((t) => t.code !== "T4.3-part"))).toBeNull();
   });

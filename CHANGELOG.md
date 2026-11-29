@@ -25,6 +25,68 @@
 
 ## Storia
 
+## [0.30.0] 2026-11-29 — Interventi: più evolutive sullo stesso progetto
+
+**Autore**: Lorenzo Belli con Claude Code (branch `feat/interventi`, sopra `feat/notifiche`;
+numero subito perché cambia il server MCP. Design e decisioni in `docs/ANALISI-INTERVENTI.md`)
+
+### Cosa è cambiato
+- **Interventi**: un progetto è il prodotto del cliente e il lavoro si fa per interventi, cicli
+  ASDP completi dentro il progetto (I01 sviluppo iniziale o prima evolutiva, poi I02, I03…), con
+  nome, natura, fase, stato (aperto/chiuso) e date propri; più interventi possono essere aperti
+  insieme. Repo, team, Teams e file di supporto restano del progetto.
+- **Percorso**: in cima la barra degli interventi (`?intervento=I02`), con natura, fase e date
+  dell'intervento scelto; **Nuovo intervento**, **Modifica**, **Chiudi/Riapri intervento** (con
+  l'elenco dei passi ancora aperti, che non bloccano) e **Passa alla Fase N** per admin, PM e TL;
+  tornare indietro di fase solo admin. La mappa mostra i documenti dell'intervento scelto.
+- **Documenti di prodotto** (T2.2, T2.4, etichetta «Prodotto»): uno per progetto. In ogni
+  intervento dopo I01 un documento di prodotto pronto torna «da rivedere» (prossimo passo
+  «Rivedi»): si chiude portandolo di nuovo a Completo/Approvato nell'intervento oppure con
+  **Nessuna modifica per I02** nella pagina del documento (chi lo approva). T2.2 in un'evolutiva
+  resta facoltativo e non va rivisto.
+- **Cartelle su GitLab**: i documenti di un intervento dopo I01 stanno in
+  `<docs_root>interventi/<codice>/…` con le stesse cartelle; quelli di I01 restano dove sono, così
+  i progetti esistenti non spostano niente. Tipo e intervento si riconoscono anche lì
+  (`src/lib/interventions.ts`, `detectType`).
+- **Intestazione, Progetti, Dashboard**: l'intestazione elenca gli interventi aperti con la loro
+  fase; la lista Progetti mostra natura e fase dell'intervento aperto più recente; la Dashboard
+  ha una riga per intervento aperto e porta al Percorso di quell'intervento.
+- **Impostazioni**: natura e fase escono dai dati del progetto (stanno sugli interventi); il
+  wizard chiede la natura del primo intervento.
+- **Prompt da copiare**: indicano progetto e intervento e chiedono di passare `intervention` a
+  `create_document`.
+- **MCP**: `list_projects` restituisce `interventions` al posto di `nature` e `current_phase`;
+  `get_project` accetta `intervention` (di default l'aperto più recente), restituisce
+  `intervention`, `interventions` (con `next_step` per gli aperti), `scope` per ogni tipo,
+  `action: review` per i documenti di prodotto da rivedere, e non ha più `nature` e
+  `current_phase` del progetto; `list_documents` accetta `intervention` e dice l'intervento di
+  ogni documento; `create_document` accetta `intervention` e mette il file nella cartella
+  dell'intervento (restituisce il `path` usato), con errore che elenca gli aperti se ne servono
+  più di uno. Istruzioni del server aggiornate (interventi, documenti di prodotto, AS-IS dal
+  codice). MINOR e non MAJOR perché `MAJOR` è 0; i client che leggevano `nature` o
+  `current_phase` del progetto devono passare a `intervention`.
+- **Notifiche**: le conferme dei documenti di prodotto non sono notifiche.
+- **Guida**: «Progetto e interventi» in Come usare l'app; natura dell'intervento nel percorso
+  dell'evolutiva.
+
+### Migrazioni e configurazione
+- `20261129100000_interventions.sql`: tabella `interventions` con RLS (lettura al team; apertura,
+  modifica e chiusura ad admin, PM e TL), trigger della fase indietro solo admin, un I01 per ogni
+  progetto esistente (natura, fase, date e stato del progetto) e trigger che crea I01 a ogni
+  progetto nuovo; `document_types.scope` (prodotto per T2.2, T2.4, SUPPORTO, ALLEGATI);
+  `documents.intervention` (I01 per i documenti d'intervento esistenti); `document_events`
+  con `intervention` e `kind = 'confirm'` (solo chi approva, con l'intervento obbligatorio).
+- `projects.nature` e `projects.current_phase` restano nel database ma l'app non li usa più
+  (natura del primo intervento al wizard): da togliere in un rilascio successivo.
+- Dopo la migrazione conviene **Reindicizza** sui progetti, per scrivere l'intervento anche
+  sui file senza tipo.
+
+### Test eseguiti
+- `next typegen`, `tsc --noEmit`, lint, Vitest (65 test, 14 nuovi tra `interventions.test.ts`,
+  `document-type.test.ts`, `phase-progress.test.ts`, `notifications.test.ts`), build: ok.
+- **Non eseguiti** (Docker e Supabase locale spenti): `supabase db reset`, `supabase test db`
+  (nuovo `interventions.test.sql`, 13 controlli), prova nel browser e via MCP.
+
 ## [da numerare] 2026-11-28 — Notifiche nell'app
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/notifiche`, sopra `feat/profilo-progetto`;

@@ -3,11 +3,21 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { listActivity, listDocuments } from "@/lib/documents";
 import { SUPPORT_TYPE } from "@/lib/document-type";
 import { featureOf } from "@/lib/features";
+import {
+  defaultIntervention,
+  type DocumentScope,
+  type Intervention,
+  INTERVENTION_COLUMNS,
+  type ProductEvent,
+  productReviewed,
+} from "@/lib/interventions";
 import { isDone } from "@/lib/phase-progress";
 import type { Question } from "@/lib/questions";
 
-// Percorso del progetto: catalogo dei tipi con skill (document_types) incrociato con l'indice dei
-// documenti e passi aperti. Lo usano la mappa del Percorso e i tool MCP, così danno lo stesso risultato.
+// Percorso di un intervento del progetto: catalogo dei tipi con skill (document_types) incrociato
+// con l'indice dei documenti e passi aperti. Lo usano la mappa del Percorso, la Dashboard e i tool
+// MCP, così danno lo stesso risultato. I documenti d'intervento sono quelli dell'intervento scelto;
+// quelli di prodotto (T2.2, T2.4) sono uno per progetto e dopo I01 vanno rivisti o confermati.
 
 export type MapDoc = {
   path: string;
@@ -17,6 +27,8 @@ export type MapDoc = {
   version: string | null;
   typeCode: string | null;
   feature: string | null;
+  // Intervento del documento (null per i documenti di prodotto e di supporto).
+  intervention: string | null;
   owner: string | null;
   deadline: string | null;
   questions: Question[];
@@ -28,8 +40,11 @@ export type MapType = {
   phase: number;
   skill: string;
   perFeature: boolean;
-  // Facoltativo per la natura del progetto (document_types.optional_for): finché manca non è un passo aperto.
+  // Facoltativo per la natura dell'intervento (document_types.optional_for): finché manca non è un passo aperto.
   optional: boolean;
+  scope: DocumentScope;
+  // Documento di prodotto pronto ma non ancora rivisto o confermato in questo intervento.
+  pendingReview: boolean;
   docs: MapDoc[];
 };
 export type NextStep = {
@@ -40,22 +55,44 @@ export type NextStep = {
   perFeature: boolean;
   feature: string | null;
   doc: MapDoc | null;
+  // Documento di prodotto da rivedere (nuova versione) o confermare in questo intervento.
+  review: boolean;
 };
 
 const text = (value: unknown) => (value === null || value === undefined ? "" : String(value).trim());
 const isoDate = (value: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(text(value)) ? text(value) : null);
 
-export async function projectSteps(supabase: SupabaseClient, projectId: string) {
-  const [documents, { data: types }, activity, { data: project }] = await Promise.all([
+export async function projectSteps(supabase: SupabaseClient, projectId: string, interventionCode?: string) {
+  const [allDocuments, { data: types }, activity, { data: project }, { data: interventionRows }] = await Promise.all([
     listDocuments(supabase, projectId),
     supabase
       .from("document_types")
-      .select("code, name, phase, skill_name, per_feature, sort_order, optional_for")
+      .select("code, name, phase, skill_name, per_feature, sort_order, optional_for, scope")
       .not("skill_name", "is", null)
       .order("sort_order"),
     listActivity(supabase, projectId, 200),
     supabase.from("projects").select("nature").eq("id", projectId).maybeSingle(),
+    supabase.from("interventions").select(INTERVENTION_COLUMNS).eq("project_id", projectId).order("code"),
   ]);
+  const interventions = (interventionRows ?? []) as Intervention[];
+  const intervention =
+    (interventionCode && interventions.find((i) => i.code === interventionCode)) || defaultIntervention(interventions);
+  const scopes = new Map((types ?? []).map((t) => [t.code as string, t.scope as DocumentScope]));
+  // Documenti (e file senza tipo) dell'intervento scelto più quelli di prodotto e di supporto;
+  // senza interventi (prima della migrazione) tutti, come prima.
+  const documents = intervention
+    ? allDocuments.filter((d) => !d.intervention || d.intervention === intervention.code)
+    : allDocuments;
+  const productPaths = allDocuments.filter((d) => scopes.get(d.document_type ?? "") === "prodotto").map((d) => d.path);
+  const { data: productEvents } =
+    intervention && productPaths.length > 0
+      ? await supabase
+          .from("document_events")
+          .select("path, kind, intervention, created_at")
+          .eq("project_id", projectId)
+          .in("kind", ["complete", "approve", "confirm"])
+          .in("path", productPaths)
+      : { data: [] };
 
   // Ultimo passo del flusso di approvazione per documento: se è "Richiede modifiche" e il
   // documento è ancora In corso, il motivo del revisore resta in vista.
@@ -77,6 +114,7 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string) 
       version: front.versione ? String(front.versione) : null,
       typeCode: d.document_type,
       feature: featureOf(d.path),
+      intervention: d.intervention ?? null,
       owner: [text(front.autore), front.ruolo_owner ? `(${text(front.ruolo_owner)})` : ""].filter(Boolean).join(" ") || null,
       deadline: isoDate(front.scadenza),
       questions: (d.questions ?? []) as Question[],
@@ -87,15 +125,31 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string) 
     };
   };
 
-  const mapTypes: MapType[] = (types ?? []).map((t) => ({
-    code: t.code,
-    name: t.name,
-    phase: t.phase as number,
-    skill: t.skill_name as string,
-    perFeature: t.per_feature,
-    optional: ((t.optional_for ?? []) as string[]).includes(project?.nature ?? ""),
-    docs: documents.filter((d) => d.document_type === t.code).map(toDoc),
-  }));
+  const nature = intervention?.nature ?? project?.nature ?? "";
+  const mapTypes: MapType[] = (types ?? []).map((t) => {
+    const docs = documents.filter((d) => d.document_type === t.code).map(toDoc);
+    const optional = ((t.optional_for ?? []) as string[]).includes(nature);
+    const scope = (t.scope ?? "intervento") as DocumentScope;
+    // Un documento di prodotto facoltativo per l'intervento (T2.2 in un'evolutiva) non va rivisto.
+    const pendingReview =
+      scope === "prodotto" &&
+      !optional &&
+      intervention !== null &&
+      docs.length > 0 &&
+      docs.every(isDone) &&
+      docs.some((d) => !productReviewed(d.path, intervention, (productEvents ?? []) as ProductEvent[]));
+    return {
+      code: t.code,
+      name: t.name,
+      phase: t.phase as number,
+      skill: t.skill_name as string,
+      perFeature: t.per_feature,
+      optional,
+      scope,
+      pendingReview,
+      docs,
+    };
+  });
   const catalog = new Set(mapTypes.map((t) => t.code));
   // I file di supporto hanno il loro navigatore nella scheda File: nel Percorso restano fuori.
   const supportFiles = documents.filter((d) => d.document_type === SUPPORT_TYPE).map(toDoc);
@@ -116,11 +170,13 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string) 
     const groups = type.perFeature && features.length > 0 ? features : [null];
     for (const feature of groups) {
       const docs = type.perFeature && feature !== null ? type.docs.filter((d) => (d.feature ?? "") === feature) : type.docs;
+      const step = { code: type.code, name: type.name, phase: type.phase, skill: type.skill, perFeature: type.perFeature, feature };
       if (docs.length === 0 || docs.some((d) => !isDone(d)))
-        open.push({ code: type.code, name: type.name, phase: type.phase, skill: type.skill, perFeature: type.perFeature, feature, doc: docs.find((d) => !isDone(d)) ?? null });
+        open.push({ ...step, doc: docs.find((d) => !isDone(d)) ?? null, review: false });
+      else if (type.pendingReview) open.push({ ...step, doc: docs[0], review: true });
     }
   }
-  return { mapTypes, otherFiles, supportFiles, features, open, activity };
+  return { mapTypes, otherFiles, supportFiles, features, open, activity, intervention, interventions };
 }
 
 // Prossimo passo: il primo aperto dalla fase attuale in poi (se non ce ne sono, il primo arretrato).

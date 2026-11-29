@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { checkRepository, ensureProjectWebhook, indexProject } from "@/lib/documents";
+import { nextInterventionCode } from "@/lib/interventions";
 import { ASDP_ROLES } from "@/lib/labels";
 import { graphClient } from "@/lib/microsoft";
 import { createClient } from "@/lib/supabase/server";
@@ -151,12 +152,11 @@ const teamSchema = z.array(
 
 // Salva il team intero: chi ha almeno un ruolo viene inserito o aggiornato, chi non ne ha più
 // viene rimosso. I permessi (admin o PM del progetto) li applica la RLS.
+// Natura e fase sono degli interventi (setInterventionPhase, updateIntervention).
 const projectUpdateSchema = z.object({
   name: z.string().trim().min(1),
   client: z.string().trim().min(1),
-  nature: z.enum(["greenfield", "evolutiva"]),
   status: z.enum(["aperto", "in_presidio", "in_attesa", "chiuso"]),
-  current_phase: z.coerce.number().int().min(0).max(4),
   framework_version: z.string().trim().min(1),
   gitlab_project_path: z.string().trim().optional(),
   ...detailsSchema,
@@ -173,7 +173,6 @@ export async function updateProject(projectId: string, _prev: FormState, formDat
   const supabase = await createClient();
   const { data, error } = await supabase.from("projects").update(fields).eq("id", projectId).select("id, gitlab_project_path").single();
   if (error?.code === "23514") return { error: "La fine prevista non può venire prima dell'inizio." };
-  if (error?.code === "42501") return { error: PHASE_BACK_ERROR };
   if (!data) return { error: "Non hai i permessi per modificare questo progetto." };
 
   let warning: string | null = null;
@@ -188,22 +187,83 @@ export async function updateProject(projectId: string, _prev: FormState, formDat
   return { error: null, ok: true, warning };
 }
 
-// Il trigger projects_phase_back rifiuta con 42501 il ritorno a una fase precedente a chi non è admin.
-const PHASE_BACK_ERROR = "Solo un amministratore può riportare il progetto a una fase precedente.";
+// Il trigger interventions_phase_back rifiuta con 42501 il ritorno a una fase precedente a chi non è admin.
+const PHASE_BACK_ERROR = "Solo un amministratore può riportare l'intervento a una fase precedente.";
+const INTERVENTION_FORBIDDEN = "Solo l'amministratore, il PM o il TL del progetto gestiscono gli interventi.";
 
-// Avanti (admin o PM) o indietro (solo admin): la direzione la controlla il database.
-export async function setPhase(projectId: string, phase: number): Promise<FormState> {
+// Fase di un intervento. Avanti (admin, PM o TL) o indietro (solo admin): la direzione la
+// controlla il database.
+export async function setInterventionPhase(interventionId: string, phase: number): Promise<FormState> {
   const parsed = z.number().int().min(0).max(4).safeParse(phase);
   if (!parsed.success) return { error: "Fase non valida." };
 
   const supabase = await createClient();
   const { data, error } = await supabase
-    .from("projects")
+    .from("interventions")
     .update({ current_phase: parsed.data })
-    .eq("id", projectId)
+    .eq("id", interventionId)
     .select("id");
   if (error?.code === "42501") return { error: PHASE_BACK_ERROR };
-  if (!data?.length) return { error: "Non hai i permessi per modificare questo progetto." };
+  if (!data?.length) return { error: INTERVENTION_FORBIDDEN };
+  refresh();
+  return { error: null, ok: true };
+}
+
+const interventionSchema = z.object({
+  name: z.string().trim().min(1),
+  nature: z.enum(["greenfield", "evolutiva"]),
+  start_date: optional,
+  end_date: optional,
+});
+
+// Nuovo intervento (admin, PM o TL, via RLS): codice successivo all'ultimo; parte dalla Fase 0,
+// o dalla 1 se per la sua natura tutti i documenti della Fase 0 sono facoltativi.
+export async function createIntervention(
+  projectId: string,
+  _prev: FormState & { code?: string },
+  formData: FormData,
+): Promise<FormState & { code?: string }> {
+  const parsed = interventionSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: "Indica nome e natura dell'intervento." };
+  const fields = parsed.data;
+
+  const supabase = await createClient();
+  const [{ data: existing }, { data: setup }] = await Promise.all([
+    supabase.from("interventions").select("code").eq("project_id", projectId),
+    supabase.from("document_types").select("optional_for").eq("phase", 0).not("skill_name", "is", null),
+  ]);
+  const skipsSetup = (setup ?? []).length > 0 && (setup ?? []).every((t) => ((t.optional_for ?? []) as string[]).includes(fields.nature));
+  const code = nextInterventionCode((existing ?? []).map((i) => i.code));
+  const { error } = await supabase
+    .from("interventions")
+    .insert({ project_id: projectId, code, ...fields, current_phase: skipsSetup ? 1 : 0 });
+  if (error?.code === "23505") return { error: "Un altro intervento è stato appena aperto: riprova." };
+  if (error?.code === "23514") return { error: "La fine prevista non può venire prima dell'inizio." };
+  if (error) return { error: INTERVENTION_FORBIDDEN };
+  refresh();
+  return { error: null, ok: true, code };
+}
+
+// Nome, natura e date di un intervento (admin, PM o TL, via RLS).
+export async function updateIntervention(interventionId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = interventionSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: "Indica nome e natura dell'intervento." };
+  const fields = parsed.data;
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("interventions").update(fields).eq("id", interventionId).select("id");
+  if (error?.code === "23514") return { error: "La fine prevista non può venire prima dell'inizio." };
+  if (!data?.length) return { error: INTERVENTION_FORBIDDEN };
+  refresh();
+  return { error: null, ok: true };
+}
+
+// Chiude o riapre un intervento (admin, PM o TL, via RLS). I passi aperti non lo bloccano.
+export async function setInterventionStatus(interventionId: string, status: "aperto" | "chiuso"): Promise<FormState> {
+  if (status !== "aperto" && status !== "chiuso") return { error: "Stato non valido." };
+  const supabase = await createClient();
+  const { data } = await supabase.from("interventions").update({ status }).eq("id", interventionId).select("id");
+  if (!data?.length) return { error: INTERVENTION_FORBIDDEN };
   refresh();
   return { error: null, ok: true };
 }

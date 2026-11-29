@@ -184,7 +184,7 @@ export function ProjectForm({
                   <Input id="client" name="client" required value={client} onChange={(e) => setClient(e.target.value)} />
                 </Field>
                 <div className="flex flex-col gap-2 sm:col-span-2 xl:col-span-3">
-                  <Label>Natura intervento</Label>
+                  <Label>Natura del primo intervento (I01)</Label>
                   <input type="hidden" name="nature" value={nature} />
                   <div className="grid gap-2 sm:grid-cols-2">
                     {Object.entries(NATURE_LABELS).map(([value, label]) => (
@@ -201,6 +201,9 @@ export function ProjectForm({
                       </Choice>
                     ))}
                   </div>
+                  <p className="text-xs text-muted-foreground">
+                    Le evolutive successive si aprono come nuovi interventi dello stesso progetto, dalla scheda Percorso.
+                  </p>
                 </div>
                 <Field label="Descrizione (facoltativa)" htmlFor="description" className="sm:col-span-2 xl:col-span-3">
                   <Textarea

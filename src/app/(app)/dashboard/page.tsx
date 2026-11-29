@@ -82,14 +82,18 @@ async function Content() {
               </div>
             ))}
             {myNext.map(({ project, next }) => (
-              <div key={project.id} className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center">
+              <div
+                key={`${project.id}/${project.intervention}`}
+                className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center"
+              >
                 <div className="flex flex-1 flex-col gap-1">
                   <span className="text-xs text-muted-foreground">
-                    {project.name} · {project.code} · Fase {next!.phase} · {PHASES[next!.phase].name}
+                    {project.name} · {project.code}
+                    {project.intervention ? ` · ${project.intervention}` : ""} · Fase {next!.phase} · {PHASES[next!.phase].name}
                     {next!.feature ? ` · Feature ${next!.feature}` : ""}
                   </span>
                   <span className="font-medium">
-                    {next!.doc ? `Completa ${next!.name}` : `Crea ${next!.name}`}
+                    {next!.review ? `Rivedi ${next!.name}` : next!.doc ? `Completa ${next!.name}` : `Crea ${next!.name}`}
                     {next!.perFeature && !next!.feature ? " della prima Feature" : ""}
                   </span>
                   {next!.doc && (
@@ -99,7 +103,7 @@ async function Content() {
                   )}
                 </div>
                 <Link
-                  href={next!.doc?.href ?? `/progetti/${project.id}`}
+                  href={next!.doc?.href ?? percorsoHref(project)}
                   className={buttonVariants({ variant: next!.doc ? "default" : "outline", size: "sm" })}
                 >
                   {next!.doc ? "Apri documento" : "Apri il Percorso"}
@@ -188,12 +192,15 @@ async function Content() {
           </TableHeader>
           <TableBody>
             {overview.map(({ project, phase, ready, expected, next, turn }) => (
-              <TableRow key={project.id}>
+              <TableRow key={`${project.id}/${project.intervention}`}>
                 <TableCell className="font-medium">
-                  <Link href={`/progetti/${project.id}`} className="hover:underline">
+                  <Link href={percorsoHref(project)} className="hover:underline">
                     {project.name}
                   </Link>{" "}
-                  <span className="text-muted-foreground">· {project.code}</span>
+                  <span className="text-muted-foreground">
+                    · {project.code}
+                    {project.intervention ? ` · ${project.intervention}` : ""}
+                  </span>
                 </TableCell>
                 <TableCell>
                   {phase} · {PHASES[phase].name}
@@ -227,6 +234,10 @@ function Section({ title, count, children }: { title: string; count: number; chi
 const Empty = ({ children }: { children: React.ReactNode }) => (
   <p className="text-sm text-muted-foreground">{children}</p>
 );
+
+// Percorso del progetto aperto sull'intervento della riga.
+const percorsoHref = (project: WorkDoc["project"]) =>
+  `/progetti/${project.id}${project.intervention ? `?intervento=${project.intervention}` : ""}`;
 
 const ProjectLabel = ({ item }: { item: WorkDoc }) => (
   <span>

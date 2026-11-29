@@ -41,14 +41,14 @@ Il backlog richiede solo l'Analisi Funzionale; il Risk Register è un input faco
 
 ## Il percorso di un'evolutiva
 
-La **natura** del progetto (Greenfield o Evolutiva, scelta alla creazione e modificabile in Impostazioni) decide il percorso. Un greenfield segue tutti i passi. Un'evolutiva cambia un sistema che esiste già: alcuni passi diventano **facoltativi**.
+La **natura** dell'intervento (Greenfield o Evolutiva: per I01 si sceglie alla creazione del progetto, per gli altri quando si apre l'intervento, e si cambia con **Modifica** nel Percorso) decide il percorso. Le evolutive successive dello stesso prodotto sono nuovi interventi del progetto, non progetti nuovi (vedi [Come usare l'app](/guida/come-usare-app)). Un greenfield segue tutti i passi. Un'evolutiva cambia un sistema che esiste già: alcuni passi diventano **facoltativi**.
 
 | Documento | Greenfield | Evolutiva |
 |---|---|---|
 | [T0.1a Kickoff Pack](/guida/t0-1a) e [T0.1 Verbale Kickoff](/guida/t0-1) | Obbligatori | Facoltativi |
 | [P1.3 Requisiti Consolidati](/guida/p1-3) e [T1.4 Analisi Funzionale](/guida/t1-4) | Obbligatori | Obbligatori, in modalità delta |
 | [T2.2 Architettura](/guida/t2-2) | Obbligatoria | Facoltativa |
-| [T2.4 Contesto Tecnico](/guida/t2-4) | Obbligatorio | Obbligatorio, dal codice esistente |
+| [T2.4 Contesto Tecnico](/guida/t2-4) | Obbligatorio | Obbligatorio, dal codice esistente; documento di prodotto: dopo I01 si rivede o si conferma |
 | [T3.1 Risk Register](/guida/t3-1) | Obbligatorio | Facoltativo |
 | Fase 4: [Backlog](/guida/t4-1), [Analisi Tecnica](/guida/t4-2), [Piano di lavoro](/guida/t4-3-index), [Task + Scaffold](/guida/t4-3-part) | Obbligatori | Obbligatori |
 

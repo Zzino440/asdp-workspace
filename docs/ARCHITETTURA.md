@@ -160,11 +160,12 @@ Già nello schema (`supabase/migrations/`):
 | Tabella | Contenuto |
 |---|---|
 | `profiles` | Utente (1:1 con `auth.users`), `is_admin`, stato (invitato → attivo al primo accesso; sospeso = ban in Auth), ultimo accesso |
-| `projects` | Codice, nome, cliente, natura, stato progetto, fase corrente, versione framework, repo documenti e `docs_root` |
+| `projects` | Codice, nome, cliente, stato progetto, versione framework, repo documenti e `docs_root` (`nature` e `current_phase` restano solo per compatibilità: dalla 0.30.0 stanno sugli interventi) |
+| `interventions` | Interventi del progetto (I01, I02…): cicli ASDP con nome, natura, fase, stato aperto/chiuso e date; I01 nasce con il progetto. Documenti d'intervento in `<docs_root>interventi/<codice>/` (quelli di I01 alla radice); design in `docs/ANALISI-INTERVENTI.md` |
 | `project_repositories` | Repo di codice del progetto: percorso GitLab, ruolo (be, fe, altro), branch |
-| `documents` | Indice derivato da GitLab: path, tipo, frontespizio, ultimo commit |
+| `documents` | Indice derivato da GitLab: path, tipo, intervento (null per i documenti di prodotto e di supporto), frontespizio, ultimo commit |
 | `project_members` | Ruoli ASDP della persona nel progetto (`asdp_role[]`: pm, tl, af, designer, developer, qa) |
-| `document_types` | Catalogo dei documenti ASDP con cartella e skill che li produce |
+| `document_types` | Catalogo dei documenti ASDP con cartella, skill che li produce e `scope` (prodotto: T2.2, T2.4, uno per progetto e rivisto a ogni intervento; intervento: uno per intervento) |
 | `role_permissions` | Livello `none/view/edit/approve` per ruolo e tipo documento; `default_level` dal RACI per "Ripristina default framework" |
 | `document_events` | Attività dei documenti: un salvataggio (commit) per riga, con autore (`author_id`, vuoto per i push diretti su GitLab), canale e tipo di notifica (`kind`, solo per i passi del flusso e le risposte alle D[N] fatti da app o MCP); da qui la scheda Attività e le notifiche |
 | `notification_reads` | Notifiche lette: una data "letto fino a" per utente. Le notifiche si calcolano in lettura da `document_events` (`src/lib/notifications.ts`) |

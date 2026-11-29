@@ -17,6 +17,14 @@ import {
 import { type FieldValue, setFrontMatterFields, splitFrontMatter } from "@/lib/front-matter";
 import { changesApproval, clearedApproval, withdrawsApproval } from "@/lib/approval-fields";
 import { detectType, SUPPORT_TYPE, validSupportPath } from "@/lib/document-type";
+import {
+  type DocumentScope,
+  FIRST_INTERVENTION,
+  interventionInPath,
+  interventionOf,
+  pathForIntervention,
+  validInterventionCode,
+} from "@/lib/interventions";
 import { gateFor } from "@/lib/gates";
 import { type AsdpRole, ROLE_LABELS } from "@/lib/labels";
 import type { NotificationKind } from "@/lib/notifications";
@@ -66,7 +74,8 @@ export async function indexProject(supabase: SupabaseClient, projectId: string) 
   }
   const docsRoot = project.docs_root.replace(/\/?$/, "/");
 
-  const { data: types } = await supabase.from("document_types").select("code, folder");
+  const { data: types } = await supabase.from("document_types").select("code, folder, scope");
+  const scopes = new Map((types ?? []).map((t) => [t.code as string, t.scope as DocumentScope]));
   const paths = await listFiles(repo, project.gitlab_branch, docsRoot);
 
   // File con frontespizio YAML non valido: indicizzati senza frontespizio e segnalati.
@@ -78,10 +87,12 @@ export async function indexProject(supabase: SupabaseClient, projectId: string) 
         ? splitFrontMatter(file.content)
         : { frontMatter: {}, frontMatterError: null, body: "" };
       if (frontMatterError) invalid.push(path);
+      const documentType = detectType(path, docsRoot, frontMatter, types ?? []);
       return {
         project_id: project.id,
         path,
-        document_type: detectType(path, docsRoot, frontMatter, types ?? []),
+        document_type: documentType,
+        intervention: interventionOf(path, docsRoot, documentType ? (scopes.get(documentType) ?? null) : null),
         front_matter: frontMatter,
         questions: questionsOf(body),
         last_commit_id: file.lastCommitId,
@@ -108,7 +119,7 @@ export async function indexProject(supabase: SupabaseClient, projectId: string) 
 export async function listDocuments(supabase: SupabaseClient, projectId: string) {
   const { data } = await supabase
     .from("documents")
-    .select("path, document_type, front_matter, questions, last_commit_id, indexed_at")
+    .select("path, document_type, intervention, front_matter, questions, last_commit_id, indexed_at")
     .eq("project_id", projectId)
     .order("path");
   return data ?? [];
@@ -195,7 +206,8 @@ export class DocumentError extends Error {
       | "incomplete"
       | "invalid_front_matter"
       | "missing_front_matter"
-      | "not_supported",
+      | "not_supported"
+      | "intervention_required",
   ) {
     super(code);
   }
@@ -478,15 +490,25 @@ export async function answerQuestion(
 }
 
 // Crea un documento nuovo con un commit a nome dell'utente. Il tipo si ricava come nell'indice
-// (nome file, template_origine, cartella); serve "edit" su quel tipo.
+// (nome file, template_origine, cartella); serve "edit" su quel tipo. Un documento d'intervento
+// va nell'intervento indicato (o nel solo aperto): fuori da I01 il percorso passa nella sua
+// cartella <docs_root>interventi/<codice>/, quindi il percorso salvato è quello restituito.
 export async function createDocument(
   supabase: SupabaseClient,
-  input: { projectId: string; path: string; content: string; message?: string; via: "app" | "mcp"; userId: string },
+  input: {
+    projectId: string;
+    path: string;
+    content: string;
+    message?: string;
+    intervention?: string;
+    via: "app" | "mcp";
+    userId: string;
+  },
 ) {
   const [{ data: project }, { data: profile }, { data: types }] = await Promise.all([
     loadProject(supabase, input.projectId),
     supabase.from("profiles").select("full_name, email").eq("id", input.userId).single(),
-    supabase.from("document_types").select("code, folder"),
+    supabase.from("document_types").select("code, folder, scope"),
   ]);
   if (!project?.repo || !profile) throw new DocumentError("not_found");
 
@@ -506,22 +528,27 @@ export async function createDocument(
   if (level !== "edit" && level !== "approve") throw new DocumentError("forbidden");
   if (level !== "approve" && changesApproval({}, frontMatter)) throw new DocumentError("approval_fields");
 
+  const scope = (types ?? []).find((t) => t.code === documentType)?.scope as DocumentScope | undefined;
+  const intervention =
+    scope === "intervento" ? await resolveIntervention(supabase, input.projectId, docsRoot, input.path, input.intervention) : null;
+  const path = intervention ? pathForIntervention(input.path, docsRoot, intervention) : input.path;
+
   const { data: indexed } = await supabase
     .from("documents")
     .select("path")
     .eq("project_id", input.projectId)
-    .eq("path", input.path)
+    .eq("path", path)
     .maybeSingle();
   if (indexed) throw new DocumentError("exists");
 
-  const fileName = input.path.split("/").pop();
+  const fileName = path.split("/").pop();
   const message = input.message?.trim() || `Crea ${fileName}`;
   let commitId: string;
   try {
     commitId = await createFile(
       project.repo,
       project.gitlab_branch,
-      { path: input.path, content: input.content },
+      { path, content: input.content },
       {
         message: `${message}\n\nVia: ${input.via}`,
         authorName: profile.full_name || profile.email,
@@ -536,8 +563,9 @@ export async function createDocument(
   // Indice aggiornato subito (in locale il webhook non arriva); se fallisce lo ripara il webhook.
   const { error } = await supabase.from("documents").insert({
     project_id: input.projectId,
-    path: input.path,
+    path,
     document_type: documentType,
+    intervention,
     front_matter: frontMatter,
     questions: questionsOf(body),
     last_commit_id: commitId,
@@ -546,7 +574,7 @@ export async function createDocument(
   if (error) console.error("Indice non aggiornato dopo la creazione", error);
   await recordEvent(supabase, {
     project_id: input.projectId,
-    path: input.path,
+    path,
     document_type: documentType,
     commit_id: commitId,
     author_name: profile.full_name || profile.email,
@@ -554,7 +582,80 @@ export async function createDocument(
     message,
   });
 
-  return { documentType, lastCommitId: commitId };
+  return { documentType, lastCommitId: commitId, path, intervention };
+}
+
+// Intervento di un documento d'intervento nuovo: quello indicato, quello scritto nel percorso o,
+// se ce n'è uno solo, l'unico aperto. Con più interventi aperti va indicato (intervention_required).
+async function resolveIntervention(
+  supabase: SupabaseClient,
+  projectId: string,
+  docsRoot: string,
+  path: string,
+  requested: string | undefined,
+) {
+  const { data } = await supabase.from("interventions").select("code, status").eq("project_id", projectId);
+  const interventions = data ?? [];
+  // Progetto senza interventi (non dovrebbe succedere: I01 nasce con il progetto): come prima.
+  if (interventions.length === 0) return FIRST_INTERVENTION;
+  const inPath = interventionInPath(path, docsRoot);
+  const open = interventions.filter((i) => i.status === "aperto");
+  const code = requested?.trim().toUpperCase() || inPath || (open.length === 1 ? open[0].code : null);
+  if (!code || !validInterventionCode(code) || !interventions.some((i) => i.code === code)) {
+    throw new DocumentError("intervention_required");
+  }
+  if (inPath && inPath !== code) throw new DocumentError("invalid_path");
+  return code as string;
+}
+
+// «Nessuna modifica per questo intervento»: chiude il passo «da rivedere» di un documento di
+// prodotto (T2.4…) in un intervento dopo I01 senza una nuova versione. Serve "approve" sul tipo
+// (lo verifica anche la RLS); resta un evento nell'attività del progetto, con chi e quando.
+export async function confirmProductDocument(
+  supabase: SupabaseClient,
+  input: { projectId: string; path: string; intervention: string; via: "app" | "mcp"; userId: string },
+) {
+  const [{ data: indexed }, { data: intervention }, { data: profile }] = await Promise.all([
+    supabase
+      .from("documents")
+      .select("document_type, front_matter, document_types(scope)")
+      .eq("project_id", input.projectId)
+      .eq("path", input.path)
+      .maybeSingle(),
+    supabase
+      .from("interventions")
+      .select("code, status")
+      .eq("project_id", input.projectId)
+      .eq("code", input.intervention)
+      .maybeSingle(),
+    supabase.from("profiles").select("full_name, email").eq("id", input.userId).single(),
+  ]);
+  if (!indexed || !intervention || !profile) throw new DocumentError("not_found");
+  const scope = (indexed.document_types as unknown as { scope: string } | null)?.scope;
+  const state = String((indexed.front_matter as Record<string, unknown>).stato ?? "");
+  if (scope !== "prodotto" || intervention.code === FIRST_INTERVENTION || intervention.status !== "aperto") {
+    throw new DocumentError("not_supported");
+  }
+  if (state !== "Completo" && state !== "Approvato") throw new DocumentError("invalid_state");
+  if ((await documentLevel(supabase, input.projectId, indexed.document_type)) !== "approve") {
+    throw new DocumentError("forbidden");
+  }
+
+  const { error } = await supabase.from("document_events").upsert(
+    {
+      project_id: input.projectId,
+      path: input.path,
+      document_type: indexed.document_type,
+      commit_id: `confirm:${intervention.code}`,
+      author_name: profile.full_name || profile.email,
+      via: input.via,
+      title: `Nessuna modifica a ${input.path.split("/").pop()} per ${intervention.code}`,
+      kind: "confirm",
+      intervention: intervention.code,
+    },
+    { onConflict: "commit_id,path", ignoreDuplicates: true },
+  );
+  if (error) throw new Error("Conferma non registrata.");
 }
 
 // File di supporto su cui l'utente ha "edit", con progetto e autore per il commit. Rinomina,

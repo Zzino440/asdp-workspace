@@ -17,6 +17,10 @@ describe("phaseProgress", () => {
     ];
     expect(phaseProgress(types, [], 2)).toEqual({ expected: 2, ready: 1, started: true });
   });
+  it("un documento di prodotto da rivedere nell'intervento non è pronto", () => {
+    const types = [{ phase: 2, perFeature: false, pendingReview: true, docs: [approved] }];
+    expect(phaseProgress(types, [], 2)).toEqual({ expected: 1, ready: 0, started: true });
+  });
   it("una fase di soli facoltativi assenti non ha documenti attesi", () => {
     const types = [{ phase: 0, perFeature: false, optional: true, docs: [] }];
     expect(phaseProgress(types, [], 0)).toEqual({ expected: 0, ready: 0, started: false });

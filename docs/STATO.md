@@ -8,7 +8,7 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (proposta degli **interventi** in `docs/ANALISI-INTERVENTI.md` per le evolutive successive, voce 1 della roadmap: tutti i punti decisi da Lorenzo, design pronto per il codice; nuovo branch **`feat/interventi`** sopra `feat/notifiche`, per ora solo documentazione; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
+**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (2026-11-29: **interventi** fatti in 0.30.0 su `feat/interventi`, solo controlli statici, da provare; design in `docs/ANALISI-INTERVENTI.md`, voce 1 della roadmap; nuovo branch **`feat/interventi`** sopra `feat/notifiche`, per ora solo documentazione; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
 
 ## Dove siamo
 
@@ -42,8 +42,11 @@
   migrazioni `20261128200000_notifications.sql`, colonna `document_events.author_id` e tabella
   `notification_reads`, e `20261128203722_notification_kind.sql`, colonna `document_events.kind`
   scritta solo da changeApproval e answerQuestion; i push diretti su GitLab non sono notifiche)
-  → **`feat/interventi`** (solo il design in `docs/ANALISI-INTERVENTI.md`; codice dopo la decisione
-  del team).
+  → **`feat/interventi`** (**0.30.0**, numero subito perché cambia l'MCP: interventi I01, I02… dentro
+  il progetto con natura, fase e documenti propri, documenti di prodotto T2.2/T2.4 da rivedere o
+  confermare, cartelle `asdp/interventi/<codice>/`; migrazione `20261129100000_interventions.sql`;
+  design e differenze in `docs/ANALISI-INTERVENTI.md`). Non provato: niente db reset, pgTAP,
+  browser né MCP (Docker e Supabase spenti); dopo la migrazione serve «Reindicizza».
 - **Punto 3 dei funzionali urgenti fermo** (decisione del 2026-11-28): RACI di T3.1, T4.1 e T1.4
   (seed o Guida ASDP?) da decidere col team prima della migrazione dei permessi.
 - **Branch**: `master` (principale), `consolidamento` (unito in `master`, si può eliminare), `develop` (fermo a
@@ -97,33 +100,33 @@ profilo progetto Nuovo/Evolutiva). Qui sotto il dettaglio dei lavori già avviat
 
 ## Prova in locale della pila feat/
 
-Da fare al PC per provare tutta la pila fino a `feat/notifiche`, poi le prove di "Da provare".
+Da fare al PC per provare tutta la pila fino a `feat/interventi`, poi le prove di "Da provare".
 
-1. **Branch**: `git fetch && git switch feat/notifiche && git pull` (contiene anche
-   `feat/profilo-progetto`, `feat/file-supporto` e `feat/skill-approvati-t43`, con CI, 0.26.0,
-   0.27.0, 0.28.0, 0.29.0). Se `feat/notifiche` non c'è ancora sul PC:
-   `git switch -c feat/notifiche origin/feat/notifiche`.
+1. **Branch**: `git fetch && git switch feat/interventi && git pull` (contiene anche
+   `feat/notifiche`, `feat/profilo-progetto`, `feat/file-supporto` e `feat/skill-approvati-t43`, con
+   CI, 0.26.0, 0.27.0, 0.28.0, 0.29.0, 0.30.0). Se `feat/interventi` non c'è ancora sul PC:
+   `git switch -c feat/interventi origin/feat/interventi`.
 2. **Dipendenze**: `pnpm install`.
 3. **Database** (Docker acceso): `pnpm exec supabase start`, poi una delle due:
    - `pnpm exec supabase migration up`: applica solo le migrazioni nuove
      (`20261128150000_support_files.sql`, corretta il 2026-11-28 perché falliva sempre,
-     `20261128180000_document_types_optional.sql`, `20261128200000_notifications.sql` e
-     `20261128203722_notification_kind.sql`) e **tiene i dati locali** (PSW, account Microsoft
+     `20261128180000_document_types_optional.sql`, `20261128200000_notifications.sql`,
+     `20261128203722_notification_kind.sql` e `20261129100000_interventions.sql`) e **tiene i dati locali** (PSW, account Microsoft
      collegati). Consigliato.
    - `pnpm exec supabase db reset`: database pulito con il solo seed; **cancella PSW** e gli altri
      dati locali.
 4. **Test RLS**: `pnpm exec supabase test db` (ci sono i nuovi `support_files.test.sql`,
-   `document_types_optional.test.sql` e `notifications.test.sql`; tutti e 14 i file passano su un
-   database pulito, provato nel cloud il 2026-11-28). Con i dati
+   `document_types_optional.test.sql`, `notifications.test.sql` e `interventions.test.sql`, mai
+   eseguito; i 14 file precedenti passano su un database pulito, provato nel cloud il 2026-11-28). Con i dati
    locali in più 7 test falliscono per i conteggi: è noto, non dipende dalle migrazioni.
 5. **Controlli**: `pnpm exec next typegen && pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test`,
    `pnpm build`.
 6. **App**: `pnpm dev`, accesso con gli utenti del seed `admin@`, `pm@`, `tl@`, `af@`, `nessuno@`
    (dominio `asdp.test`).
 7. **Reindicizza** su ogni progetto con file (PSW compreso): i file `T4.3-F…-US…` diventano
-   `T4.3-part` e quelli in `asdp/supporto/` prendono il tipo `SUPPORTO`.
-8. **MCP**: ricollegare Claude al server locale; `serverInfo` deve dire **0.29.0** (le notifiche
-   non cambiano l'MCP) e devono
+   `T4.3-part`, quelli in `asdp/supporto/` prendono il tipo `SUPPORTO` e ogni documento il suo
+   intervento.
+8. **MCP**: ricollegare Claude al server locale; `serverInfo` deve dire **0.30.0** e devono
    esserci i tool `move_document` e `delete_document`. Con la Desktop Extension di `mcpb/`, se i
    tool non compaiono reinstallarla.
 9. **Prove**, in quest'ordine, con le voci di "Da provare" qui sotto: Dashboard (0.26.0), Rispondi
@@ -133,7 +136,7 @@ Da fare al PC per provare tutta la pila fino a `feat/notifiche`, poi le prove di
    e uno che lo approva, in due browser o una finestra anonima: «Segna come completo» → a chi
    approva compaiono numero e notifica; «Richiedi modifiche» → a chi modifica, con il motivo;
    aprire `/notifiche` azzera il numero; le proprie azioni non compaiono; un salvataggio dall'MCP
-   con il messaggio «Approva …» non genera notifiche).
+   con il messaggio «Approva …» non genera notifiche), interventi (0.30.0, voce in "Da provare").
    Prove con file e Teams solo su PSW.
 10. **Dopo**: un problema si corregge sul branch della pila che lo contiene e si porta con un merge
     nei branch sopra; se va tutto bene, merge in `master` e tag (`0.25.0` mancante, poi `0.26.0`,
@@ -143,6 +146,19 @@ Da fare al PC per provare tutta la pila fino a `feat/notifiche`, poi le prove di
 
 Funzioni committate ma non provate fino in fondo. Prove con file e Teams **sempre su PSW**
 (Prova Setup Workspace), mai su PFS.
+
+- **Interventi** (0.30.0, `feat/interventi`), su PSW:
+  - dopo la migrazione ogni progetto ha I01 con la sua natura e fase; Percorso, intestazione,
+    lista Progetti e Dashboard come prima;
+  - con `tl@` aprire «Evolutiva di prova» (I02): il Percorso passa a I02 dalla Fase 1 (kickoff
+    facoltativo), T2.4 Approvato compare «da rivedere» come prossimo passo; «Nessuna modifica per
+    I02» nella pagina di T2.4 lo chiude e resta in Attività recente; con `af@` il pulsante non c'è;
+  - via MCP «crea i Requisiti Consolidati per l'intervento I02»: il file va in
+    `asdp/interventi/I02/requirements/…` e compare solo nella mappa di I02; senza `intervention`,
+    con I01 e I02 aperti, l'errore elenca gli interventi; `get_project` con e senza `intervention`;
+  - «Chiudi intervento» con passi aperti (avviso, non blocca), «Riapri», «Modifica»; con `pm@`
+    «Torna alla Fase» non c'è, con `admin@` sì; Dashboard con una riga per I01 e una per I02;
+  - un progetto nuovo dal wizard nasce con I01 della natura scelta.
 
 - **Dashboard** (0.26.0): con `af@`, `tl@`, `pm@` del seed controllare le quattro sezioni (Tocca a
   te, In attesa di altri, Scadenze, I tuoi progetti) e che «Tocca a te» coincida con il badge del

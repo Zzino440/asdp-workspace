@@ -1,9 +1,7 @@
 import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
-import { NATURE_LABELS, PHASES, PROJECT_STATUS_LABELS } from "@/lib/labels";
+import { PHASES, PROJECT_STATUS_LABELS } from "@/lib/labels";
 import { microsoftEnabled } from "@/lib/microsoft";
-import { PhaseChangeButton } from "../advance-phase";
-import { loadProjectSteps } from "../document-list";
 import { loadProject } from "../project-data";
 import { ProjectTabs } from "../project-tabs";
 import { ReindexButton } from "../reindex-button";
@@ -24,7 +22,9 @@ export default function ProjectLayout({ children, params }: LayoutProps<"/proget
 
 async function Header({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { project, canManage, isAdmin } = await loadProject(id);
+  const { project, canManage, interventions } = await loadProject(id);
+  // Interventi aperti: natura e fase stanno su ognuno; si gestiscono nella scheda Percorso.
+  const open = interventions.filter((i) => i.status === "aperto");
 
   return (
     <StickyHeader>
@@ -37,22 +37,22 @@ async function Header({ params }: { params: Promise<{ id: string }> }) {
           </div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
             <span>{project.client}</span>
-            <span aria-hidden>·</span>
-            <span>{NATURE_LABELS[project.nature]}</span>
-            <span aria-hidden>·</span>
-            <span>
-              Fase {project.current_phase} · {PHASES[project.current_phase]?.name}
-            </span>
+            {open.map((i) => (
+              <span key={i.id} className="contents">
+                <span aria-hidden>·</span>
+                <span>
+                  {i.code} {i.name} · Fase {i.current_phase} · {PHASES[i.current_phase]?.name}
+                </span>
+              </span>
+            ))}
+            {interventions.length > 0 && open.length === 0 && (
+              <>
+                <span aria-hidden>·</span>
+                <span>Nessun intervento aperto</span>
+              </>
+            )}
             <span aria-hidden>·</span>
             <span>asdp {project.framework_version}</span>
-            {canManage && project.current_phase < 4 && (
-              <Suspense>
-                <AdvancePhase projectId={project.id} currentPhase={project.current_phase} />
-              </Suspense>
-            )}
-            {isAdmin && project.current_phase > 0 && (
-              <PhaseChangeButton projectId={project.id} from={project.current_phase} to={project.current_phase - 1} />
-            )}
           </div>
         </div>
         {canManage && <ReindexButton projectId={project.id} />}
@@ -62,13 +62,4 @@ async function Header({ params }: { params: Promise<{ id: string }> }) {
       </Suspense>
     </StickyHeader>
   );
-}
-
-// "Passa alla Fase N+1" quando la fase corrente ha documenti attesi e nessun passo aperto.
-async function AdvancePhase({ projectId, currentPhase }: { projectId: string; currentPhase: number }) {
-  const { mapTypes, open } = await loadProjectSteps(projectId);
-  const complete =
-    mapTypes.some((t) => t.phase === currentPhase) && !open.some((s) => s.phase === currentPhase);
-  if (!complete) return null;
-  return <PhaseChangeButton projectId={projectId} from={currentPhase} to={currentPhase + 1} />;
 }

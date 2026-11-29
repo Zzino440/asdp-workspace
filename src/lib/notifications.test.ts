@@ -56,6 +56,10 @@ describe("notificationsFor", () => {
     expect(notificationsFor([fake], membersOf, permissions, "u-pm")).toEqual([]);
     expect(notificationsFor([event("approve", "u-pm")], membersOf, permissions, "u-af")).toHaveLength(1);
   });
+  it("le conferme dei documenti di prodotto non sono notifiche", () => {
+    const confirm = { ...event("approve", "u-pm"), kind: "confirm" as unknown as NotificationKind };
+    expect(notificationsFor([confirm], membersOf, permissions, "u-af")).toEqual([]);
+  });
   it("eventi senza tipo di documento (file di supporto) restano fuori", () => {
     expect(notificationsFor([event("approve", null, { document_type: null })], membersOf, permissions, "u-af")).toEqual([]);
   });

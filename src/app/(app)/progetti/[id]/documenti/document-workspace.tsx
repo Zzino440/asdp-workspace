@@ -103,6 +103,8 @@ export function DocumentWorkspace(props: {
   history: ReactNode;
   // Esporta: scarica il documento e gestisce la sua copia su Teams.
   exportMenu: ReactNode;
+  // Documento di prodotto da rivedere negli interventi aperti: «Nessuna modifica per Ixx».
+  productReview?: ReactNode;
 }) {
   const router = useRouter();
   const draftKey = `asdp-bozza:${props.projectId}:${props.path}`;
@@ -505,6 +507,7 @@ export function DocumentWorkspace(props: {
                     Cronologia
                   </Button>
                   {!props.versionView && props.exportMenu}
+                  {!props.versionView && props.productReview}
                   {!props.versionView && props.body !== null && props.inFlow && (
                     <ApprovalActions
                       projectId={props.projectId}

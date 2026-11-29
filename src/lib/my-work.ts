@@ -6,11 +6,13 @@ import { isDone, phaseProgress } from "@/lib/phase-progress";
 import { type MapDoc, nextStep, type NextStep, projectSteps } from "@/lib/project-steps";
 import { approverRoles, type StepTurn, type TeamMember, turnOf, workerRoles } from "@/lib/turn";
 
-// Dashboard «Tocca a me»: panoramica personale sui progetti aperti di cui l'utente fa parte.
+// Dashboard «Tocca a me»: panoramica personale sugli interventi aperti dei progetti aperti di cui
+// l'utente fa parte (una riga per intervento).
 // Tutto passa dal client dell'utente (RLS); "a chi tocca" segue src/lib/turn.ts. Le approvazioni
 // restano in /approvazioni: qui solo il contatore.
 
-export type WorkProject = { id: string; code: string; name: string };
+// intervention: codice dell'intervento (null per i progetti senza interventi, prima della migrazione).
+export type WorkProject = { id: string; code: string; name: string; intervention: string | null };
 export type WorkDoc = { project: WorkProject; typeName: string; doc: MapDoc };
 
 const DEADLINE_DAYS = 7;
@@ -21,18 +23,31 @@ export async function myWork(supabase: SupabaseClient, userId: string) {
     .select("projects(id, code, name, status, current_phase)")
     .eq("user_id", userId);
   // Relazione molti-a-uno: PostgREST restituisce un oggetto, i tipi non generati un array.
-  type Row = WorkProject & { status: string; current_phase: number };
+  type Row = Omit<WorkProject, "intervention"> & { status: string; current_phase: number };
   const projects = (memberships ?? [])
     .map((m) => m.projects as unknown as Row | null)
     .filter((p): p is Row => p !== null && p.status !== "chiuso")
     .sort((a, b) => a.name.localeCompare(b.name));
   const ids = projects.map((p) => p.id);
+  const { data: interventions } = await supabase
+    .from("interventions")
+    .select("project_id, code, status, current_phase")
+    .in("project_id", ids)
+    .order("code");
+  // Una voce per intervento aperto; un progetto senza interventi vale come uno solo.
+  const entries = projects.flatMap((p): { project: WorkProject; phase: number }[] => {
+    const own = (interventions ?? []).filter((i) => i.project_id === p.id);
+    if (own.length === 0) return [{ project: { id: p.id, code: p.code, name: p.name, intervention: null }, phase: p.current_phase }];
+    return own
+      .filter((i) => i.status === "aperto")
+      .map((i) => ({ project: { id: p.id, code: p.code, name: p.name, intervention: i.code as string }, phase: i.current_phase as number }));
+  });
 
   const [{ data: team }, { data: permissions }, toApprove, steps] = await Promise.all([
     supabase.from("project_members").select("project_id, user_id, roles, profiles(full_name, email)").in("project_id", ids),
     supabase.from("role_permissions").select("role, document_type, level").in("level", ["edit", "approve"]),
     listToApprove(supabase),
-    Promise.all(projects.map((p) => projectSteps(supabase, p.id))),
+    Promise.all(entries.map((e) => projectSteps(supabase, e.project.id, e.project.intervention ?? undefined))),
   ]);
   const membersOf = (projectId: string): TeamMember[] =>
     (team ?? [])
@@ -50,15 +65,16 @@ export async function myWork(supabase: SupabaseClient, userId: string) {
   const waiting: (WorkDoc & { approvers: StepTurn })[] = [];
   const deadlines: (WorkDoc & { overdue: boolean })[] = [];
 
-  projects.forEach((p, i) => {
+  // I documenti di prodotto compaiono in ogni intervento: nelle liste una volta sola.
+  const seen = new Set<string>();
+  entries.forEach(({ project, phase }, i) => {
     const { mapTypes, features, open } = steps[i];
-    const members = membersOf(p.id);
-    const project = { id: p.id, code: p.code, name: p.name };
-    const { next } = nextStep(open, p.current_phase);
-    const { ready, expected } = phaseProgress(mapTypes, features, p.current_phase);
+    const members = membersOf(project.id);
+    const { next } = nextStep(open, phase);
+    const { ready, expected } = phaseProgress(mapTypes, features, phase);
     overview.push({
       project,
-      phase: p.current_phase,
+      phase,
       ready,
       expected,
       next,
@@ -68,6 +84,8 @@ export async function myWork(supabase: SupabaseClient, userId: string) {
     for (const type of mapTypes) {
       if (!turnOf(members, workerRoles(permissions ?? [], type.code), userId).mine) continue;
       for (const doc of type.docs) {
+        if (seen.has(`${project.id}/${doc.path}`)) continue;
+        seen.add(`${project.id}/${doc.path}`);
         const item = { project, typeName: type.name, doc };
         if (doc.changesRequested) changesRequested.push(item);
         if (doc.state === "Completo")

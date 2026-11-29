@@ -35,7 +35,8 @@
   fase indietro, e il Percorso non distingue un'evolutiva dall'altra.
   **Proposta**: interventi dentro il progetto (I01, I02…), vedi
   [`docs/ANALISI-INTERVENTI.md`](ANALISI-INTERVENTI.md); decisi il nome «Intervento», prodotto = T2.2 e
-  T2.4, T3.1 d'intervento e facoltativo nelle evolutive, apertura e chiusura a PM e TL, AS-IS dal codice nel T1.4, T2.4 da rivedere o confermare a ogni intervento. Codice su `feat/interventi`, dopo la decisione del team.
+  T2.4, T3.1 d'intervento e facoltativo nelle evolutive, apertura e chiusura a PM e TL, AS-IS dal codice nel T1.4, T2.4 da rivedere o confermare a ogni intervento.
+  **Codice fatto in 0.30.0** su `feat/interventi` (2026-11-29), da provare al PC (`docs/STATO.md`).
 - **Dove**:
   - nuova migrazione: profilo su `projects` (default Nuovo) e, nel catalogo `document_types`,
     l'indicazione dei profili a cui vale ogni tipo;

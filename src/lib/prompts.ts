@@ -1,7 +1,14 @@
 // Richieste pronte da incollare in Claude (Desktop o Code con il plugin asdp e il connettore
 // dell'app) per fare un passo del percorso. Gli input precisi li conosce la skill.
 
-type Step = { code: string; name: string; skill: string; feature: string | null; docPath: string | null };
+type Step = { code: string; name: string; skill: string; feature: string | null; docPath: string | null; review?: boolean };
+type PromptProject = { code: string; nature: string; teams: boolean; intervention?: { code: string; name: string } | null };
+
+// Progetto e, se c'è, intervento: le skill passano intervention a create_document.
+const where = (project: PromptProject) =>
+  project.intervention
+    ? `Progetto ${project.code}, intervento ${project.intervention.code} «${project.intervention.name}»`
+    : `Progetto ${project.code}`;
 
 // Cartelle Teams (TEAMS_FOLDERS in src/lib/workspace.ts) con i file del cliente per i passi che li usano.
 const TEAMS_INPUTS: Record<string, string[]> = {
@@ -23,11 +30,15 @@ export function answersPrompt(project: { code: string }, doc: { name: string; sk
   return `Progetto ${project.code}. Ho risposto ad alcune domande D[N] di ${doc.name} (${doc.docPath}). Aggiorna il documento con la skill ${doc.skill} applicando le risposte, senza toccare le domande ancora aperte, e salvalo dal connettore ASDP Workspace.`;
 }
 
-export function stepPrompt(project: { code: string; nature: string; teams: boolean }, step: Step) {
+export function stepPrompt(project: PromptProject, step: Step) {
   const teams = teamsLine(project, step.code);
+  if (step.review && step.docPath) {
+    return `${where(project)}. ${step.name} (${step.docPath}) è un documento di prodotto: confrontalo con il codice attuale e con i documenti dell'intervento e, se serve, aggiornalo con la skill ${step.skill} dal connettore ASDP Workspace. Se non cambia nulla dimmelo: lo confermo nell'app.${teams}`;
+  }
   if (step.docPath) {
-    return `Progetto ${project.code}. Apri ${step.docPath} dal connettore ASDP Workspace, controlla cosa manca per portarlo a Completo e aggiornalo con la skill ${step.skill}.${teams}`;
+    return `${where(project)}. Apri ${step.docPath} dal connettore ASDP Workspace, controlla cosa manca per portarlo a Completo e aggiornalo con la skill ${step.skill}.${teams}`;
   }
   const feature = step.feature ? ` della Feature ${step.feature}` : "";
-  return `Progetto ${project.code} (${project.nature}). Usa la skill ${step.skill} per creare ${step.name}${feature}. Leggi dal connettore ASDP Workspace i documenti delle fasi precedenti che servono e salva il risultato nell'app.${teams}`;
+  const intervention = project.intervention ? ` Passa intervention "${project.intervention.code}" a create_document.` : "";
+  return `${where(project)} (${project.nature}). Usa la skill ${step.skill} per creare ${step.name}${feature}. Leggi dal connettore ASDP Workspace i documenti delle fasi precedenti che servono e salva il risultato nell'app.${intervention}${teams}`;
 }

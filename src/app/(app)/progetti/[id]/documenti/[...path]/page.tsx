@@ -12,10 +12,13 @@ import { documentLevel, listDocuments, listToApprove, listVersions, readDocument
 import { phaseFolderName, publicationStatus } from "@/lib/documents/publish";
 import { SUPPORT_FOLDER, SUPPORT_TYPE } from "@/lib/document-type";
 import { gateFor } from "@/lib/gates";
+import { type ProductEvent, productReviewed } from "@/lib/interventions";
 import { guidaHrefForType } from "@/lib/guida";
 import { PHASES } from "@/lib/labels";
+import { isDone } from "@/lib/phase-progress";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { answersPrompt } from "@/lib/prompts";
+import { ProductReview } from "../product-review";
 import { createClient } from "@/lib/supabase/server";
 
 export default function DocumentoPage({ params, searchParams }: PageProps<"/progetti/[id]/documenti/[...path]">) {
@@ -44,6 +47,7 @@ type DocType = {
   sort_order: number;
   per_feature: boolean;
   skill_name: string | null;
+  scope: string;
 };
 
 async function DocumentView({
@@ -60,7 +64,7 @@ async function DocumentView({
     readDocument(supabase, id, filePath),
     listVersions(supabase, id, filePath),
     listDocuments(supabase, id),
-    supabase.from("document_types").select("code, name, phase, sort_order, per_feature, skill_name").order("sort_order"),
+    supabase.from("document_types").select("code, name, phase, sort_order, per_feature, skill_name, scope").order("sort_order"),
     supabase.from("projects").select("name, code").eq("id", id).maybeSingle(),
   ]);
   if (!document) notFound();
@@ -76,6 +80,13 @@ async function DocumentView({
     : undefined;
   const types = (typeRows ?? []) as DocType[];
   const type = types.find((t) => t.code === document.documentType) ?? null;
+  // Intervento del documento, mostrato quando il progetto ne ha più di uno.
+  const intervention = documents.find((d) => d.path === document.path)?.intervention ?? null;
+  const manyInterventions = documents.some((d) => d.intervention && d.intervention !== "I01");
+  const reviewIn =
+    type?.scope === "prodotto" && level === "approve" && isDone({ state: String(document.frontMatter.stato ?? "") })
+      ? await productReviewsDue(supabase, id, document.path)
+      : [];
 
   const hrefOf = (p: string) => `/progetti/${id}/documenti/${p.split("/").map(encodeURIComponent).join("/")}`;
   const baseHref = hrefOf(document.path);
@@ -179,7 +190,11 @@ async function DocumentView({
               File di supporto
             </Link>
           ) : (
-            <span>{type?.phase != null ? `Fase ${type.phase} · ${PHASES[type.phase]?.name}` : "Altri file"}</span>
+            <span>
+              {manyInterventions && intervention ? `${intervention} · ` : ""}
+              {type?.scope === "prodotto" && type.phase != null ? "Prodotto · " : ""}
+              {type?.phase != null ? `Fase ${type.phase} · ${PHASES[type.phase]?.name}` : "Altri file"}
+            </span>
           )}
           {type && !support && (
             <>
@@ -236,7 +251,10 @@ async function DocumentView({
                           STATE_DOT[String(d.front_matter?.stato)] ?? "border border-muted-foreground",
                         )}
                       />
-                      <span className="truncate">{docTitle(d)}</span>
+                      <span className="truncate">
+                        {manyInterventions && d.intervention ? `${d.intervention} · ` : ""}
+                        {docTitle(d)}
+                      </span>
                     </Link>
                   ));
                 })}
@@ -260,6 +278,7 @@ async function DocumentView({
           )}
         </div>
       }
+      productReview={reviewIn.length > 0 ? <ProductReview projectId={id} path={document.path} interventions={reviewIn} /> : null}
       exportMenu={
         isMarkdown ? (
           <ExportMenu
@@ -366,4 +385,27 @@ function DiffView({ diff }: { diff: string }) {
         ))}
     </pre>
   );
+}
+
+// Interventi aperti dopo I01 in cui il documento di prodotto non è ancora stato rivisto o
+// confermato (stessa regola del Percorso, src/lib/interventions.ts).
+async function productReviewsDue(supabase: Awaited<ReturnType<typeof createClient>>, projectId: string, path: string) {
+  const [{ data: interventions }, { data: events }] = await Promise.all([
+    supabase
+      .from("interventions")
+      .select("code, name, created_at")
+      .eq("project_id", projectId)
+      .eq("status", "aperto")
+      .neq("code", "I01")
+      .order("code"),
+    supabase
+      .from("document_events")
+      .select("path, kind, intervention, created_at")
+      .eq("project_id", projectId)
+      .eq("path", path)
+      .in("kind", ["complete", "approve", "confirm"]),
+  ]);
+  return (interventions ?? [])
+    .filter((i) => !productReviewed(path, i, (events ?? []) as ProductEvent[]))
+    .map((i) => ({ code: i.code as string, name: i.name as string }));
 }

@@ -1,6 +1,8 @@
 // Tipo di un documento ASDP dal percorso e dal frontespizio, contro il catalogo document_types.
 // Lo usano l'indice (src/lib/documents/) e la creazione dei documenti.
 
+import { withoutInterventionFolder } from "./interventions";
+
 export type DocumentType = { code: string; folder: string };
 
 // File di supporto: Markdown liberi in <docs_root>supporto/, fuori dal flusso ASDP.
@@ -35,8 +37,9 @@ export function detectType(
   const fromOrigin = types.find((t) => t.code === origin);
   if (fromOrigin) return fromOrigin.code;
 
-  // Le cartelle del catalogo sono scritte con la radice predefinita "asdp/".
-  const relative = path.slice(docsRoot.length);
+  // Le cartelle del catalogo sono scritte con la radice predefinita "asdp/"; dentro un intervento
+  // (interventi/I02/…) valgono le stesse cartelle.
+  const relative = withoutInterventionFolder(path.slice(docsRoot.length));
   const inFolder = types.filter((t) => relative.startsWith(`${t.folder.replace(/^asdp\//, "")}/`));
   return inFolder.length === 1 ? inFolder[0].code : null;
 }

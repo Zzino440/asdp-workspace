@@ -18,7 +18,12 @@ import type { StepTurn } from "@/lib/turn";
 import { PhaseChangeButton } from "./advance-phase";
 import { CopyPromptButton } from "./copy-prompt-button";
 
-type ProjectInfo = { code: string; nature: string; teams: boolean };
+type ProjectInfo = {
+  code: string;
+  nature: string;
+  teams: boolean;
+  intervention: { id: string; code: string; name: string } | null;
+};
 
 // Colore del pallino di un documento: i token --state-* del frontespizio.
 const DOT: Record<string, string> = {
@@ -31,7 +36,6 @@ const DOT: Record<string, string> = {
 // Percorso del progetto come timeline: tutte le fasi in un elenco, aperte quelle con lavoro da
 // fare e le future, chiuse quelle complete (con i pallini di stato dei documenti).
 export function ProjectMap({
-  projectId,
   isAdmin,
   project,
   currentPhase,
@@ -42,7 +46,6 @@ export function ProjectMap({
   turn,
   behind,
 }: {
-  projectId: string;
   isAdmin: boolean;
   project: ProjectInfo;
   currentPhase: number;
@@ -102,11 +105,11 @@ export function ProjectMap({
               ? "1 documento delle fasi precedenti non è ancora pronto: mostralo"
               : `${behind} documenti delle fasi precedenti non sono ancora pronti: mostrali`}
           </button>
-          {/* Solo admin: riportare il progetto alla fase rimasta indietro (es. approvazione revocata). */}
-          {isAdmin && behindPhase && (
+          {/* Solo admin: riportare l'intervento alla fase rimasta indietro (es. approvazione revocata). */}
+          {isAdmin && behindPhase && project.intervention && (
             <>
               <span aria-hidden>·</span>
-              <PhaseChangeButton projectId={projectId} from={currentPhase} to={behindPhase.n} look="link" />
+              <PhaseChangeButton interventionId={project.intervention.id} from={currentPhase} to={behindPhase.n} look="link" />
             </>
           )}
         </p>
@@ -214,12 +217,14 @@ export function ProjectMap({
 
 function NextStepCard({ project, next, turn }: { project: ProjectInfo; next: NextStep; turn: StepTurn | null }) {
   const where = `Fase ${next.phase} · ${PHASES[next.phase].name}${next.feature ? ` · Feature ${next.feature}` : ""}`;
+  const code = project.intervention?.code;
   const prompt = stepPrompt(project, {
     code: next.code,
     name: next.name,
     skill: next.skill,
     feature: next.feature,
     docPath: next.doc?.path ?? null,
+    review: next.review,
   });
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-primary bg-primary/10 p-5 sm:flex-row sm:items-center">
@@ -229,11 +234,16 @@ function NextStepCard({ project, next, turn }: { project: ProjectInfo; next: Nex
           {turn?.mine && <Badge>Tocca a te</Badge>}
         </span>
         <span className="text-lg font-medium">
-          {next.doc ? `Completa ${next.name}` : `Crea ${next.name}`}
+          {next.review ? `Rivedi ${next.name} per ${code}` : next.doc ? `Completa ${next.name}` : `Crea ${next.name}`}
           {next.perFeature && !next.feature ? " della prima Feature" : ""}
         </span>
         <span className="text-sm text-muted-foreground">
-          {next.doc ? (
+          {next.review ? (
+            <>
+              È un documento di prodotto, già pronto da un intervento precedente: aggiornalo per questo intervento
+              oppure, se non cambia nulla, scegli «Nessuna modifica per {code}» nella pagina del documento.
+            </>
+          ) : next.doc ? (
             <>
               Il documento è <span className="text-foreground">{next.doc.state ?? "senza stato"}</span>: va portato a
               Completo.
@@ -336,6 +346,7 @@ function TypeItems({
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="flex flex-wrap items-center gap-2 text-muted-foreground">
             {type.name}
+            {type.scope === "prodotto" && <Badge variant="outline">Prodotto</Badge>}
             {type.optional && <Badge variant="outline">Facoltativo</Badge>}
           </span>
           <span className="text-xs text-muted-foreground">
@@ -352,13 +363,18 @@ function TypeItems({
   }
   return docs.map((d) => (
     <li key={d.path}>
-      <DocRow doc={d} name={type.name} />
+      <DocRow doc={d} name={type.name} product={type.scope === "prodotto"} />
+      {type.pendingReview && (
+        <p className="px-4 pb-2.5 text-xs text-primary">
+          Da rivedere per {project.intervention?.code}: aggiornalo o conferma «Nessuna modifica» nella pagina del documento.
+        </p>
+      )}
       <DocQuestions project={project} type={type} doc={d} />
     </li>
   ));
 }
 
-function DocRow({ doc, name }: { doc: MapDoc; name: string }) {
+function DocRow({ doc, name, product }: { doc: MapDoc; name: string; product?: boolean }) {
   const overdue = doc.deadline !== null && doc.deadline < today() && !isDone(doc);
   const count = (status: QuestionStatus) => doc.questions.filter((q) => statusOf(q) === status).length;
   const open = count("aperta");
@@ -368,7 +384,10 @@ function DocRow({ doc, name }: { doc: MapDoc; name: string }) {
   return (
     <Link href={doc.href} title={doc.path} className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-accent">
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-medium">{name}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate font-medium">{name}</span>
+          {product && <Badge variant="outline">Prodotto</Badge>}
+        </span>
         {doc.title !== name && <span className="truncate text-xs text-muted-foreground">{doc.title}</span>}
         {(doc.owner || doc.deadline || doc.questions.length > 0) && (
           <span className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">

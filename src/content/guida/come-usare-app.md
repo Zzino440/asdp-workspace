@@ -2,7 +2,7 @@ ASDP Workspace è il posto dove vivono i documenti ASDP dei tuoi progetti. Qui l
 
 ## Dashboard
 
-È la prima pagina dopo l'accesso e risponde a una domanda: cosa tocca a me? Raccoglie i progetti aperti di cui fai parte:
+È la prima pagina dopo l'accesso e risponde a una domanda: cosa tocca a me? Raccoglie gli interventi aperti dei progetti di cui fai parte, una riga per intervento:
 
 - **Tocca a te**: i documenti per cui ti hanno chiesto modifiche, con chi l'ha chiesto e il motivo, e i progetti in cui il prossimo passo spetta a un tuo ruolo.
 - **In attesa di altri**: i tuoi documenti Completo che aspettano l'approvazione, con chi li approva.
@@ -50,22 +50,33 @@ Sotto il nome del progetto ci sono tre schede:
 
 - **Percorso**: la mappa dei documenti al centro; a destra l'area di lavoro, il team e i collegamenti (repo su GitLab, cartelle Teams, come collegare Claude).
 - **File**: i file della cartella Teams del progetto, dove disponibile, e i **File di supporto** della repo documenti (vedi sotto).
-- **Impostazioni** (amministratore e PM): dati del progetto, team, repository e cartelle Teams.
+- **Impostazioni** (amministratore e PM): dati del progetto, team, repository e cartelle Teams. Natura e fase stanno sugli interventi, nel Percorso.
 
-Il **Percorso** è la mappa dei documenti del progetto.
+Il **Percorso** è la mappa dei documenti dell'intervento scelto.
+
+### Progetto e interventi
+
+Un progetto è il prodotto del cliente e dura nel tempo: repo, team, cartelle Teams e file di supporto sono del progetto. Il lavoro si fa per **interventi**, cicli ASDP completi dentro il progetto: **I01** è lo sviluppo iniziale (o la prima evolutiva, se il progetto nasce così), poi **I02**, **I03**… per le evolutive successive. Ogni intervento ha nome, natura (Greenfield o Evolutiva), fase, date e documenti suoi; più interventi possono essere aperti insieme.
+
+- In cima al Percorso ci sono gli interventi del progetto: clicca un intervento per vederne la mappa. Di default si apre l'intervento aperto più recente.
+- **Nuovo intervento**, **Modifica**, **Chiudi intervento** e **Passa alla Fase N** li usano l'amministratore, il PM e il TL. Chiudere un intervento con passi aperti è possibile: l'app li elenca prima di confermare. Tornare a una fase precedente lo fa solo l'amministratore.
+- I documenti di un intervento dopo I01 stanno su GitLab in `asdp/interventi/I02/…`, con le stesse cartelle; quelli di I01 restano dove sono. Claude li salva nella cartella giusta se nella richiesta c'è l'intervento: il prompt copiato dall'app lo indica già.
+- **Documenti di prodotto**: Architettura (T2.2) e Contesto tecnico (T2.4) sono uno per progetto, con l'etichetta **Prodotto**. In ogni intervento dopo I01 il Contesto tecnico torna da rivedere: il TL lo aggiorna e lo riporta a Completo, oppure, se l'evolutiva non lo cambia, sceglie **Nessuna modifica per I02** nella pagina del documento. L'Architettura in un'evolutiva è facoltativa e si rivede solo se serve.
+- Nelle evolutive l'Analisi Funzionale parte dai Requisiti Consolidati dell'intervento e dal codice attuale, che l'analista legge sul clone delle repo; i documenti degli interventi precedenti servono a capire il perché delle scelte.
 
 ### Prossimo passo
 
-In alto c'è il riquadro **Prossimo passo**: il primo documento non ancora pronto, a partire dalla fase attuale del progetto. Può dire due cose:
+In alto c'è il riquadro **Prossimo passo**: il primo documento non ancora pronto, a partire dalla fase attuale dell'intervento. Può dire tre cose:
 
 - **Crea** un documento che non esiste ancora: **Copia prompt per Claude** copia una richiesta pronta (progetto, skill, documenti da leggere dal connettore) da incollare in Claude con il plugin `asdp`.
 - **Completa** un documento che esiste ma non è ancora Completo: **Apri documento**, oppure **Copia prompt** per farlo completare a Claude.
+- **Rivedi** un documento di prodotto per l'intervento: aggiornalo o conferma che non cambia (vedi sopra).
 
 Se documenti di fasi precedenti non sono pronti, sotto il riquadro compare un avviso: cliccalo per aprire la prima fase con documenti da finire.
 
 ### Le fasi
 
-Sotto ci sono tutte e cinque le fasi, una sotto l'altra. Ogni fase mostra quanti documenti sono pronti su quelli attesi, per esempio "2/3". Un documento è pronto quando è **Completo** o **Approvato** (vedi [Stati e frontespizio](/guida/stati)). **attuale** indica dove si trova il progetto; un segno di spunta indica una fase completa.
+Sotto ci sono tutte e cinque le fasi, una sotto l'altra. Ogni fase mostra quanti documenti sono pronti su quelli attesi, per esempio "2/3". Un documento è pronto quando è **Completo** o **Approvato** (vedi [Stati e frontespizio](/guida/stati)). **attuale** indica dove si trova l'intervento; un segno di spunta indica una fase completa.
 
 Le fasi complete sono chiuse, con un pallino colorato per lo stato di ogni documento; le altre sono aperte. Clicca il nome di una fase per aprirla o chiuderla.
 

@@ -40,7 +40,8 @@ export function notificationsFor<E extends DocumentEvent>(
   const result: Notification<E>[] = [];
   for (const event of events) {
     const { kind } = event;
-    if (!kind || !event.document_type || event.author_id === userId) continue;
+    // Le conferme dei documenti di prodotto (kind 'confirm') non sono notifiche.
+    if (!kind || !(kind in NOTIFICATION_LABELS) || !event.document_type || event.author_id === userId) continue;
     const roles =
       kind === "complete"
         ? approverRoles(permissions, event.document_type)

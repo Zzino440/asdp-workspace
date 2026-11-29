@@ -13,6 +13,7 @@ import {
   readDocument,
   saveDocument,
 } from "@/lib/documents";
+import { defaultIntervention, type Intervention, INTERVENTION_COLUMNS } from "@/lib/interventions";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { questionsOf } from "@/lib/questions";
 import { type MapDoc, nextStep, projectSteps } from "@/lib/project-steps";
@@ -39,6 +40,28 @@ async function projectId(supabase: SupabaseClient, code: string) {
 
 const NOT_FOUND = "Progetto non trovato o non accessibile. Usa list_projects per vedere i codici disponibili.";
 
+const interventionArg = z
+  .string()
+  .regex(/^[Ii]\d{2,}$/)
+  .transform((v) => v.toUpperCase())
+  .optional();
+
+async function projectInterventions(supabase: SupabaseClient, id: string) {
+  const { data } = await supabase.from("interventions").select(INTERVENTION_COLUMNS).eq("project_id", id).order("code");
+  return (data ?? []) as Intervention[];
+}
+
+// Interventi come li vede il client: codice, nome, natura, fase, stato e date.
+const interventionInfo = (i: Intervention) => ({
+  code: i.code,
+  name: i.name,
+  nature: i.nature,
+  current_phase: i.current_phase,
+  status: i.status,
+  start_date: i.start_date,
+  end_date: i.end_date,
+});
+
 // Dati di un documento come li mostra la mappa del Percorso.
 const docInfo = (d: MapDoc) => ({
   path: d.path,
@@ -47,6 +70,7 @@ const docInfo = (d: MapDoc) => ({
   state: d.state,
   version: d.version,
   feature: d.feature,
+  intervention: d.intervention,
   owner: d.owner,
   deadline: d.deadline,
   questions: d.questions,
@@ -60,6 +84,7 @@ const commitMessage = (message: string) => message.replace(/\n+Via: (app|mcp)\s*
 const BASE_INSTRUCTIONS = `Server MCP di ASDP Workspace: progetti e documenti del framework ASDP di DST, con gli stessi permessi che l'utente ha nell'app.
 - I progetti si indicano con il codice (es. PFS): usa list_projects, poi get_project per team, repo di codice, tipi di documento e permessi dell'utente.
 - Per "cosa devo fare" o "a che punto siamo" usa get_project: next_step è il prossimo passo come lo mostra l'app (con la skill da lanciare), behind i passi rimasti indietro; il percorso dipende dalla natura (in un'evolutiva i tipi con optional = true si fanno solo se servono); per ogni documento ci sono owner, scadenza, domande D[N] e changes_requested. list_activity dice chi ha salvato cosa di recente.
+- Un progetto ha uno o più interventi (I01 sviluppo iniziale o prima evolutiva, poi I02, I03…: evolutive successive dello stesso prodotto), ognuno con natura, fase e documenti suoi; più interventi possono essere aperti insieme. get_project descrive un intervento alla volta (parametro intervention, di default l'aperto più recente) e in interventions elenca tutti con il loro next_step. I documenti con scope prodotto (Architettura T2.2, Contesto tecnico T2.4) sono uno per progetto: in ogni intervento dopo I01 vanno rivisti (next_step con action review) e aggiornati sullo stesso file, oppure l'utente conferma nell'app che non cambiano. Prima di creare un documento d'intervento deduci l'intervento dalla richiesta o da get_project e passalo a create_document con intervention; se ce ne sono più aperti e non è chiaro, chiedilo. Nelle evolutive lo stato attuale del sistema si ricava dal codice delle repo in code_repositories, con T2.4 come mappa; i documenti degli interventi precedenti servono per il perché delle scelte.
 - Domande D[N] (in get_project, list_documents e read_document), campo status: aperta = nessuna risposta, lascia il blocco; rimandata = spuntato "Da decidere in fase di analisi", lascia il blocco, passa all'analisi; da_applicare = answer è l'opzione spuntata, va applicata rilanciando la skill sul documento; da_correggere = più opzioni spuntate o "Altro:" senza testo, non applicare nulla e chiedi all'utente di correggere. answered = true solo per da_applicare. Nella T1.4 le D[N] sono copie di quelle dei Requisiti Consolidati (P1.3): si rispondono lì, poi si aggiorna la T1.4.
 - Se un documento ha changes_requested, chi l'ha approvato ha chiesto modifiche: parti dal motivo quando lo aggiorni.
 - I documenti sono file Markdown con frontespizio YAML (GUIDA-FRONT) tra due righe "---", salvati su GitLab.
@@ -86,16 +111,25 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
     {
       title: "Elenco progetti",
       description:
-        "Progetti ASDP a cui l'utente ha accesso, con codice, cliente, natura, stato, fase corrente, descrizione e date di inizio e fine.",
+        "Progetti ASDP a cui l'utente ha accesso, con codice, cliente, stato, descrizione, date di inizio e fine e " +
+        "interventions: i cicli ASDP del progetto (I01 sviluppo iniziale o prima evolutiva, poi I02, I03…) con " +
+        "natura, fase corrente e stato (aperto/chiuso).",
       inputSchema: z.object({}),
     },
     async (_args, ctx) => {
       const { data, error } = await clientFor(ctx)
         .supabase.from("projects")
-        .select("code, name, client, nature, status, current_phase, description, start_date, end_date")
+        .select(
+          "code, name, client, status, description, start_date, end_date, interventions(code, name, nature, current_phase, status, start_date, end_date)",
+        )
         .order("code");
       if (error) return failure("Impossibile leggere i progetti.");
-      return text(data);
+      return text(
+        (data ?? []).map((p) => ({
+          ...p,
+          interventions: [...((p.interventions ?? []) as { code: string }[])].sort((a, b) => a.code.localeCompare(b.code)),
+        })),
+      );
     },
   );
 
@@ -105,34 +139,47 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
       title: "Dettaglio progetto",
       description:
         "Dati del progetto (con descrizione e date), team con ruoli, repo dei documenti e repo di codice collegate, " +
-        "ruoli dell'utente, next_step (il prossimo passo del percorso, come nella mappa dell'app, con la skill da " +
-        "usare) e behind (passi aperti delle fasi precedenti). Per ogni tipo di documento del framework: fase, " +
-        "cartella, skill, per_feature (un documento per Feature), optional (facoltativo per la natura del progetto: " +
+        "ruoli dell'utente e interventions (tutti gli interventi, con next_step per quelli aperti). intervention è " +
+        "l'intervento descritto nel resto della risposta (quello indicato, di default l'aperto più recente), con la " +
+        "sua natura e fase: next_step (il prossimo passo del percorso, come nella mappa dell'app, con la skill da " +
+        "usare; action create, complete o review = documento di prodotto da rivedere per l'intervento) e behind " +
+        "(passi aperti delle fasi precedenti). Per ogni tipo di documento del framework: fase, " +
+        "cartella, skill, scope (prodotto = un file per progetto, rivisto a ogni intervento; intervento = uno per " +
+        "intervento), per_feature (un documento per Feature), optional (facoltativo per la natura dell'intervento: " +
         "in un'evolutiva kickoff, architettura e rischi; finché manca non è mai next_step né behind), livello dell'utente (none/view/edit/approve) e " +
-        "documenti presenti con stato, versione, owner, scadenza, domande D[N] (status, answer: vedi " +
+        "documenti dell'intervento (e di prodotto) con stato, versione, owner, scadenza, domande D[N] (status, answer: vedi " +
         "le istruzioni del server) e changes_requested (motivo di chi ha chiesto modifiche). setup.missing elenca i passi di preparazione mancanti " +
         "(docs_repository, code_repositories, teams_folder, team, kickoff); setup.teams_folders, se presente, elenca le " +
         "cartelle Teams collegate con le sottocartelle base, da usare con i tool *_project_file.",
-      inputSchema: z.object({ project: z.string().describe("Codice del progetto, es. PFS") }),
+      inputSchema: z.object({
+        project: z.string().describe("Codice del progetto, es. PFS"),
+        intervention: interventionArg.describe("Codice dell'intervento, es. I02 (di default l'aperto più recente)"),
+      }),
     },
-    async ({ project }, ctx) => {
+    async ({ project, intervention: requested }, ctx) => {
       const { supabase, userId } = clientFor(ctx);
       const id = await projectId(supabase, project);
       if (!id) return failure(NOT_FOUND);
-      const [{ data: info }, { data: members }, { data: repositories }, { data: types }, steps, setup, { data: folders }] = await Promise.all([
+      const interventions = await projectInterventions(supabase, id);
+      if (requested && !interventions.some((i) => i.code === requested))
+        return failure(`Intervento ${requested} non trovato: usa list_projects per vedere gli interventi del progetto.`);
+      const selected = requested ? interventions.find((i) => i.code === requested)! : defaultIntervention(interventions);
+      const openOthers = interventions.filter((i) => i.status === "aperto" && i.code !== selected?.code);
+      const [{ data: info }, { data: members }, { data: repositories }, { data: types }, steps, setup, { data: folders }, otherSteps] = await Promise.all([
         supabase
           .from("projects")
           .select(
-            "code, name, client, nature, status, current_phase, description, start_date, end_date, framework_version, gitlab_project_path, gitlab_branch, docs_root",
+            "code, name, client, status, description, start_date, end_date, framework_version, gitlab_project_path, gitlab_branch, docs_root",
           )
           .eq("id", id)
           .single(),
         supabase.from("project_members").select("user_id, roles, profiles(full_name, email)").eq("project_id", id),
         supabase.from("project_repositories").select("gitlab_path, role, branch").eq("project_id", id),
-        supabase.from("document_types").select("code, name, phase, folder, skill_name, per_feature").order("sort_order"),
-        projectSteps(supabase, id),
+        supabase.from("document_types").select("code, name, phase, folder, skill_name, per_feature, scope").order("sort_order"),
+        projectSteps(supabase, id, selected?.code),
         loadSetupState(supabase, id),
         supabase.from("project_file_locations").select("label, web_url").eq("project_id", id).order("created_at"),
+        Promise.all(openOthers.map((i) => projectSteps(supabase, id, i.code))),
       ]);
       const levels = await Promise.all((types ?? []).map((t) => documentLevel(supabase, id, t.code)));
       const team = (members ?? []).map((m) => {
@@ -140,18 +187,26 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
         return { name: profile?.full_name || profile?.email, email: profile?.email, roles: m.roles };
       });
       const documents = [...steps.mapTypes.flatMap((t) => t.docs), ...steps.otherFiles, ...steps.supportFiles];
-      const { next, behind } = nextStep(steps.open, info?.current_phase ?? 0);
+      const { next, behind } = nextStep(steps.open, selected?.current_phase ?? 0);
       const step = (s: NonNullable<typeof next>) => ({
         type: s.code,
         name: s.name,
         phase: s.phase,
         skill: s.skill,
         feature: s.feature,
-        action: s.doc ? "complete" : "create",
+        action: s.review ? "review" : s.doc ? "complete" : "create",
         document: s.doc ? docInfo(s.doc) : null,
       });
+      const nextOf = (i: Intervention) => {
+        if (i.status !== "aperto") return undefined;
+        const open = i.code === selected?.code ? steps.open : otherSteps[openOthers.findIndex((o) => o.code === i.code)]?.open;
+        const n = open ? nextStep(open, i.current_phase).next : null;
+        return n ? step(n) : null;
+      };
       return text({
         ...info,
+        intervention: selected ? interventionInfo(selected) : null,
+        interventions: interventions.map((i) => ({ ...interventionInfo(i), next_step: nextOf(i) })),
         next_step: next ? step(next) : null,
         behind: behind.map(step),
         team,
@@ -183,17 +238,29 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
         "Documenti ASDP del progetto visibili all'utente: percorso, tipo (es. T1.4), titolo, stato, versione, " +
         "Feature, owner, scadenza, domande D[N] (status, answer: vedi le istruzioni del server) e " +
         "changes_requested (chi ha chiesto modifiche e perché, se il documento è tornato In corso). Comprende i file " +
-        "di supporto (tipo SUPPORTO, cartella <docs_root>supporto/).",
-      inputSchema: z.object({ project: z.string().describe("Codice del progetto, es. PFS") }),
+        "di supporto (tipo SUPPORTO, cartella <docs_root>supporto/). intervention dice l'intervento di ogni documento " +
+        "(null per quelli di prodotto e di supporto); con il parametro intervention solo quelli dell'intervento, " +
+        "più quelli di prodotto e di supporto.",
+      inputSchema: z.object({
+        project: z.string().describe("Codice del progetto, es. PFS"),
+        intervention: interventionArg.describe("Codice dell'intervento, es. I02 (di default tutti)"),
+      }),
     },
-    async ({ project }, ctx) => {
+    async ({ project, intervention }, ctx) => {
       const { supabase } = clientFor(ctx);
       const id = await projectId(supabase, project);
       if (!id) return failure(NOT_FOUND);
-      const { mapTypes, otherFiles, supportFiles } = await projectSteps(supabase, id);
-      return text(
-        [...mapTypes.flatMap((t) => t.docs), ...otherFiles, ...supportFiles].sort((a, b) => a.path.localeCompare(b.path)).map(docInfo),
+      const interventions = await projectInterventions(supabase, id);
+      if (intervention && !interventions.some((i) => i.code === intervention))
+        return failure(`Intervento ${intervention} non trovato: usa list_projects per vedere gli interventi del progetto.`);
+      const codes = intervention ? [intervention] : interventions.length > 0 ? interventions.map((i) => i.code) : [undefined];
+      const all = await Promise.all(codes.map((code) => projectSteps(supabase, id, code)));
+      const byPath = new Map(
+        all.flatMap(({ mapTypes, otherFiles, supportFiles }) =>
+          [...mapTypes.flatMap((t) => t.docs), ...otherFiles, ...supportFiles].map((d) => [d.path, d] as const),
+        ),
       );
+      return text([...byPath.values()].sort((a, b) => a.path.localeCompare(b.path)).map(docInfo));
     },
   );
 
@@ -343,23 +410,41 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
         "nome dell'utente. Il percorso è quello indicato dalla skill (es. asdp/backlog/T4.1-BACKLOG.md), sotto la " +
         "cartella documenti del progetto. Il contenuto parte dal template della skill. Se il file esiste già usa " +
         "read_document e update_document. Sotto <docs_root>supporto/ crea invece un file di supporto: Markdown libero, " +
-        "senza frontespizio obbligatorio né approvazione.",
+        "senza frontespizio obbligatorio né approvazione. Un documento d'intervento (scope intervento in get_project) " +
+        "va nell'intervento indicato da intervention o, se il progetto ne ha uno solo aperto, in quello: fuori da I01 " +
+        "il server lo mette in <docs_root>interventi/<codice>/ con lo stesso percorso relativo, quindi usa il path " +
+        "restituito per le letture e i salvataggi successivi. I documenti di prodotto (T2.2, T2.4) sono uno per progetto.",
       inputSchema: z.object({
         project: z.string().describe("Codice del progetto, es. PFS"),
         path: z.string().describe("Percorso nella repo documenti, es. asdp/backlog/T4.1-BACKLOG.md"),
         content: z.string().describe("Testo completo del file, frontespizio compreso"),
+        intervention: interventionArg.describe(
+          "Codice dell'intervento, es. I02: obbligatorio per i documenti d'intervento se il progetto ha più interventi aperti",
+        ),
         message: z.string().max(200).optional().describe("Messaggio di commit (facoltativo)"),
       }),
     },
-    async ({ project, path, content, message }, ctx) => {
+    async ({ project, path, content, intervention, message }, ctx) => {
       const { supabase, userId } = clientFor(ctx);
       const id = await projectId(supabase, project);
       if (!id) return failure(NOT_FOUND);
       try {
-        const created = await createDocument(supabase, { projectId: id, path, content, message, via: "mcp", userId });
-        return text({ created: true, path, type: created.documentType, last_commit_id: created.lastCommitId });
+        const created = await createDocument(supabase, { projectId: id, path, content, message, intervention, via: "mcp", userId });
+        return text({
+          created: true,
+          path: created.path,
+          intervention: created.intervention,
+          type: created.documentType,
+          last_commit_id: created.lastCommitId,
+        });
       } catch (e) {
         if (!(e instanceof DocumentError)) throw e;
+        if (e.code === "intervention_required") {
+          const open = (await projectInterventions(supabase, id)).filter((i) => i.status === "aperto");
+          return failure(
+            `${SAVE_ERRORS.intervention_required} Interventi aperti: ${open.map((i) => `${i.code} «${i.name}»`).join(", ") || "nessuno"}.`,
+          );
+        }
         return failure(SAVE_ERRORS[e.code]);
       }
     },
@@ -857,4 +942,7 @@ const SAVE_ERRORS = {
   not_supported:
     "Si possono spostare o eliminare solo i file di supporto (cartella supporto/ dentro docs_root); i documenti " +
     "ASDP restano dove li prevede la Guida.",
+  intervention_required:
+    "Indica l'intervento del documento con il parametro intervention (es. I02): il progetto ha più interventi " +
+    "aperti, o quello indicato non esiste. Se non è chiaro a quale si riferisce la richiesta, chiedilo all'utente.",
 };

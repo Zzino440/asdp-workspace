@@ -5,6 +5,7 @@ import { z } from "zod";
 import {
   answerQuestion,
   changeApproval,
+  confirmProductDocument,
   createDocument,
   deleteDocument,
   DocumentError,
@@ -89,6 +90,34 @@ export async function changeApprovalAction(input: z.input<typeof approvalSchema>
     console.error(e);
     return { error: "Salvataggio non riuscito." };
   }
+}
+
+const confirmSchema = z.object({
+  projectId: z.guid(),
+  path: z.string().min(1),
+  intervention: z.string().regex(/^I\d{2,}$/),
+});
+
+// «Nessuna modifica per questo intervento» su un documento di prodotto (chi lo approva).
+export async function confirmProductDocumentAction(input: z.input<typeof confirmSchema>): Promise<SaveResult> {
+  const parsed = confirmSchema.safeParse(input);
+  if (!parsed.success) return { error: "Dati non validi." };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims) return { error: "Sessione scaduta: rifai il login." };
+  try {
+    await confirmProductDocument(supabase, { ...parsed.data, via: "app", userId: claims.claims.sub });
+  } catch (e) {
+    if (e instanceof DocumentError && e.code === "forbidden") return { error: "Conferma solo chi approva questo documento." };
+    if (e instanceof DocumentError && e.code === "invalid_state")
+      return { error: "Il documento non è pronto (Completo o Approvato): aggiornalo invece di confermarlo." };
+    if (e instanceof DocumentError) return { error: "L'intervento non è aperto o il documento non è di prodotto." };
+    console.error(e);
+    return { error: "Conferma non riuscita." };
+  }
+  revalidatePath(`/progetti/${parsed.data.projectId}`, "layout");
+  return { error: null };
 }
 
 export async function saveDocumentAction(input: z.input<typeof saveSchema>): Promise<SaveResult> {

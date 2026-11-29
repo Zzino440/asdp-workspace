@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { featureOf } from "@/lib/features";
+import { defaultIntervention } from "@/lib/interventions";
 import { NATURE_LABELS, PHASES, ROLE_LABELS, type AsdpRole } from "@/lib/labels";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { isDone, phaseProgress } from "@/lib/phase-progress";
@@ -61,7 +62,15 @@ const PAGE = 1000; // max_rows di PostgREST: oltre, le righe si perdono senza er
 const isoDate = (value: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(String(value ?? "")) ? String(value) : null);
 
 type Member = { project_id: string; user_id: string; roles: AsdpRole[]; profiles: unknown };
-type Doc = { project_id: string; path: string; document_type: string | null; stato: string | null; scadenza: string | null };
+type Doc = {
+  project_id: string;
+  path: string;
+  document_type: string | null;
+  intervention: string | null;
+  stato: string | null;
+  scadenza: string | null;
+};
+type InterventionRow = { project_id: string; code: string; name: string; nature: string; current_phase: number; status: string };
 
 // Relazione molti-a-uno: PostgREST restituisce un oggetto, i tipi non generati un array.
 const nameOf = (m: Member) => {
@@ -88,7 +97,7 @@ async function Projects() {
   const supabase = await createClient();
   const teams = microsoftEnabled();
   // Nessun filtro per utente: la RLS restituisce solo ciò che chi è loggato può vedere.
-  const [{ data: projects, error }, members, documents, { data: types }, { data: repos }, { data: folders }, { data: isAdmin }, { data: claims }] =
+  const [{ data: projects, error }, members, documents, { data: types }, { data: repos }, { data: folders }, { data: isAdmin }, { data: claims }, { data: interventions }] =
     await Promise.all([
       supabase
         .from("projects")
@@ -100,7 +109,7 @@ async function Projects() {
       readAll<Doc>((from, to) =>
         supabase
           .from("documents")
-          .select("project_id, path, document_type, stato:front_matter->>stato, scadenza:front_matter->>scadenza")
+          .select("project_id, path, document_type, intervention, stato:front_matter->>stato, scadenza:front_matter->>scadenza")
           .order("project_id")
           .order("path")
           .range(from, to),
@@ -110,6 +119,7 @@ async function Projects() {
       teams ? supabase.from("project_file_locations").select("project_id") : { data: null },
       supabase.rpc("is_admin"),
       supabase.auth.getClaims(),
+      supabase.from("interventions").select("project_id, code, name, nature, current_phase, status"),
     ]);
 
   if (error || !projects || projects.length === 0)
@@ -133,16 +143,23 @@ async function Projects() {
     const mine = team.find((m) => m.user_id === me)?.roles ?? [];
     const docs = documents.filter((d) => d.project_id === p.id);
     const typed = docs.filter((d) => d.document_type);
+    // Intervento mostrato: l'aperto più recente (natura e fase sono sue).
+    const projectInterventions = ((interventions ?? []) as InterventionRow[]).filter((i) => i.project_id === p.id);
+    const intervention = defaultIntervention(projectInterventions);
+    const nature = intervention?.nature ?? p.nature;
+    const phase = intervention?.current_phase ?? p.current_phase;
+    const current = intervention ? docs.filter((d) => !d.intervention || d.intervention === intervention.code) : docs;
 
-    // Avanzamento della fase attuale, come nella mappa del progetto.
+    // Avanzamento della fase attuale dell'intervento, come nella mappa del progetto (senza il
+    // controllo delle revisioni dei documenti di prodotto, che resta nel Percorso).
     const mapTypes = (types ?? []).map((t) => ({
       phase: t.phase as number,
       perFeature: t.per_feature as boolean,
-      optional: ((t.optional_for ?? []) as string[]).includes(p.nature),
-      docs: docs.filter((d) => d.document_type === t.code).map((d) => ({ state: d.stato, feature: featureOf(d.path) })),
+      optional: ((t.optional_for ?? []) as string[]).includes(nature),
+      docs: current.filter((d) => d.document_type === t.code).map((d) => ({ state: d.stato, feature: featureOf(d.path) })),
     }));
     const features = [...new Set(mapTypes.filter((t) => t.perFeature).flatMap((t) => t.docs.map((d) => d.feature ?? "")))].sort();
-    const progress = phaseProgress(mapTypes, features, p.current_phase);
+    const progress = phaseProgress(mapTypes, features, phase);
 
     // Il setup lo vede solo chi può sistemarlo (admin o PM del progetto).
     const setup =
@@ -161,11 +178,11 @@ async function Projects() {
       code: p.code,
       name: p.name,
       client: p.client,
-      nature: NATURE_LABELS[p.nature],
+      nature: `${NATURE_LABELS[nature]}${projectInterventions.length > 1 && intervention ? ` · ${intervention.code}` : ""}`,
       status: p.status,
       framework: p.framework_version,
-      phase: p.current_phase,
-      phaseName: PHASES[p.current_phase]?.name ?? "",
+      phase,
+      phaseName: PHASES[phase]?.name ?? "",
       ready: progress.ready,
       expected: progress.expected,
       inApproval: docs.filter((d) => d.stato === "Completo").length,

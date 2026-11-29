@@ -1,9 +1,23 @@
 # Interventi: più evolutive sullo stesso progetto
 
-> Proposta del 2026-11-28 (Lorenzo Belli con Claude Code), da discutere col team prima del codice.
+> Proposta del 2026-11-28 (Lorenzo Belli con Claude Code), decisa da Lorenzo lo stesso giorno (§9).
 > Nasce dalla voce 1 di `docs/ROADMAP.md` («evolutive successive sullo stesso prodotto»). Fonti:
 > `docs/ARCHITETTURA.md` e il codice dell'app (`src/lib/project-steps.ts`, `src/lib/features.ts`,
-> `src/lib/document-type.ts`, `src/lib/mcp/server.ts`). Il codice andrà su `feat/interventi`.
+> `src/lib/document-type.ts`, `src/lib/mcp/server.ts`).
+>
+> **Stato (2026-11-29)**: codice fatto in **0.30.0** su `feat/interventi` (CHANGELOG), da provare.
+> Differenze dal design, per tenere il codice semplice:
+> - `documents.intervention` è il **codice** (I02), non un id: si ricava dal percorso anche per
+>   cartelle di interventi non ancora creati, senza chiave esterna;
+> - niente gruppo «Prodotto» separato in cima al Percorso: T2.2 e T2.4 restano nella Fase 2 con
+>   l'etichetta «Prodotto» e la riga «da rivedere»;
+> - il selettore degli interventi e i pulsanti (nuovo, modifica, chiudi, fase) stanno in una barra
+>   in cima alla scheda Percorso, non nella testata: la testata elenca solo gli interventi aperti;
+> - nessuna card «Interventi» in Impostazioni; nessun tool MCP per la conferma «Nessuna modifica»,
+>   che si fa nell'app;
+> - `projects.nature` e `projects.current_phase` restano scrivibili (non più usati dall'app).
+> Non fatto, fuori da questa repo: la riga «passa `intervention`» e la sezione «AS-IS della parte
+> toccata» nelle skill del plugin `asdp` (`dst-claude-skills`).
 
 ## Il problema
 

@@ -8,15 +8,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { NATURE_LABELS, PHASES, PROJECT_STATUS_LABELS } from "@/lib/labels";
+import { PROJECT_STATUS_LABELS } from "@/lib/labels";
 
 type Project = {
   id: string;
   name: string;
   client: string;
-  nature: string;
   status: string;
-  current_phase: number;
   framework_version: string;
   gitlab_project_path: string | null;
   description: string | null;
@@ -26,14 +24,12 @@ type Project = {
 
 const initialState: FormState = { error: null };
 const toItems = (labels: Record<string, string>) => Object.entries(labels).map(([value, label]) => ({ value, label }));
-const natureItems = toItems(NATURE_LABELS);
 const statusItems = toItems(PROJECT_STATUS_LABELS);
-const phaseItems = PHASES.map(({ n, name }) => ({ value: String(n), label: `Fase ${n} · ${name}` }));
 
 // Impostazioni › Generale: dati del progetto, modificabili da admin e PM (lo decide la RLS). La
-// repo documenti si può cambiare (si verifica e si reindicizza); branch e cartella no. Le fasi
-// precedenti all'attuale le sceglie solo l'admin (trigger projects_phase_back).
-export function ProjectSettingsForm({ project, isAdmin }: { project: Project; isAdmin: boolean }) {
+// repo documenti si può cambiare (si verifica e si reindicizza); branch e cartella no. Natura e
+// fase sono degli interventi: si gestiscono nella scheda Percorso.
+export function ProjectSettingsForm({ project }: { project: Project }) {
   const [state, formAction, pending] = useActionState(
     (prev: FormState, formData: FormData) => updateProject(project.id, prev, formData),
     initialState,
@@ -43,15 +39,7 @@ export function ProjectSettingsForm({ project, isAdmin }: { project: Project; is
     <form action={formAction} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <Field id="name" label="Nome" defaultValue={project.name} required />
       <Field id="client" label="Cliente" defaultValue={project.client} required />
-      <SelectField name="nature" label="Natura intervento" items={natureItems} defaultValue={project.nature} />
       <SelectField name="status" label="Stato" items={statusItems} defaultValue={project.status} />
-      <SelectField
-        name="current_phase"
-        label="Fase corrente"
-        items={phaseItems}
-        defaultValue={String(project.current_phase)}
-        disabled={(value) => !isAdmin && Number(value) < project.current_phase}
-      />
       <Field id="framework_version" label="Versione framework" defaultValue={project.framework_version} required />
       <Field id="start_date" label="Inizio previsto" type="date" defaultValue={project.start_date ?? ""} />
       <Field id="end_date" label="Fine prevista" type="date" defaultValue={project.end_date ?? ""} />

@@ -2,21 +2,22 @@
 
 import { useState, useTransition } from "react";
 import { ArrowRight, Undo2 } from "lucide-react";
-import { setPhase } from "../actions";
+import { setInterventionPhase } from "../actions";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PHASES } from "@/lib/labels";
 
-// Cambio di fase con conferma. Avanti: compare quando la fase corrente è completa (admin o PM).
-// Indietro: solo admin (lo impone il trigger projects_phase_back). Nessun documento viene toccato.
+// Cambio di fase di un intervento con conferma. Avanti: compare quando la fase corrente è completa
+// (admin, PM o TL). Indietro: solo admin (lo impone il trigger interventions_phase_back). Nessun
+// documento viene toccato.
 export function PhaseChangeButton({
-  projectId,
+  interventionId,
   from,
   to,
   look = "button",
 }: {
-  projectId: string;
+  interventionId: string;
   from: number;
   to: number;
   look?: "button" | "link";
@@ -34,7 +35,7 @@ export function PhaseChangeButton({
 
   function confirm() {
     startTransition(async () => {
-      const response = await setPhase(projectId, to);
+      const response = await setInterventionPhase(interventionId, to);
       if (response.error) setError(response.error);
       else setOpen(false);
     });
@@ -61,7 +62,7 @@ export function PhaseChangeButton({
             <DialogDescription>
               {back
                 ? `Il prossimo passo ripartirà dai documenti della Fase ${to}. Nessun documento viene modificato o cancellato: quelli delle fasi successive restano come sono. «Passa alla Fase ${to + 1}» ricompare quando la Fase ${to} è di nuovo completa.`
-                : `I documenti della Fase ${from} sono pronti. Il prossimo passo diventa la Fase ${to}; nessun documento viene modificato. Se serve, un amministratore può riportare il progetto alla Fase ${from}.`}
+                : `I documenti della Fase ${from} sono pronti. Il prossimo passo diventa la Fase ${to}; nessun documento viene modificato. Se serve, un amministratore può riportare l'intervento alla Fase ${from}.`}
             </DialogDescription>
           </DialogHeader>
           {error && (

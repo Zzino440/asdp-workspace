@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
+import { type Intervention, INTERVENTION_COLUMNS } from "@/lib/interventions";
 import type { AsdpRole } from "@/lib/labels";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,17 +17,23 @@ export const loadProject = cache(async (id: string) => {
     .maybeSingle();
   if (!project) notFound();
 
-  const [{ data: members }, { data: isAdmin }, { data: isPm }, { data: repositories }] = await Promise.all([
-    supabase.from("project_members").select("user_id, roles, profiles(full_name, email)").eq("project_id", id),
-    supabase.rpc("is_admin"),
-    supabase.rpc("has_project_role", { p_project_id: id, p_roles: ["pm"] }),
-    supabase.from("project_repositories").select("id, gitlab_path, role, branch").eq("project_id", id).order("gitlab_path"),
-  ]);
+  const [{ data: members }, { data: isAdmin }, { data: isPm }, { data: isPmOrTl }, { data: repositories }, { data: interventions }] =
+    await Promise.all([
+      supabase.from("project_members").select("user_id, roles, profiles(full_name, email)").eq("project_id", id),
+      supabase.rpc("is_admin"),
+      supabase.rpc("has_project_role", { p_project_id: id, p_roles: ["pm"] }),
+      supabase.rpc("has_project_role", { p_project_id: id, p_roles: ["pm", "tl"] }),
+      supabase.from("project_repositories").select("id, gitlab_path, role, branch").eq("project_id", id).order("gitlab_path"),
+      supabase.from("interventions").select(INTERVENTION_COLUMNS).eq("project_id", id).order("code"),
+    ]);
 
   return {
     project,
     isAdmin: Boolean(isAdmin),
     canManage: Boolean(isAdmin || isPm),
+    // Aprire, chiudere e cambiare fase agli interventi: admin, PM o TL (RLS interventions_*).
+    canManageInterventions: Boolean(isAdmin || isPmOrTl),
+    interventions: (interventions ?? []) as Intervention[],
     repositories: repositories ?? [],
     members: (members ?? []).map((m) => {
       // Relazione molti-a-uno: PostgREST restituisce un oggetto, i tipi non generati un array.

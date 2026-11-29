@@ -6,18 +6,21 @@ import { Badge } from "@/components/ui/badge";
 import { guidaHref } from "@/lib/guida";
 import { ASDP_ROLES, ROLE_LABELS } from "@/lib/labels";
 import { microsoftEnabled } from "@/lib/microsoft";
+import { defaultIntervention } from "@/lib/interventions";
 import { createClient } from "@/lib/supabase/server";
 import { timeAgo } from "@/lib/time";
 import { loadSetupState } from "@/lib/workspace";
 import { DocumentList, loadProjectSteps } from "../document-list";
+import { InterventionBar } from "../intervention-bar";
 import { gitlabHref, loadProject } from "../project-data";
 import { WorkspaceSetup } from "../workspace-setup";
 
-// Scheda Percorso: la mappa al centro, a destra area di lavoro, team e collegamenti.
+// Scheda Percorso: interventi e mappa dell'intervento scelto al centro, a destra area di lavoro,
+// team e collegamenti.
 export default function PercorsoPage({ params, searchParams }: PageProps<"/progetti/[id]">) {
   return (
     <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
-      <Percorso params={params} searchParams={searchParams as Promise<{ avviso?: string }>} />
+      <Percorso params={params} searchParams={searchParams as Promise<{ avviso?: string; intervento?: string }>} />
     </Suspense>
   );
 }
@@ -27,10 +30,11 @@ async function Percorso({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ avviso?: string }>;
+  searchParams: Promise<{ avviso?: string; intervento?: string }>;
 }) {
-  const [{ id }, { avviso }] = await Promise.all([params, searchParams]);
-  const { project, canManage, isAdmin, members, repositories } = await loadProject(id);
+  const [{ id }, { avviso, intervento }] = await Promise.all([params, searchParams]);
+  const { project, canManage, canManageInterventions, isAdmin, members, repositories, interventions } = await loadProject(id);
+  const intervention = interventions.find((i) => i.code === intervento) ?? defaultIntervention(interventions);
   const supabase = await createClient();
   const [setup, { data: folders }] = await Promise.all([
     canManage ? loadSetupState(supabase, id) : null,
@@ -52,11 +56,22 @@ async function Percorso({
             <AlertDescription>{avviso}</AlertDescription>
           </Alert>
         )}
+        {intervention && (
+          <Suspense fallback={null}>
+            <InterventionBar
+              projectId={project.id}
+              interventions={interventions}
+              selected={intervention}
+              canManage={canManageInterventions}
+              isAdmin={isAdmin}
+            />
+          </Suspense>
+        )}
         <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
           <DocumentList
             projectId={project.id}
-            project={{ ...project, teams: Boolean(folders?.length) }}
-            currentPhase={project.current_phase}
+            project={{ code: project.code, teams: Boolean(folders?.length) }}
+            intervention={intervention}
             isAdmin={isAdmin}
           />
         </Suspense>
@@ -67,7 +82,7 @@ async function Percorso({
           <WorkspaceSetup
             projectId={id}
             state={setup}
-            currentPhase={project.current_phase}
+            currentPhase={intervention?.current_phase ?? 0}
             summary={{
               docsPath: project.gitlab_project_path,
               codeCount: repositories.length,
@@ -110,7 +125,7 @@ async function Percorso({
         </section>
 
         <Suspense fallback={null}>
-          <RecentActivity projectId={id} />
+          <RecentActivity projectId={id} intervention={intervention?.code} />
         </Suspense>
 
         <section className="flex flex-col gap-2">
@@ -136,8 +151,8 @@ async function Percorso({
 }
 
 // Ultimi salvataggi dei documenti (app, Claude via MCP, push diretti su GitLab).
-async function RecentActivity({ projectId }: { projectId: string }) {
-  const { activity, mapTypes } = await loadProjectSteps(projectId);
+async function RecentActivity({ projectId, intervention }: { projectId: string; intervention?: string }) {
+  const { activity, mapTypes } = await loadProjectSteps(projectId, intervention);
   if (activity.length === 0) return null;
   const names = new Map(mapTypes.map((t) => [t.code, t.name]));
   return (
