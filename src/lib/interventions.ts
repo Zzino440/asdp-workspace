@@ -71,8 +71,8 @@ export function defaultIntervention<T extends Pick<Intervention, "code" | "statu
 export const interventionLabel = (i: Pick<Intervention, "code" | "name">) => `${i.code} · ${i.name}`;
 
 // Un documento di prodotto Approvato prima dell'intervento va rivisto in ogni intervento dopo I01
-// (decisione del 2026-11-28): il passo si chiude se nell'intervento il documento è stato portato
-// a Completo o Approvato di nuovo, oppure con «Nessuna modifica per questo intervento» (confirm).
+// (decisione del 2026-11-28): il passo si chiude se nell'intervento il documento è stato approvato
+// di nuovo (Completo non basta), oppure con «Nessuna modifica per questo intervento» (confirm).
 export type ProductEvent = { path: string; kind: string | null; intervention: string | null; created_at: string };
 
 export function productReviewed(
@@ -85,6 +85,6 @@ export function productReviewed(
     (e) =>
       e.path === path &&
       ((e.kind === "confirm" && e.intervention === intervention.code) ||
-        ((e.kind === "complete" || e.kind === "approve") && e.created_at >= intervention.created_at)),
+        (e.kind === "approve" && e.created_at >= intervention.created_at)),
   );
 }

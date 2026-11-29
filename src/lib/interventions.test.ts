@@ -87,6 +87,10 @@ describe("productReviewed", () => {
     expect(
       productReviewed(path, i02, [{ path, kind: "approve", intervention: null, created_at: "2026-11-21T10:00:00Z" }]),
     ).toBe(true);
+    // Completo non basta: serve l'approvazione (ANALISI-INTERVENTI, «approvazione come sempre»).
+    expect(
+      productReviewed(path, i02, [{ path, kind: "complete", intervention: null, created_at: "2026-11-21T10:00:00Z" }]),
+    ).toBe(false);
     expect(
       productReviewed(path, i02, [{ path, kind: "confirm", intervention: "I02", created_at: "2026-11-01T10:00:00Z" }]),
     ).toBe(true);

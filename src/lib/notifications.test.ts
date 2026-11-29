@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type DocumentEvent, type NotificationKind, notificationsFor } from "./notifications";
+import { type DocumentEvent, type NotificationKind, notificationsFor, workflowKind } from "./notifications";
 import type { Permission, TeamMember } from "./turn";
 
 const permissions: Permission[] = [
@@ -62,5 +62,21 @@ describe("notificationsFor", () => {
   });
   it("eventi senza tipo di documento (file di supporto) restano fuori", () => {
     expect(notificationsFor([event("approve", null, { document_type: null })], membersOf, permissions, "u-af")).toEqual([]);
+  });
+});
+
+describe("workflowKind", () => {
+  it("Completo a mano vale come «Segna come completo»", () => {
+    expect(workflowKind("In corso", "Completo")).toBe("complete");
+    expect(workflowKind("Da fare", "Completo")).toBe("complete");
+    expect(workflowKind(undefined, "Completo")).toBe("complete");
+  });
+  it("da Completo a In corso vale come «Richiedi modifiche»", () => {
+    expect(workflowKind("Completo", "In corso")).toBe("request_changes");
+  });
+  it("gli altri salvataggi non sono notifiche", () => {
+    expect(workflowKind("Completo", "Completo")).toBeUndefined();
+    expect(workflowKind("In corso", "In corso")).toBeUndefined();
+    expect(workflowKind("Approvato", "In corso")).toBeUndefined();
   });
 });

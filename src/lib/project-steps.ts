@@ -90,7 +90,7 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string, 
           .from("document_events")
           .select("path, kind, intervention, created_at")
           .eq("project_id", projectId)
-          .in("kind", ["complete", "approve", "confirm"])
+          .in("kind", ["approve", "confirm"])
           .in("path", productPaths)
       : { data: [] };
 
@@ -98,7 +98,7 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string, 
   // documento è ancora In corso, il motivo del revisore resta in vista.
   const lastReview = new Map<string, (typeof activity)[number]>();
   for (const e of activity) {
-    if (!lastReview.has(e.path) && /^(Richiede modifiche a|Segna come completo|Approva|Revoca)/.test(e.title))
+    if (!lastReview.has(e.path) && ["complete", "approve", "request_changes", "revoke"].includes(e.kind ?? ""))
       lastReview.set(e.path, e);
   }
 
@@ -119,7 +119,7 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string, 
       deadline: isoDate(front.scadenza),
       questions: (d.questions ?? []) as Question[],
       changesRequested:
-        state === "In corso" && review?.title.startsWith("Richiede modifiche")
+        state === "In corso" && review?.kind === "request_changes"
           ? { by: review.author_name, reason: review.detail ?? "" }
           : null,
     };

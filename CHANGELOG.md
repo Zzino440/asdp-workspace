@@ -25,6 +25,38 @@
 
 ## Storia
 
+## [0.31.0] 2026-11-29 — Approvazione con un solo binario: app e MCP allineati
+
+**Autore**: Lorenzo Belli con Claude Code (branch `feat/approvazione-unica`, sopra
+`feat/sicurezza-team`; numero subito perché cambia il server MCP. Blocco 2 dell'analisi di
+frizioni e incoerenze del 2026-11-29)
+
+### Cosa è cambiato
+- **Notifiche anche dai salvataggi normali**: un salvataggio che porta un documento a Completo
+  (skill via MCP, editor dell'app) vale come «Segna come completo» e notifica chi approva; da
+  Completo a In corso, se lo fa chi approva, vale come «Richiedi modifiche» (motivo = messaggio
+  del commit). Prima solo i pulsanti dell'app generavano notifiche.
+- **Approvazione e revoca solo dai pulsanti dell'app**, anche per chi approva: un salvataggio
+  normale (editor, `update_document`, `create_document`) che cambia lo stato Approvato o i dati di
+  approvazione viene rifiutato. Prima un approvatore poteva scrivere `stato: Approvato` via MCP
+  saltando checklist del gate ed evidenza del PO, o lasciare dati di approvazione vecchi su un
+  documento Completo. Resta ammesso il ritiro (testo cambiato, Approvato → In corso).
+- **Modifiche richieste** nel Percorso e in `get_project` (`changes_requested`) lette dal tipo
+  dell'evento, non più dal titolo del commit.
+- **Interventi**: un documento di prodotto (T2.4) da rivedere si chiude con una nuova
+  approvazione o con «Nessuna modifica», non più con il solo Completo (come da
+  `docs/ANALISI-INTERVENTI.md`).
+- **MCP**: descrizione di `update_document`, istruzioni del server e messaggio d'errore
+  `approval_fields` aggiornati.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- `next typegen` + `tsc --noEmit`, `pnpm lint`, `pnpm test` (test nuovi su `workflowKind` e sulla
+  revisione del prodotto), `pnpm build`: ok.
+- Non eseguiti: prova nel browser e dall'MCP (Supabase spento).
+
 ## [0.30.0] 2026-11-29 — Interventi: più evolutive sullo stesso progetto
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/interventi`, sopra `feat/notifiche`;

@@ -89,7 +89,7 @@ const BASE_INSTRUCTIONS = `Server MCP di ASDP Workspace: progetti e documenti de
 - Se un documento ha changes_requested, chi l'ha approvato ha chiesto modifiche: parti dal motivo quando lo aggiorni.
 - I documenti sono file Markdown con frontespizio YAML (GUIDA-FRONT) tra due righe "---", salvati su GitLab.
 - Prima di modificare un documento leggilo con read_document; poi cambia solo le parti necessarie di content e passalo intero a update_document con il last_commit_id letto. Lascia invariato tutto il resto, commenti del frontespizio compresi.
-- Stati del documento: Da fare, In corso, Completo, Approvato. Lo stato Approvato e i campi approvato_da, approvato_il, versione_approvata, evidenza_approvazione li cambia solo chi approva; non modificare versione_frontespizio. Se cambi il testo di un documento Approvato, il server lo riporta In corso e svuota i dati di approvazione: va riapprovato.
+- Stati del documento: Da fare, In corso, Completo, Approvato. Completo = pronto per l'approvazione: salvarlo così notifica chi approva. Lo stato Approvato e i campi approvato_da, approvato_il, versione_approvata, evidenza_approvazione non si cambiano dal connettore, nemmeno se l'utente approva: approvazione e revoca si fanno nell'app (checklist del gate ed evidenza). Non modificare versione_frontespizio. Se cambi il testo di un documento Approvato, il server lo riporta In corso e svuota i dati di approvazione: va riapprovato.
 - Quando una skill ASDP legge o scrive un file asdp/..., di norma usa questo server: read_document per gli input, create_document per un file nuovo, update_document per uno esistente, con lo stesso percorso. Quando una skill aggiorna un documento esistente lo salva sullo stesso file con update_document e porta versione da vX.Y a vX.Y+1 nel frontespizio, senza chiedere la modalità di salvataggio. I nomi dei file non contengono la versione. Salva su file locale solo se l'utente lo chiede o se la cartella di lavoro è un clone della repo documenti (il push lo porta nell'app). Il server non cancella documenti ASDP.
 - File di supporto: Markdown liberi in <docs_root>supporto/ (es. asdp/supporto/note/riunione-kickoff.md), tipo SUPPORTO in list_documents. Note, checklist, appunti: fuori dal flusso ASDP, senza frontespizio obbligatorio, stato o approvazione; li modifica ogni membro del progetto. Si creano con create_document, si salvano con update_document, si rinominano o spostano con move_document e si eliminano con delete_document (solo questi; elimina solo se l'utente lo chiede).
 - Ogni salvataggio è un commit a nome dell'utente: scrivi messaggi di commit brevi e chiari in italiano.
@@ -368,8 +368,9 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
       description:
         "Sostituisce il testo completo di un documento ASDP (frontespizio YAML + Markdown) con un commit a nome " +
         "dell'utente. Parti dal content di read_document, modificando solo le parti necessarie, e passa il suo last_commit_id: se nel " +
-        "frattempo è cambiato il salvataggio viene rifiutato. Non cambiare stato Approvato né i campi approvato_* " +
-        "se l'utente non è approvatore. Vale anche per i file di supporto (<docs_root>supporto/), che non hanno " +
+        "frattempo è cambiato il salvataggio viene rifiutato. Non cambiare stato Approvato né i campi approvato_*: " +
+        "approvazione e revoca si fanno solo nell'app, anche per chi approva. Portare il documento a Completo notifica " +
+        "chi lo approva. Vale anche per i file di supporto (<docs_root>supporto/), che non hanno " +
         "stato né approvazione.",
       inputSchema: z.object({
         project: z.string().describe("Codice del progetto, es. PFS"),
@@ -921,8 +922,9 @@ const SAVE_ERRORS = {
     "Il documento è cambiato dopo l'ultima lettura (o last_commit_id non è valido). Rileggilo con " +
     "read_document, riapplica le modifiche al testo aggiornato e riprova.",
   approval_fields:
-    "Solo un approvatore può cambiare lo stato Approvato o i campi approvato_da, approvato_il, " +
-    "versione_approvata, evidenza_approvazione. Lascia quei campi come sono.",
+    "Lo stato Approvato e i campi approvato_da, approvato_il, versione_approvata, evidenza_approvazione " +
+    "non si cambiano dal connettore, nemmeno da chi approva: lasciali come sono. Per approvare o revocare " +
+    "l'utente usa i pulsanti Approva e Revoca nell'app; per mandarlo in approvazione porta lo stato a Completo.",
   exists: "Il file esiste già. Leggilo con read_document e salvalo con update_document.",
   invalid_path:
     "Percorso non valido: deve stare nella cartella documenti del progetto (docs_root in get_project) e finire " +

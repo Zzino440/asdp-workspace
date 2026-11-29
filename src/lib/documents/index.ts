@@ -27,7 +27,7 @@ import {
 } from "@/lib/interventions";
 import { gateFor } from "@/lib/gates";
 import { type AsdpRole, ROLE_LABELS } from "@/lib/labels";
-import type { NotificationKind } from "@/lib/notifications";
+import { type NotificationKind, workflowKind } from "@/lib/notifications";
 import { answerQuestion as withAnswer, optionsOf, questionsOf } from "@/lib/questions";
 
 // Livello di servizio unico per i documenti: lo usano le server action della UI e i tool MCP.
@@ -259,6 +259,7 @@ export async function saveDocument(
   }
   let content = input.content;
   let note = "";
+  let kind = input.kind;
   if (input.path.endsWith(".md")) {
     const before = splitFrontMatter(previous);
     const after = splitFrontMatter(input.content);
@@ -268,8 +269,17 @@ export async function saveDocument(
       throw new DocumentError("missing_front_matter");
     }
     const bodyChanged = before.body !== after.body;
-    if (level !== "approve" && changesApproval(before.frontMatter, after.frontMatter, bodyChanged)) {
+    // Approvazione e revoca passano solo da changeApproval (gate, checklist, evidenza del PO),
+    // anche per chi approva: un salvataggio normale (editor dell'app, update_document dell'MCP)
+    // non cambia lo stato Approvato né i dati di approvazione, tranne il ritiro qui sotto.
+    if (!input.kind && changesApproval(before.frontMatter, after.frontMatter, bodyChanged)) {
       throw new DocumentError("approval_fields");
+    }
+    if (input.kind === undefined) {
+      kind = workflowKind(before.frontMatter.stato, after.frontMatter.stato);
+      // Da Completo a In corso è «Richiedi modifiche» solo se lo fa chi approva; chi ci lavora lo
+      // sta solo riprendendo in mano.
+      if (kind === "request_changes" && level !== "approve") kind = undefined;
     }
     if (withdrawsApproval(before.frontMatter, after.frontMatter, bodyChanged)) {
       note = "\n\nApprovazione annullata: il testo è cambiato, il documento torna In corso.";
@@ -326,7 +336,7 @@ export async function saveDocument(
     author_name: profile.full_name || profile.email,
     via: input.via,
     message,
-    kind: input.kind,
+    kind,
   });
 
   return { lastCommitId: commitId };
@@ -526,7 +536,8 @@ export async function createDocument(
 
   const level = await documentLevel(supabase, input.projectId, documentType);
   if (level !== "edit" && level !== "approve") throw new DocumentError("forbidden");
-  if (level !== "approve" && changesApproval({}, frontMatter)) throw new DocumentError("approval_fields");
+  // Un documento nasce sempre non approvato: l'approvazione passa da changeApproval.
+  if (changesApproval({}, frontMatter)) throw new DocumentError("approval_fields");
 
   const scope = (types ?? []).find((t) => t.code === documentType)?.scope as DocumentScope | undefined;
   const intervention =
@@ -815,7 +826,7 @@ export async function recordEvent(
 export async function listActivity(supabase: SupabaseClient, projectId: string, limit = 50) {
   const { data } = await supabase
     .from("document_events")
-    .select("path, document_type, author_name, via, title, detail, created_at")
+    .select("path, document_type, author_name, via, kind, title, detail, created_at")
     .eq("project_id", projectId)
     .order("created_at", { ascending: false })
     .limit(limit);

@@ -33,7 +33,8 @@ const MESSAGES = {
   not_found: "Documento non trovato.",
   forbidden: "Non hai i permessi per modificare questo documento.",
   conflict: "Il documento è stato modificato su GitLab dopo che l'hai aperto.",
-  approval_fields: "Solo chi approva il documento può cambiarne lo stato Approvato o i dati di approvazione.",
+  approval_fields:
+    "Lo stato Approvato e i dati di approvazione cambiano solo con i pulsanti Approva e Revoca, non salvando il testo.",
   invalid_state: "Lo stato del documento è cambiato: ricarica la pagina.",
   incomplete: "Completa la checklist e i campi obbligatori.",
   invalid_front_matter: "Il frontespizio YAML del documento non è valido: correggilo su GitLab e riprova.",
