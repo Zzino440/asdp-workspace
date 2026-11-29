@@ -29,6 +29,7 @@ import { gateFor } from "@/lib/gates";
 import { type AsdpRole, ROLE_LABELS } from "@/lib/labels";
 import { type NotificationKind, workflowKind } from "@/lib/notifications";
 import { answerQuestion as withAnswer, optionsOf, questionsOf } from "@/lib/questions";
+import { netRenames, type Rename } from "@/lib/renames";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Livello di servizio unico per i documenti: lo usano le server action della UI e i tool MCP.
@@ -167,10 +168,26 @@ export async function reindexProject(supabase: SupabaseClient, projectId: string
 }
 
 // Aggiornamento dell'indice per i soli file di un push (webhook): rilegge quelli aggiunti o
-// modificati nella cartella dei documenti e toglie quelli rimossi.
-export async function indexPaths(supabase: SupabaseClient, projectId: string, changed: string[], removed: string[]) {
+// modificati nella cartella dei documenti e toglie quelli rimossi. Le rinomine (renames) spostano
+// prima riga d'indice, attività, conferme e pubblicazioni sul nuovo percorso, così non si perdono.
+export async function indexPaths(
+  supabase: SupabaseClient,
+  projectId: string,
+  changed: string[],
+  removed: string[],
+  renames: Rename[] = [],
+) {
   const context = await indexContext(supabase, projectId);
   const inRoot = (p: string) => p.startsWith(context.docsRoot);
+  const moved = netRenames(renames.filter((r) => inRoot(r.from) && inRoot(r.to)), removed, changed);
+  for (const { from, to } of moved) {
+    for (const table of ["documents", "document_events", "document_publications"]) {
+      const { error } = await supabase.from(table).update({ path: to }).eq("project_id", projectId).eq("path", from);
+      if (error) console.error(`Rinomina non riportata in ${table}`, from, to, error);
+    }
+  }
+  const movedFrom = new Set(moved.map((r) => r.from));
+  removed = removed.filter((p) => !movedFrom.has(p));
   const invalid: string[] = [];
   const rows = await indexRows(context, [...new Set(changed.filter(inRoot))], invalid);
   if (rows.length > 0) {
@@ -182,7 +199,7 @@ export async function indexPaths(supabase: SupabaseClient, projectId: string, ch
     const { error } = await supabase.from("documents").delete().eq("project_id", projectId).in("path", gone);
     if (error) throw new Error("Impossibile aggiornare l'indice.");
   }
-  return { count: rows.length, removed: gone.length, invalid };
+  return { count: rows.length, removed: gone.length, renamed: moved.length, invalid };
 }
 
 // Elenco visibile all'utente (filtrato dalla RLS secondo la matrice permessi).

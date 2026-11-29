@@ -192,6 +192,15 @@ export async function compareFile(projectPath: string, from: string, to: string,
   return diffs.find((d) => d.new_path === filePath || d.old_path === filePath)?.diff ?? "";
 }
 
+// File rinominati tra due commit (confronto di GitLab): servono al webhook, che nel push vede solo
+// file rimossi e aggiunti.
+export async function renamedFiles(projectPath: string, from: string, to: string) {
+  const query = new URLSearchParams({ from, to, straight: "true" });
+  const response = await gitlab(`${project(projectPath)}/repository/compare?${query}`);
+  const { diffs } = (await response.json()) as { diffs: { new_path: string; old_path: string; renamed_file: boolean }[] };
+  return diffs.filter((d) => d.renamed_file).map((d) => ({ from: d.old_path, to: d.new_path }));
+}
+
 // Webhook dei push verso l'app: crea quello con questo URL o lo aggiorna (il secret non si
 // rilegge da GitLab, quindi lo riscrive sempre). Serve il ruolo Maintainer sulla repo.
 export async function ensurePushWebhook(projectPath: string, url: string, token: string) {

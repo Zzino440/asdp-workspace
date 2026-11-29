@@ -1,6 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { after, type NextRequest } from "next/server";
 import { indexPaths, indexProject, recordEvent } from "@/lib/documents";
+import { renamedFiles } from "@/lib/gitlab";
+import type { Rename } from "@/lib/renames";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type PushCommit = {
@@ -14,6 +16,8 @@ type PushCommit = {
 type PushEvent = {
   object_kind?: string;
   ref?: string;
+  before?: string;
+  after?: string;
   project?: { id?: number; path_with_namespace?: string };
   commits?: PushCommit[];
   total_commits_count?: number;
@@ -83,11 +87,21 @@ async function handlePush(event: PushEvent, repo: string, repoId: number, branch
   // ricreato, force push), si rilegge tutta la cartella.
   const complete = commits.length > 0 && (event.total_commits_count ?? commits.length) <= commits.length;
   const { changed, removed } = changedPaths(commits);
+  // Rinomine: solo se il push ha sia file rimossi sia aggiunti; il confronto lo fa GitLab. Un
+  // errore non ferma l'indice: i file si trattano come rimossi e aggiunti, come prima.
+  let renames: Rename[] = [];
+  const fresh = !event.before || /^0+$/.test(event.before);
+  if (complete && removed.length > 0 && changed.length > 0 && !fresh && event.after) {
+    renames = await renamedFiles(String(repoId), event.before!, event.after).catch((error) => {
+      console.error("Rinomine non lette da GitLab", error);
+      return [];
+    });
+  }
 
   for (const project of projects ?? []) {
     // Un progetto che fallisce non ferma gli altri.
     try {
-      if (complete) await indexPaths(supabase, project.id, changed, removed);
+      if (complete) await indexPaths(supabase, project.id, changed, removed, renames);
       else await indexProject(supabase, project.id);
     } catch (error) {
       console.error("Indice non aggiornato dal webhook", project.id, error);
