@@ -12,7 +12,7 @@
 
 ## Dove siamo
 
-- **Notifiche lette** (2026-11-29, su `unificazione`, 0.35.0, non committato): una notifica diventa letta aprendo
+- **Notifiche lette** (2026-11-29, su `unificazione`, 0.35.0, commit 6a87962, non pushato): una notifica diventa letta aprendo
   il documento, con il suo pulsante «Segna come letta» / «Segna come non letta» o con «Segna tutte»; vince
   l'ultima azione (`isUnread` in `src/lib/notifications.ts`). Migrazione `20261129174138_notification_marks.sql`
   (`document_reads`, `notification_marks`) applicata in locale con `migration up`; cloud no. Provato nel browser
