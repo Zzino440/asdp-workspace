@@ -47,8 +47,12 @@ export async function loginWithMicrosoft(formData: FormData) {
     // profile: nome e cognome, che handle_new_user copia nel profilo.
     options: { scopes: "email profile", redirectTo: callback.toString() },
   });
-  redirect(error ? "/login?error=microsoft" : data.url);
+  // Con l'errore si tiene la pagina di ritorno (es. il consenso OAuth di Claude).
+  redirect(error ? loginError(next) : data.url);
 }
+
+const loginError = (next: string) =>
+  `/login?error=microsoft${safeNext(next, "") ? `&next=${encodeURIComponent(next)}` : ""}`;
 
 export async function logout() {
   const supabase = await createClient();

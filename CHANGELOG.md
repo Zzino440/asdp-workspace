@@ -25,6 +25,36 @@
 
 ## Storia
 
+## [0.32.2] 2026-11-29 — Rifiniture dei flussi: Kickoff, accesso, wizard, notifiche
+
+**Autore**: Lorenzo Belli con Claude Code (branch `feat/rifiniture-ux`, sopra `feat/test-copertura`;
+patch chiesta da Lorenzo. Punti urgenti rimasti dall'analisi del 2026-11-29)
+
+### Cosa è cambiato
+- **Area di lavoro**: in un'evolutiva (Fase 0 tutta facoltativa) l'ultimo passo non è più
+  «Lancia il Kickoff» ma «Crea <primo documento> con Claude», con la pagina della Guida del passo.
+- **Scollega** una cartella Teams chiede conferma e dice com'è andata (prima nessun messaggio,
+  errori ignorati).
+- **Accesso con Microsoft non riuscito**: il login tiene la pagina di ritorno, così il secondo
+  tentativo torna dove si voleva andare (es. il consenso OAuth di Claude).
+- **Chi ha già fatto l'accesso** e apre `/login` va alla pagina di ritorno o alla dashboard.
+- **Percorsi pubblici del proxy** confrontati esattamente (`/loginX` non è più pubblico).
+- **Nuovo progetto**:
+  - il codice già usato si segnala al primo passo, non alla creazione;
+  - «collega l'account» Microsoft si apre in un'altra scheda e «aggiorna l'elenco dei Team»
+    rilegge i Team senza perdere i dati inseriti.
+- **Notifiche**: aprire la pagina non segna più tutto come letto; c'è «Segna tutte come lette».
+- **Chiuso**: Impostazioni spiega che lo stato Chiuso vale per tutto il progetto; la chiusura di un
+  intervento dice che il progetto resta aperto.
+- **Sospendi** un utente chiede conferma.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- `next typegen` + `tsc --noEmit`, `pnpm lint`, `pnpm test` (95), `pnpm build`: ok.
+- Non eseguiti: browser (Supabase spento).
+
 ## [da numerare] 2026-11-29 — Test sui moduli Office, sul prossimo passo e sull'export
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/test-copertura`, sopra `feat/ux-coerenza`;

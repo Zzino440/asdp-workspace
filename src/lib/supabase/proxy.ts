@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNext } from "@/lib/safe-next";
 
 const PUBLIC_PATHS = ["/login", "/auth/confirm", "/auth/invito", "/auth/callback", "/api/gitlab/webhook", "/api/mcp", "/.well-known/"];
 
@@ -28,7 +29,16 @@ export async function updateSession(request: NextRequest) {
   );
 
   const { data } = await supabase.auth.getClaims();
-  const isPublic = PUBLIC_PATHS.some((path) => request.nextUrl.pathname.startsWith(path));
+  const { pathname } = request.nextUrl;
+  // Il percorso esatto o una sua sottopagina: "/loginX" non è pubblico.
+  const isPublic = PUBLIC_PATHS.some((path) =>
+    path.endsWith("/") ? pathname.startsWith(path) : pathname === path || pathname.startsWith(`${path}/`),
+  );
+
+  // Chi ha già fatto l'accesso non rivede il login: va alla pagina di ritorno o alla dashboard.
+  if (data?.claims && pathname === "/login") {
+    return NextResponse.redirect(new URL(safeNext(request.nextUrl.searchParams.get("next")), request.url));
+  }
 
   if (!data?.claims && !isPublic) {
     const url = request.nextUrl.clone();

@@ -2,11 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { graphClient, microsoftEnabled, teamOfDrive } from "@/lib/microsoft";
 import { createClient } from "@/lib/supabase/server";
 import { gitlabCreationEnabled, teamMemberSuggestions } from "@/lib/workspace";
-import { unlinkFolder } from "../../../file-actions";
+import { UnlinkFolderButton } from "../../unlink-folder-button";
 import { GitLabSetupButton } from "../../gitlab-setup-button";
 import { gitlabHref, loadProject } from "../../project-data";
 import { ProjectSettingsForm } from "../../project-settings-form";
@@ -92,11 +92,7 @@ async function Settings({
                   {f.label}
                   <ExternalLink className="size-3 text-muted-foreground" aria-hidden />
                 </a>
-                <form action={unlinkFolder.bind(null, id, f.id)}>
-                  <Button type="submit" variant="ghost" size="sm" title="Su Teams non cambia niente">
-                    Scollega
-                  </Button>
-                </form>
+                <UnlinkFolderButton projectId={id} locationId={f.id} label={f.label} />
               </li>
             ))}
           </ul>

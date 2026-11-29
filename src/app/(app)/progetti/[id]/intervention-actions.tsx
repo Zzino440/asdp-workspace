@@ -148,7 +148,7 @@ export function InterventionStatusButton({
             <DialogTitle>{closing ? `Chiudere ${intervention.code}?` : `Riaprire ${intervention.code}?`}</DialogTitle>
             <DialogDescription>
               {closing
-                ? "L'intervento esce dalla Dashboard; i suoi documenti restano consultabili dal Percorso. Si può riaprire."
+                ? "L'intervento esce dalla Dashboard e da Approvazioni; i suoi documenti restano consultabili dal Percorso. Si può riaprire. Il progetto resta aperto, con gli altri interventi: per chiudere tutto il progetto si usa lo stato in Impostazioni."
                 : "L'intervento torna nella Dashboard e nel Percorso come aperto."}
             </DialogDescription>
           </DialogHeader>

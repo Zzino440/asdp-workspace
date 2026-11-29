@@ -20,11 +20,14 @@ export function WorkspaceSetup({
   state,
   summary,
   currentPhase,
+  start,
 }: {
   projectId: string;
   state: SetupState;
   summary: SetupSummary;
   currentPhase: number;
+  // Primo documento al posto del Kickoff quando la Fase 0 è facoltativa (evolutiva).
+  start?: { label: string; href: string } | null;
 }) {
   const missing = missingSteps(state);
   const base = `/progetti/${projectId}`;
@@ -60,9 +63,9 @@ export function WorkspaceSetup({
     },
     {
       key: "kickoff",
-      todo: "Lancia il Kickoff con Claude",
+      todo: start?.label ?? "Lancia il Kickoff con Claude",
       done: `Percorso avviato · ${summary.documents} documenti`,
-      href: guidaHref("t0-1a"),
+      href: start?.href ?? guidaHref("t0-1a"),
     },
   ];
   const total = steps.length;

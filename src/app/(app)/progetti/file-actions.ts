@@ -83,11 +83,20 @@ export async function createTeamsChannel(projectId: string, teamId: string) {
 }
 
 // Scollega una cartella dal progetto: su Teams non cambia niente.
-export async function unlinkFolder(projectId: string, locationId: string) {
+export async function unlinkFolder(projectId: string, locationId: string): Promise<{ error: string | null }> {
   const supabase = await createClient();
-  const { error } = await supabase.from("project_file_locations").delete().eq("id", locationId).eq("project_id", projectId);
-  if (error) console.error("Cartella non scollegata", error);
+  const { data, error } = await supabase
+    .from("project_file_locations")
+    .delete()
+    .eq("id", locationId)
+    .eq("project_id", projectId)
+    .select("id");
+  if (error || !data?.length) {
+    if (error) console.error("Cartella non scollegata", error);
+    return { error: "Cartella non scollegata: serve essere admin o PM del progetto." };
+  }
   refresh();
+  return { error: null };
 }
 
 // Scollega l'account Microsoft: l'app cancella il refresh token dell'utente (RLS: solo la propria

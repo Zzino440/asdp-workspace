@@ -4,6 +4,38 @@ Cose da fare non ancora pianificate in una milestone. Quando una voce entra tra 
 sposta nella lista ordinata di `docs/ROADMAP.md`; quando viene presa in carico, in
 `docs/ARCHITETTURA.md` (§7 o §8).
 
+## Dall'analisi del 2026-11-29 (rimasti dopo `feat/rifiniture-ux`)
+
+Analisi di frizioni e incoerenze del 2026-11-29: i blocchi 1–6 e le rifiniture urgenti sono sulla
+pila `feat/` (vedi `docs/STATO.md`). Restano:
+
+- [ ] **Tipi Supabase generati** (`supabase gen types typescript --local`, servono Docker e
+  Supabase): togliere i 12 cast `as unknown as`; poi un controllo in CI che i tipi siano allineati.
+- [ ] **Skill su un documento Approvato che scrive direttamente Completo**: oggi rifiutata a chi
+  non approva (`approval_fields`); da ammettere come ritiro + Completo, allineando
+  `changesApproval` e il trigger `documents_approval`.
+- [ ] **Intervento chiuso modificabile**: nome e natura si cambiano ancora (`updateIntervention`);
+  cambiare la natura cambia i tipi facoltativi.
+- [ ] **File rinominati su GitLab**: eventi, conferme dei documenti di prodotto e pubblicazioni
+  sono legati al percorso; un rinomino li perde (la revisione di T2.4 si riapre).
+- [ ] **Teams, documenti per Feature**: T4.2/T4.3 di Feature diverse con lo stesso titolo hanno lo
+  stesso nome file nella stessa cartella e si sostituiscono.
+- [ ] **Notifiche dei documenti di I01**: il codice dell'intervento si vede solo per i documenti in
+  `interventi/Ixx/`, non per quelli di I01 alla radice.
+- [ ] **Amministrazione**: `/amministrazione` senza controllo admin (solo link, le sottopagine lo
+  fanno); la pagina di un utente non ha il link per tornare a Utenti.
+- [ ] **Consenso OAuth**: `decide()` non ricontrolla `isAllowedRedirect`; `authorization_id` non
+  codificato nei redirect; il nome del client arriva dalla registrazione dinamica e si può falsificare.
+- [ ] **Cartelle Teams** (`file-actions.ts`): `target` e `folder` senza controllo su `..` (l'MCP lo
+  fa in `project-files.ts`).
+- [ ] **`moveDocument`**: indice aggiornato con insert e delete separati, non atomici.
+- [ ] **Token Microsoft**: refresh token in chiaro e un refresh a ogni chiamata a Graph (va
+  nell'analisi GDPR, sotto).
+- [ ] **Codice**: `saveDocument` e `changeApproval` lunghi e senza test (serve un GitLab finto);
+  `src/lib/mcp/server.ts` da dividere (tool dei file in un modulo a parte).
+- [ ] **«Chiuso» del progetto e dell'intervento**: ora spiegati nei testi; valutare se Chiuso del
+  progetto debba chiudere anche gli interventi aperti.
+
 ## Documenti ASDP e Teams (dopo 0.16.0)
 
 - **Ricerca unica nel progetto**: spostata in `docs/ROADMAP.md` (voce 8).

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { guidaHref } from "@/lib/guida";
+import { guidaHref, guidaHrefForType } from "@/lib/guida";
 import { ASDP_ROLES, ROLE_LABELS } from "@/lib/labels";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { defaultIntervention } from "@/lib/interventions";
@@ -36,12 +36,21 @@ async function Percorso({
   const { project, canManage, canManageInterventions, isAdmin, members, repositories, interventions } = await loadProject(id);
   const intervention = interventions.find((i) => i.code === intervento) ?? defaultIntervention(interventions);
   const supabase = await createClient();
-  const [setup, { data: folders }] = await Promise.all([
+  const [setup, { data: folders }, steps] = await Promise.all([
     canManage ? loadSetupState(supabase, id) : null,
     microsoftEnabled()
       ? supabase.from("project_file_locations").select("id, label").eq("project_id", id).order("created_at")
       : { data: null },
+    canManage ? loadProjectSteps(id, intervention?.code) : null,
   ]);
+  // Ultimo passo dell'area di lavoro: il Kickoff, o il primo documento se per la natura
+  // dell'intervento la Fase 0 è tutta facoltativa (evolutiva).
+  const phaseZero = steps?.mapTypes.filter((t) => t.phase === 0) ?? [];
+  const firstStep = steps?.open[0] ?? null;
+  const start =
+    phaseZero.length > 0 && phaseZero.every((t) => t.optional) && firstStep
+      ? { label: `Crea ${firstStep.name} con Claude`, href: guidaHrefForType(firstStep.code) ?? `/progetti/${id}` }
+      : null;
   const base = `/progetti/${id}`;
   const missingRoles = (["pm", "tl"] as const).filter((r) => !members.some((m) => m.roles.includes(r)));
   const clone = [project.gitlab_project_path, ...repositories.map((r) => r.gitlab_path)]
@@ -83,6 +92,7 @@ async function Percorso({
             projectId={id}
             state={setup}
             currentPhase={intervention?.current_phase ?? 0}
+            start={start}
             summary={{
               docsPath: project.gitlab_project_path,
               codeCount: repositories.length,

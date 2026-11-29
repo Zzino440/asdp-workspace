@@ -39,7 +39,13 @@ export function ProjectSettingsForm({ project, isAdmin }: { project: Project; is
     <form action={formAction} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <Field id="name" label="Nome" defaultValue={project.name} required />
       <Field id="client" label="Cliente" defaultValue={project.client} required />
-      <SelectField name="status" label="Stato" items={statusItems} defaultValue={project.status} />
+      <SelectField
+        name="status"
+        label="Stato"
+        items={statusItems}
+        defaultValue={project.status}
+        hint="Chiuso vale per tutto il progetto: esce da Dashboard, Approvazioni e Notifiche. Per finire un ciclo di lavoro chiudi l'intervento dal Percorso."
+      />
       <Field id="framework_version" label="Versione framework" defaultValue={project.framework_version} required />
       <Field id="start_date" label="Inizio previsto" type="date" defaultValue={project.start_date ?? ""} />
       <Field id="end_date" label="Fine prevista" type="date" defaultValue={project.end_date ?? ""} />
@@ -89,12 +95,14 @@ function SelectField({
   items,
   defaultValue,
   disabled,
+  hint,
 }: {
   name: string;
   label: string;
   items: { value: string; label: string }[];
   defaultValue: string;
   disabled?: (value: string) => boolean;
+  hint?: string;
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -111,6 +119,7 @@ function SelectField({
           ))}
         </SelectContent>
       </Select>
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }

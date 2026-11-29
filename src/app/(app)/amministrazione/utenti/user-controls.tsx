@@ -60,7 +60,11 @@ export function SuspendButton({ userId, status, disabled }: { userId: string; st
         variant={suspended ? "outline" : "destructive"}
         size="sm"
         disabled={disabled || pending}
-        onClick={() => run(() => setStatus(userId, suspended ? "attivo" : "sospeso"))}
+        onClick={() => {
+          // Sospendere chiude l'accesso all'app (e all'MCP) subito: si chiede prima.
+          if (!suspended && !window.confirm("Sospendere l'utente? Non potrà più accedere all'app né usare Claude con l'app finché non viene riattivato.")) return;
+          run(() => setStatus(userId, suspended ? "attivo" : "sospeso"));
+        }}
       >
         {suspended ? "Riattiva" : "Sospendi"}
       </Button>

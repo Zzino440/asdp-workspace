@@ -2,8 +2,9 @@
 
 import { RepoPathInput } from "../repo-path-input";
 import { useActionState, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Check, Loader2, X } from "lucide-react";
-import { createProject, type FormState } from "../actions";
+import { createProject, type FormState, projectCodeAvailable } from "../actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -54,6 +55,7 @@ export function ProjectForm({
   microsoft: { teams: Team[] | null } | null;
 }) {
   const [state, formAction, pending] = useActionState(createProject, initialState);
+  const router = useRouter();
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
   const fieldsets = useRef<(HTMLFieldSetElement | null)[]>([]);
@@ -96,8 +98,14 @@ export function ProjectForm({
     window.scrollTo({ top: 0 });
   }
 
-  function next() {
+  async function next() {
     const fieldset = fieldsets.current[step];
+    // Il codice si controlla al primo passo, non alla creazione dopo il quarto.
+    const codeInput = fieldset?.querySelector<HTMLInputElement>("#code");
+    codeInput?.setCustomValidity("");
+    if (codeInput && codeInput.value.trim().length >= 3 && !(await projectCodeAvailable(codeInput.value))) {
+      codeInput.setCustomValidity("Esiste già un progetto con questo codice.");
+    }
     const valid = [...(fieldset?.elements ?? [])].every((el) => (el as HTMLInputElement).reportValidity?.() ?? true);
     if (valid) goTo(step + 1);
   }
@@ -148,7 +156,7 @@ export function ProjectForm({
       onSubmit={(e) => {
         if (step < last) {
           e.preventDefault();
-          next();
+          void next();
         }
       }}
       className="flex flex-col gap-6"
@@ -402,10 +410,20 @@ export function ProjectForm({
                   ) : (
                     <p className="text-sm text-muted-foreground">
                       Account Microsoft non collegato: crea il canale dopo dalla scheda File del progetto, oppure{" "}
-                      <a href="/api/microsoft/login?next=/progetti/nuovo" className="text-primary hover:underline">
+                      {/* In un'altra scheda, così i dati inseriti qui restano; poi «aggiorna» rilegge i Team. */}
+                      <a
+                        href="/api/microsoft/login?next=/dashboard"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-primary hover:underline"
+                      >
                         collega l&apos;account
                       </a>{" "}
-                      (la pagina si ricarica e i dati inseriti si perdono).
+                      in un&apos;altra scheda e poi{" "}
+                      <button type="button" onClick={() => router.refresh()} className="text-primary hover:underline">
+                        aggiorna l&apos;elenco dei Team
+                      </button>
+                      . I dati inseriti restano.
                     </p>
                   )}
                 </CardContent>

@@ -56,6 +56,14 @@ const setupSchema = z.object({
   teams_team: optional,
 });
 
+// Codice libero? Lo chiede il wizard al primo passo (lo crea solo l'admin, che vede tutti i
+// progetti); il vincolo unico resta comunque nel database.
+export async function projectCodeAvailable(code: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("projects").select("id").ilike("code", code.trim().replace(/[\\%_]/g, (c) => `\\${c}`)).limit(1);
+  return !data?.length;
+}
+
 export async function createProject(_prev: FormState, formData: FormData): Promise<FormState> {
   const fields = Object.fromEntries(formData);
   const parsed = projectSchema.safeParse(fields);

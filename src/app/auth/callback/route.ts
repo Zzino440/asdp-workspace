@@ -15,5 +15,6 @@ export async function GET(request: NextRequest) {
     if (!error) redirect(safeNext(next));
   }
 
-  redirect("/login?error=microsoft");
+  // La pagina di ritorno resta, così un secondo tentativo torna dove si voleva andare.
+  redirect(`/login?error=microsoft${safeNext(next, "") ? `&next=${encodeURIComponent(next)}` : ""}`);
 }

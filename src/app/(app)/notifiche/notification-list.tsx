@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useTransition } from "react";
 import Link from "next/link";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { interventionLabelOfPath } from "@/lib/interventions";
 import type { NotificationProject } from "@/lib/my-notifications";
 import { NOTIFICATION_LABELS, type Notification } from "@/lib/notifications";
@@ -15,20 +16,28 @@ const dateFormat = new Intl.DateTimeFormat("it-IT", { dateStyle: "short", timeSt
 const hrefOf = (item: Item) =>
   `/progetti/${item.project_id}/documenti/${item.path.split("/").map(encodeURIComponent).join("/")}`;
 
-// L'elenco resta quello della prima apertura: segnare come lette aggiorna il contatore della barra
-// laterale, ma le notifiche nuove restano evidenziate finché l'utente è sulla pagina.
+// Aprire la pagina non segna niente come letto: lo fa «Segna tutte come lette», così chi passa di
+// qui di sfuggita ritrova le notifiche nuove. Le nuove restano evidenziate fino a quel clic.
 export function NotificationList({ items, unread }: { items: Item[]; unread: number }) {
-  const [shown] = useState(items);
-  useEffect(() => {
-    if (unread > 0) void markRead();
-  }, [unread]);
+  const [pending, startTransition] = useTransition();
 
-  if (shown.length === 0) {
+  if (items.length === 0) {
     return <p className="text-sm text-muted-foreground">Nessuna notifica negli ultimi 30 giorni.</p>;
   }
   return (
     <div className="flex flex-col gap-3">
-      {shown.map((item) => (
+      {unread > 0 && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="self-start"
+          disabled={pending}
+          onClick={() => startTransition(() => markRead())}
+        >
+          {pending ? "Segno come lette…" : `Segna tutte come lette (${unread})`}
+        </Button>
+      )}
+      {items.map((item) => (
         <div
           key={`${item.created_at}/${item.path}/${item.kind}`}
           className={cn("flex flex-col gap-1 rounded-lg border p-4", item.unread && "border-primary bg-primary/10")}
