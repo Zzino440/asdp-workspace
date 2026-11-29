@@ -163,7 +163,7 @@
 - **Punto 3 dei funzionali urgenti fermo** (decisione del 2026-11-28): RACI di T3.1, T4.1 e T1.4
   (seed o Guida ASDP?) da decidere col team prima della migrazione dei permessi.
 - **Branch** (2026-11-29): `master` (principale), `develop` (fermo a `0.19.1`, `c62abf0`), `unificazione` (unita in
-  `master`, si può eliminare). I branch `feat/*` (tutti uniti in `master`) sono eliminati in locale e su origin;
+  `master`, eliminata). I branch `feat/*` (tutti uniti in `master`) sono eliminati in locale e su origin;
   le sezioni qui sotto che li citano sono storia: le prove si fanno ora su `master`.
 - **0.23.0** su `master`: editor con menu "/" e menu sulla selezione.
 - **Ultimo lavoro** (0.21–0.22, pagina del documento): domande D[N] con quattro stati e riquadri
