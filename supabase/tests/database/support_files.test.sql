@@ -1,7 +1,7 @@
 -- Test RLS dei file di supporto (tipo SUPPORTO: edit a tutti i ruoli, eliminazione della riga).
 -- Utenti del seed: 04 AF di APA (edit su T1.4), 05 senza progetti.
 begin;
-select plan(4);
+select plan(5);
 
 insert into public.documents (project_id, path, document_type, last_commit_id) values
   ('20000000-0000-0000-0000-000000000003', 'asdp/functional-analysis/T1.4.md', 'T1.4', 'a'),
@@ -29,6 +29,10 @@ select lives_ok(
 select is(
   public.document_level('20000000-0000-0000-0000-000000000003', 'SUPPORTO'),
   'edit'::public.permission_level, 'ogni membro ha edit sui file di supporto');
+
+select lives_ok(
+  $$update public.documents set path = 'asdp/supporto/archivio/nuovo.md' where path = 'asdp/supporto/nuovo.md'$$,
+  'un membro sposta la riga di un file di supporto con un solo update (moveDocument)');
 
 select * from finish();
 rollback;

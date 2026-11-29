@@ -802,7 +802,7 @@ export async function moveDocument(
   supabase: SupabaseClient,
   input: { projectId: string; from: string; to: string; lastCommitId: string; via: "app" | "mcp"; userId: string },
 ) {
-  const { indexed, project, docsRoot, author } = await editableSupportFile(supabase, input.projectId, input.from, input.userId);
+  const { project, docsRoot, author } = await editableSupportFile(supabase, input.projectId, input.from, input.userId);
   if (!validSupportPath(input.to, docsRoot) || input.to === input.from) throw new DocumentError("invalid_path");
   const { data: existing } = await supabase
     .from("documents")
@@ -827,22 +827,14 @@ export async function moveDocument(
     throw error;
   }
 
-  // Indice aggiornato subito; se fallisce lo ripara il webhook (o «Reindicizza»).
-  const { error: insertError } = await supabase.from("documents").insert({
-    project_id: input.projectId,
-    path: input.to,
-    document_type: SUPPORT_TYPE,
-    front_matter: indexed.front_matter,
-    questions: indexed.questions,
-    last_commit_id: commitId,
-    indexed_at: new Date().toISOString(),
-  });
-  const { error: deleteError } = await supabase
+  // Indice aggiornato subito con un solo update (la riga cambia percorso, mai due righe o
+  // nessuna); se fallisce lo ripara il webhook (o «Reindicizza»).
+  const { error: indexError } = await supabase
     .from("documents")
-    .delete()
+    .update({ path: input.to, last_commit_id: commitId, indexed_at: new Date().toISOString() })
     .eq("project_id", input.projectId)
     .eq("path", input.from);
-  if (insertError || deleteError) console.error("Indice non aggiornato dopo lo spostamento", insertError ?? deleteError);
+  if (indexError) console.error("Indice non aggiornato dopo lo spostamento", indexError);
   await recordEvent(supabase, {
     project_id: input.projectId,
     path: input.to,
