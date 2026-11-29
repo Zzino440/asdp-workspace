@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
+import { Fragment, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { History, PanelRightClose, PanelRightOpen, Pencil, SlidersHorizontal, X } from "lucide-react";
@@ -21,7 +21,16 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { Gate } from "@/lib/gates";
 import { changedBlocks, spliceMarkdown } from "@/lib/markdown-splice";
-import { optionsOf, QUESTION_STATUS_LABEL, questionsOf, statusOf, tracesOf, type QuestionStatus } from "@/lib/questions";
+import {
+  optionsOf,
+  QUESTION_STATUS_LABEL,
+  questionsOf,
+  resolvedLabel,
+  resolvedOf,
+  statusOf,
+  tracesOf,
+  type QuestionStatus,
+} from "@/lib/questions";
 import { Markdown } from "@/components/markdown";
 
 const OUTLINE_COLLAPSED_KEY = "asdp:indice-ridotto";
@@ -315,6 +324,8 @@ export function DocumentWorkspace(props: {
   // Punti risolti da una D[N] o aggiornati su indicazione utente ("→ risolto da D1" nel testo).
   const traces = useMemo(() => (props.versionView ? [] : tracesOf(props.body ?? "")), [props.body, props.versionView]);
   const resolved = traces.filter((t) => t.kind === "risolta").length;
+  // Domanda e risposta di ogni D risolta, dal registro "Domande risolte" in fondo al documento.
+  const register = useMemo(() => resolvedOf(props.body ?? ""), [props.body]);
   const questionSummary = [
     [count("da_correggere"), "da correggere", "da correggere"],
     [count("aperta"), "aperta", "aperte"],
@@ -458,21 +469,33 @@ export function DocumentWorkspace(props: {
             {questions.length === 0 && action}
           </div>
           <ul className="flex flex-col gap-0.5 text-sm">
-            {traces.map((t, i) => (
-              <li key={i}>
-                <a
-                  href="#"
-                  onClick={(e) => goToTrace(e, i)}
-                  title={t.text}
-                  className="flex items-center gap-2 rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  <span aria-hidden className="size-2 shrink-0 rounded-full bg-(--state-approved-border)" />
-                  <span className="truncate">
-                    {t.ids.length ? t.ids.join(", ") : "Indicazione utente"} · {t.text}
-                  </span>
-                </a>
-              </li>
-            ))}
+            {traces.map((t, i) => {
+              // Domanda e risposta dal registro, una volta sopra i punti che la stessa D ha cambiato.
+              const question = t.ids.filter((id) => register.has(id)).map((id) => resolvedLabel(id, register.get(id)));
+              const first = traces.findIndex((o) => o.ids.join() === t.ids.join()) === i;
+              return (
+                <Fragment key={i}>
+                  {first && question.length > 0 && (
+                    <li className="truncate px-2 pt-1 text-xs font-medium" title={question.join("\n")}>
+                      {question.join(", ")}
+                    </li>
+                  )}
+                  <li>
+                    <a
+                      href="#"
+                      onClick={(e) => goToTrace(e, i)}
+                      title={[...question, t.text].join("\n")}
+                      className="flex items-center gap-2 rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      <span aria-hidden className="size-2 shrink-0 rounded-full bg-(--state-approved-border)" />
+                      <span className="truncate">
+                        {t.ids.length ? t.ids.join(", ") : "Indicazione utente"} · {t.text}
+                      </span>
+                    </a>
+                  </li>
+                </Fragment>
+              );
+            })}
           </ul>
         </>
       )}

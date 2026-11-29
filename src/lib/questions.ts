@@ -58,6 +58,25 @@ export function tracesOf(body: string): Trace[] {
   return traces;
 }
 
+// Registro "## Domande risolte" in fondo al documento: la skill, quando toglie il blocco di una D[N]
+// applicata, ne lascia una riga | ID | Domanda | Risposta | Applicata in | Versione |.
+export type ResolvedQuestion = { title: string; answer: string };
+const RESOLVED_ROW = /^\|\s*(D\d+)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|/;
+
+export function resolvedOf(body: string): Map<string, ResolvedQuestion> {
+  const resolved = new Map<string, ResolvedQuestion>();
+  let inside = false;
+  for (const line of body.split(/\r?\n/)) {
+    if (/^#{1,2}\s/.test(line)) inside = /^##\s+Domande risolte\s*$/i.test(line);
+    const row = inside && RESOLVED_ROW.exec(line);
+    if (row) resolved.set(row[1], { title: row[2], answer: row[3] });
+  }
+  return resolved;
+}
+
+// Testo di una D risolta per etichette e tooltip: "D1 · Regione Azure → Italy North".
+export const resolvedLabel = (id: string, r?: ResolvedQuestion) => (r ? `${id} · ${r.title} → ${r.answer}` : id);
+
 export function questionsOf(body: string): Question[] {
   const questions: (Question & { checked: string[] })[] = [];
   for (const line of body.split(/\r?\n/)) {

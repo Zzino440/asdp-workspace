@@ -8,13 +8,13 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-29 sera — Lorenzo Belli con Claude Code (STATO riscritto dopo
-il merge della pila in `master`: tolte le sezioni dei branch `feat/*`, una sola lista «Da provare»).
+**Ultimo aggiornamento**: 2026-11-29 notte — Lorenzo Belli con Claude Code (registro «Domande
+risolte»: app 0.38.0, plugin asdp 0.21.0 su `feature/asdp-mcp`).
 
 ## Dove siamo
 
-- **Versione**: `0.37.2` in locale su `master` (codici degli interventi eliminati non riusati, non
-  committata); `0.37.1` pushata. Tutta la pila `feat/*` (0.25.0–0.34.0) e il lavoro della sera
+- **Versione**: `0.38.0` su `master`, non pushata (domanda e risposta dei punti risolti, dal
+  registro `## Domande risolte` che scrivono le skill); `0.37.2` pushata. Tutta la pila `feat/*` (0.25.0–0.34.0) e il lavoro della sera
   (0.35.0–0.37.1) sono in `master`; la storia di ogni versione è nel CHANGELOG.
 - **Branch**: `master` (principale) e `develop` (fermo a `0.19.1`, `c62abf0`). I branch `feat/*` e
   `unificazione` sono eliminati in locale e su origin. Lo sviluppo nuovo parte da `master`.
@@ -38,10 +38,10 @@ il merge della pila in `master`: tolte le sezioni dei branch `feat/*`, una sola 
   scheda Teams (trascinamento, Carica, ricerca, Scarica); MCP `upload_support_files`.
 - **Sicurezza prima del team** (0.33.0): indice scritto solo dal server, repo documenti solo
   dall'admin, refresh token Microsoft cifrato (`MICROSOFT_TOKEN_KEY` in `.env.local`).
-- **Plugin `asdp`** in `dst-claude-skills`: `main` con asdp 0.19.0 ancora da pushare;
-  `feature/asdp-mcp` (asdp 0.18.0, non pushato, **non va portato su `main`** finché `.mcp.json`
-  punta al server di prova; quando unirà `main` passerà a una versione sopra la 0.19.0). Backup
-  `backup/asdp-mcp-0.17` da eliminare dopo la verifica.
+- **Plugin `asdp`** in `dst-claude-skills`: `main` a 0.19.0 (pushato). `feature/asdp-mcp` ha unito
+  `main` (0.20.0, dentro anche `feature/percorso-parallelo`) e ha il registro `Domande risolte`
+  (0.21.0); non pushato, **non va portato su `main`** finché `.mcp.json` punta al server di prova.
+  Backup `backup/asdp-mcp-0.17` da eliminare dopo la verifica.
 - **RACI di T3.1, T4.1 e T1.4** fermi: da decidere col team (ROADMAP voce 3).
 - **Cloud di test**: spento dal 2026-11-20 (vedi «Come riaccendere il cloud di test»).
 - **Integrazione Microsoft/Teams**: attiva solo per Lorenzo in locale (condizione dell'IT).
@@ -52,7 +52,7 @@ il merge della pila in `master`: tolte le sezioni dei branch `feat/*`, una sola 
 fuori da quella lista.
 
 1. Le prove di «Da provare» qui sotto, partendo da quelle delle versioni 0.30.0–0.37.1.
-2. Plugin `asdp`: push di `main` (0.19.0); prova di t1-4 via MCP su PSW (stesso percorso,
+2. Plugin `asdp`: prova di t1-4 via MCP su PSW (stesso percorso,
    `versione` +1, un solo documento in mappa).
 3. Analisi GDPR per l'IT: condizione per aprire Microsoft/Teams ad altri utenti e al cloud
    (`TODO.md`, «File di progetto da Teams»).
@@ -76,6 +76,14 @@ Setup Workspace), mai su PFS. Quando una voce è provata si toglie da qui.
    (dominio `asdp.test`). Dopo una migrazione che tocca l'indice: «Reindicizza» sui progetti.
 6. MCP: ricollegare Claude al server locale; `serverInfo` deve dire la versione di
    `package.json`. Con la Desktop Extension di `mcpb/`, se i tool non compaiono reinstallarla.
+
+### Registro «Domande risolte» (0.38.0, skill asdp 0.21.0)
+
+1. Su PSW, T2.2: rispondere a D2–D4 e rilanciare `t2-2-architecture` dal plugin di
+   `feature/asdp-mcp`: ogni D applicata deve togliere il blocco, lasciare `→ risolto da` e una riga
+   in `## Domande risolte` (ultima sezione). La riga di D1 è stata aggiunta a mano (titolo
+   «Regione Azure» ricostruito, non copiato dalla v0.1).
+2. Nell'app: tooltip delle etichette «Risolta · Dn» e intestazioni del pannello Risolte.
 
 ### Interventi (0.30.0–0.37.1)
 

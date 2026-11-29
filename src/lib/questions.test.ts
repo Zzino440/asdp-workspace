@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerQuestion, optionsOf, questionsOf, tracesOf } from "./questions";
+import { answerQuestion, optionsOf, questionsOf, resolvedOf, tracesOf } from "./questions";
 
 const body = `## Domande aperte
 
@@ -64,6 +64,24 @@ describe("tracesOf", () => {
       { kind: "aggiornato", ids: [], text: "voce annidata" },
       { kind: "risolta", ids: ["D6"], text: "⚠️ Assunzione — orario 8-18" },
       { kind: "risolta", ids: ["D7"], text: "NFR-01 — Tempo · 2 s · Prestazioni" },
+    ]);
+  });
+});
+
+describe("resolvedOf", () => {
+  it("legge domanda e risposta dal registro Domande risolte, e solo da lì", () => {
+    const doc = `| D9 | Fuori registro | No | §1 | v0.1 |
+
+## Domande risolte
+
+| ID | Domanda | Risposta | Applicata in | Versione |
+|---|---|---|---|---|
+| D1 | Regione Azure | Italy North (Milano) | §1, ADR-003 | v0.2 |
+| D3 | Login | SSO aziendale | §5 | v0.3 |
+`;
+    expect([...resolvedOf(doc)]).toEqual([
+      ["D1", { title: "Regione Azure", answer: "Italy North (Milano)" }],
+      ["D3", { title: "Login", answer: "SSO aziendale" }],
     ]);
   });
 });

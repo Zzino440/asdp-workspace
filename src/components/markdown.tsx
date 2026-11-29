@@ -1,7 +1,17 @@
 import type { Nodes, Root, RootContent } from "mdast";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { QUESTION, QUESTION_STATUS_LABEL, questionsOf, TRACE, traceIds, type QuestionStatus } from "@/lib/questions";
+import {
+  QUESTION,
+  QUESTION_STATUS_LABEL,
+  questionsOf,
+  resolvedLabel,
+  resolvedOf,
+  TRACE,
+  traceIds,
+  type QuestionStatus,
+  type ResolvedQuestion,
+} from "@/lib/questions";
 
 const textOf = (node: Nodes): string =>
   "value" in node ? node.value : "children" in node ? node.children.map(textOf).join("") : "";
@@ -137,7 +147,8 @@ function remarkOpenPoints(statuses: Map<string, QuestionStatus>, answersPrompt?:
 // un'etichetta verde (lo stato dopo "Risposta da applicare") e il blocco che la contiene prende la
 // tinta. Il blocco è il più vicino (paragrafo, anche in un blockquote, o cella); un paragrafo di
 // una voce d'elenco evidenzia la voce. data-trace sta sull'etichetta: una per traccia, nell'ordine
-// di tracesOf, per il salto dal pannello.
+// di tracesOf, per il salto dal pannello. Il tooltip dell'etichetta dice domanda e risposta, dal
+// registro "Domande risolte".
 const TRACE_TINT = {
   listItem: "rounded-md bg-(--state-approved)/30 px-1",
   // className sostituisce quello dei components sotto: qui si ripetono le loro classi.
@@ -146,7 +157,7 @@ const TRACE_TINT = {
     "my-3 rounded-md border border-(--state-approved-border)/60 bg-(--state-approved)/30 px-2 py-1 leading-relaxed",
 } as const;
 
-function remarkTraces() {
+function remarkTraces(resolved: Map<string, ResolvedQuestion>) {
   const tint = (node: Nodes, kind: keyof typeof TRACE_TINT) => {
     const props = (node.data?.hProperties ?? {}) as Record<string, unknown>;
     if (props.dataTraceBlock) return;
@@ -174,6 +185,7 @@ function remarkTraces() {
             hName: "span",
             hProperties: {
               dataTrace: true,
+              title: ids.map((id) => resolvedLabel(id, resolved.get(id))).join("\n") || undefined,
               className: [
                 "ml-1.5 rounded px-1.5 py-0.5 align-middle text-xs font-medium whitespace-nowrap bg-(--state-approved) text-(--state-approved-foreground)",
               ],
@@ -233,7 +245,7 @@ export function Markdown({
 }) {
   const statuses = new Map(questionsOf(children).map((q) => [q.id, q.status ?? "aperta"]));
   return (
-    <ReactMarkdown remarkPlugins={[remarkGfm, remarkOpenPoints(statuses, answersPrompt, answerable), remarkTraces]} components={components}>
+    <ReactMarkdown remarkPlugins={[remarkGfm, remarkOpenPoints(statuses, answersPrompt, answerable), [remarkTraces, resolvedOf(children)]]} components={components}>
       {children}
     </ReactMarkdown>
   );
