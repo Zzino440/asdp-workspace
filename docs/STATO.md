@@ -8,7 +8,7 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (2026-11-29: analisi di frizioni e incoerenze, piano a 6 blocchi; blocco 5 su **`feat/ux-coerenza`** (0.32.1); blocco 4 su **`feat/indice-robusto`**; blocco 3 su **`feat/interventi-rifiniture`** (0.32.0); blocco 2 su **`feat/approvazione-unica`** (0.31.0); blocco 1 sicurezza su **`feat/sicurezza-team`**, sopra `feat/interventi`, «[da numerare]», da provare; **interventi** fatti in 0.30.0 su `feat/interventi`, solo controlli statici, da provare; design in `docs/ANALISI-INTERVENTI.md`, voce 1 della roadmap; nuovo branch **`feat/interventi`** sopra `feat/notifiche`, per ora solo documentazione; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
+**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (2026-11-29: analisi di frizioni e incoerenze, piano a 6 blocchi; blocco 6 su **`feat/test-copertura`**; blocco 5 su **`feat/ux-coerenza`** (0.32.1); blocco 4 su **`feat/indice-robusto`**; blocco 3 su **`feat/interventi-rifiniture`** (0.32.0); blocco 2 su **`feat/approvazione-unica`** (0.31.0); blocco 1 sicurezza su **`feat/sicurezza-team`**, sopra `feat/interventi`, «[da numerare]», da provare; **interventi** fatti in 0.30.0 su `feat/interventi`, solo controlli statici, da provare; design in `docs/ANALISI-INTERVENTI.md`, voce 1 della roadmap; nuovo branch **`feat/interventi`** sopra `feat/notifiche`, per ora solo documentazione; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
 
 ## Dove siamo
 
@@ -77,6 +77,15 @@
   l'invito scaduto, wizard fermo subito per chi non è admin, toast su interventi, fasi e permessi,
   conferma di «Ripristina default», testi allineati, `?esito=` tolto dopo l'uso, consenso OAuth
   senza doppio clic, codice progetto MCP senza jolly. Solo controlli statici.
+  → **`feat/test-copertura`** («[da numerare]», blocco 6): 19 test unitari nuovi su Word, Excel,
+  PowerPoint, `nextStep` ed export; `vitest.config.ts` con alias `@/` e `server-only`.
+  **Da fare al PC stasera** (decisione di Lorenzo del 2026-11-29): `supabase migration up` delle
+  migrazioni nuove della pila (`20261129110000_security_team.sql`,
+  `20261129120000_security_team_columns.sql`, `20261129130000_intervention_rules.sql`,
+  `20261129140000_approvable_types.sql`), `supabase test db` (nuovi `security_team`,
+  `security_team_columns`, `intervention_rules`, `approvable_types`), tipi generati
+  (`supabase gen types typescript --local`, poi i cast `as unknown as` da togliere) e prova nel
+  browser dei blocchi 1–5.
 - **Punto 3 dei funzionali urgenti fermo** (decisione del 2026-11-28): RACI di T3.1, T4.1 e T1.4
   (seed o Guida ASDP?) da decidere col team prima della migrazione dei permessi.
 - **Branch**: `master` (principale), `consolidamento` (unito in `master`, si può eliminare), `develop` (fermo a

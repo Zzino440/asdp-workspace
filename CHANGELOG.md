@@ -25,6 +25,33 @@
 
 ## Storia
 
+## [da numerare] 2026-11-29 — Test sui moduli Office, sul prossimo passo e sull'export
+
+**Autore**: Lorenzo Belli con Claude Code (branch `feat/test-copertura`, sopra `feat/ux-coerenza`;
+numero al merge, l'app non cambia. Blocco 6 dell'analisi di frizioni e incoerenze del 2026-11-29)
+
+### Cosa è cambiato
+- **Test unitari nuovi** (da 76 a 95):
+  - `src/lib/office/word.test.ts`: lettura a blocchi, sostituzione con la formattazione del primo
+    run, revisioni (testo cancellato e inserito con autore), celle, trova e sostituisci tra più
+    run, stili, errori;
+  - `src/lib/office/excel.test.ts`: nomi di colonna, foglio nuovo con intestazione, numeri,
+    formule e testo con caratteri speciali, nomi di foglio non validi;
+  - `src/lib/office/powerpoint.test.ts`: presentazione dalla scaletta riletta, duplica, sposta ed
+    elimina slide;
+  - `src/lib/project-steps.test.ts`: `nextStep` (prossimo passo e arretrati);
+  - `src/lib/documents/export/index.test.ts`: nome dei file esportati e cartella della fase.
+- **`vitest.config.ts`**: alias `@/` e `server-only` (modulo vuoto di Next), così si testano
+  anche i moduli solo server.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- `next typegen` + `tsc --noEmit`, `pnpm lint`, `pnpm test` (95), `pnpm build`: ok.
+- Rimandati alla prova al PC: tipi Supabase generati (`supabase gen types`, servono Docker e
+  Supabase), pgTAP di tutta la pila.
+
 ## [0.32.1] 2026-11-29 — Interfaccia più chiara e coerente
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/ux-coerenza`, sopra `feat/indice-robusto`;
