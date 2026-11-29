@@ -9,18 +9,17 @@
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
 **Ultimo aggiornamento**: 2026-11-29 notte — Lorenzo Belli con Claude Code (0.39.0 Progetto di
-dettaglio T2.7 committato sul branch `feature/t2-7-progetto-dettaglio`, non pushato; skill sul branch
-`feature/t2-7-detailed-design` di `dst-claude-skills`, committata, non pushata).
+dettaglio T2.7 su `master`, pushato e taggato; skill `t2-7-detailed-design` su `main` di
+`dst-claude-skills`, pushata).
 
 ## Dove siamo
 
-- **Versione**: `0.38.0` su `master`, pushata e taggata (domanda e risposta dei punti risolti, dal
-  registro `## Domande risolte` che scrivono le skill). Tutta la pila `feat/*` (0.25.0–0.34.0) e il lavoro della sera
+- **Versione**: `0.39.0` su `master`, pushata e taggata (Progetto di dettaglio T2.7, tipo facoltativo;
+  prima 0.38.0, domanda e risposta dei punti risolti). Tutta la pila `feat/*` (0.25.0–0.34.0) e il lavoro della sera
   (0.35.0–0.37.1) sono in `master`; la storia di ogni versione è nel CHANGELOG.
-- **In corso**: `0.39.0` Progetto di dettaglio (T2.7) sul branch `feature/t2-7-progetto-dettaglio`
-  (da `master`): tipo T2.7 facoltativo in entrambe le nature, gate del TL, guida, MCP. Insieme alla
-  skill `asdp:t2-7-detailed-design` (plugin `asdp` 0.22.0, `asdp-project` 0.2.8) sul branch
-  `feature/t2-7-detailed-design` di `dst-claude-skills` (da `main`). Decisioni prese con Lorenzo: uno
+- **T2.7** (0.39.0, mergiato in `master`): tipo T2.7 facoltativo in entrambe le nature, gate del TL, guida, MCP. Insieme alla
+  skill `asdp:t2-7-detailed-design` (plugin `asdp` 0.22.0, `asdp-project` 0.2.8, `draft`) su `main`
+  di `dst-claude-skills`, senza tag della marketplace. Decisioni prese con Lorenzo: uno
   stato solo (Approvato = design chiuso), mappa in T2.2 con il solo file, niente recap nell'ADR,
   scope intervento, gate proprio del TL. Versione snella per scelta: niente passi per riga della
   mappa né prerequisito della T4.2 nel Percorso finché l'uso reale non lo chiede (la prima versione,
@@ -86,11 +85,11 @@ Setup Workspace), mai su PFS. Quando una voce è provata si toglie da qui.
 
 ### Voci aperte
 
-Tutte le funzioni in `master` fino a 0.38.0 sono state provate da Lorenzo il 2026-11-29. Sul branch
-T2.7 (0.39.0):
+Tutte le funzioni in `master` fino a 0.38.0 sono state provate da Lorenzo il 2026-11-29. Da
+0.39.0 (T2.7):
 
 1. PSW, I01: in Fase 2 compare «Progetto di dettaglio · Facoltativo». Dopo l'approvazione della T2.2,
-   lanciare `asdp:t2-7-detailed-design` su APP-01 (plugin dal branch `feature/t2-7-detailed-design`):
+   lanciare `asdp:t2-7-detailed-design` su APP-01 (plugin `asdp` 0.22.0):
    deve salvare `asdp/design/T2.7-OUTLOOK-SYNC.md`, riconosciuto come T2.7 e approvabile dal TL con
    il gate «Progetto di dettaglio approvato».
 2. Valutare dopo la prova se servono i passi per riga della mappa e il prerequisito della T4.2 nel
