@@ -13,8 +13,8 @@ risolte»: app 0.38.0, plugin asdp 0.21.0 su `feature/asdp-mcp`).
 
 ## Dove siamo
 
-- **Versione**: `0.38.0` su `master`, non pushata (domanda e risposta dei punti risolti, dal
-  registro `## Domande risolte` che scrivono le skill); `0.37.2` pushata. Tutta la pila `feat/*` (0.25.0–0.34.0) e il lavoro della sera
+- **Versione**: `0.38.0` su `master`, pushata, senza tag (domanda e risposta dei punti risolti, dal
+  registro `## Domande risolte` che scrivono le skill). Tutta la pila `feat/*` (0.25.0–0.34.0) e il lavoro della sera
   (0.35.0–0.37.1) sono in `master`; la storia di ogni versione è nel CHANGELOG.
 - **Branch**: `master` (principale) e `develop` (fermo a `0.19.1`, `c62abf0`). I branch `feat/*` e
   `unificazione` sono eliminati in locale e su origin. Lo sviluppo nuovo parte da `master`.
@@ -40,7 +40,7 @@ risolte»: app 0.38.0, plugin asdp 0.21.0 su `feature/asdp-mcp`).
   dall'admin, refresh token Microsoft cifrato (`MICROSOFT_TOKEN_KEY` in `.env.local`).
 - **Plugin `asdp`** in `dst-claude-skills`: `main` a 0.19.0 (pushato). `feature/asdp-mcp` ha unito
   `main` (0.20.0, dentro anche `feature/percorso-parallelo`) e ha il registro `Domande risolte`
-  (0.21.0); non pushato, **non va portato su `main`** finché `.mcp.json` punta al server di prova.
+  (0.21.0); pushato su origin, **non va portato su `main`** finché `.mcp.json` punta al server di prova.
   Backup `backup/asdp-mcp-0.17` da eliminare dopo la verifica.
 - **RACI di T3.1, T4.1 e T1.4** fermi: da decidere col team (ROADMAP voce 3).
 - **Cloud di test**: spento dal 2026-11-20 (vedi «Come riaccendere il cloud di test»).
