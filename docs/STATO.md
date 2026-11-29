@@ -9,12 +9,12 @@
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
 **Ultimo aggiornamento**: 2026-11-29 notte — Lorenzo Belli con Claude Code (0.39.1 riga
-dell'intervento nel Percorso, su `master` **non committata**; prima 0.39.0 Progetto di dettaglio T2.7,
+dell'intervento nel Percorso, committata su `master` (`31ed5db`), non pushata né taggata; prima 0.39.0 Progetto di dettaglio T2.7,
 pushato e taggato).
 
 ## Dove siamo
 
-- **0.39.1** (working tree di `master`, non committata): la card dell'intervento in cima al Percorso
+- **0.39.1** (`master`, `31ed5db`, non pushata né taggata): la card dell'intervento in cima al Percorso
   diventa una riga sottile (natura e date) con il menu «⋯ Intervento» (Modifica, Chiudi/Riapri, Torna
   alla fase per l'admin, Elimina); «Passa alla Fase N+1» nella card del Prossimo passo. Da provare:
   il pulsante di cambio fase con una fase completa e la vista senza permessi (AF).
