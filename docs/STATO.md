@@ -8,7 +8,7 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (2026-11-29: analisi di frizioni e incoerenze, piano a 6 blocchi; skill su Approvato su **`feat/skill-completo`** (0.32.3); rifiniture su **`feat/rifiniture-ux`** (0.32.2); blocco 6 su **`feat/test-copertura`**; blocco 5 su **`feat/ux-coerenza`** (0.32.1); blocco 4 su **`feat/indice-robusto`**; blocco 3 su **`feat/interventi-rifiniture`** (0.32.0); blocco 2 su **`feat/approvazione-unica`** (0.31.0); blocco 1 sicurezza su **`feat/sicurezza-team`**, sopra `feat/interventi`, «[da numerare]», da provare; **interventi** fatti in 0.30.0 su `feat/interventi`, solo controlli statici, da provare; design in `docs/ANALISI-INTERVENTI.md`, voce 1 della roadmap; nuovo branch **`feat/interventi`** sopra `feat/notifiche`, per ora solo documentazione; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
+**Ultimo aggiornamento**: 2026-11-28 — Lorenzo Belli con Claude Code (2026-11-29: sicurezza e bug noti su **`feat/sicurezza-bug`** (0.33.0), da provare al PC con la sezione «Prova al PC di `feat/sicurezza-bug`»; analisi di frizioni e incoerenze, piano a 6 blocchi; skill su Approvato su **`feat/skill-completo`** (0.32.3); rifiniture su **`feat/rifiniture-ux`** (0.32.2); blocco 6 su **`feat/test-copertura`**; blocco 5 su **`feat/ux-coerenza`** (0.32.1); blocco 4 su **`feat/indice-robusto`**; blocco 3 su **`feat/interventi-rifiniture`** (0.32.0); blocco 2 su **`feat/approvazione-unica`** (0.31.0); blocco 1 sicurezza su **`feat/sicurezza-team`**, sopra `feat/interventi`, «[da numerare]», da provare; **interventi** fatti in 0.30.0 su `feat/interventi`, solo controlli statici, da provare; design in `docs/ANALISI-INTERVENTI.md`, voce 1 della roadmap; nuovo branch **`feat/interventi`** sopra `feat/notifiche`, per ora solo documentazione; analisi di TaskView in `docs/ANALISI-TASKVIEW.md`, voci 16–19 aggiunte in fondo alla roadmap da ordinare, idee in `TODO.md`; notifiche nell'app su **`feat/notifiche`**, sopra `feat/profilo-progetto`, numero al merge, migrazioni `20261128200000_notifications.sql` e `20261128203722_notification_kind.sql` (tipo della notifica scritto dal service layer, non più dal titolo del commit); corretta `20261128150000_support_files.sql` (0.28.0), che non si applicava: commit su `feat/file-supporto` portato con un merge nei branch sopra)
 
 ## Dove siamo
 
@@ -95,6 +95,15 @@
   Completo (con il testo cambiato), i dati di approvazione lasciati li svuota il server; migrazione
   `20261129150000_approval_withdraw_completo.sql`. Da provare con una skill vera via MCP su PSW
   (documento Approvato → aggiornamento → Completo → notifica a chi approva).
+  → **`feat/sicurezza-bug`** (**0.33.0**, numero subito perché cambia l'MCP): sicurezza e bug noti
+  di `TODO.md`. Indice scritto solo dal server (`reindexProject` con la service role dopo il
+  controllo admin/PM; migrazione `20261129160000_index_server_only.sql`), consenso OAuth
+  ricontrollato e nome del client dall'indirizzo di ritorno, `.`/`..` rifiutati nei percorsi
+  Graph, `/amministrazione` solo admin, refresh token Microsoft cifrato (`MICROSOFT_TOKEN_KEY`),
+  conferma prima di scavalcare il blocco di Office (parametro MCP `force`), rinomine GitLab
+  seguite dal webhook, nomi Teams per Feature, intervento chiuso non modificabile (migrazione
+  `20261129170000_intervention_closed.sql`), `moveDocument` atomico, I01 nelle notifiche. Solo
+  controlli statici e build: prove nella sezione «Prova al PC di `feat/sicurezza-bug`».
 - **Punto 3 dei funzionali urgenti fermo** (decisione del 2026-11-28): RACI di T3.1, T4.1 e T1.4
   (seed o Guida ASDP?) da decidere col team prima della migrazione dei permessi.
 - **Branch**: `master` (principale), `consolidamento` (unito in `master`, si può eliminare), `develop` (fermo a
@@ -189,6 +198,61 @@ Da fare al PC per provare tutta la pila fino a `feat/interventi`, poi le prove d
 10. **Dopo**: un problema si corregge sul branch della pila che lo contiene e si porta con un merge
     nei branch sopra; se va tutto bene, merge in `master` e tag (`0.25.0` mancante, poi `0.26.0`,
     `0.27.0`, `0.28.0`, `0.29.0`, poi il numero delle notifiche, `0.30.0`).
+
+## Prova al PC di `feat/sicurezza-bug`
+
+Branch in cima alla pila (contiene tutti quelli sotto). Fatto nel cloud il 2026-11-29: typegen,
+`tsc`, lint, Vitest (113), build. **Mai eseguiti**: migrazioni, pgTAP, browser, MCP, webhook.
+
+1. **Branch**: `git fetch && git switch feat/sicurezza-bug` (la prima volta:
+   `git switch -c feat/sicurezza-bug origin/feat/sicurezza-bug`), poi `pnpm install`.
+2. **Chiave dei token Microsoft**: in `.env.local` aggiungere
+   `MICROSOFT_TOKEN_KEY=<output di openssl rand -base64 32>` (senza openssl:
+   `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`). Senza, con Microsoft attivo,
+   la scheda File dà errore. Il token già salvato in chiaro funziona e al primo uso viene riscritto
+   cifrato. Se un giorno la chiave cambia, basta ricollegare l'account Microsoft.
+3. **Migrazioni** (Docker acceso, `pnpm exec supabase start`): `pnpm exec supabase migration up`
+   applica quelle mancanti della pila; le due nuove di questo branch sono
+   `20261129160000_index_server_only.sql` e `20261129170000_intervention_closed.sql`. In
+   alternativa `pnpm exec supabase db reset` (cancella PSW e i dati locali).
+4. **pgTAP**: `pnpm exec supabase test db`. Nuovi: `index_server_only.test.sql`,
+   `intervention_closed.test.sql`; un caso in più in `support_files.test.sql`. Con i dati locali
+   in più 7 test noti falliscono per i conteggi.
+5. **Controlli**: `pnpm exec next typegen && pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test`,
+   `pnpm build`.
+6. **Prove a mano** (`pnpm dev`, utenti del seed, file e Teams solo su PSW):
+   - **Reindicizza** come `pm@` su Portale Fornitori e come `admin@`: funziona come prima. Come
+     `tl@` il pulsante non c'è (o, se chiamato, dà «Solo l'amministratore o il PM…»).
+   - **PM via API** (facoltativo): con il token di `pm@`, un `PATCH` PostgREST su `documents` di
+     un T2.4 non cambia niente; lo copre già il pgTAP.
+   - **Consenso OAuth**: ricollegare Claude al server locale; la pagina dice «Autorizza Claude» (o
+     «Claude Code da terminale»), «Consenti» porta a termine il collegamento.
+   - **Cartelle Teams**: «Nuova cartella» e «Sposta» funzionano come prima. Un percorso con `..`
+     non si ottiene dall'interfaccia: lo coprono il controllo nel codice e la revisione.
+   - **`/amministrazione`** con `pm@`: pagina 404; con `admin@` le due schede. Pagina di un
+     utente: link «← Utenti».
+   - **Token cifrato**: dopo aver aperto la scheda File di PSW, in Studio
+     (`http://127.0.0.1:54323`) `microsoft_accounts.refresh_token` inizia con `v1:`.
+   - **Blocco di Office**: aprire un .docx di PSW in Word per il web, poi dall'app Rinomina,
+     Sposta ed Elimina: compare l'avviso con «Procedi comunque» / «Sposta comunque» / «Elimina
+     comunque», che completa l'azione. Con il file chiuso da tempo: nessun avviso. Lo stesso con
+     la selezione multipla. MCP: `serverInfo` **0.33.0**; `delete_project_file` sul file aperto
+     risponde «aperto in modifica…», con `force: true` lo elimina.
+   - **Rinomina su GitLab** (sandbox, con il webhook attivo verso l'app, quindi sul cloud o con
+     un tunnel): `git mv` di un documento con attività e pubblicazione, push; nell'app il documento
+     ha lo stesso stato, la Cronologia/Attività e la pubblicazione restano. In locale senza webhook:
+     non provabile, «Reindicizza» tratta la rinomina come file nuovo (limite noto).
+   - **Teams per Feature**: pubblicare due T4.3-part con lo stesso titolo: due file diversi
+     (`T4.3-F01-US01 – …`, `T4.3-F01-US02 – …`). I T4.2/T4.3 già pubblicati prima, ripubblicati,
+     creano un file col nome nuovo: quello vecchio va tolto a mano dalla cartella.
+   - **Intervento chiuso**: chiudere I02 di «Evolutiva di prova»: «Modifica» sparisce; «Riapri» e
+     poi «Modifica» funzionano.
+   - **Sposta un file di supporto** (`riunioni/kickoff` → `archivio/kickoff`): compare una sola
+     volta nella scheda File, al percorso nuovo.
+   - **Notifiche**: in un progetto con I01 e I02, una notifica su un documento di I01 mostra «I01»;
+     in un progetto con il solo I01 nessun codice.
+7. **Dopo**: problemi corretti su `feat/sicurezza-bug`; se va tutto bene, merge della pila in
+   `master` e tag come da «Prova in locale della pila feat/» (punto 10), più `0.33.0`.
 
 ## Da provare
 
@@ -288,11 +352,9 @@ Funzioni committate ma non provate fino in fondo. Prove con file e Teams **sempr
 
 ## Rischi e problemi aperti
 
-- **Blocco dei file di Word per il web** (0.19.1): `Prefer: bypass-shared-lock` vale anche per
-  eliminazione, spostamento e rinomina, quindi scavalca il blocco anche con il file aperto in
-  Word, senza avviso (SharePoint invece avvisa). Proposta non ancora fatta: prima senza
-  intestazione, sul 423 chiedere conferma e riprovare (`force` nell'MCP, dialog nell'app). Voce in
-  `TODO.md`, "Codice da sistemare".
+- **Blocco dei file di Word per il web**: dalla 0.33.0 (`feat/sicurezza-bug`) rinomina, sposta ed
+  elimina provano senza scavalcare il blocco e chiedono conferma sul 423 (`force` nell'MCP). Da
+  provare (sezione «Prova al PC di `feat/sicurezza-bug`»).
 - **Tag mancanti**: le versioni `0.12.0`, `0.14.0`, `0.16.0`–`0.19.2` sono su `master` senza tag
   (e `0.21.0`, che non ha un commit suo); manca anche `0.25.0` (`ae90628`). Da decidere se
   taggarle sui commit di rilascio.
@@ -326,6 +388,9 @@ Funzioni committate ma non provate fino in fondo. Prove con file e Teams **sempr
 
 ## Decisioni prese
 
+- **Indice scritto solo dal server** (2026-11-29, Lorenzo): «Reindicizza» e il primo indice usano
+  la service role dopo il controllo admin/PM con il client dell'utente; il PM non ha più la
+  scrittura libera delle righe (`documents_write` solo admin). Regola aggiornata in `AGENTS.md`.
 - **Repo documenti collegata solo dall'admin** (2026-11-29): il PM non la cambia più (Impostazioni
   in sola lettura, trigger `projects_repository`); chi la cambia decide quali file legge il token
   dell'app.

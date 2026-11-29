@@ -166,6 +166,7 @@ dopo la 14, che è il prerequisito.*
 - **Cosa**: job in `.github/workflows/ci.yml` con `supabase/setup-cli`, `supabase db start`,
   `supabase test db`.
 - **Fatto quando**: un push che rompe una policy fa fallire la CI.
+- **Stato (2026-11-29)**: job `rls` in CI fatto su `feat/sicurezza-team`; da vedere al primo push.
 
 ### 17. [ ] Webhook GitLab che risponde subito
 
@@ -177,6 +178,8 @@ dopo la 14, che è il prerequisito.*
   `node_modules/next/dist/docs/`); ultima indicizzazione ed esito salvati sul progetto e mostrati
   accanto a «Reindicizza».
 - **Fatto quando**: un push su PSW riceve risposta in meno di un secondo e l'indice si aggiorna.
+- **Stato (2026-11-29)**: risposta subito con `after()` e rilettura dei soli file del push fatte su
+  `feat/indice-robusto`; manca ultima indicizzazione ed esito accanto a «Reindicizza».
 
 ### 18. [ ] Refresh token Microsoft cifrato a riposo
 
@@ -185,6 +188,9 @@ dopo la 14, che è il prerequisito.*
 - **Cosa**: AES-256-GCM con `node:crypto` e chiave server-only in `src/lib/microsoft.ts`;
   migrazione nuova per la colonna `microsoft_accounts.refresh_token`.
 - **Fatto quando**: nel database il token non è leggibile e i file Teams si aprono come prima.
+- **Stato (2026-11-29)**: codice fatto in **0.33.0** su `feat/sicurezza-bug` (chiave
+  `MICROSOFT_TOKEN_KEY`, nessuna migrazione: i token in chiaro si riscrivono al primo rinnovo). Da
+  provare al PC (`docs/STATO.md`).
 
 ### 19. [ ] «Tocca a me» e link all'app nell'MCP
 

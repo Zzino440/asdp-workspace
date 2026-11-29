@@ -47,17 +47,32 @@ numero subito perché cambia il server MCP)
   avviso. Sul file bloccato l'app chiede conferma («Procedi comunque»); MCP: parametro facoltativo
   `force` su `move_project_file` e `delete_project_file`, da usare solo dopo la conferma
   dell'utente.
+- **File rinominati su GitLab** (`git mv` e push): il webhook riconosce le rinomine dal
+  confronto di GitLab e sposta riga d'indice, attività, conferme «Nessuna modifica» e pubblicazioni
+  sul nuovo percorso (prima si perdevano e la revisione di T2.4 si riapriva). Non vale per un
+  reindex completo né per i push con più di 20 commit.
+- **Teams, documenti per Feature**: T4.2/T4.3 pubblicati con il nome del file
+  (`T4.3-F01-US02 – Titolo.docx`), così due Feature con lo stesso titolo non si sostituiscono.
+- **Intervento chiuso**: nome, natura e date non si cambiano più (va riaperto); «Modifica»
+  nascosto.
+- **Sposta un file di supporto**: la riga d'indice cambia percorso con un solo update (prima
+  insert e delete separati).
+- **Notifiche**: codice dell'intervento anche per i documenti di I01, solo nei progetti con più
+  interventi.
 
 ### Migrazioni e configurazione
 - `20261129160000_index_server_only.sql`: `documents_write` solo admin, trigger dello stato di
   approvazione senza l'esenzione del PM.
+- `20261129170000_intervention_closed.sql`: trigger `interventions_closed`.
 - Variabile nuova **`MICROSOFT_TOKEN_KEY`** (`openssl rand -base64 32`) dove è attivo Microsoft;
   i token già salvati in chiaro valgono e vengono riscritti cifrati al primo rinnovo.
 
 ### Test eseguiti
-- In cloud: typegen, `tsc`, lint, Vitest (nuovi test su client OAuth e cifratura dei token).
-- Non eseguiti (Docker e Supabase spenti): migrazioni, pgTAP (`index_server_only.test.sql`),
-  prove nel browser e MCP. Istruzioni in `docs/STATO.md`.
+- In cloud: typegen, `tsc`, lint, Vitest (113 test, nuovi su client OAuth, cifratura dei token,
+  rinomine e nome dei file pubblicati), `pnpm build`.
+- Non eseguiti (Docker e Supabase spenti): migrazioni, pgTAP (nuovi `index_server_only`,
+  `intervention_closed`, un caso in più in `support_files`), prove nel browser, MCP, webhook.
+  Istruzioni in `docs/STATO.md`.
 
 ## [0.32.3] 2026-11-29 — Skill su un documento Approvato: Completo ammesso
 

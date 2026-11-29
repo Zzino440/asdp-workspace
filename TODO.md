@@ -4,7 +4,7 @@ Cose da fare non ancora pianificate in una milestone. Quando una voce entra tra 
 sposta nella lista ordinata di `docs/ROADMAP.md`; quando viene presa in carico, in
 `docs/ARCHITETTURA.md` (§7 o §8).
 
-## Dall'analisi del 2026-11-29 (rimasti dopo `feat/rifiniture-ux`)
+## Dall'analisi del 2026-11-29 (rimasti dopo `feat/sicurezza-bug`)
 
 Analisi di frizioni e incoerenze del 2026-11-29: i blocchi 1–6 e le rifiniture urgenti sono sulla
 pila `feat/` (vedi `docs/STATO.md`). Restano:
@@ -13,23 +13,23 @@ pila `feat/` (vedi `docs/STATO.md`). Restano:
   Supabase): togliere i 12 cast `as unknown as`; poi un controllo in CI che i tipi siano allineati.
 - [x] ~~**Skill su un documento Approvato che scrive direttamente Completo**~~: ammessa in 0.32.3
   (`feat/skill-completo`).
-- [ ] **Intervento chiuso modificabile**: nome e natura si cambiano ancora (`updateIntervention`);
-  cambiare la natura cambia i tipi facoltativi.
-- [ ] **File rinominati su GitLab**: eventi, conferme dei documenti di prodotto e pubblicazioni
-  sono legati al percorso; un rinomino li perde (la revisione di T2.4 si riapre).
-- [ ] **Teams, documenti per Feature**: T4.2/T4.3 di Feature diverse con lo stesso titolo hanno lo
-  stesso nome file nella stessa cartella e si sostituiscono.
-- [ ] **Notifiche dei documenti di I01**: il codice dell'intervento si vede solo per i documenti in
-  `interventi/Ixx/`, non per quelli di I01 alla radice.
-- [ ] **Amministrazione**: `/amministrazione` senza controllo admin (solo link, le sottopagine lo
-  fanno); la pagina di un utente non ha il link per tornare a Utenti.
-- [ ] **Consenso OAuth**: `decide()` non ricontrolla `isAllowedRedirect`; `authorization_id` non
-  codificato nei redirect; il nome del client arriva dalla registrazione dinamica e si può falsificare.
-- [ ] **Cartelle Teams** (`file-actions.ts`): `target` e `folder` senza controllo su `..` (l'MCP lo
-  fa in `project-files.ts`).
-- [ ] **`moveDocument`**: indice aggiornato con insert e delete separati, non atomici.
-- [ ] **Token Microsoft**: refresh token in chiaro e un refresh a ogni chiamata a Graph (va
-  nell'analisi GDPR, sotto).
+- [x] ~~**Intervento chiuso modificabile**~~: bloccato in 0.33.0 (`feat/sicurezza-bug`).
+- [x] ~~**File rinominati su GitLab**~~: seguiti dal webhook in 0.33.0. Resta: un reindex completo
+  (o un push con più di 20 commit) tratta la rinomina come file nuovo e la storia si perde.
+- [x] ~~**Teams, documenti per Feature**~~: nome dal file in 0.33.0. Le copie già pubblicate col
+  nome vecchio restano nella cartella: da togliere a mano dopo la ripubblicazione.
+- [x] ~~**Notifiche dei documenti di I01**~~: codice dall'indice in 0.33.0.
+- [x] ~~**Amministrazione**~~: controllo admin e link «← Utenti» in 0.33.0.
+- [x] ~~**Consenso OAuth**~~: sistemato in 0.33.0 (nome del client dall'indirizzo di ritorno).
+- [x] ~~**Cartelle Teams**~~: `.`/`..` rifiutati in `src/lib/microsoft.ts` per tutti in 0.33.0.
+- [x] ~~**`moveDocument`**~~: un solo update in 0.33.0.
+- [ ] **Token Microsoft**: cifrato a riposo in 0.33.0 (`MICROSOFT_TOKEN_KEY`). Resta un refresh a
+  ogni chiamata a Graph (prestazioni) e «Scollega» che non revoca il token su Microsoft (analisi
+  GDPR, sotto).
+- [ ] **Indice modificabile da chi ha "edit"**: `documents_update_editor` lascia cambiare anche
+  `path` e `front_matter` (non lo stato di approvazione) di una riga via API, senza GitLab. Danno
+  limitato (il prossimo reindex lo riallinea); si chiude portando anche i salvataggi sulla service
+  role o in funzioni del database.
 - [ ] **Codice**: `saveDocument` e `changeApproval` lunghi e senza test (serve un GitLab finto);
   `src/lib/mcp/server.ts` da dividere (tool dei file in un modulo a parte).
 - [ ] **«Chiuso» del progetto e dell'intervento**: ora spiegati nei testi; valutare se Chiuso del
@@ -85,9 +85,8 @@ pila `feat/` (vedi `docs/STATO.md`). Restano:
 
 ## Framework e permessi
 
-- [ ] **PM e indice** (dopo `feat/sicurezza-team`, 2026-11-29): il PM scrive ancora tutto l'indice
-  (`documents_write`, serve al reindex), quindi via API potrebbe segnare Approvato un tipo che
-  approva il TL. Si chiude solo con le scritture dell'indice in funzioni del database (RPC).
+- [x] ~~**PM e indice**~~: in 0.33.0 l'indice lo scrive il server (`reindexProject`, service role
+  dopo il controllo admin/PM); `documents_write` solo admin.
 - [ ] **Suggerimenti delle repo di codice al PM**: da `feat/sicurezza-team` li vede solo l'admin; il
   PM scrive il percorso a mano. Se serve, suggerire solo le repo sotto `GITLAB_PROJECTS_GROUP`.
 
@@ -216,6 +215,5 @@ Dettagli in `docs/ANALISI-TASKVIEW.md`.
 
 - [x] **File T4.3 per US non riconosciuti**: `T4.3-F{nn}-US{nn}.md` ora vale `T4.3-part` anche senza
   `template_origine` (branch `feat/skill-approvati-t43`).
-- [ ] **Blocco di Word per il web su elimina/sposta/rinomina**: oggi `Prefer: bypass-shared-lock`
-  scavalca il blocco anche con il file aperto, senza avviso. Fare prima la chiamata senza
-  intestazione e, sul 423, chiedere conferma e riprovare (`force` nell'MCP, dialog nell'app).
+- [x] ~~**Blocco di Word per il web su elimina/sposta/rinomina**~~: conferma sul 423 e `force`
+  nell'MCP in 0.33.0 (`feat/sicurezza-bug`), da provare.
