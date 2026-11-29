@@ -13,7 +13,7 @@ risolte»: app 0.38.0, plugin asdp 0.21.0 su `feature/asdp-mcp`).
 
 ## Dove siamo
 
-- **Versione**: `0.38.0` su `master`, pushata, senza tag (domanda e risposta dei punti risolti, dal
+- **Versione**: `0.38.0` su `master`, pushata e taggata (domanda e risposta dei punti risolti, dal
   registro `## Domande risolte` che scrivono le skill). Tutta la pila `feat/*` (0.25.0–0.34.0) e il lavoro della sera
   (0.35.0–0.37.1) sono in `master`; la storia di ogni versione è nel CHANGELOG.
 - **Branch**: `master` (principale) e `develop` (fermo a `0.19.1`, `c62abf0`). I branch `feat/*` e
