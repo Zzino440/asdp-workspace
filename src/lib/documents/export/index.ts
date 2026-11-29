@@ -7,6 +7,7 @@ import remarkRehype from "remark-rehype";
 import rehypeStringify from "rehype-stringify";
 import { unified } from "unified";
 import { readDocument } from "@/lib/documents";
+import { SUPPORT_TYPE } from "@/lib/document-type";
 import { documentDocx } from "./docx";
 import { htmlToPdf } from "./pdf";
 
@@ -114,7 +115,11 @@ export async function exportDocument(supabase: SupabaseClient, projectId: string
   const spec = FORMATS[format];
   return {
     bytes: await spec.render(data.source),
-    fileName: exportFileName(data.documentType, data.title, format),
+    // Un file di supporto in Markdown si scarica così com'è, col suo nome.
+    fileName:
+      data.documentType === SUPPORT_TYPE && format === "md"
+        ? path.split("/").pop()!
+        : exportFileName(data.documentType, data.title, format),
     mime: spec.mime,
   };
 }

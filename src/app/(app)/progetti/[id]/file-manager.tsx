@@ -10,6 +10,7 @@ import {
   ConfirmDialog,
   type DroppedFile,
   FolderToolbar as SharedToolbar,
+  joinPath,
   type MenuEntry,
   MenuRow,
   MoveDialog,
@@ -55,8 +56,6 @@ async function sendFile(uploadUrl: string, file: File, onProgress: (sent: number
   }
 }
 
-const join = (...parts: string[]) => parts.filter(Boolean).join("/");
-
 // Cartelle da creare per i file di una cartella trascinata, dalla più esterna ("a", "a/b"…).
 const foldersToCreate = (files: DroppedFile[]) =>
   [
@@ -84,12 +83,12 @@ export function UploadArea({
     // Le cartelle trascinate si creano prima dei file; se esistono già Graph rifiuta e va bene così.
     for (const dir of foldersToCreate(files)) {
       const slash = dir.lastIndexOf("/");
-      await newFolder(projectId, locationId, join(folder, dir.slice(0, Math.max(slash, 0))), dir.slice(slash + 1));
+      await newFolder(projectId, locationId, joinPath(folder, dir.slice(0, Math.max(slash, 0))), dir.slice(slash + 1));
     }
     for (const [i, { file, path }] of files.entries()) {
       const label = files.length > 1 ? `${i + 1}/${files.length} ` : "";
       progress(`Caricamento ${label}«${file.name}»…`);
-      const result = await startUpload(projectId, locationId, join(folder, path.split("/").slice(0, -1).join("/")), file.name, replace);
+      const result = await startUpload(projectId, locationId, joinPath(folder, path.split("/").slice(0, -1).join("/")), file.name, replace);
       if (result.error || !result.uploadUrl) {
         failed.push(result.error ?? file.name);
         continue;

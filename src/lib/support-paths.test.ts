@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { expandMoves, foldersOf, keepBothName, planUploads, supportUploadName } from "./support-paths";
+import { childOf, expandMoves, foldersOf, keepBothName, planUploads, supportUploadName } from "./support-paths";
 
 const R = "asdp/supporto/";
 const indexed = [`${R}note.md`, `${R}riunioni/kickoff.md`, `${R}riunioni/2026/sal.md`, `${R}archivio/vecchio.md`];
@@ -97,5 +97,14 @@ describe("foldersOf", () => {
     expect(foldersOf(paths, "")).toEqual(["archivio", "riunioni"]);
     expect(foldersOf(paths, "riunioni")).toEqual(["2026"]);
     expect(foldersOf(paths, "archivio")).toEqual([]);
+  });
+});
+
+describe("childOf", () => {
+  it("distingue file diretti, sottocartelle e percorsi fuori dalla cartella", () => {
+    expect(childOf("riunioni/kickoff.md", "riunioni")).toEqual({ name: "kickoff.md", folder: false });
+    expect(childOf("riunioni/2026/sal.md", "riunioni")).toEqual({ name: "2026", folder: true });
+    expect(childOf("note.md", "riunioni")).toBeNull();
+    expect(childOf("note.md", "")).toEqual({ name: "note.md", folder: false });
   });
 });

@@ -2,11 +2,23 @@
 
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ExternalLink, FilePlus, Folder, GitBranch, Link2, MoveRight, Pencil, SquareArrowOutUpRight, Trash2 } from "lucide-react";
+import {
+  Download,
+  ExternalLink,
+  FilePlus,
+  Folder,
+  GitBranch,
+  Link2,
+  MoveRight,
+  Pencil,
+  SquareArrowOutUpRight,
+  Trash2,
+} from "lucide-react";
 import {
   ConfirmDialog,
   type DroppedFile,
   FolderToolbar,
+  joinPath,
   type MenuEntry,
   MenuRow,
   MoveDialog,
@@ -26,15 +38,14 @@ import {
 // Azioni dei file di supporto (asdp/supporto/ su GitLab) sopra i pezzi comuni di file-browser.tsx,
 // gli stessi della scheda Teams. Percorsi relativi a supporto/; una cartella finisce con "/".
 
-const join = (...parts: string[]) => parts.filter(Boolean).join("/");
 const parentOf = (path: string) => path.replace(/\/$/, "").split("/").slice(0, -1).join("/");
 
-// Nome di una cartella nuova o rinominata: niente "..", "\" o percorsi vuoti.
-const validName = (name: string) => {
+// Nome di una cartella provvisoria: resta nell'indirizzo senza passare dal server, quindi si
+// controlla qui (niente "..", "\" o nomi vuoti). Rinomine e spostamenti li controlla il server.
+const folderName = (name: string) => {
   const clean = name.trim().replace(/^\/+|\/+$/g, "").replace(/\s*\/\s*/g, "/");
   return clean && !/\\|(^|\/)\.\.?(\/|$)/.test(clean) ? clean : null;
 };
-const INVALID_NAME = "Nome non valido: usa lettere, numeri, spazi o trattini; le cartelle si separano con «/».";
 
 // Corpo di una server action sotto 1 MB: i file si mandano a gruppi, un commit per gruppo.
 const GROUP_BYTES = 800 * 1024;
@@ -72,7 +83,7 @@ export function SupportUploadArea({
         groups.push([]);
         size = 0;
       }
-      groups.at(-1)!.push({ path: join(folder, path), content: await file.text() });
+      groups.at(-1)!.push({ path: joinPath(folder, path), content: await file.text() });
       size += file.size;
     }
     let sent = 0;
@@ -115,9 +126,9 @@ export function SupportToolbar({ projectId, folder, base }: { projectId: string;
     <FolderToolbar
       newFolderHint="La cartella diventa reale quando ci crei o trascini il primo file."
       onNewFolder={async (name) => {
-        const clean = validName(name);
-        if (!clean) return { error: INVALID_NAME };
-        router.push(`${base}${base.includes("?") ? "&" : "?"}supporto=${encodeURIComponent(join(folder, clean))}`, { scroll: false });
+        const clean = folderName(name);
+        if (!clean) return { error: "Nome non valido: usa lettere, numeri, spazi o trattini; le cartelle si separano con «/»." };
+        router.push(`${base}${base.includes("?") ? "&" : "?"}supporto=${encodeURIComponent(joinPath(folder, clean))}`, { scroll: false });
         return { error: null };
       }}
     >
@@ -149,7 +160,7 @@ export function NewSupportFile({ projectId, folder }: { projectId: string; folde
 }
 
 // Destinazione di un elemento spostato nella cartella target.
-const movedTo = (item: SelectableItem, target: string) => `${join(target, item.name)}${item.folder ? "/" : ""}`;
+const movedTo = (item: SelectableItem, target: string) => `${joinPath(target, item.name)}${item.folder ? "/" : ""}`;
 
 const deleteText = (items: SelectableItem[]) =>
   `${items.length === 1 ? "Sparisce" : "Spariscono"} dalla repo con un commit a tuo nome; ${items.length === 1 ? "resta nello storico di GitLab, da dove si può recuperare" : "restano nello storico di GitLab, da dove si possono recuperare"}.${items.some((i) => i.folder) ? " Con le cartelle si eliminano anche i file che contengono." : ""}`;
@@ -191,11 +202,13 @@ export function SupportSelectionBar({
 }
 
 // Riga di un file o di una cartella con tasto destro e ⋯. href: la pagina del file o la cartella
-// nella scheda; gitlab: la stessa cosa su GitLab. Senza canEdit solo le voci per aprire.
+// nella scheda; download: il file .md; gitlab: la stessa cosa su GitLab. Senza canEdit solo le voci
+// per aprire.
 export function SupportRow({
   projectId,
   item,
   href,
+  download,
   gitlab,
   canEdit,
   paths,
@@ -205,6 +218,7 @@ export function SupportRow({
   projectId: string;
   item: SelectableItem;
   href: string;
+  download?: string;
   gitlab?: string;
   canEdit: boolean;
   paths: string[];
@@ -227,6 +241,7 @@ export function SupportRow({
       ? []
       : [
           { label: "Apri in una nuova scheda", icon: <SquareArrowOutUpRight />, onSelect: () => window.open(href, "_blank", "noreferrer") },
+          ...(download ? [{ label: "Scarica", icon: <Download />, onSelect: () => window.open(download, "_self") }] : []),
           { label: "Copia link", icon: <Link2 />, onSelect: () => navigator.clipboard.writeText(new URL(href, window.location.origin).href) },
         ]),
     ...(gitlab ? [{ label: "Apri in GitLab", icon: <GitBranch />, onSelect: () => window.open(gitlab, "_blank", "noreferrer") }] : []),
@@ -251,11 +266,7 @@ export function SupportRow({
         submitLabel="Rinomina"
         defaultValue={item.name}
         hint={item.folder ? undefined : "Il file resta .md; con «/» lo metti in una sottocartella."}
-        onSubmit={async (name) => {
-          const clean = validName(name);
-          if (!clean) return { error: INVALID_NAME };
-          return move(`${join(parentOf(item.id), clean)}${item.folder ? "/" : ""}`);
-        }}
+        onSubmit={(name) => move(`${joinPath(parentOf(item.id), name)}${item.folder ? "/" : ""}`)}
       />
       {dialog === "move" && (
         <MoveDialog

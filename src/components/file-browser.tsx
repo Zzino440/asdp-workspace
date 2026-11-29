@@ -32,6 +32,9 @@ import { isSystemFile } from "@/lib/support-paths";
 // il dialogo offre «Procedi comunque», che ripete l'azione con force.
 export type DialogResult = { error?: string | null; locked?: boolean };
 
+// Unisce parti di un percorso relativo saltando quelle vuote ("", "a" → "a").
+export const joinPath = (...parts: string[]) => parts.filter(Boolean).join("/");
+
 // File da caricare: path relativo alla cartella aperta, con le sottocartelle di una cartella trascinata.
 export type DroppedFile = { file: File; path: string };
 

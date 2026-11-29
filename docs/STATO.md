@@ -14,7 +14,9 @@
 
 - **File di supporto come Teams** (2026-11-29, su `unificazione`, 0.36.0, commit 23ffb72, non pushato): trascinamento di file e
   cartelle, Carica, Nuova cartella provvisoria, Sostituisci/Mantieni entrambi, tasto destro, selezione multipla;
-  pezzi UI condivisi in `src/components/file-browser.tsx`; MCP `upload_support_files`, cartelle in
+  ricerca (nome e contenuto via GitLab) e Scarica; pezzi UI condivisi in `src/components/file-browser.tsx` e, per le
+  tabelle, in `src/components/file-table.tsx` (non committato: ricerca, Scarica e riordino, da provare nel browser
+  anche su Teams); MCP `upload_support_files`, cartelle in
   `move_document`/`delete_document`. Nessuna migrazione. Provato nel browser su PSW (vedi CHANGELOG). **Da provare**:
   trascinare una vera cartella con sottocartelle (supporto e Teams), Carica/trascina su Teams, MCP dopo aver
   ricollegato il connettore (`serverInfo` 0.36.0): «carica la cartella X del mio PC nei file di supporto di PSW»,

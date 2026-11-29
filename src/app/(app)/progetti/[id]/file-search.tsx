@@ -3,14 +3,16 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Search } from "lucide-react";
+import { queryHref } from "@/components/file-table";
 import { Input } from "@/components/ui/input";
 
 const DEBOUNCE_MS = 300;
 const MIN_LENGTH = 2;
 
-// Ricerca mentre si digita: dopo una pausa aggiorna ?cerca= e la pagina server rifà la query a
-// Graph. Sotto MIN_LENGTH caratteri non parte nulla; campo vuoto = torna alla cartella.
-export function FileSearch({ base, locationId, query }: { base: string; locationId: string; query: string }) {
+// Ricerca mentre si digita: dopo una pausa aggiorna ?cerca= e la pagina server rifà la ricerca
+// (Graph per Teams, indice e GitLab per i file di supporto). Sotto MIN_LENGTH caratteri non parte
+// nulla; campo vuoto = torna alla cartella. keep: i parametri da tenere (es. la cartella collegata).
+export function FileSearch({ base, keep = {}, query }: { base: string; keep?: Record<string, string>; query: string }) {
   const router = useRouter();
   const [value, setValue] = useState(query);
   const [pending, startTransition] = useTransition();
@@ -32,9 +34,7 @@ export function FileSearch({ base, locationId, query }: { base: string; location
     const q = text.trim();
     if (q === lastSent.current || (q && q.length < MIN_LENGTH)) return;
     lastSent.current = q;
-    const params = new URLSearchParams({ file: locationId });
-    if (q) params.set("cerca", q);
-    startTransition(() => router.replace(`${base}?${params}`, { scroll: false }));
+    startTransition(() => router.replace(queryHref(base, { ...keep, cerca: q || undefined }), { scroll: false }));
   };
 
   return (

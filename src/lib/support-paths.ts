@@ -91,15 +91,18 @@ export function planUploads(
   return clashes.length ? { existing: clashes } : { plan };
 }
 
-// Sottocartelle dirette di folder ("" = la radice) tra i percorsi relativi dei file.
-export function foldersOf(paths: string[], folder: string) {
+// Dove sta un percorso relativo rispetto a folder ("" = la radice): file diretto (il suo nome),
+// dentro una sottocartella diretta (il nome della sottocartella) o fuori (null).
+export function childOf(path: string, folder: string): { name: string; folder: boolean } | null {
   const prefix = folder ? `${folder.replace(/\/$/, "")}/` : "";
-  const names = new Set<string>();
-  for (const p of paths) {
-    if (!p.startsWith(prefix)) continue;
-    const rest = p.slice(prefix.length);
-    const slash = rest.indexOf("/");
-    if (slash > 0) names.add(rest.slice(0, slash));
-  }
+  if (!path.startsWith(prefix)) return null;
+  const rest = path.slice(prefix.length);
+  const slash = rest.indexOf("/");
+  return slash < 0 ? { name: rest, folder: false } : { name: rest.slice(0, slash), folder: true };
+}
+
+// Sottocartelle dirette di folder tra i percorsi relativi dei file.
+export function foldersOf(paths: string[], folder: string) {
+  const names = new Set(paths.map((p) => childOf(p, folder)).filter((c) => c?.folder).map((c) => c!.name));
   return [...names].sort((a, b) => a.localeCompare(b, "it", { numeric: true, sensitivity: "base" }));
 }

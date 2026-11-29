@@ -148,6 +148,13 @@ export async function deleteFile(
   ]);
 }
 
+// Percorsi dei file del branch che contengono text (ricerca base di GitLab nel contenuto, fino a 100).
+export async function searchBlobs(projectPath: string, ref: string, text: string) {
+  const query = new URLSearchParams({ scope: "blobs", search: text, ref, per_page: "100" });
+  const response = await gitlab(`${project(projectPath)}/search?${query}`);
+  return [...new Set(((await response.json()) as { path: string }[]).map((b) => b.path))];
+}
+
 // Un solo commit con più azioni (create, update, move, delete): o passano tutte o nessuna.
 export async function commitActions(
   projectPath: string,

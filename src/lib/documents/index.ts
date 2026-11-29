@@ -11,6 +11,7 @@ import {
   listFileCommits,
   listFiles,
   readFile,
+  searchBlobs,
   updateFile,
 } from "@/lib/gitlab";
 import { type FieldValue, setFrontMatterFields, splitFrontMatter } from "@/lib/front-matter";
@@ -814,11 +815,36 @@ async function supportBatch(supabase: SupabaseClient, projectId: string, userId:
     item,
     authorName,
     relative: (path: string) => path.slice(root.length),
-    commit: (message: string, via: "app" | "mcp") => ({
-      message: `${message}\n\nVia: ${via}`,
-      authorName,
-      authorEmail: profile.email,
-    }),
+    // Un commit con tutte le azioni del lotto, a nome dell'utente; errori di GitLab tradotti.
+    commit: async (message: string, via: "app" | "mcp", actions: Record<string, string>[]) => {
+      try {
+        return await commitActions(
+          project.repo!,
+          project.gitlab_branch,
+          { message: `${message}\n\nVia: ${via}`, authorName, authorEmail: profile.email },
+          actions,
+        );
+      } catch (error) {
+        if (error instanceof GitLabError && error.isConflict) throw new DocumentError("conflict");
+        if (error instanceof GitLabError && error.isExisting) throw new DocumentError("exists");
+        throw error;
+      }
+    },
+    // Attività del commit: una riga per file, stesso titolo.
+    record: (paths: string[], commitId: string, via: "app" | "mcp", message: string) =>
+      Promise.all(
+        paths.map((path) =>
+          recordEvent(supabase, {
+            project_id: projectId,
+            path,
+            document_type: SUPPORT_TYPE,
+            commit_id: commitId,
+            author_name: authorName,
+            via,
+            message,
+          }),
+        ),
+      ),
   };
 }
 
@@ -857,23 +883,15 @@ export async function uploadSupportFiles(
     (result.plan.length === 1
       ? `Carica ${batch.relative(result.plan[0].path)}`
       : `Carica ${result.plan.length} file di supporto`);
-  let commitId: string;
-  try {
-    commitId = await commitActions(
-      batch.project.repo,
-      batch.project.gitlab_branch,
-      batch.commit(message, input.via),
-      result.plan.map((u): Record<string, string> =>
-        u.action === "update"
-          ? { action: "update", file_path: u.path, content: u.content, last_commit_id: batch.files.get(u.path)! }
-          : { action: "create", file_path: u.path, content: u.content },
-      ),
-    );
-  } catch (error) {
-    if (error instanceof GitLabError && error.isConflict) throw new DocumentError("conflict");
-    if (error instanceof GitLabError && error.isExisting) throw new DocumentError("exists");
-    throw error;
-  }
+  const commitId = await batch.commit(
+    message,
+    input.via,
+    result.plan.map((u): Record<string, string> =>
+      u.action === "update"
+        ? { action: "update", file_path: u.path, content: u.content, last_commit_id: batch.files.get(u.path)! }
+        : { action: "create", file_path: u.path, content: u.content },
+    ),
+  );
 
   // Indice aggiornato subito (in locale il webhook non arriva); se fallisce lo ripara il webhook.
   // Un file di supporto non ha approvazione: le righe nuove non portano stato e dati di approvazione
@@ -916,7 +934,7 @@ export async function uploadSupportFiles(
   ]);
   const failed = results.find((r) => r.error);
   if (failed) console.error("Indice non aggiornato dopo il caricamento", failed.error);
-  await recordSupportEvents(supabase, input.projectId, result.plan.map((u) => u.path), commitId, batch.authorName, input.via, message);
+  await batch.record(result.plan.map((u) => u.path), commitId, input.via, message);
   return { commitId, files: result.plan.map((u) => ({ path: u.path, replaced: u.action === "update" })) };
 }
 
@@ -943,24 +961,16 @@ export async function moveSupportFiles(
     moves.length === 1
       ? `Sposta ${batch.relative(moves[0].from)} in ${batch.relative(moves[0].to)}`
       : `Sposta ${moves.length} elementi`;
-  let commitId: string;
-  try {
-    commitId = await commitActions(
-      batch.project.repo,
-      batch.project.gitlab_branch,
-      batch.commit(message, input.via),
-      expanded.moves.map((m) => ({
-        action: "move",
-        previous_path: m.from,
-        file_path: m.to,
-        last_commit_id: seen.get(m.from) ?? batch.files.get(m.from)!,
-      })),
-    );
-  } catch (error) {
-    if (error instanceof GitLabError && error.isConflict) throw new DocumentError("conflict");
-    if (error instanceof GitLabError && error.isExisting) throw new DocumentError("exists");
-    throw error;
-  }
+  const commitId = await batch.commit(
+    message,
+    input.via,
+    expanded.moves.map((m) => ({
+      action: "move",
+      previous_path: m.from,
+      file_path: m.to,
+      last_commit_id: seen.get(m.from) ?? batch.files.get(m.from)!,
+    })),
+  );
 
   // Ogni riga cambia percorso con un update (mai due righe o nessuna); se fallisce lo ripara il
   // webhook (o «Reindicizza»).
@@ -976,7 +986,7 @@ export async function moveSupportFiles(
   );
   const failed = results.find((r) => r.error);
   if (failed) console.error("Indice non aggiornato dopo lo spostamento", failed.error);
-  await recordSupportEvents(supabase, input.projectId, expanded.moves.map((m) => m.to), commitId, batch.authorName, input.via, message);
+  await batch.record(expanded.moves.map((m) => m.to), commitId, input.via, message);
   return { commitId, moves: expanded.moves };
 }
 
@@ -993,48 +1003,35 @@ export async function deleteSupportFiles(
   const single = items.length === 1 && !items[0].endsWith("/") ? input.lastCommitId : undefined;
 
   const message = items.length === 1 ? `Elimina ${batch.relative(items[0])}` : `Elimina ${items.length} elementi`;
-  let commitId: string;
-  try {
-    commitId = await commitActions(
-      batch.project.repo,
-      batch.project.gitlab_branch,
-      batch.commit(message, input.via),
-      paths.map((p) => ({ action: "delete", file_path: p, last_commit_id: single ?? batch.files.get(p)! })),
-    );
-  } catch (error) {
-    if (error instanceof GitLabError && error.isConflict) throw new DocumentError("conflict");
-    throw error;
-  }
+  const commitId = await batch.commit(
+    message,
+    input.via,
+    paths.map((p) => ({ action: "delete", file_path: p, last_commit_id: single ?? batch.files.get(p)! })),
+  );
 
   const { error } = await supabase.from("documents").delete().eq("project_id", input.projectId).in("path", paths);
   if (error) console.error("Indice non aggiornato dopo l'eliminazione", error);
-  await recordSupportEvents(supabase, input.projectId, paths, commitId, batch.authorName, input.via, message);
+  await batch.record(paths, commitId, input.via, message);
   return { commitId, paths };
 }
 
-// Attività di un commit dei file di supporto: una riga per file, stesso titolo.
-const recordSupportEvents = (
-  supabase: SupabaseClient,
-  projectId: string,
-  paths: string[],
-  commitId: string,
-  authorName: string,
-  via: "app" | "mcp",
-  message: string,
-) =>
-  Promise.all(
-    paths.map((path) =>
-      recordEvent(supabase, {
-        project_id: projectId,
-        path,
-        document_type: SUPPORT_TYPE,
-        commit_id: commitId,
-        author_name: authorName,
-        via,
-        message,
-      }),
-    ),
-  );
+// File di supporto il cui contenuto contiene text (ricerca di GitLab sul branch del progetto),
+// solo tra quelli che l'utente vede nell'indice (RLS). null se GitLab non risponde: la pagina cerca
+// allora solo nei nomi.
+export async function searchSupportFiles(supabase: SupabaseClient, projectId: string, text: string) {
+  const [{ data: project }, { data: rows }] = await Promise.all([
+    loadProject(supabase, projectId),
+    supabase.from("documents").select("path").eq("project_id", projectId).eq("document_type", SUPPORT_TYPE),
+  ]);
+  if (!project?.repo) return null;
+  try {
+    const found = new Set(await searchBlobs(project.repo, project.gitlab_branch, text));
+    return (rows ?? []).map((r) => r.path as string).filter((path) => found.has(path));
+  } catch (error) {
+    console.error("Ricerca nei file di supporto non riuscita", error);
+    return null;
+  }
+}
 
 // Rinomina o sposta un file o una cartella di supporto (tool MCP move_document).
 export async function moveDocument(

@@ -1,7 +1,15 @@
 import Link from "next/link";
-import { ChevronRight, Download, ExternalLink, FileText } from "lucide-react";
-import { cn } from "cn";
-import { FileIcon, SortHead } from "@/components/file-table";
+import { ExternalLink, FileText } from "lucide-react";
+import {
+  FileButtons,
+  FileIcon,
+  FolderCell,
+  ModifiedCells,
+  PathNav,
+  queryHref,
+  SortHead,
+  sortFoldersFirst,
+} from "@/components/file-table";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -17,9 +25,8 @@ import {
   searchFolder,
 } from "@/lib/microsoft";
 import { createClient } from "@/lib/supabase/server";
-import { fullDateTime, modifiedLabel } from "@/lib/time";
+import { fullDateTime } from "@/lib/time";
 import { disconnectMicrosoft } from "../file-actions";
-import { CopyLinkButton } from "./copy-link-button";
 import { FileActivityList } from "./file-activity";
 import { FileSearch } from "./file-search";
 import { FileSelection, RowCheckbox, SelectAllCheckbox } from "@/components/file-browser";
@@ -41,16 +48,7 @@ type SortKey = "nome" | "modificato" | "dimensione";
 function sortRows<T extends { item: DriveItem }>(rows: T[], key: SortKey, desc: boolean) {
   const value = (i: DriveItem) =>
     key === "modificato" ? i.lastModifiedDateTime : key === "dimensione" ? (i.folder?.childCount ?? i.size ?? 0) : i.name;
-  return [...rows].sort((a, b) => {
-    if (Boolean(a.item.folder) !== Boolean(b.item.folder)) return a.item.folder ? -1 : 1;
-    const x = value(a.item);
-    const y = value(b.item);
-    const order =
-      typeof x === "number" && typeof y === "number"
-        ? x - y
-        : String(x).localeCompare(String(y), "it", { numeric: true, sensitivity: "base" });
-    return desc ? -order : order;
-  });
+  return sortFoldersFirst(rows, (r) => Boolean(r.item.folder), (r) => value(r.item), desc);
 }
 
 const formatSize = (bytes = 0) =>
@@ -104,10 +102,7 @@ export async function ProjectFiles({
   }
 
   const base = `/progetti/${projectId}/file`;
-  const href = (query: Record<string, string | undefined>) => {
-    const search = new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => Boolean(e[1])));
-    return `${base}?${search}`;
-  };
+  const href = (query: Record<string, string | undefined>) => queryHref(base, query);
   const linkHref = `${base}/collega`;
   const connect = (label: string) => (
     // <a> e non <Link>: la route imposta un cookie e reindirizza, non va precaricata.
@@ -305,30 +300,15 @@ export async function ProjectFiles({
       <>
       {/* Percorso, ricerca, apertura in SharePoint */}
       <div className="flex flex-wrap items-center gap-2">
-        <nav aria-label="Percorso" className="flex min-w-0 flex-1 flex-wrap items-center gap-1 text-sm">
-          <Link href={href({ file: location.id })} scroll={false} className="font-medium hover:underline">
-            {location.label}
-          </Link>
-          {segments.map((name, i) => (
-            <span key={i} className="flex items-center gap-1">
-              <ChevronRight className="size-3.5 text-muted-foreground" />
-              <Link
-                href={href({ file: location.id, cartella: segments.slice(0, i + 1).join("/") })}
-                scroll={false}
-                className="hover:underline"
-              >
-                {name}
-              </Link>
-            </span>
-          ))}
-          {query && (
-            <span className="flex items-center gap-1 text-muted-foreground">
-              <ChevronRight className="size-3.5" />
-              Risultati per «{query}»
-            </span>
-          )}
-        </nav>
-        <FileSearch base={base} locationId={location.id} query={query} />
+        <PathNav
+          root={{ label: location.label, href: href({ file: location.id }) }}
+          segments={segments.map((name, i) => ({
+            name,
+            href: href({ file: location.id, cartella: segments.slice(0, i + 1).join("/") }),
+          }))}
+          query={query}
+        />
+        <FileSearch base={base} keep={{ file: location.id }} query={query} />
         <a href={openUrl} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline" })}>
           <ExternalLink /> Apri in SharePoint
         </a>
@@ -443,42 +423,22 @@ export async function ProjectFiles({
                     )}
                   </TableCell>
                   {data.kind === "search" && (
-                    <TableCell className="hidden truncate md:table-cell">
-                      <Link
-                        href={href({ file: location.id, cartella: parent })}
-                        scroll={false}
-                        title={parent || location.label}
-                        className="text-muted-foreground hover:underline"
-                      >
-                        {parent || location.label}
-                      </Link>
-                    </TableCell>
+                    <FolderCell href={href({ file: location.id, cartella: parent })} label={parent || location.label} />
                   )}
-                  <TableCell className="hidden truncate text-muted-foreground lg:table-cell">
-                    {item.lastModifiedBy?.user?.displayName ?? "—"}
-                  </TableCell>
-                  <TableCell
-                    className="hidden truncate text-muted-foreground sm:table-cell"
+                  <ModifiedCells
+                    by={item.lastModifiedBy?.user?.displayName}
+                    at={item.lastModifiedDateTime}
                     title={`${fullDateTime(item.lastModifiedDateTime)}${changed ? ` · ultima modifica: ${changed}` : ""}`}
-                  >
-                    {modifiedLabel(item.lastModifiedDateTime)}
-                  </TableCell>
+                  />
                   <TableCell className="hidden text-right text-muted-foreground md:table-cell">
                     {item.folder ? `${item.folder.childCount} elementi` : formatSize(item.size)}
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-0.5">
-                      <div className={cn("flex gap-0.5", item.folder && "invisible")}>
-                        <a
-                        href={`/api/microsoft/download?drive=${location.drive_id}&item=${item.id}`}
-                        className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
-                        aria-label="Scarica"
-                        title="Scarica"
-                      >
-                        <Download />
-                      </a>
-                        <CopyLinkButton url={item.webUrl} />
-                      </div>
+                      <FileButtons
+                        download={item.folder ? undefined : `/api/microsoft/download?drive=${location.drive_id}&item=${item.id}`}
+                        link={item.webUrl}
+                      />
                       <ItemActions />
                     </div>
                   </TableCell>

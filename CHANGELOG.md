@@ -35,11 +35,19 @@
   col primo file), **Sostituisci / Mantieni entrambi**, tasto destro e ⋯ su file e cartelle (Apri, Copia link, Apri
   in GitLab, Rinomina, Sposta, Elimina), selezione multipla con Sposta ed Elimina. Cartelle rinominate, spostate o
   eliminate con tutto il contenuto. Ogni operazione è un solo commit a nome dell'utente.
+- **Ricerca** nei file di supporto (cartella aperta e sottocartelle): nome del file dall'indice e contenuto con la
+  ricerca di GitLab (`searchBlobs` in `src/lib/gitlab.ts`, `searchSupportFiles` nel service layer); se GitLab non
+  risponde cerca solo nei nomi. Stesso campo di ricerca di Teams (`FileSearch`, ora generico).
+- **Scarica** e **Copia link** sulla riga (e Scarica nel tasto destro): il file `.md` così com'è, col suo nome
+  (export Markdown di `/api/documents/export`).
 - **Codice condiviso**: i pezzi del navigatore (caricamento e trascinamento, menu della riga, selezione, dialoghi)
   stanno in `src/components/file-browser.tsx` e li usano sia Teams (`file-manager.tsx`) sia i file di supporto
   (`support-actions.tsx`). Service layer: `uploadSupportFiles`, `moveSupportFiles`, `deleteSupportFiles` in
   `src/lib/documents/` (lotti in un commit con `commitActions` di `src/lib/gitlab.ts`); `moveDocument` e
-  `deleteDocument` ci si appoggiano. Calcoli puri in `src/lib/support-paths.ts`.
+  `deleteDocument` ci si appoggiano; commit, errori di GitLab e attività dei lotti in un solo punto
+  (`supportBatch`). Calcoli puri in `src/lib/support-paths.ts`. Lato server le due tabelle usano gli stessi pezzi
+  di `src/components/file-table.tsx` (percorso, link, ordinamento cartelle prima, colonne Cartella e Modificato,
+  pulsanti Scarica e Copia link); `CopyLinkButton` spostato in `src/components/`.
 - **Teams**: le cartelle trascinate ora si caricano con le sottocartelle (prima venivano saltate).
 - **MCP**: nuovo tool `upload_support_files` (fino a 50 file e 4 MB in un commit, sottocartelle, `on_existing`
   fail/replace/keep); `move_document` e `delete_document` valgono anche per una cartella, `last_commit_id`
@@ -63,6 +71,8 @@
 - Indice: i file caricati non portano stato e dati di approvazione (il trigger `documents_approval` rifiuterebbe
   la riga a un membro che non approva, lasciando il file su GitLab ma fuori dalla lista); i file sostituiti non
   toccano `front_matter`. Provato solo come admin (escluso dal trigger): da riprovare con un membro semplice.
+- Ricerca, Scarica e il riordino delle tabelle (anche quella di Teams) dopo il commit `23ffb72`: solo controlli
+  statici (tsc, lint, Vitest con `childOf`, build), da provare nel browser.
 - **Non provati**: trascinamento reale di una cartella con sottocartelle (il browser di prova non simula le
   cartelle), caricamento su Teams, tool MCP (serve ricollegare il connettore).
 
