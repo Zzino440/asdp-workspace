@@ -23,6 +23,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const next = searchParams.get("next") ?? "";
   const microsoftError = searchParams.get("error") === "microsoft";
+  const inviteError = searchParams.get("error") === "invito";
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
@@ -32,6 +33,12 @@ function LoginForm() {
           <CardDescription>Accedi con il tuo account DST.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
+          {inviteError && (
+            <p className="text-sm text-destructive">
+              Il link dell&apos;invito è scaduto o è già stato usato. Chiedi a un amministratore di rimandarti
+              l&apos;accesso (Amministrazione → Utenti → Reinvia invito).
+            </p>
+          )}
           <form action={loginWithMicrosoft} className="flex flex-col gap-2">
             <input type="hidden" name="next" value={next} />
             <Button type="submit" variant="outline">

@@ -146,6 +146,16 @@ export function DocumentWorkspace(props: {
   const isEditing = editing && !props.versionView;
   const dirty = isEditing && bodyDirty;
 
+  // L'esito di Approva / Richiedi modifiche (?esito=…) si mostra una volta: tolto dall'indirizzo,
+  // ricaricando la pagina non ricompare.
+  const hasOutcome = Boolean(props.outcome);
+  useEffect(() => {
+    if (!hasOutcome) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("esito");
+    window.history.replaceState(window.history.state, "", url);
+  }, [hasOutcome]);
+
   // Bozza rimasta in questo browser (salvataggio non riuscito, pagina chiusa, conflitto).
   useEffect(() => {
     try {
@@ -550,7 +560,7 @@ export function DocumentWorkspace(props: {
                   <Property label="Approvazione">
                     {approval ?? (
                       <span className="text-muted-foreground">
-                        {state === "Completo" ? `In attesa di ${props.gate.approver}` : "Da approvare"}
+                        {state === "Completo" ? `In attesa di ${props.gate.approver}` : "Non ancora in approvazione"}
                       </span>
                     )}
                   </Property>

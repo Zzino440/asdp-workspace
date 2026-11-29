@@ -332,7 +332,7 @@ function TeamForm({
                 <p className="mt-2">{suggested.missing.join(" · ")}</p>
                 {isAdmin && (
                   <Link href="/amministrazione/utenti" className="mt-1 inline-block text-xs text-primary hover:underline">
-                    Invitale da Amministratore → Utenti
+                    Invitale da Amministrazione → Utenti
                   </Link>
                 )}
               </details>

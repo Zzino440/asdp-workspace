@@ -1,6 +1,6 @@
 import { ASDP_ROLES, type AsdpRole, ROLE_LABELS } from "./labels";
 
-// A chi tocca un documento: ai ruoli con "edit" sul tipo (Amministrazione → Permessi); se nessuno
+// A chi tocca un documento: ai ruoli con "edit" sul tipo (Amministrazione → Ruoli e permessi); se nessuno
 // ce l'ha, a chi approva (che può anche modificare). Lo usano la scheda «Prossimo passo» del
 // Percorso e la Dashboard, così dicono la stessa cosa.
 

@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
 // Client con la service role: salta la RLS. Usalo SOLO in due casi:
-// - le azioni sugli account in Amministratore → Utenti (invita, reinvia accesso, elimina), dopo
+// - le azioni sugli account in Amministrazione → Utenti (invita, reinvia accesso, elimina), dopo
 //   aver verificato con il client dell'utente che sia admin;
 // - i webhook (es. GitLab), che non hanno un utente, dopo averne verificato il segreto.
 // Ogni altro accesso ai dati passa da src/lib/supabase/server.ts.

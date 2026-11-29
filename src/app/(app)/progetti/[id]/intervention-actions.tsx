@@ -2,6 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Pencil, Plus } from "lucide-react";
 import { createIntervention, type FormState, setInterventionStatus, updateIntervention } from "../actions";
 import { Alert, AlertTitle } from "@/components/ui/alert";
@@ -37,6 +38,7 @@ export function InterventionDialog({ projectId, intervention }: { projectId: str
       : await createIntervention(projectId, prev, formData);
     if (result.ok) {
       setOpen(false);
+      toast.success("code" in result && result.code ? `Intervento ${result.code} aperto.` : "Intervento aggiornato.");
       if ("code" in result && result.code) router.push(`/progetti/${projectId}?intervento=${result.code}`);
     }
     return result;
@@ -121,7 +123,10 @@ export function InterventionStatusButton({
     startTransition(async () => {
       const response = await setInterventionStatus(intervention.id, closing ? "chiuso" : "aperto");
       if (response.error) setError(response.error);
-      else setOpen(false);
+      else {
+        setOpen(false);
+        toast.success(`Intervento ${intervention.code} ${closing ? "chiuso" : "riaperto"}.`);
+      }
     });
   }
 

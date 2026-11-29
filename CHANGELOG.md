@@ -25,6 +25,36 @@
 
 ## Storia
 
+## [0.32.1] 2026-11-29 — Interfaccia più chiara e coerente
+
+**Autore**: Lorenzo Belli con Claude Code (branch `feat/ux-coerenza`, sopra `feat/indice-robusto`;
+numero subito perché cambia il server MCP. Blocco 5 dell'analisi di frizioni e incoerenze del
+2026-11-29)
+
+### Cosa è cambiato
+- **Invito scaduto o già usato**: il login lo spiega e dice di chiedere un nuovo invito (prima
+  si arrivava al login senza messaggio, senza una password da usare).
+- **Nuovo progetto**: chi non è admin lo sa subito, non dopo i quattro passi del wizard.
+- **Conferme**: toast dopo apertura, modifica, chiusura e riapertura di un intervento, cambio di
+  fase e salvataggio dei permessi; «Ripristina default framework» chiede conferma prima di
+  riportare tutta la matrice ai valori predefiniti.
+- **Testi**: «Amministrazione → Utenti» e «Amministrazione → Ruoli e permessi» come nella barra
+  laterale; nella pagina del documento «Non ancora in approvazione» invece di «Da approvare» per i
+  documenti Da fare o In corso; in Approvazioni il pulsante è «Valuta» («Rivedi» resta solo per la
+  revisione dei documenti di prodotto).
+- **Esito di un'approvazione** (`?esito=`) tolto dall'indirizzo dopo averlo mostrato: ricaricando
+  non ricompare.
+- **Consenso OAuth** (collegamento di Claude): Consenti e Rifiuta disattivati durante l'invio.
+- **MCP**: il codice del progetto si confronta senza jolly (`P_S` non trova più PFS).
+- Rimosso `coming-soon.tsx`, non usato.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- `next typegen` + `tsc --noEmit`, `pnpm lint`, `pnpm test` (76), `pnpm build`: ok.
+- Non eseguiti: browser e MCP (Supabase spento).
+
 ## [da numerare] 2026-11-29 — Indice e notifiche più robusti
 
 **Autore**: Lorenzo Belli con Claude Code (branch `feat/indice-robusto`, sopra

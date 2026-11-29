@@ -15,5 +15,6 @@ export async function GET(request: NextRequest) {
     if (!error) redirect("/imposta-password");
   }
 
-  redirect("/login");
+  // Link scaduto o già usato: il login lo spiega (la password non c'è ancora).
+  redirect("/login?error=invito");
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { Fragment, useState, useTransition } from "react";
 import { resetPermissions, savePermissions } from "./actions";
 import { Button } from "@/components/ui/button";
@@ -104,14 +105,28 @@ export function PermissionMatrix({ types, permissions }: { types: DocType[]; per
       <div className="flex flex-wrap items-center gap-3">
         <Button
           disabled={pending || changes.length === 0}
-          onClick={() => startTransition(async () => setError((await savePermissions(changes)).error))}
+          onClick={() =>
+            startTransition(async () => {
+              const { error } = await savePermissions(changes);
+              setError(error);
+              if (!error) toast.success("Permessi salvati.");
+            })
+          }
         >
           {pending ? "Salvataggio…" : `Salva modifiche${changes.length ? ` (${changes.length})` : ""}`}
         </Button>
         <Button
           variant="outline"
           disabled={pending}
-          onClick={() => startTransition(async () => setError((await resetPermissions()).error))}
+          onClick={() => {
+            // Riporta tutta la matrice ai valori del framework, per tutti i progetti: si chiede prima.
+            if (!window.confirm("Riportare tutti i permessi ai valori predefiniti del framework? Vale per tutti i progetti.")) return;
+            startTransition(async () => {
+              const { error } = await resetPermissions();
+              setError(error);
+              if (!error) toast.success("Permessi riportati ai valori predefiniti.");
+            });
+          }}
         >
           Ripristina default framework
         </Button>

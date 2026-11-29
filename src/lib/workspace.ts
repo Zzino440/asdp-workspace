@@ -201,7 +201,7 @@ export async function createProjectChannel(supabase: SupabaseClient, graph: Grap
 }
 
 // Membri del Team che hanno un account nell'app (per email), da proporre nel team del progetto;
-// gli altri si invitano da Amministratore → Utenti.
+// gli altri si invitano da Amministrazione → Utenti.
 export async function teamMemberSuggestions(supabase: SupabaseClient, graph: Graph, teamId: string) {
   const [members, team] = await Promise.all([
     listTeamMembers(graph, teamId),

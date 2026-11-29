@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { decide } from "./actions";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "./submit-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 
@@ -65,12 +65,10 @@ async function Consent({ searchParams }: { searchParams: Promise<Record<string, 
         {query.errore && <p className="text-sm text-destructive">Operazione non riuscita. Riprova.</p>}
         <div className="flex gap-3">
           <form action={decide.bind(null, authorizationId, true)}>
-            <Button type="submit">Consenti</Button>
+            <SubmitButton>Consenti</SubmitButton>
           </form>
           <form action={decide.bind(null, authorizationId, false)}>
-            <Button type="submit" variant="outline">
-              Rifiuta
-            </Button>
+            <SubmitButton variant="outline">Rifiuta</SubmitButton>
           </form>
         </div>
       </CardContent>

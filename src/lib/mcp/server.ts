@@ -34,7 +34,9 @@ const text = (value: unknown) => ({
 const failure = (message: string) => ({ ...text(message), isError: true });
 
 async function projectId(supabase: SupabaseClient, code: string) {
-  const { data } = await supabase.from("projects").select("id").ilike("code", code).maybeSingle();
+  // ilike senza jolly: "_" e "%" nel codice valgono come caratteri, non come "qualsiasi".
+  const literal = code.replace(/[\\%_]/g, (c) => `\\${c}`);
+  const { data } = await supabase.from("projects").select("id").ilike("code", literal).maybeSingle();
   return data?.id as string | undefined;
 }
 

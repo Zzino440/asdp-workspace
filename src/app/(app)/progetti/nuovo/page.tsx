@@ -25,6 +25,15 @@ export default function NuovoProgettoPage() {
 // non collegato).
 async function Form() {
   const supabase = await createClient();
+  // Solo l'admin crea progetti (RLS projects_admin_insert): gli altri lo sanno subito, non al quarto passo.
+  const { data: isAdmin } = await supabase.rpc("is_admin");
+  if (!isAdmin) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Solo un amministratore crea i progetti. Chiedi a un amministratore di crearlo e di aggiungerti al team.
+      </p>
+    );
+  }
   const [{ data: people }, graph] = await Promise.all([
     supabase.from("profiles").select("id, full_name, email").neq("status", "sospeso").order("full_name"),
     microsoftEnabled() ? graphClient(supabase) : null,

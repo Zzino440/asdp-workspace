@@ -42,7 +42,7 @@ Se un passo non riesce, ad esempio GitLab o Teams non rispondono, il progetto vi
 
 Nella pagina del progetto, a destra del percorso, compare poi **Area di lavoro**, visibile all'amministratore e al PM. Elenca solo i passi che mancano, ognuno con il link al posto dove si fa: repo, canale Teams (dove disponibile), PM e TL, primo passo del percorso (il Kickoff). Ogni passo si può rifare senza creare doppioni. Quando è tutto pronto sparisce.
 
-Il canale Teams si crea in un Team che esiste già, con le cartelle Input cliente, Verbali e trascrizioni, Governance e Consegne. I documenti ASDP restano su GitLab. Subito dopo l'app propone come team del progetto i membri del Team che hanno un account nell'app. Gli altri li invita l'amministratore da Amministratore → Utenti.
+Il canale Teams si crea in un Team che esiste già, con le cartelle Input cliente, Verbali e trascrizioni, Governance e Consegne. I documenti ASDP restano su GitLab. Subito dopo l'app propone come team del progetto i membri del Team che hanno un account nell'app. Gli altri li invita l'amministratore da Amministrazione → Utenti.
 
 ## Pagina del progetto
 

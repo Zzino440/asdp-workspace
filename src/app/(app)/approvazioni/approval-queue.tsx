@@ -137,9 +137,9 @@ export function ApprovalQueue({ rows }: { rows: QueueRow[] }) {
                           key={doc.href}
                           href={doc.href}
                           className={buttonVariants({ variant: "outline", size: "sm" })}
-                          aria-label={`Rivedi ${doc.title}`}
+                          aria-label={`Valuta ${doc.title}`}
                         >
-                          Rivedi
+                          Valuta
                         </Link>
                       ))}
                     </div>

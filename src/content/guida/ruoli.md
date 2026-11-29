@@ -66,7 +66,7 @@ I ruoli di una persona valgono progetto per progetto: si assegnano nel team di c
 
 ## Chi cambia i permessi
 
-L'amministratore dell'app può cambiare la matrice in **Amministrazione → Permessi**. Lo stesso schermo ha **Ripristina default framework**, che riporta tutti i livelli ai valori predefiniti. Le modifiche valgono per tutti i progetti.
+L'amministratore dell'app può cambiare la matrice in **Amministrazione → Ruoli e permessi**. Lo stesso schermo ha **Ripristina default framework**, che riporta tutti i livelli ai valori predefiniti. Le modifiche valgono per tutti i progetti.
 
 ## Differenze tra la Guida del framework e l'app
 

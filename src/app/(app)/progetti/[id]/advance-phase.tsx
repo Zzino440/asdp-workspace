@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ArrowRight, Undo2 } from "lucide-react";
+import { toast } from "sonner";
 import { setInterventionPhase } from "../actions";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,10 @@ export function PhaseChangeButton({
     startTransition(async () => {
       const response = await setInterventionPhase(interventionId, to);
       if (response.error) setError(response.error);
-      else setOpen(false);
+      else {
+        setOpen(false);
+        toast.success(`Intervento in ${target}.`);
+      }
     });
   }
 

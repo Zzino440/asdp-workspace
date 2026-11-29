@@ -85,7 +85,8 @@ export async function createTeamsChannel(projectId: string, teamId: string) {
 // Scollega una cartella dal progetto: su Teams non cambia niente.
 export async function unlinkFolder(projectId: string, locationId: string) {
   const supabase = await createClient();
-  await supabase.from("project_file_locations").delete().eq("id", locationId).eq("project_id", projectId);
+  const { error } = await supabase.from("project_file_locations").delete().eq("id", locationId).eq("project_id", projectId);
+  if (error) console.error("Cartella non scollegata", error);
   refresh();
 }
 

@@ -258,7 +258,7 @@ function NextStepCard({ project, next, turn }: { project: ProjectInfo; next: Nex
               ? `Tocca a ${turn.people.join(", ")}.`
               : turn.roles.length > 0
                 ? `Tocca a ${turn.roles.join(" o ")}: nessuno nel team ha questo ruolo.`
-                : "Nessun ruolo può modificare questo tipo di documento (Amministrazione → Permessi)."}
+                : "Nessun ruolo può modificare questo tipo di documento (Amministrazione → Ruoli e permessi)."}
           </span>
         )}
         {next.doc?.changesRequested && (
