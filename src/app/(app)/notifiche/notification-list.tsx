@@ -5,12 +5,11 @@ import Link from "next/link";
 import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { interventionLabelOfPath } from "@/lib/interventions";
 import type { NotificationProject } from "@/lib/my-notifications";
 import { NOTIFICATION_LABELS, type Notification } from "@/lib/notifications";
 import { markRead } from "./actions";
 
-type Item = Notification & { projects: NotificationProject; unread: boolean };
+type Item = Notification & { projects: NotificationProject; intervention: string | null; unread: boolean };
 
 const dateFormat = new Intl.DateTimeFormat("it-IT", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Rome" });
 const hrefOf = (item: Item) =>
@@ -44,7 +43,7 @@ export function NotificationList({ items, unread }: { items: Item[]; unread: num
         >
           <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             {item.projects.name} · {item.projects.code}
-            {interventionLabelOfPath(item.path) ? ` · ${interventionLabelOfPath(item.path)}` : ""}
+            {item.intervention ? ` · ${item.intervention}` : ""}
             <Badge variant={item.kind === "request_changes" || item.kind === "revoke" ? "destructive" : "secondary"}>
               {NOTIFICATION_LABELS[item.kind]}
             </Badge>

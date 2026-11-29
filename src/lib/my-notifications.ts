@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { interventionLabelOfPath } from "@/lib/interventions";
 import type { AsdpRole } from "@/lib/labels";
 import { type DocumentEvent, notificationsFor } from "@/lib/notifications";
 import type { TeamMember } from "@/lib/turn";
@@ -57,7 +58,13 @@ export async function myNotifications(supabase: SupabaseClient, userId: string) 
   }
 
   const readAt: string | null = read?.read_at ?? null;
-  const items = mine.slice(0, LIMIT).map((n) => ({ ...n, unread: !readAt || new Date(n.created_at) > new Date(readAt) }));
+  const top = mine.slice(0, LIMIT);
+  const label = await interventionLabels(supabase, top);
+  const items = top.map((n) => ({
+    ...n,
+    intervention: label(n.project_id, n.path),
+    unread: !readAt || new Date(n.created_at) > new Date(readAt),
+  }));
   return { items, unread: items.filter((n) => n.unread).length, readAt };
 }
 
@@ -67,4 +74,25 @@ export async function markNotificationsRead(supabase: SupabaseClient, userId: st
     .from("notification_reads")
     .upsert({ user_id: userId, read_at: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) console.error("Notifiche non segnate come lette", error);
+}
+
+// Intervento di ogni notifica, dall'indice (documents.intervention: anche I01, i cui documenti
+// stanno alla radice), mostrato solo nei progetti con più di un intervento; null per i documenti
+// di prodotto.
+async function interventionLabels(supabase: SupabaseClient, items: { project_id: string; path: string }[]) {
+  const projects = [...new Set(items.map((i) => i.project_id))];
+  if (projects.length === 0) return () => null;
+  const [{ data: interventions }, { data: documents }] = await Promise.all([
+    supabase.from("interventions").select("project_id").in("project_id", projects),
+    supabase
+      .from("documents")
+      .select("project_id, path, intervention")
+      .in("project_id", projects)
+      .in("path", [...new Set(items.map((i) => i.path))]),
+  ]);
+  const count = new Map<string, number>();
+  for (const i of interventions ?? []) count.set(i.project_id, (count.get(i.project_id) ?? 0) + 1);
+  const byPath = new Map((documents ?? []).map((d) => [`${d.project_id}|${d.path}`, d.intervention as string | null]));
+  return (projectId: string, path: string) =>
+    (count.get(projectId) ?? 0) > 1 ? (byPath.get(`${projectId}|${path}`) ?? interventionLabelOfPath(path)) : null;
 }
