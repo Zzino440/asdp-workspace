@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { DocumentError, documentLevel } from "@/lib/documents";
-import { type ExportFormat, FORMATS, exportFileName, exportSource } from "@/lib/documents/export";
+import { type ExportFormat, FORMATS, exportFileName, exportSource, publishLabel } from "@/lib/documents/export";
 import { interventionLabelOfPath } from "@/lib/interventions";
 import { PHASES } from "@/lib/labels";
 import { ensureFolderPath, graphClient, uploadFile } from "@/lib/microsoft";
@@ -32,10 +32,10 @@ export function phaseFolderName(phase: number | null | undefined) {
   return found ? `Fase ${found.n} - ${found.name}` : "Altri documenti";
 }
 
-async function phaseOf(supabase: SupabaseClient, documentType: string | null) {
-  if (!documentType) return null;
-  const { data } = await supabase.from("document_types").select("phase").eq("code", documentType).maybeSingle();
-  return (data?.phase as number | null) ?? null;
+async function typeInfo(supabase: SupabaseClient, documentType: string | null) {
+  if (!documentType) return { phase: null, perFeature: false };
+  const { data } = await supabase.from("document_types").select("phase, per_feature").eq("code", documentType).maybeSingle();
+  return { phase: (data?.phase as number | null) ?? null, perFeature: Boolean(data?.per_feature) };
 }
 
 export async function publishDocument(
@@ -58,11 +58,13 @@ export async function publishDocument(
   // I documenti di I01 restano in ASDP/<Fase>/ (come prima degli interventi); quelli degli altri
   // interventi in ASDP/<Ixx>/<Fase>/, così non sostituiscono la copia dell'intervento precedente.
   const intervention = interventionLabelOfPath(input.path);
+  const type = await typeInfo(supabase, data.documentType);
   const folder = await ensureFolderPath(graph, location.drive_id, location.item_id, [
     "ASDP",
     ...(intervention ? [intervention] : []),
-    phaseFolderName(await phaseOf(supabase, data.documentType)),
+    phaseFolderName(type.phase),
   ]);
+  const label = publishLabel(data.documentType, input.path, type.perFeature);
   const items: Publication["items"] = {};
   for (const format of input.formats) {
     const spec = FORMATS[format];
@@ -71,7 +73,7 @@ export async function publishDocument(
       graph,
       location.drive_id,
       folder.id,
-      exportFileName(data.documentType, data.title, format),
+      exportFileName(label, data.title, format),
       bytes,
       spec.mime,
     );

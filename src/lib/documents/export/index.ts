@@ -94,10 +94,18 @@ export async function exportSource(supabase: SupabaseClient, projectId: string, 
   };
 }
 
-// Nome del file: "<tipo> – <titolo>.<ext>", senza caratteri vietati da SharePoint e Windows.
-export function exportFileName(documentType: string | null, title: string, format: ExportFormat) {
-  const base = [documentType, title].filter(Boolean).join(" – ").replace(/[\\/:*?"<>|#%]+/g, " ").replace(/\s+/g, " ").trim();
+// Nome del file: "<etichetta> – <titolo>.<ext>" (etichetta: di solito il codice del tipo), senza
+// caratteri vietati da SharePoint e Windows.
+export function exportFileName(label: string | null, title: string, format: ExportFormat) {
+  const base = [label, title].filter(Boolean).join(" – ").replace(/[\\/:*?"<>|#%]+/g, " ").replace(/\s+/g, " ").trim();
   return `${base.slice(0, 120)}.${FORMATS[format].extension}`;
+}
+
+// Etichetta del nome su Teams: il codice del tipo, o per i tipi con un file per Feature/User Story
+// (T4.2, T4.3) il nome del file ("T4.3-F01-US02"): due Feature con lo stesso titolo non si
+// sostituiscono a vicenda nella stessa cartella.
+export function publishLabel(documentType: string | null, path: string, perFeature: boolean) {
+  return perFeature ? path.split("/").pop()!.replace(/\.md$/, "") : documentType;
 }
 
 export async function exportDocument(supabase: SupabaseClient, projectId: string, path: string, format: ExportFormat) {
