@@ -33,15 +33,19 @@
 - **Documenti**: le skill `asdp` 0.21.0 lasciano in fondo ai documenti il registro `## Domande risolte` (ID, domanda,
   risposta, dove è applicata, versione). L'app lo legge (`resolvedOf` in `src/lib/questions.ts`):
   - l'etichetta «Risolta · D1» nel testo ha come tooltip la domanda e la risposta;
-  - nel pannello Risolte ogni D ha un'intestazione con domanda → risposta, e sotto i punti che ha cambiato.
-  Senza registro (documenti di prima) tutto resta come prima.
+  - nel pannello Risolte c'è una riga per D (domanda → risposta) che porta al primo punto; la freccia apre i punti
+    che ha cambiato. Senza registro (documenti di prima) la riga dice solo l'ID.
+- **Pannello di destra**: Domande, Risolte e In questa pagina si aprono e chiudono dal titolo, che dice anche quante
+  voci ci sono. Lo stato resta in questo browser per tutti i documenti (`asdp:pannello-gruppi`); di default Risolte è
+  chiuso. Il conteggio «N risolte» in testata conta le domande, non più i punti cambiati.
 
 ### Migrazioni e configurazione
 - Nessuna.
 
 ### Test eseguiti
 - `pnpm test` (nuovo test di `resolvedOf`), `tsc --noEmit`, `pnpm lint`, `pnpm build`: ok.
-- Browser su PSW (T2.2 con D1 aggiunta a mano al registro): tooltip delle 3 etichette e pannello Risolte corretti.
+- Browser su PSW (T2.2 con D1 aggiunta a mano al registro): tooltip delle 3 etichette; Risolte chiuso al primo
+  caricamento, una riga per D1 con i 3 punti dalla freccia; stato dei gruppi salvato; indice che si richiude e riapre.
 
 ## [0.37.2] 2026-11-29 — Codici degli interventi eliminati non riusati
 

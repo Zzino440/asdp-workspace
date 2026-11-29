@@ -1,9 +1,9 @@
 "use client";
 
-import { Fragment, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { History, PanelRightClose, PanelRightOpen, Pencil, SlidersHorizontal, X } from "lucide-react";
+import { ChevronRight, History, PanelRightClose, PanelRightOpen, Pencil, SlidersHorizontal, X } from "lucide-react";
 import { cn } from "cn";
 import { parse } from "yaml";
 import { toast } from "sonner";
@@ -34,6 +34,25 @@ import {
 import { Markdown } from "@/components/markdown";
 
 const OUTLINE_COLLAPSED_KEY = "asdp:indice-ridotto";
+// Gruppi del pannello di destra: le domande aperte e l'indice in vista, le risolte (storia) chiuse.
+const PANEL_GROUPS_KEY = "asdp:pannello-gruppi";
+const PANEL_GROUPS_DEFAULT = { domande: true, risolte: false, indice: true };
+
+// Titolo di un gruppo del pannello: apre e chiude il gruppo, con il numero di voci.
+function GroupTitle(props: { label: string; count?: number; open: boolean; onToggle: () => void; action?: ReactNode }) {
+  return (
+    <div className="flex items-center justify-between">
+      <h2 className="text-sm font-semibold">
+        <button type="button" aria-expanded={props.open} onClick={props.onToggle} className="flex items-center gap-1">
+          <ChevronRight aria-hidden className={cn("size-4 text-muted-foreground transition-transform", props.open && "rotate-90")} />
+          {props.label}
+          {props.count !== undefined && <span className="font-normal text-muted-foreground">· {props.count}</span>}
+        </button>
+      </h2>
+      {props.action}
+    </div>
+  );
+}
 
 // Punto di lettura da ritrovare in lettura dopo Salva: il salvataggio rimonta la pagina (key).
 let savedAnchor: { path: string; anchor: Anchor } | null = null;
@@ -187,6 +206,25 @@ export function DocumentWorkspace(props: {
     } catch {}
   }
 
+  // Gruppi del pannello aperti o chiusi, ricordati in questo browser per tutti i documenti.
+  const [openGroups, setOpenGroups] = useState(PANEL_GROUPS_DEFAULT);
+  // D delle Risolte con i punti in vista (non ricordato).
+  const [openResolved, setOpenResolved] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PANEL_GROUPS_KEY) ?? "{}") as Partial<typeof PANEL_GROUPS_DEFAULT>;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage esiste solo nel browser
+      setOpenGroups({ ...PANEL_GROUPS_DEFAULT, ...saved });
+    } catch {}
+  }, []);
+  function toggleGroup(group: keyof typeof PANEL_GROUPS_DEFAULT) {
+    const value = { ...openGroups, [group]: !openGroups[group] };
+    setOpenGroups(value);
+    try {
+      localStorage.setItem(PANEL_GROUPS_KEY, JSON.stringify(value));
+    } catch {}
+  }
+
   function storeDraft(body: string) {
     const baseline = editor.current?.baseline ?? originalBody;
     try {
@@ -323,9 +361,22 @@ export function DocumentWorkspace(props: {
   const count = (status: QuestionStatus) => questions.filter((q) => statusOf(q) === status).length;
   // Punti risolti da una D[N] o aggiornati su indicazione utente ("→ risolto da D1" nel testo).
   const traces = useMemo(() => (props.versionView ? [] : tracesOf(props.body ?? "")), [props.body, props.versionView]);
-  const resolved = traces.filter((t) => t.kind === "risolta").length;
   // Domanda e risposta di ogni D risolta, dal registro "Domande risolte" in fondo al documento.
   const register = useMemo(() => resolvedOf(props.body ?? ""), [props.body]);
+  // Tracce raggruppate per D (una D può cambiare più punti), con l'indice di tracesOf per il salto;
+  // quelle su indicazione utente non hanno una D e restano una per riga.
+  const resolvedGroups = useMemo(() => {
+    const groups = new Map<string, { ids: string[]; points: { index: number; text: string }[] }>();
+    traces.forEach((t, index) => {
+      if (!t.ids.length) return;
+      const key = t.ids.join(", ");
+      if (!groups.has(key)) groups.set(key, { ids: t.ids, points: [] });
+      groups.get(key)!.points.push({ index, text: t.text });
+    });
+    return [...groups.values()];
+  }, [traces]);
+  const userUpdates = traces.flatMap((t, index) => (t.ids.length ? [] : [{ index, text: t.text }]));
+  const resolved = new Set(resolvedGroups.flatMap((g) => g.ids)).size;
   const questionSummary = [
     [count("da_correggere"), "da correggere", "da correggere"],
     [count("aperta"), "aperta", "aperte"],
@@ -439,71 +490,116 @@ export function DocumentWorkspace(props: {
     <>
       {questions.length > 0 && (
         <>
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Domande</h2>
-            {action}
-          </div>
-          <ul className="flex flex-col gap-0.5 text-sm">
-            {questions.map((q) => (
-              <li key={q.id}>
-                <a
-                  href={`#${q.id.toLowerCase()}`}
-                  onClick={(e) => goToQuestion(e, q.id.toLowerCase())}
-                  title={QUESTION_STATUS_LABEL[statusOf(q)]}
-                  className="flex items-center gap-2 rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  <span aria-hidden className={cn("size-2 shrink-0 rounded-full", QUESTION_DOT[statusOf(q)])} />
-                  <span className="truncate">
-                    {q.id} · {q.title}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <GroupTitle
+            label="Domande"
+            count={questions.length}
+            open={openGroups.domande}
+            onToggle={() => toggleGroup("domande")}
+            action={action}
+          />
+          {openGroups.domande && (
+            <ul className="flex flex-col gap-0.5 text-sm">
+              {questions.map((q) => (
+                <li key={q.id}>
+                  <a
+                    href={`#${q.id.toLowerCase()}`}
+                    onClick={(e) => goToQuestion(e, q.id.toLowerCase())}
+                    title={QUESTION_STATUS_LABEL[statusOf(q)]}
+                    className="flex items-center gap-2 rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  >
+                    <span aria-hidden className={cn("size-2 shrink-0 rounded-full", QUESTION_DOT[statusOf(q)])} />
+                    <span className="truncate">
+                      {q.id} · {q.title}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
       {traces.length > 0 && (
         <>
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Risolte</h2>
-            {questions.length === 0 && action}
-          </div>
-          <ul className="flex flex-col gap-0.5 text-sm">
-            {traces.map((t, i) => {
-              // Domanda e risposta dal registro, una volta sopra i punti che la stessa D ha cambiato.
-              const question = t.ids.filter((id) => register.has(id)).map((id) => resolvedLabel(id, register.get(id)));
-              const first = traces.findIndex((o) => o.ids.join() === t.ids.join()) === i;
-              return (
-                <Fragment key={i}>
-                  {first && question.length > 0 && (
-                    <li className="truncate px-2 pt-1 text-xs font-medium" title={question.join("\n")}>
-                      {question.join(", ")}
-                    </li>
-                  )}
-                  <li>
-                    <a
-                      href="#"
-                      onClick={(e) => goToTrace(e, i)}
-                      title={[...question, t.text].join("\n")}
-                      className="flex items-center gap-2 rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                    >
-                      <span aria-hidden className="size-2 shrink-0 rounded-full bg-(--state-approved-border)" />
-                      <span className="truncate">
-                        {t.ids.length ? t.ids.join(", ") : "Indicazione utente"} · {t.text}
-                      </span>
-                    </a>
+          <GroupTitle
+            label="Risolte"
+            count={resolvedGroups.length + userUpdates.length}
+            open={openGroups.risolte}
+            onToggle={() => toggleGroup("risolte")}
+            action={questions.length === 0 && action}
+          />
+          {openGroups.risolte && (
+            <ul className="flex flex-col gap-0.5 text-sm">
+              {/* Una riga per D con domanda → risposta: porta al primo punto, la freccia apre gli altri. */}
+              {resolvedGroups.map((g) => {
+                const key = g.ids.join(", ");
+                const label = g.ids.map((id) => resolvedLabel(id, register.get(id))).join(", ");
+                const open = openResolved.includes(key);
+                return (
+                  <li key={key}>
+                    <div className="flex items-center">
+                      <button
+                        type="button"
+                        aria-expanded={open}
+                        aria-label={open ? "Nascondi i punti cambiati" : "Mostra i punti cambiati"}
+                        title={`${g.points.length} ${g.points.length === 1 ? "punto cambiato" : "punti cambiati"}`}
+                        onClick={() => setOpenResolved(open ? openResolved.filter((k) => k !== key) : [...openResolved, key])}
+                        className="rounded p-0.5 text-muted-foreground hover:text-foreground"
+                      >
+                        <ChevronRight aria-hidden className={cn("size-4 transition-transform", open && "rotate-90")} />
+                      </button>
+                      <a
+                        href="#"
+                        onClick={(e) => goToTrace(e, g.points[0].index)}
+                        title={label}
+                        className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      >
+                        <span aria-hidden className="size-2 shrink-0 rounded-full bg-(--state-approved-border)" />
+                        <span className="truncate">{label}</span>
+                      </a>
+                    </div>
+                    {open && (
+                      <ul className="ml-5 flex flex-col gap-0.5">
+                        {g.points.map((p) => (
+                          <li key={p.index}>
+                            <a
+                              href="#"
+                              onClick={(e) => goToTrace(e, p.index)}
+                              title={p.text}
+                              className="block truncate rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+                            >
+                              {p.text}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
-                </Fragment>
-              );
-            })}
-          </ul>
+                );
+              })}
+              {userUpdates.map((u) => (
+                <li key={u.index}>
+                  <a
+                    href="#"
+                    onClick={(e) => goToTrace(e, u.index)}
+                    title={u.text}
+                    className="ml-5 flex items-center gap-2 rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  >
+                    <span aria-hidden className="size-2 shrink-0 rounded-full bg-(--state-approved-border)" />
+                    <span className="truncate">Indicazione utente · {u.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold">In questa pagina</h2>
-        {questions.length === 0 && traces.length === 0 && action}
-      </div>
-      <DocumentOutline containerRef={isEditing ? editorRootRef : contentRef} scrollTo={scrollToElement} />
+      <GroupTitle
+        label="In questa pagina"
+        open={openGroups.indice}
+        onToggle={() => toggleGroup("indice")}
+        action={questions.length === 0 && traces.length === 0 && action}
+      />
+      {openGroups.indice && <DocumentOutline containerRef={isEditing ? editorRootRef : contentRef} scrollTo={scrollToElement} />}
     </>
   );
 

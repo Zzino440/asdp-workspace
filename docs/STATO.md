@@ -83,7 +83,8 @@ Setup Workspace), mai su PFS. Quando una voce è provata si toglie da qui.
    `feature/asdp-mcp`: ogni D applicata deve togliere il blocco, lasciare `→ risolto da` e una riga
    in `## Domande risolte` (ultima sezione). La riga di D1 è stata aggiunta a mano (titolo
    «Regione Azure» ricostruito, non copiato dalla v0.1).
-2. Nell'app: tooltip delle etichette «Risolta · Dn» e intestazioni del pannello Risolte.
+2. Nell'app: tooltip delle etichette «Risolta · Dn»; Risolte con una riga per D e la freccia per i punti;
+   gruppi del pannello richiudibili, con lo stato che resta dopo un ricaricamento.
 
 ### Interventi (0.30.0–0.37.1)
 
