@@ -262,6 +262,7 @@ export async function updateIntervention(interventionId: string, _prev: FormStat
   const supabase = await createClient();
   const { data, error } = await supabase.from("interventions").update(fields).eq("id", interventionId).select("id");
   if (error?.code === "23514") return { error: "La fine prevista non può venire prima dell'inizio." };
+  if (error?.code === "42501") return { error: "L'intervento è chiuso: riaprilo prima di modificarlo." };
   if (!data?.length) return { error: INTERVENTION_FORBIDDEN };
   refresh();
   return { error: null, ok: true };

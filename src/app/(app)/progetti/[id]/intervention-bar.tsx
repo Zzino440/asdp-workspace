@@ -71,7 +71,8 @@ export async function InterventionBar({
         {isAdmin && isOpen && phase > 0 && <PhaseChangeButton interventionId={selected.id} from={phase} to={phase - 1} />}
         {canManage && (
           <>
-            <InterventionDialog projectId={projectId} intervention={selected} />
+            {/* Chiuso: nome, natura e date fermi (trigger interventions_closed), si riapre prima. */}
+            {isOpen && <InterventionDialog projectId={projectId} intervention={selected} />}
             <InterventionStatusButton
               intervention={selected}
               openSteps={open.map((s) => (s.feature ? `${s.code} ${s.feature}` : s.code))}
