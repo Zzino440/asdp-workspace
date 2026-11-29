@@ -9,7 +9,8 @@
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
 **Ultimo aggiornamento**: 2026-11-29 notte — Lorenzo Belli con Claude Code (0.39.0 Progetto di
-dettaglio T2.7 sul branch `feature/t2-7-progetto-dettaglio`, **non ancora committato**).
+dettaglio T2.7 committato sul branch `feature/t2-7-progetto-dettaglio`, non pushato; skill sul branch
+`feature/t2-7-detailed-design` di `dst-claude-skills`, committata, non pushata).
 
 ## Dove siamo
 
