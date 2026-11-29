@@ -1,53 +1,51 @@
 ---
 name: ASDP Workspace
+# Fonte: design system "ASDP Workspace" su Claude (https://claude.ai/artifact/H39pAx9J9V8EEgpoeHGu5B).
+# I nomi dei colori sono quelli delle variabili CSS in src/app/globals.css (--<nome>).
 colors:
-  surface: '#141218'
-  surface-dim: '#141218'
-  surface-bright: '#3b383f'
-  surface-container-lowest: '#0f0d13'
-  surface-container-low: '#1d1b21'
-  surface-container: '#211f25'
-  surface-container-high: '#2b292f'
-  surface-container-highest: '#36343a'
-  on-surface: '#e7e0e9'
-  on-surface-variant: '#cac4d0'
-  inverse-surface: '#e7e0e9'
-  inverse-on-surface: '#322f36'
-  outline: '#948f9a'
-  outline-variant: '#49454f'
-  surface-tint: '#d0bcff'
-  primary: '#e9ddff'
-  on-primary: '#37265e'
-  primary-container: '#d0bcff'
-  on-primary-container: '#594983'
-  inverse-primary: '#665590'
-  secondary: '#ccc2dc'
-  on-secondary: '#332d41'
-  secondary-container: '#4a4359'
-  on-secondary-container: '#bab1ca'
-  tertiary: '#ffd9e3'
-  on-tertiary: '#492532'
-  tertiary-container: '#efb8c8'
-  on-tertiary-container: '#704654'
-  error: '#ffb4ab'
-  on-error: '#690005'
-  error-container: '#93000a'
-  on-error-container: '#ffdad6'
-  primary-fixed: '#e9ddff'
-  primary-fixed-dim: '#d0bcff'
-  on-primary-fixed: '#210f48'
-  on-primary-fixed-variant: '#4d3d76'
-  secondary-fixed: '#e9def9'
-  secondary-fixed-dim: '#ccc2dc'
-  on-secondary-fixed: '#1e182b'
-  on-secondary-fixed-variant: '#4a4359'
-  tertiary-fixed: '#ffd9e3'
-  tertiary-fixed-dim: '#efb8c8'
-  on-tertiary-fixed: '#31111d'
-  on-tertiary-fixed-variant: '#633b48'
   background: '#141218'
-  on-background: '#e7e0e9'
-  surface-variant: '#36343a'
+  foreground: '#e7e0e9'
+  card: '#211f25'
+  card-foreground: '#e7e0e9'
+  popover: '#2b292f'
+  popover-foreground: '#e7e0e9'
+  primary: '#d0bcff'
+  primary-foreground: '#37265e'
+  secondary: '#4a4359'
+  secondary-foreground: '#e9def9'
+  muted: '#2b292f'
+  muted-foreground: '#cac4d0'
+  accent: '#36343a'
+  accent-foreground: '#e7e0e9'
+  destructive: '#ffb4ab'
+  border: '#49454f'
+  input: '#49454f'
+  ring: '#d0bcff'
+  chart-1: '#d0bcff'
+  chart-2: '#ccc2dc'
+  chart-3: '#efb8c8'
+  chart-4: '#8dd8a1'
+  chart-5: '#f5bf48'
+  sidebar: '#1d1b21'
+  sidebar-foreground: '#e7e0e9'
+  sidebar-primary: '#d0bcff'
+  sidebar-primary-foreground: '#37265e'
+  sidebar-accent: '#2b292f'
+  sidebar-accent-foreground: '#e7e0e9'
+  sidebar-border: '#49454f'
+  sidebar-ring: '#d0bcff'
+  state-todo: '#36343b'
+  state-todo-foreground: '#e6e0e9'
+  state-todo-border: '#49454f'
+  state-progress: '#004a77'
+  state-progress-foreground: '#a8c7fa'
+  state-progress-border: '#00639b'
+  state-complete: '#534200'
+  state-complete-foreground: '#ffe082'
+  state-complete-border: '#f5bf48'
+  state-approved: '#0f5223'
+  state-approved-foreground: '#8dd8a1'
+  state-approved-border: '#8dd8a1'
 typography:
   display-lg:
     fontFamily: Roboto Flex
@@ -139,12 +137,16 @@ typography:
     fontWeight: '500'
     lineHeight: 14px
     letterSpacing: 0.2px
+# Solo --radius sta in globals.css; il resto della scala lo calcola @theme inline (radius × fattore).
 rounded:
-  sm: 0.5rem
   DEFAULT: 1rem
-  md: 1.5rem
-  lg: 2rem
-  xl: 3rem
+  sm: 0.6rem
+  md: 0.8rem
+  lg: 1rem
+  xl: 1.4rem
+  2xl: 1.8rem
+  3xl: 2.2rem
+  4xl: 2.6rem
   full: 9999px
 spacing:
   gutter: 1rem
@@ -158,124 +160,161 @@ spacing:
   space-xl: 2rem
 ---
 
-## Brand & Style
+## Stile
 
-The design system establishes an authoritative, precise, and focused developer-first environment tailored for DST's AI-Assisted Software Development Process (ASDP). Balancing enterprise rigor with modern developer-tool aesthetics, it bridges high-level project visibility with deep GitLab repository context.
+ASDP Workspace è lo strumento con cui DST gestisce i progetti col framework ASDP: progetti,
+interventi, documenti versionati su GitLab, approvazioni. L'interfaccia è tecnica, prevedibile
+e discreta: si fa da parte per mostrare lo stato dei documenti, il prossimo passo e le scadenze.
 
-The UI philosophy builds directly on Material Design 3 Dark Theme standards:
-- **Atmosphere:** Deep violet-slate surfaces evoke a disciplined, low-fatigue workspace optimized for sustained desktop productivity.
-- **Form Language:** Architectural precision governed by high-order roundedness (pills) for quick-glance contextual tokens, balanced by tightly structured surface containers.
-- **Tone:** Technical, institutional, predictable, and unobtrusive. The interface recedes to spotlight codebase telemetry, pull request statuses, automated test outcomes, and phase deliverables.
+Tema solo scuro, palette Material 3 dark, componenti shadcn/ui su Base UI e Tailwind 4. Vale il
+componente stock più semplice; i valori vengono sempre dai token.
 
-## Colors
+## Contenuti e tono
 
-The palette is engineered strictly around Material Design 3 dark-theme mechanics, leveraging precise chromatic luminescences to separate workspace canvas tiers from interactive controls and state monitors.
+- Tutto in italiano, frase con iniziale maiuscola: "Invita utente", "Prossimo passo",
+  "Ultimo commit", "Ruoli e permessi". Mai Title Case.
+- Seconda persona quando l'utente deve agire ("Tocca a te", "Puoi anticipare"), altrimenti
+  nominale e asciutto ("Scadenza", "Modificato da", "Repo documenti").
+- Errori senza tecnicismi né colpe: "Qualcosa non ha funzionato", "Pagina non trovata".
+- Pulsanti col verbo ("Scarica", "Rifiuta"). Niente punti esclamativi, niente emoji.
+- Codici del framework come sono (T2.2, P1.3, I01, D[N]); codici e percorsi in `code-md`.
 
-### Core Tonal Palette
-- **Primary (`#D0BCFF`):** High-priority interactive triggers, key indicators, active tabs, and primary action states.
-- **On Primary (`#381E72`):** Text and iconography resting on Primary elements.
-- **Primary Container (`#4F378B`):** Supporting interactive containers, selected states, and highlighted workflow phases.
-- **On Primary Container (`#EADDFF`):** High-readability content within primary containers.
-- **Secondary (`#CCC2DC`):** Secondary controls, metadata tags, and supplementary icons.
-- **Secondary Container (`#4A4458`):** Unselected chip backgrounds, inactive container toggles, and muted button fills.
-- **On Secondary Container (`#E8DEF8`):** Readable text and iconography resting on secondary containers.
+## Colori
 
-### Surface Tiers & Boundaries
-- **Surface (`#141218`):** Canvas backdrop and baseline viewport layer.
-- **Surface Container Low (`#1D1B20`):** Full-bleed sidebars, collapsible repositories, and secondary panes.
-- **Surface Container (`#211F26`):** Standard operational canvas, tables, and project cards.
-- **Surface Container High (`#2B2930`):** Elevated modals, slide-out inspectors, popovers, and dialogs.
-- **Surface Container Highest (`#36343B`):** Hover tiers, elevated tooltips, and distinct active table row fills.
-- **Outline (`#938F99`):** Input field borders, inactive divider segments, and high-contrast structural borders.
-- **Outline Variant (`#49454F`):** Subtle internal card dividers, table borders, and nested group separation.
+### Superfici
+Le superfici a livelli separano i piani; le ombre servono solo ai pannelli che galleggiano.
+- `background`: pagina (livello 0).
+- `card`: card, tabelle dentro card (livello 1).
+- `popover` / `muted`: menu, dialog, sheet, hover di ghost e outline, voce di nav attiva (livello 2).
+- `accent`: hover nelle liste e nei menu (livello 3).
+- `sidebar` è definito ma la sidebar dell'app oggi usa `muted` al 30% (vedi Layout).
 
-### ASDP Document & Lifecycle States
-Document states govern deliverable sign-offs and phase transitions across the GitLab repository pipeline:
-- **Da fare (To Do):** Text `#E6E0E9`, Container `#36343B`, Border `#49454F` (Neutral slate tone).
-- **In corso (In Progress):** Text `#A8C7FA`, Container `#004A77`, Border `#7C project blue` (Active technical blue).
-- **Completo (Completed):** Text `#FFE082`, Container `#534200`, Border `#F5BF48` (Amber checkpoint awaiting sign-off).
-- **Approvato (Approved):** Text `#8DD8A1`, Container `#0F5223`, Border `#8DD8A1` (Green verified state).
+### Testo
+- `foreground` per il contenuto, `muted-foreground` per descrizioni, metadati, placeholder e voci
+  di nav inattive. Entrambi superano 4.5:1 su ogni superficie.
 
-### Functional Feedback
-- **Success (`#8DD8A1`):** Pipeline passes, merge completions, test suites validated.
-- **Warning (`#F5BF48`):** Stale branches, impending deadlines, pending manual code reviews.
-- **Error (`#F2B8B5`):** CI/CD failures, merge conflicts, blockages.
+### Azione ed errore
+- `primary` con `primary-foreground`: azione principale della vista (una per vista), badge
+  contatore, link, checkbox selezionata.
+- `secondary` con `secondary-foreground`: azioni di supporto.
+- `destructive`: rosa chiaro, come testo e icona; come fondo solo al 10–20%.
+- `ring`: focus (bordo `ring` più anello di 3px al 50%).
 
-## Typography
+### Bordi
+- `border` e `input` (#49454f) sono a 2.0:1 sul fondo, sotto il 3:1: non sono mai l'unico segnale
+  di un controllo (label obbligatoria, focus visibile).
 
-The typography scale utilizes **Roboto Flex** across all structural hierarchy tiers to ensure systematic clarity and information density. For technical data—such as Git commit SHAs, file path traces, branch names, and AI prompt syntax—the system incorporates **JetBrains Mono**.
+### Grafici
+- `chart-1` … `chart-5` in ordine; `chart-4` e `chart-5` coincidono con Approvato e Completo.
 
-### Application Rules
-- **Display & Headlines:** Used strictly for primary application headers, milestone progress overview pages, and enterprise project dashboards.
-- **Titles & Subtitles:** Structure card modules, data grid columns, and drawer inspectors.
-- **Body:** Standardized at `body-md` (14px) for descriptions, ASDP step summaries, and ticket contents, preserving comfort over long desk sessions.
-- **Labels:** M3-standard button, chip, and badge typography.
-- **Code Tokens:** Enforced for all repository links (`adsp/src/...`), terminal outputs, and automated pipeline outputs via `code-md` and `code-sm`.
+### Stati dei documenti
+Pillola (`rounded-full`, bordo 1px, `px-2 py-0.5`, `text-xs` peso 500) con la parola sempre scritta.
 
-## Layout & Spacing
+| Stato | Fondo | Testo | Bordo |
+|---|---|---|---|
+| Da fare | `state-todo` | `state-todo-foreground` | `state-todo-border` |
+| In corso | `state-progress` | `state-progress-foreground` | `state-progress-border` |
+| Completo (pronto per l'approvazione) | `state-complete` | `state-complete-foreground` | `state-complete-border` |
+| Approvato | `state-approved` | `state-approved-foreground` | `state-approved-border` |
 
-The workspace uses a desktop-centric layout based on a standard 1440px viewport (scalable up to 1920px wide monitors). A strict **8px base spacing grid** governs macro layout, with a 4px sub-grid reserved for tight internal component paddings.
+Stato sconosciuto: come Da fare. Nessuno stato: "—" in `muted-foreground`.
 
-### Layout Architecture (1440px Desktop Target)
-- **Global Navigation Bar:** Fixed top bar at 56px height.
-- **ASDP Repository Sidebar:** Fixed-width 260px collapsible panel docked to the left canvas, anchored to `Surface Container Low`.
-- **Primary Operational Area:** 12-column fluid grid spanning remaining width, constrained to a maximum content width of 1600px with centered margins.
-- **Contextual Inspector:** 360px drawer docked to the right for task detail and AI prompt telemetry.
-- **Gutters & Canvas Margins:** 24px (`1.5rem`) desktop gutters between primary content blocks and 32px (`2rem`) outer view boundaries.
+## Tipografia
 
-### Content Density
-ASDP workspace components favor moderate-to-compact data density. Tables, logs, and phase cards align to compact vertical strides (`space-sm` for inline badges and actions, `space-md` for card body padding, `space-lg` for structural separation).
+- **Roboto Flex** (`--font-sans`) per l'interfaccia, **JetBrains Mono** (`--font-mono`) per percorsi,
+  SHA, branch, versioni, codici. Entrambi da `next/font/google` in `src/app/layout.tsx`.
+- Corrispondenze con le classi Tailwind usate nel codice: `body-md` = `text-sm` (testo di default),
+  `body-sm`/`label-md` = `text-xs`, `label-lg` = pulsanti `text-sm font-medium`, `title-md` =
+  `CardTitle` `text-base font-medium`, `headline-sm` = titolo di pagina `text-2xl`.
+- `display-lg` e `headline-lg` solo per dashboard e panoramiche.
 
-## Elevation & Depth
+## Layout e spaziatura
 
-Visual hierarchy does not rely on intense directional drop shadows; it is driven primarily by **Material 3 surface color tiers** reinforced by subtle, translucent boundaries.
+- Griglia di 8px con sotto-griglia di 4px (`space-xs` … `space-xl`).
+- Nessuna barra in alto. Sidebar sticky a sinistra larga 240px (`w-60`), alta quanto lo schermo,
+  `border-r`, fondo `muted` al 30%, padding 16px; in alto il nome "ASDP Workspace" (`text-sm`
+  semibold) con la versione in mono, in basso il profilo.
+- Area principale fluida con padding 32px (`p-8`, = `margin-desktop`).
+- Densità medio-compatta: `space-sm` tra badge e azioni in linea, `space-md` nel corpo delle card,
+  `space-lg` tra blocchi.
 
-### Depth Mechanics
-1. **Level 0 (Base Canvas):** `Surface` (`#141218`) without borders or shadows.
-2. **Level 1 (Card & Content Blocks):** `Surface Container` (`#211F26`) accompanied by a subtle hairline border using `Outline Variant` at 30% opacity (`rgba(73, 69, 79, 0.3)`).
-3. **Level 2 (Active/Hover States & Dropdowns):** `Surface Container High` (`#2B2930`) with a diffuse, ambient shadow: `0px 4px 16px rgba(0, 0, 0, 0.45)`.
-4. **Level 3 (Modals, Overlays & Command Palette):** `Surface Container Highest` (`#36343B`) with ambient elevation: `0px 12px 32px rgba(0, 0, 0, 0.65)` bordered by `Outline Variant` (`#49454F`).
+## Elevazione
 
-### Focus and Active State Elevation
-Elevated states never clip content. Focus indicators use a 2px offset border in `Primary` (`#D0BCFF`) without relying on drop shadow expansion.
+- Livelli 0–1: nessuna ombra; card con anello di 1px in `foreground` al 10%.
+- Menu, select, context menu, toolbar flottanti: `popover`, `rounded-lg`, `shadow-md` più anello
+  `foreground` al 10%. Sheet e sottomenu: `shadow-lg`.
 
-## Shapes
+## Forme
 
-The design system adopts a **pill-shaped form language** (Level 3 roundedness) for all action controls, badges, chips, and workflow status elements, creating clear contrast against the rectilinear layout of data tables and structural container panels.
+- Raggio base `--radius` = 1rem.
+- `rounded-lg` (1rem): pulsanti, input, textarea, alert, menu.
+- `rounded-md` (0.8rem): voci della sidebar.
+- `rounded-xl` (1.4rem): card.
+- `rounded-4xl` (2.6rem): badge; `rounded-full`: badge di stato documento.
+- Checkbox: 4px.
 
-### Shape Mapping
-- **Pills (Full Radius):** Buttons, search inputs, filter chips, ASDP document status tags, avatar indicators, and phase progress capsules.
-- **Surface Cards & Structural Containers (`rounded-lg`):** Panels, task containers, code view blocks, and modal windows use `2rem` (32px) or `1rem` (16px) depending on container nesting.
-- **Nested Controls (`rounded`):** Checkboxes, form fields, and dropdown panels use `1rem` (16px) for interior containment.
+## Stati di interazione
 
-## Components
+- Hover: ghost e outline su `muted`; primary all'80%; righe di tabella su `muted` al 50%.
+- Focus: bordo `ring` più anello di 3px in `ring` al 50%.
+- Disabilitato: opacità 50%, niente puntatore. Pressione: il pulsante scende di 1px.
+- Invalido (`aria-invalid`): bordo `destructive` più anello `destructive` al 20%.
 
-### Buttons
-- **Primary Button:** Pill-shaped (height: 40px), background `#D0BCFF`, text `#381E72` (`label-lg`, font weight 600). Hover state lightens to `#EADDFF`.
-- **Secondary / Container Button:** Pill-shaped, background `#4F378B`, text `#EADDFF`.
-- **Outlined Button:** Pill-shaped, background transparent, border 1px solid `#938F99`, text `#D0BCFF`.
-- **Icon Button:** 40x40px circle, centered 20px glyph, hover introduces surface highlight using `rgba(208, 188, 255, 0.08)`.
+## Iconografia
 
-### Chips & ASDP Document State Badges
-- **Status Badges (Pills):** Height 24px, padding 0 12px, font `code-sm` or `label-sm`.
-  - *Da fare:* Background `#36343B`, text `#E6E0E9`, outline 1px solid `#49454F`.
-  - *In corso:* Background `#004A77`, text `#A8C7FA`, outline 1px solid `#00639B`.
-  - *Completo:* Background `#534200`, text `#FFE082`, outline 1px solid `#F5BF48`.
-  - *Approvato:* Background `#0F5223`, text `#8DD8A1`, outline 1px solid `#8DD8A1`.
-- **Interactive Filter Chips:** Height 32px, pill-shaped, background `#2B2930`, border 1px solid `#49454F`. Selected state transitions to `#4F378B` with text `#EADDFF`.
+- lucide-react a tratto, 16px (`size-4`) accanto al testo, 12–14px nei pulsanti piccoli, colore
+  ereditato.
+- Navigazione: LayoutDashboard (Dashboard), Bell (Notifiche), FolderKanban (Progetti),
+  CheckSquare (Approvazioni), BookOpen (Guida), Settings (Amministrazione).
+- Nessun logo: il nome si scrive in testo semplice.
 
-### Input Fields & Search Bars
-- **Desktop Search:** Full pill-shaped search bar, height 44px, background `Surface Container High` (`#2B2930`), placeholder text `Outline` (`#938F99`), leading search icon, trailing keyboard shortcut pill (`JetBrains Mono`, `⌘K`).
-- **Form Text Inputs:** Height 48px, background `Surface Container` (`#211F26`), border 1px solid `Outline Variant` (`#49454F`), border-radius 12px. Active focus: 2px border in `Primary` (`#D0BCFF`).
+## Componenti
 
-### Checkboxes & Radio Buttons
-- **Checkbox:** 18x18px, border-radius 4px. Unchecked: border 2px solid `#938F99`. Checked: fill `#D0BCFF`, checkmark icon `#381E72`.
-- **Radio:** 18x18px pill circle. Active: concentric inner fill in `#D0BCFF`.
+Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si usa `render`).
 
-### Cards & Project Phase Containers
-- **Phase Card:** Background `Surface Container` (`#211F26`), border-radius 16px, border 1px solid `Outline Variant` (`#49454F`) at 40% opacity. Internal padding: `space-md` (16px).
-- **Header Structure:** Title `title-md`, top right aligned ASDP Document State Pill, footer displaying GitLab commit branch info (`JetBrains Mono`, 12px).
+### Button
+- Varianti: `default` (`primary`, hover all'80%), `outline` (bordo `border`, fondo `background`),
+  `secondary`, `ghost`, `destructive` (`destructive` al 10%, hover 20%), `link` (`primary`,
+  sottolineato in hover).
+- Taglie: `default` h 32px `px-2.5`; `xs` h 24px; `sm` h 28px; `lg` h 36px; `icon` 32×32 e le
+  varianti `icon-xs`/`icon-sm`/`icon-lg`. Testo `text-sm` peso 500, raggio `rounded-lg`.
 
-### Data Tables & Repository Tree
-- **Table Headers:** `label-md` uppercase, text color `#CCC2DC`, background `Surface Container Low` (`#1D1B20`), bottom border 1px solid `#49454F`.
-- **Table Rows:** Height 48px, horizontal divider 1px solid `rgba(73, 69, 79, 0.2)`. Row hover triggers `Surface Container High` (`#2B2930`).
+### Badge
+- h 20px, `px-2`, `text-xs` peso 500, `rounded-4xl`. Varianti `default` (contatori della sidebar,
+  con `aria-label`), `secondary`, `outline`, `destructive`, `ghost`, `link`.
+
+### DocumentStateBadge
+- Vedi "Stati dei documenti".
+
+### Card
+- `card`, `rounded-xl`, anello `foreground` al 10%, padding 16px (`size="sm"`: 12px), testo
+  `text-sm`. Header con titolo, descrizione (`muted-foreground`) e azione a destra (di norma lo
+  stato del documento); footer con `border-t` e `muted` al 50%.
+
+### Input e Textarea
+- Input h 32px, `px-2.5`, `rounded-lg`, bordo `input`, fondo trasparente, `text-sm`,
+  placeholder `muted-foreground`. Textarea alta almeno 64px, `py-2`, si allunga col contenuto.
+
+### Checkbox
+- 16×16px, raggio 4px, bordo `input`; selezionata: fondo e bordo `primary`, segno
+  `primary-foreground` 14px.
+
+### Alert
+- `card`, bordo, `rounded-lg`, `px-2.5 py-2`, `text-sm`, icona 16px a sinistra; titolo peso 500,
+  descrizione `muted-foreground`. Variante `destructive`: testo `destructive`.
+
+### Table
+- `text-sm`; intestazione h 40px, `px-2`, `foreground` peso 500, sticky su `background` con
+  linea `border` sotto nelle liste lunghe; celle `p-2`, senza a capo; righe con `border-b` e hover
+  `muted` al 50%. Celle vuote: "—"; SHA e percorsi in mono `muted-foreground`.
+
+### Voce della sidebar
+- `px-3 py-2`, `rounded-md`, `text-sm`, icona 16px, gap 8px. Inattiva `muted-foreground`; hover e
+  attiva su `muted` in `foreground`, l'attiva anche peso 500. Contatore come Badge `default`
+  allineato a destra.
+
+### Menu (DropdownMenu, ContextMenu, Select)
+- `popover`, `rounded-lg`, padding 4px, `shadow-md` più anello `foreground` al 10%.
+
+### Altri componenti stock
+- Dialog, Sheet, Switch, Toggle, ToggleGroup, Sonner, Label: shadcn senza modifiche di stile.

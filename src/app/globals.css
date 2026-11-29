@@ -48,8 +48,8 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Token dal design system Stitch "ASDP Workspace" (DESIGN.md, Material 3 dark).
-   Fonte: Stitch → pnpm design:sync → DESIGN.md → qui. Non inventare valori fuori da DESIGN.md. */
+/* Token del design system "ASDP Workspace" su Claude (DESIGN.md, Material 3 dark).
+   Fonte: design system su Claude → DESIGN.md → qui. Non inventare valori fuori da DESIGN.md. */
 :root {
   --background: #141218; /* surface */
   --foreground: #e7e0e9; /* on-surface */

@@ -169,6 +169,13 @@ Tutte le funzioni in `master` fino a 0.38.0 sono state provate da Lorenzo il 202
 
 ## Decisioni prese
 
+- **Design system su Claude, Stitch abbandonato** (2026-11-29): la fonte è il design system
+  "ASDP Workspace" su Claude (https://claude.ai/artifact/H39pAx9J9V8EEgpoeHGu5B); `DESIGN.md` è
+  riscritto a mano sul design effettivo dell'app e si allinea a mano all'artifact (flusso in
+  AGENTS.md). Tolti `pnpm design:sync`, `scripts/sync-design.mjs` e il server MCP `stitch`
+  (`.mcp.json`). Non committato: diff su `master` (AGENTS.md, DESIGN.md, package.json,
+  globals.css solo commento, ARCHITETTURA, file rimossi); nessun cambio di versione, solo doc e
+  tooling.
 - **Codici degli interventi mai riusati** (2026-11-29): un intervento eliminato lascia il codice in
   `retired_intervention_codes`; il prossimo intervento prende il numero dopo il più alto, eliminati
   compresi.

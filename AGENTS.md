@@ -31,7 +31,6 @@ items go to `TODO.md`.
 | RLS tests (pgTAP, local Supabase) | `pnpm exec supabase test db` |
 | Unit tests (Vitest, pure modules in `src/lib/`) | `pnpm test` |
 | New migration | `pnpm exec supabase migration new <name>` |
-| Pull design system from Stitch (needs `STITCH_API_KEY`) | `pnpm design:sync` |
 
 Run typecheck, lint, unit tests and build before declaring a change done.
 
@@ -66,11 +65,10 @@ Run typecheck, lint, unit tests and build before declaring a change done.
 - Minimal changes: no unrequested abstractions, options or dependencies.
 - **Design system**: read `DESIGN.md` before any UI work. Use only its tokens (CSS variables in
   `src/app/globals.css`, Tailwind classes built on them); no hard-coded colors, radii or spacing.
-  The source is Stitch: never edit `DESIGN.md` by hand, run `pnpm design:sync` and then align
-  `globals.css` to the diff. Stitch screens are layout references, not code to copy.
-- **Simple code over Stitch fidelity**: Stitch is a guideline, not a spec. Prefer stock shadcn/ui
-  components and the simplest code, even if the result drifts a little from the Stitch screen.
-  The tokens stay mandatory; the design system is realigned later, in Stitch, if needed.
+  The source is the Claude design system (workflow below); `DESIGN.md` is its copy in the repo,
+  edited by hand only to follow it.
+- **Simple code over design fidelity**: prefer stock shadcn/ui components and the simplest code.
+  The tokens stay mandatory; if the app drifts from the design system, realign the design system.
 
 ## Versions and changelog
 
@@ -92,53 +90,40 @@ sidebar and the MCP `serverInfo` read it through `src/lib/version.ts`.
 
 ## Design system workflow
 
-One-way flow, Stitch is the source while the design system is experimental:
+One-way flow, the design system lives on Claude:
 
 ```
-Stitch (project "ASDP Delivery Workspace", id 148620745884280817)
-  → pnpm design:sync → DESIGN.md → src/app/globals.css → components
+Claude design system "ASDP Workspace" (https://claude.ai/artifact/H39pAx9J9V8EEgpoeHGu5B)
+  → DESIGN.md → src/app/globals.css → components
 ```
 
-**When the design system changes in Stitch**
-1. Run `pnpm design:sync` and read the `DESIGN.md` diff.
-2. Update the matching CSS variables in `src/app/globals.css` (mapping below). Change nothing else
-   unless a component rule in `DESIGN.md` changed.
+The artifact holds `project/tokens.json` (every token, same names as the CSS variables),
+`project/README.md` (usage rules) and one card per component; read them with the Artifact tool
+(`read` with `path`). No script syncs it: the sync is done by hand, in a Claude session.
+
+**When the design system changes on Claude**
+1. Read `project/tokens.json` and `project/README.md` from the artifact.
+2. Update `DESIGN.md` to match (front matter = tokens, sections = rules), then the same CSS
+   variables in `src/app/globals.css`. Change nothing else unless a component rule changed.
 3. Run typecheck, lint and build; check the affected pages in the browser.
 
+**When the app's design changes first** (a new token, a changed component): change
+`globals.css` and `DESIGN.md` in the same change, then realign the artifact (its
+`tokens.json`, README and the component card) before closing the work.
+
 **When building a new screen**
-1. Read `DESIGN.md` (components section) and, if a Stitch screen exists, read it through the
-   `stitch` MCP server (`list_screens`, `get_screen` with project id above) as a layout reference.
-2. Build it with the shadcn components in `src/components/ui/` and the tokens; never paste the
-   Stitch HTML.
+1. Read `DESIGN.md` (components section).
+2. Build it with the shadcn components in `src/components/ui/` and the tokens.
 3. If the screen needs a component `DESIGN.md` does not describe, use the stock shadcn one and
-   mention it. If it needs a missing token, stop and ask: it is added in Stitch first, then synced.
+   mention it. If it needs a missing token, stop and ask: it is added to the design system first.
 
-**Token mapping** (`DESIGN.md` → `globals.css`)
+**Token mapping**: a color in the `DESIGN.md` front matter is the CSS variable of the same name
+(`primary` → `--primary`); `rounded.DEFAULT` → `--radius` (the rest of the radius scale is
+derived in `@theme inline`); fonts Roboto Flex / JetBrains Mono → `--font-sans` / `--font-mono`
+(set in `src/app/layout.tsx`). Type styles and spacing have no CSS variable: use the matching
+Tailwind classes listed in `DESIGN.md`.
 
-| DESIGN.md | CSS variable |
-|---|---|
-| surface | `--background` |
-| on-surface | `--foreground`, `--card-foreground`, `--popover-foreground` |
-| surface-container | `--card` |
-| surface-container-low | `--sidebar` |
-| surface-container-high | `--popover`, `--muted` |
-| surface-container-highest | `--accent` |
-| primary-container | `--primary`, `--ring` |
-| on-primary | `--primary-foreground` |
-| secondary-container / secondary-fixed | `--secondary` / `--secondary-foreground` |
-| on-surface-variant | `--muted-foreground` |
-| outline-variant | `--border`, `--input` |
-| error | `--destructive` |
-| rounded DEFAULT | `--radius` |
-| document states (Da fare, In corso, Completo, Approvato) | `--state-{todo,progress,complete,approved}[-foreground,-border]` |
-| fonts Roboto Flex / JetBrains Mono | `--font-sans` / `--font-mono` (set in `src/app/layout.tsx`) |
-
-The theme is dark only. The `stitch` MCP server is configured in `.mcp.json` and loads only in
-sessions opened in this folder; the key stays in the `STITCH_API_KEY` env var, never in files.
-From a session opened elsewhere (or a tool without MCP, e.g. Codex/OpenCode) the `stitch` tools
-are missing: run `pnpm design:sync` from this folder, or call the endpoint directly with a
-JSON-RPC `tools/call` POST to `https://stitch.googleapis.com/mcp`, header
-`X-Goog-Api-Key: $STITCH_API_KEY` (see `scripts/sync-design.mjs` for the request shape).
+The theme is dark only.
 
 ## Layout
 
@@ -165,7 +150,5 @@ docs/STATO.md             work log: current step, open plan, environments (read 
 docs/ROADMAP.md           ordered priority list (Italian), checked off one item at a time
 TODO.md                   unplanned items (Italian)
 CHANGELOG.md              release notes (Italian), one entry per version
-DESIGN.md                 design system pulled from Stitch (generated, do not edit)
-scripts/sync-design.mjs   Stitch → DESIGN.md sync
-.mcp.json                 Stitch MCP server (key from STITCH_API_KEY)
+DESIGN.md                 design system, copy of the Claude design system (see workflow)
 ```
