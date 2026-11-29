@@ -6,12 +6,14 @@ import { Badge } from "@/components/ui/badge";
 import { guidaHref, guidaHrefForType } from "@/lib/guida";
 import { ASDP_ROLES, ROLE_LABELS } from "@/lib/labels";
 import { microsoftEnabled } from "@/lib/microsoft";
-import { defaultIntervention } from "@/lib/interventions";
+import { cookies } from "next/headers";
+import { interventionCookie, pickIntervention } from "@/lib/interventions";
 import { createClient } from "@/lib/supabase/server";
 import { timeAgo } from "@/lib/time";
 import { loadSetupState } from "@/lib/workspace";
 import { DocumentList, loadProjectSteps } from "../document-list";
 import { InterventionBar } from "../intervention-bar";
+import { RememberIntervention } from "../remember-intervention";
 import { gitlabHref, loadProject } from "../project-data";
 import { WorkspaceSetup } from "../workspace-setup";
 
@@ -34,7 +36,8 @@ async function Percorso({
 }) {
   const [{ id }, { avviso, intervento }] = await Promise.all([params, searchParams]);
   const { project, canManage, canManageInterventions, isAdmin, members, repositories, interventions } = await loadProject(id);
-  const intervention = interventions.find((i) => i.code === intervento) ?? defaultIntervention(interventions);
+  const remembered = (await cookies()).get(interventionCookie(id))?.value;
+  const intervention = pickIntervention(interventions, intervento, remembered);
   const supabase = await createClient();
   const [setup, { data: folders }, steps] = await Promise.all([
     canManage ? loadSetupState(supabase, id) : null,
@@ -65,13 +68,14 @@ async function Percorso({
             <AlertDescription>{avviso}</AlertDescription>
           </Alert>
         )}
+        {intervention && <RememberIntervention projectId={project.id} code={intervention.code} syncUrl />}
         {intervention && (
           <Suspense fallback={null}>
             <InterventionBar
               projectId={project.id}
-              interventions={interventions}
               selected={intervention}
               canManage={canManageInterventions}
+              canDelete={canManage}
               isAdmin={isAdmin}
             />
           </Suspense>
@@ -79,7 +83,7 @@ async function Percorso({
         <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
           <DocumentList
             projectId={project.id}
-            project={{ code: project.code, teams: Boolean(folders?.length) }}
+            project={{ code: project.code, teams: Boolean(folders?.length), many: interventions.length > 1 }}
             intervention={intervention}
             isAdmin={isAdmin}
           />

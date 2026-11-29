@@ -4,7 +4,7 @@ import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Pencil, Plus } from "lucide-react";
-import { createIntervention, type FormState, setInterventionStatus, updateIntervention } from "../actions";
+import { createIntervention, deleteIntervention, type FormState, setInterventionStatus, updateIntervention } from "../actions";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -170,6 +170,85 @@ export function InterventionStatusButton({
             </Button>
             <Button onClick={confirm} disabled={pending}>
               {pending ? "Salvataggio…" : closing ? "Chiudi intervento" : "Riapri intervento"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+// Elimina un intervento (non I01) con i suoi documenti, scrivendo il codice per confermare (admin
+// o PM). Dopo, il Percorso torna all'intervento di default.
+export function InterventionDeleteButton({
+  projectId,
+  intervention,
+  documents,
+}: {
+  projectId: string;
+  intervention: { id: string; code: string; name: string };
+  documents: number;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  function confirm() {
+    startTransition(async () => {
+      const response = await deleteIntervention(projectId, intervention.id);
+      if (response.error) setError(response.error);
+      else {
+        setOpen(false);
+        toast.success(`Intervento ${intervention.code} eliminato.`);
+        router.push(`/progetti/${projectId}`);
+      }
+    });
+  }
+
+  return (
+    <>
+      <Button
+        size="xs"
+        variant="ghost"
+        onClick={() => {
+          setTyped("");
+          setError(null);
+          setOpen(true);
+        }}
+      >
+        Elimina intervento
+      </Button>
+      <Dialog open={open} onOpenChange={(value) => !pending && setOpen(value)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              Eliminare {intervention.code} · {intervention.name}?
+            </DialogTitle>
+            <DialogDescription>
+              Spariscono dall&apos;app l&apos;intervento e{" "}
+              {documents === 0 ? "nessun documento" : documents === 1 ? "il suo documento" : `i suoi ${documents} documenti`},
+              con attività e notifiche; su GitLab un commit cancella la cartella interventi/{intervention.code}/ (resta
+              recuperabile dallo storico). Le copie già pubblicate su Teams restano. Non si annulla: per un intervento
+              concluso usa «Chiudi intervento».
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="conferma-elimina">Scrivi {intervention.code} per confermare</Label>
+            <Input id="conferma-elimina" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+          </div>
+          {error && (
+            <Alert variant="destructive">
+              <AlertTitle>{error}</AlertTitle>
+            </Alert>
+          )}
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setOpen(false)} disabled={pending}>
+              Annulla
+            </Button>
+            <Button variant="destructive" onClick={confirm} disabled={pending || typed.trim() !== intervention.code}>
+              {pending ? "Eliminazione…" : "Elimina intervento"}
             </Button>
           </DialogFooter>
         </DialogContent>

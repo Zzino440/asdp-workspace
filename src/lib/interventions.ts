@@ -71,6 +71,20 @@ export function defaultIntervention<T extends Pick<Intervention, "code" | "statu
   return sorted.find((i) => i.status === "aperto") ?? sorted[0] ?? null;
 }
 
+// Cookie con l'ultimo intervento guardato in un progetto (scritto da RememberIntervention).
+export const interventionCookie = (projectId: string) => `asdp-intervento-${projectId}`;
+
+// Intervento da mostrare: quello dell'URL, poi l'ultimo guardato (cookie), poi il default. Stessa
+// regola per intestazione e Percorso, così non mostrano mai interventi diversi.
+export function pickIntervention<T extends Pick<Intervention, "code" | "status">>(
+  interventions: T[],
+  fromUrl?: string | null,
+  fromCookie?: string | null,
+) {
+  const find = (code?: string | null) => (code ? interventions.find((i) => i.code === code) : undefined);
+  return find(fromUrl) ?? find(fromCookie) ?? defaultIntervention(interventions);
+}
+
 // Etichetta breve, es. "I02 · Evolutiva Pagamenti".
 export const interventionLabel = (i: Pick<Intervention, "code" | "name">) => `${i.code} · ${i.name}`;
 

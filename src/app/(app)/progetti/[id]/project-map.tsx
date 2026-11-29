@@ -24,6 +24,8 @@ type ProjectInfo = {
   nature: string;
   teams: boolean;
   intervention: { id: string; code: string; name: string } | null;
+  // Più interventi nel progetto: il codice compare nel Prossimo passo.
+  many: boolean;
 };
 
 // Colore del pallino di un documento: i token --state-* del frontespizio.
@@ -229,7 +231,7 @@ export function ProjectMap({
 }
 
 function NextStepCard({ project, next, turn }: { project: ProjectInfo; next: NextStep; turn: StepTurn | null }) {
-  const where = `Fase ${next.phase} · ${PHASES[next.phase].name}${next.feature ? ` · Feature ${next.feature}` : ""}`;
+  const where = `${project.many && project.intervention ? `${project.intervention.code} · ` : ""}Fase ${next.phase} · ${PHASES[next.phase].name}${next.feature ? ` · Feature ${next.feature}` : ""}`;
   const code = project.intervention?.code;
   const prompt = stepPrompt(project, {
     code: next.code,

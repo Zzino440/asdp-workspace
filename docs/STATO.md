@@ -12,6 +12,18 @@
 
 ## Dove siamo
 
+- **Elimina intervento** (2026-11-29, su `unificazione`, 0.37.0, committato con la 0.36.1 qui sotto, non pushato):
+  admin e PM, mai I01, conferma scrivendo il codice; commit su GitLab che cancella `interventi/<codice>/`, poi la
+  funzione `delete_intervention` (migrazione `20261129185324_intervention_delete.sql`, **applicata in locale, cloud
+  no**) toglie riga, indice, attività, pubblicazioni e letture. Provato come admin su PSW (I04 di prova creato ed
+  eliminato) e con pgTAP; da provare nel browser come PM (pulsante presente) e TL (assente). Le copie su Teams
+  restano: da togliere a mano.
+- **Intervento corrente visibile e ricordato** (2026-11-29, su `unificazione`, 0.36.1, committato, non pushato): selettore
+  degli interventi nell'intestazione fissa (`intervention-switch.tsx`), ultimo intervento guardato in un cookie per
+  progetto (`remember-intervention.tsx`, scritto da Percorso e pagina documento), regola unica `pickIntervention`
+  (URL → cookie → default), codice nel Prossimo passo. Nessuna migrazione. Provato nel browser su PSW (vedi
+  CHANGELOG 0.36.1). Nota per le prove nel browser: Next tiene nel DOM, nascoste, le pagine visitate prima; nei
+  controlli via JS filtrare gli elementi visibili.
 - **File di supporto come Teams** (2026-11-29, su `unificazione`, 0.36.0, commit 23ffb72, non pushato): trascinamento di file e
   cartelle, Carica, Nuova cartella provvisoria, Sostituisci/Mantieni entrambi, tasto destro, selezione multipla;
   ricerca (nome e contenuto via GitLab) e Scarica; pezzi UI condivisi in `src/components/file-browser.tsx` e, per le

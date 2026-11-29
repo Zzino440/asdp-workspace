@@ -1,8 +1,11 @@
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import { Badge } from "@/components/ui/badge";
+import { interventionCookie, pickIntervention } from "@/lib/interventions";
 import { PHASES, PROJECT_STATUS_LABELS } from "@/lib/labels";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { loadProject } from "../project-data";
+import { InterventionSwitch } from "../intervention-switch";
 import { ProjectTabs } from "../project-tabs";
 import { ReindexButton } from "../reindex-button";
 import { StickyHeader } from "../sticky-header";
@@ -25,6 +28,10 @@ async function Header({ params }: { params: Promise<{ id: string }> }) {
   const { project, canManage, interventions } = await loadProject(id);
   // Interventi aperti: natura e fase stanno su ognuno; si gestiscono nella scheda Percorso.
   const open = interventions.filter((i) => i.status === "aperto");
+  // Con più interventi il selettore; senza ?intervento= nell'URL vale la regola del Percorso.
+  const many = interventions.length > 1;
+  const remembered = many ? (await cookies()).get(interventionCookie(id))?.value : undefined;
+  const fallback = many ? (pickIntervention(interventions, null, remembered)?.code ?? null) : null;
 
   return (
     <StickyHeader>
@@ -37,7 +44,7 @@ async function Header({ params }: { params: Promise<{ id: string }> }) {
           </div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
             <span>{project.client}</span>
-            {open.map((i) => (
+            {!many && open.map((i) => (
               <span key={i.id} className="contents">
                 <span aria-hidden>·</span>
                 <span>
@@ -54,6 +61,11 @@ async function Header({ params }: { params: Promise<{ id: string }> }) {
             <span aria-hidden>·</span>
             <span>asdp {project.framework_version}</span>
           </div>
+          {many && (
+            <Suspense fallback={null}>
+              <InterventionSwitch projectId={project.id} interventions={interventions} fallback={fallback} />
+            </Suspense>
+          )}
         </div>
         {canManage && <ReindexButton projectId={project.id} />}
       </div>

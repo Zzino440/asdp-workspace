@@ -6,6 +6,7 @@ import {
   interventionOf,
   nextInterventionCode,
   pathForIntervention,
+  pickIntervention,
   productReviewed,
   withoutInterventionFolder,
 } from "./interventions";
@@ -69,6 +70,25 @@ describe("codici e intervento di default", () => {
     expect(defaultIntervention(list)?.code).toBe("I10");
     expect(defaultIntervention(list.map((i) => ({ ...i, status: "chiuso" })))?.code).toBe("I10");
     expect(defaultIntervention([])).toBeNull();
+  });
+});
+
+describe("pickIntervention", () => {
+  const list = [
+    { code: "I01", status: "aperto" },
+    { code: "I02", status: "aperto" },
+  ];
+
+  it("l'URL vince sul cookie, il cookie sul default", () => {
+    expect(pickIntervention(list, "I01", "I02")?.code).toBe("I01");
+    expect(pickIntervention(list, null, "I01")?.code).toBe("I01");
+    expect(pickIntervention(list)?.code).toBe("I02");
+  });
+
+  it("un codice che non c'è più passa al successivo", () => {
+    expect(pickIntervention(list, "I09", "I01")?.code).toBe("I01");
+    expect(pickIntervention(list, "I09", "I99")?.code).toBe("I02");
+    expect(pickIntervention([], "I01", "I01")).toBeNull();
   });
 });
 

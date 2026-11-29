@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronRight, CircleHelp, Download, Sheet } from "lucide-rea
 import { cn } from "cn";
 import { DocumentWorkspace } from "../document-workspace";
 import { MarkSeen } from "../mark-seen";
+import { RememberIntervention } from "../../remember-intervention";
 import { ExportMenu } from "../publish-actions";
 import { Markdown } from "@/components/markdown";
 import { Badge } from "@/components/ui/badge";
@@ -157,6 +158,7 @@ async function DocumentView({
   return (
     <>
     <MarkSeen projectId={id} path={document.path} />
+    {intervention && <RememberIntervention projectId={id} code={intervention} />}
     <DocumentWorkspace
       key={document.lastCommitId}
       projectId={id}

@@ -3,7 +3,13 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { checkRepository, ensureProjectWebhook, reindexProject } from "@/lib/documents";
+import {
+  checkRepository,
+  deleteIntervention as deleteInterventionWithFiles,
+  DocumentError,
+  ensureProjectWebhook,
+  reindexProject,
+} from "@/lib/documents";
 import { nextInterventionCode } from "@/lib/interventions";
 import { ASDP_ROLES } from "@/lib/labels";
 import { graphClient } from "@/lib/microsoft";
@@ -274,6 +280,25 @@ export async function setInterventionStatus(interventionId: string, status: "ape
   const supabase = await createClient();
   const { data } = await supabase.from("interventions").update({ status }).eq("id", interventionId).select("id");
   if (!data?.length) return { error: INTERVENTION_FORBIDDEN };
+  refresh();
+  return { error: null, ok: true };
+}
+
+// Elimina un intervento (non I01) con i suoi documenti: admin o PM, regole nel service layer e nel DB.
+export async function deleteIntervention(projectId: string, interventionId: string): Promise<FormState> {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims) return { error: "Sessione scaduta: accedi di nuovo." };
+  try {
+    await deleteInterventionWithFiles(supabase, { projectId, interventionId, userId: claims.claims.sub });
+  } catch (e) {
+    if (e instanceof DocumentError && e.code === "forbidden")
+      return { error: "Solo l'amministratore o il PM del progetto eliminano un intervento." };
+    if (e instanceof DocumentError && e.code === "not_supported") return { error: "I01 non si elimina." };
+    if (e instanceof DocumentError && e.code === "not_found") return { error: "Intervento non trovato." };
+    console.error("Eliminazione dell'intervento non riuscita", e);
+    return { error: "Eliminazione non riuscita (GitLab o database non raggiungibili): riprova." };
+  }
   refresh();
   return { error: null, ok: true };
 }

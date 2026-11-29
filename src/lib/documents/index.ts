@@ -20,6 +20,7 @@ import { detectType, SUPPORT_FOLDER, SUPPORT_TYPE, validSupportPath } from "@/li
 import {
   type DocumentScope,
   FIRST_INTERVENTION,
+  INTERVENTIONS_FOLDER,
   interventionInPath,
   interventionOf,
   pathForIntervention,
@@ -1060,6 +1061,46 @@ export async function deleteDocument(
     userId: input.userId,
   });
   return { lastCommitId: commitId, paths };
+}
+
+// Elimina un intervento (non I01) con i suoi documenti: admin o PM del progetto, controllato prima
+// di toccare GitLab. Un commit a nome dell'utente cancella <docs_root>interventi/<codice>/ (resta
+// nello storico), poi delete_intervention toglie riga, indice e attività. Se la funzione fallisce
+// dopo il commit si può riprovare: con la cartella vuota resta solo la parte nel database.
+export async function deleteIntervention(
+  supabase: SupabaseClient,
+  input: { projectId: string; interventionId: string; userId: string },
+) {
+  const [{ data: intervention }, { data: project }, { data: profile }, { data: isAdmin }, { data: isPm }] = await Promise.all([
+    supabase.from("interventions").select("id, code, name").eq("id", input.interventionId).eq("project_id", input.projectId).maybeSingle(),
+    loadProject(supabase, input.projectId),
+    supabase.from("profiles").select("full_name, email").eq("id", input.userId).single(),
+    supabase.rpc("is_admin"),
+    supabase.rpc("has_project_role", { p_project_id: input.projectId, p_roles: ["pm"] }),
+  ]);
+  if (!intervention || !project || !profile) throw new DocumentError("not_found");
+  if (!isAdmin && !isPm) throw new DocumentError("forbidden");
+  if (intervention.code === FIRST_INTERVENTION) throw new DocumentError("not_supported");
+
+  const folder = `${project.docs_root.replace(/\/?$/, "/")}${INTERVENTIONS_FOLDER}${intervention.code}/`;
+  const files = project.repo ? await listFiles(project.repo, project.gitlab_branch, folder) : [];
+  if (files.length > 0) {
+    await commitActions(
+      project.repo!,
+      project.gitlab_branch,
+      {
+        message: `Elimina intervento ${intervention.code} · ${intervention.name} (${files.length} file)\n\nVia: app`,
+        authorName: profile.full_name || profile.email,
+        authorEmail: profile.email,
+      },
+      files.map((path) => ({ action: "delete", file_path: path })),
+    );
+  }
+
+  const { error } = await supabase.rpc("delete_intervention", { p_intervention_id: intervention.id });
+  if (error?.code === "42501") throw new DocumentError("forbidden");
+  if (error) throw error;
+  return { code: intervention.code, files: files.length };
 }
 
 // Progetto del documento, solo se la RLS rende visibile la riga d'indice all'utente.

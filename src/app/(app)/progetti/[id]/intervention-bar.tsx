@@ -1,27 +1,26 @@
-import Link from "next/link";
-import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
-import { type Intervention } from "@/lib/interventions";
+import { FIRST_INTERVENTION, type Intervention } from "@/lib/interventions";
 import { NATURE_LABELS, PHASES } from "@/lib/labels";
 import { phaseComplete } from "@/lib/phase-progress";
+import { createClient } from "@/lib/supabase/server";
 import { PhaseChangeButton } from "./advance-phase";
 import { loadProjectSteps } from "./document-list";
-import { InterventionDialog, InterventionStatusButton } from "./intervention-actions";
+import { InterventionDeleteButton, InterventionDialog, InterventionStatusButton } from "./intervention-actions";
 
-// Interventi del progetto in cima al Percorso: si sceglie quale vedere (?intervento=I02), con
-// natura, fase e date; admin, PM e TL aprono, modificano, chiudono e cambiano fase.
+// Intervento scelto in cima al Percorso (si cambia dal selettore nell'intestazione), con
+// natura, fase e date; admin, PM e TL aprono, modificano, chiudono e cambiano fase; admin e PM
+// (canDelete) eliminano un intervento che non è I01.
 export async function InterventionBar({
   projectId,
-  interventions,
   selected,
   canManage,
+  canDelete,
   isAdmin,
 }: {
   projectId: string;
-  interventions: Intervention[];
   selected: Intervention;
   canManage: boolean;
+  canDelete: boolean;
   isAdmin: boolean;
 }) {
   const { mapTypes, features, open } = await loadProjectSteps(projectId, selected.code);
@@ -30,24 +29,17 @@ export async function InterventionBar({
   const ready = phaseComplete(mapTypes, features, phase);
   const isOpen = selected.status === "aperto";
   const dates = [selected.start_date, selected.end_date].filter(Boolean).map((d) => formatDate(d!));
+  const deletable = canDelete && selected.code !== FIRST_INTERVENTION;
+  const { count: documents } = deletable
+    ? await (await createClient())
+        .from("documents")
+        .select("path", { count: "exact", head: true })
+        .eq("project_id", projectId)
+        .eq("intervention", selected.code)
+    : { count: 0 };
 
   return (
     <section className="flex flex-col gap-3 rounded-lg border border-border p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="mr-1 text-xs text-muted-foreground">Interventi</h2>
-        {interventions.map((i) => (
-          <Link
-            key={i.id}
-            href={`/progetti/${projectId}?intervento=${i.code}`}
-            aria-current={i.id === selected.id ? "page" : undefined}
-            className={cn(buttonVariants({ size: "xs", variant: i.id === selected.id ? "secondary" : "ghost" }))}
-          >
-            <span className="font-mono">{i.code}</span> {i.name}
-            {i.status === "chiuso" && <span className="text-muted-foreground">· chiuso</span>}
-          </Link>
-        ))}
-        {canManage && <InterventionDialog projectId={projectId} />}
-      </div>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
         <span className="font-medium text-foreground">
           {selected.code} · {selected.name}
@@ -77,8 +69,10 @@ export async function InterventionBar({
               intervention={selected}
               openSteps={open.map((s) => (s.feature ? `${s.code} ${s.feature}` : s.code))}
             />
+            <InterventionDialog projectId={projectId} />
           </>
         )}
+        {deletable && <InterventionDeleteButton projectId={projectId} intervention={selected} documents={documents ?? 0} />}
       </div>
     </section>
   );

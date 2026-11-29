@@ -25,6 +25,56 @@
 
 ## Storia
 
+## [0.37.0] 2026-11-29 — Eliminare un intervento
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Elimina intervento** nella card dell'intervento (admin e PM del progetto, mai I01, aperto o chiuso): conferma
+  scrivendo il codice; un commit a nome dell'utente cancella `<docs_root>interventi/<codice>/` su GitLab (resta nello
+  storico), poi la funzione `delete_intervention` toglie in una transazione l'intervento, le righe d'indice, attività,
+  notifiche e conferme «Nessuna modifica», pubblicazioni e letture dei suoi documenti. Le copie su Teams restano.
+  Service layer `deleteIntervention` in `src/lib/documents/`, permesso controllato prima di toccare GitLab.
+- Guida («Come usare l'app»): differenza tra Chiudi ed Elimina.
+
+### Migrazioni e configurazione
+- `20261129185324_intervention_delete.sql` (funzione `delete_intervention`, nessuna policy di delete sugli interventi).
+
+### Test eseguiti
+- pgTAP `intervention_delete.test.sql` (9 casi: TL e chi è fuori rifiutati, I01 rifiutato, PM elimina I02 con indice,
+  attività, conferme e letture; I01 intatto) e `security_definer_execute` OK; migrazione applicata in locale.
+- `tsc`, lint, build OK; Vitest 136/136 (i 2 file `project-steps` ed `export` non si caricano, come prima).
+- Browser in locale su PSW come admin: creato I04 con un P1.3 via MCP; «Elimina intervento» assente su I01; con
+  «I03» il pulsante resta disabilitato, con «I04» elimina e torna a I02; su GitLab commit «Elimina intervento I04 ·
+  Prova eliminazione (1 file)» a nome dell'utente e cartella `asdp/interventi/I04/` assente; DB senza righe di I04;
+  `list_documents` con I04 risponde «Intervento I04 non trovato». Non provato nel browser come TL o PM.
+
+## [0.36.1] 2026-11-29 — Intervento corrente sempre visibile e ricordato
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Intestazione del progetto**: con più interventi, selettore I01 · I02… con fase, sempre visibile scorrendo;
+  quello evidenziato è l'intervento che si sta guardando, ogni chip porta al suo Percorso (anche da File e
+  Impostazioni). La riga di chip nella card dell'intervento è tolta (resta il dettaglio, con «Nuovo intervento»).
+- **Ultimo intervento ricordato** per progetto (cookie `asdp-intervento-<id>`, scritto dal Percorso e dalla pagina
+  di un documento): tornando dalla lista Progetti o dalla barra laterale si riapre quello, non più sempre l'aperto
+  più recente. Un `?intervento=` nel link vince; un codice che non c'è più torna al default. Regola unica
+  `pickIntervention` in `src/lib/interventions.ts` per intestazione e Percorso; l'URL del Percorso prende sempre
+  `?intervento=`.
+- **Prossimo passo**: con più interventi mostra il codice (es. «Prossimo passo · I02 · Fase 4 · …»).
+- Guida («Come usare l'app») allineata.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- `tsc`, lint, build OK; Vitest 136/136 (nuovi casi `pickIntervention`); i 2 file `project-steps` ed `export` non
+  si caricano (alias `@/lib/documents`), come già prima di questa modifica.
+- Browser in locale su PSW (I01, I02, I03): chip attivo visibile in fondo alla mappa; I02 → Dashboard → Progetti →
+  PSW riapre I02; documento di I01 → Dashboard → Progetti → PSW riapre I01; cookie `I99` → default; scheda File e
+  chip I01 → Percorso di I01; Portale Fornitori (solo I01) senza selettore; console senza errori.
+
 ## [0.36.0] 2026-11-29 — File di supporto come la scheda Teams, MCP a lotti
 
 **Autore**: Lorenzo Belli con Claude Code

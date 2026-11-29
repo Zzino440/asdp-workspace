@@ -20,7 +20,7 @@ export async function DocumentList({
   isAdmin,
 }: {
   projectId: string;
-  project: { code: string; teams: boolean };
+  project: { code: string; teams: boolean; many: boolean };
   intervention: Intervention | null;
   isAdmin: boolean;
 }) {
@@ -37,6 +37,7 @@ export async function DocumentList({
         code: project.code,
         nature: intervention?.nature ?? "",
         teams: project.teams,
+        many: project.many,
         intervention: intervention ? { id: intervention.id, code: intervention.code, name: intervention.name } : null,
       }}
       currentPhase={currentPhase}
