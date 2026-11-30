@@ -108,7 +108,7 @@
 - [x] Diff leggibile: blocchi aggiunti e rimossi sul testo, campi del frontespizio cambiati (0.42.0)
 - [x] Confronto con l'ultima revisione: badge in Cronologia, «Rispetto a», scorciatoia per chi approva (0.43.0)
 - [x] Tabelle nell'editor: righe e colonne (0.44.0)
-- [ ] Ctrl+S, nota accanto a Salva, finestra del link
+- [x] Ctrl+S, nota accanto a Salva, finestra del link (0.44.1)
 - [ ] Menu «Chiedi a Claude» nell'intestazione del documento
 - [ ] Ripristina il testo di una versione
 - **Fuori**: avviso di versione nuova mentre si scrive, stato e scadenza dall'intestazione, commenti per sezione.

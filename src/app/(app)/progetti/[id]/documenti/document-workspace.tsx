@@ -345,6 +345,22 @@ export function DocumentWorkspace(props: {
     });
   }
 
+  // Ctrl/Cmd+S in modifica salva (e non apre «Salva pagina» del browser).
+  const saveRef = useRef(save);
+  useEffect(() => {
+    saveRef.current = save;
+  });
+  useEffect(() => {
+    if (!isEditing) return;
+    const keydown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "s") return;
+      e.preventDefault();
+      if (dirty && !pending) saveRef.current();
+    };
+    window.addEventListener("keydown", keydown);
+    return () => window.removeEventListener("keydown", keydown);
+  }, [isEditing, dirty, pending]);
+
   // Dati chiave sempre visibili sotto il titolo.
   const hasFront = props.frontMatterSource !== null && !props.frontMatterError;
   const state = front.stato ? String(front.stato) : null;
@@ -623,10 +639,18 @@ export function DocumentWorkspace(props: {
               {isEditing ? (
                 <>
                   {dirty && <span className="text-xs text-muted-foreground">Modifiche non salvate</span>}
+                  <Input
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Nota sulla modifica (facoltativa)"
+                    aria-label="Nota sulla modifica"
+                    maxLength={200}
+                    className="h-8 w-64"
+                  />
                   <Button variant="ghost" size="sm" onClick={cancel} disabled={pending}>
                     Annulla
                   </Button>
-                  <Button size="sm" onClick={save} disabled={pending || !dirty}>
+                  <Button size="sm" onClick={save} disabled={pending || !dirty} title="Ctrl+S">
                     {pending ? "Salvataggio…" : "Salva"}
                   </Button>
                 </>
@@ -919,16 +943,6 @@ export function DocumentWorkspace(props: {
           </CardContent>
         </Card>
 
-        {isEditing && (
-          <Input
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="Nota sulla modifica (facoltativa)"
-            aria-label="Nota sulla modifica"
-            maxLength={200}
-            className="max-w-xl"
-          />
-        )}
       </div>
 
       {/* A destra: domande e indice delle sezioni (anche in modifica, così il testo non cambia

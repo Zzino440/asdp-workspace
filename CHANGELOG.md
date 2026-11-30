@@ -25,6 +25,25 @@
 
 ## Storia
 
+## [0.44.1] 2026-11-30 — Editor: Ctrl+S, nota accanto a Salva, finestra del link
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Salvataggio**: in modifica Ctrl+S (Cmd+S) salva. «Nota sulla modifica» è nell'intestazione, accanto ad Annulla e
+  Salva (prima era in fondo al documento).
+- **Link**: una finestra al posto della richiesta del browser. Su un link esistente mostra l'indirizzo, lo aggiorna o
+  lo toglie; senza testo selezionato inserisce l'indirizzo come testo del link. Il pulsante «Link» è anche nella barra
+  fissa.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- Typecheck, lint, unit test e build.
+- Browser, PSW, `T4.2-F05`, senza salvare: nota nell'intestazione; link inserito su una parola selezionata dalla
+  finestra. Non provati: Ctrl+S con un salvataggio vero, aggiornare e togliere un link esistente.
+
 ## [0.44.0] 2026-11-30 — Editor: righe e colonne delle tabelle
 
 **Autore**: Lorenzo Belli con Claude Code

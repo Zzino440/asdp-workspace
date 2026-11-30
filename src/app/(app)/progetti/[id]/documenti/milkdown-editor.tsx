@@ -13,9 +13,11 @@ import {
   listItemSchema,
   toggleEmphasisCommand,
   toggleInlineCodeCommand,
+  linkSchema,
   toggleLinkCommand,
   toggleStrongCommand,
   turnIntoTextCommand,
+  updateLinkCommand,
   wrapInBlockquoteCommand,
   wrapInBulletListCommand,
   wrapInHeadingCommand,
@@ -57,6 +59,9 @@ import {
   Undo2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 // Editor visuale Markdown. onReady riceve la baseline (Markdown dell'editor appena aperto sul
 // testo originale, prima di applicare l'eventuale bozza): serve a spliceMarkdown per lasciare
@@ -137,6 +142,36 @@ export function MilkdownEditor(props: {
     const box = wrapper.current.getBoundingClientRect();
     const start = view.coordsAtPos(selection.from);
     setBubble({ left: start.left - box.left, top: start.top - box.top - 6 });
+  };
+
+  // Finestra del link: existing = il cursore o la selezione toccano già un link.
+  const [link, setLink] = useState<{ href: string; existing: boolean } | null>(null);
+  const openLink = () => {
+    const created = editor.current;
+    if (!created) return;
+    const { state } = created.ctx.get(editorViewCtx);
+    const { from, to } = state.selection;
+    let href: string | null = null;
+    state.doc.nodesBetween(from, from === to ? Math.min(to + 1, state.doc.content.size) : to, (node) => {
+      const mark = node.marks.find((m) => m.type.name === "link");
+      if (mark && href === null) href = String(mark.attrs.href ?? "");
+    });
+    setLink({ href: href ?? "", existing: href !== null });
+  };
+  const applyLink = (href: string | null) => {
+    const created = editor.current;
+    if (!created || !link) return;
+    created.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      const { from, empty } = view.state.selection;
+      if (href === null) callCommand(toggleLinkCommand.key)(ctx);
+      else if (link.existing) callCommand(updateLinkCommand.key, { href })(ctx);
+      // Senza testo selezionato il link si inserisce con l'indirizzo come testo.
+      else if (empty) view.dispatch(view.state.tr.insert(from, view.state.schema.text(href, [linkSchema.type(ctx).create({ href })])));
+      else callCommand(toggleLinkCommand.key, { href })(ctx);
+      view.focus();
+    });
+    setLink(null);
   };
 
   // Cursore in una tabella: la barra mostra i comandi di righe e colonne. header: riga dei titoli;
@@ -274,6 +309,19 @@ export function MilkdownEditor(props: {
             <Icon />
           </Button>
         ))}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          title="Link"
+          aria-label="Link"
+          onMouseDown={(e) => {
+            e.preventDefault();
+            openLink();
+          }}
+        >
+          <Link />
+        </Button>
         {table && (
           <div className="flex flex-wrap gap-1 border-l pl-1">
             {TABLE_TOOLS.map(({ label, icon: Icon, run, disabled }) => (
@@ -326,8 +374,63 @@ export function MilkdownEditor(props: {
                 ))}
               </div>
             ))}
+            <div className="flex gap-0.5 border-l pl-0.5">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                title="Link"
+                aria-label="Link"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  openLink();
+                }}
+              >
+                <Link />
+              </Button>
+            </div>
           </div>
         )}
+        <Dialog open={link !== null} onOpenChange={(open) => !open && setLink(null)}>
+          {link && (
+            <DialogContent>
+              <form
+                className="flex flex-col gap-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (link.href.trim()) applyLink(link.href.trim());
+                }}
+              >
+                <DialogHeader>
+                  <DialogTitle>{link.existing ? "Modifica il link" : "Inserisci un link"}</DialogTitle>
+                </DialogHeader>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="editor-link">Indirizzo</Label>
+                  <Input
+                    id="editor-link"
+                    autoFocus
+                    value={link.href}
+                    placeholder="https://…"
+                    onChange={(e) => setLink({ ...link, href: e.target.value })}
+                  />
+                </div>
+                <DialogFooter>
+                  {link.existing && (
+                    <Button type="button" variant="ghost" className="mr-auto" onClick={() => applyLink(null)}>
+                      Togli il link
+                    </Button>
+                  )}
+                  <Button type="button" variant="ghost" onClick={() => setLink(null)}>
+                    Annulla
+                  </Button>
+                  <Button type="submit" disabled={!link.href.trim()}>
+                    {link.existing ? "Aggiorna" : "Inserisci"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          )}
+        </Dialog>
         {menu && items.length > 0 && (
           <div
             role="listbox"
@@ -443,14 +546,6 @@ const BUBBLE_TOOLS: { label: string; icon: typeof List; run: (ctx: Ctx) => unkno
     { label: "Corsivo", icon: Italic, run: (ctx) => callCommand(toggleEmphasisCommand.key)(ctx) },
     { label: "Barrato", icon: Strikethrough, run: (ctx) => callCommand(toggleStrikethroughCommand.key)(ctx) },
     { label: "Codice", icon: Code, run: (ctx) => callCommand(toggleInlineCodeCommand.key)(ctx) },
-    {
-      label: "Link",
-      icon: Link,
-      run: (ctx) => {
-        const href = prompt("Indirizzo del link");
-        if (href) callCommand(toggleLinkCommand.key, { href })(ctx);
-      },
-    },
   ],
 ];
 

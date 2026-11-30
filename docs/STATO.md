@@ -8,8 +8,8 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (0.41.0–0.44.0 pagina del documento: modifiche richieste in vista,
-Cronologia leggibile, confronto con l'ultima revisione, tabelle nell'editor; su `master`, non pushate né taggate; prima 0.40.1 dettaglio progetto più leggibile, su `master` (`2b3f8d1`),
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (0.41.0–0.44.1 pagina del documento: modifiche richieste in vista,
+Cronologia leggibile, confronto con l'ultima revisione, tabelle, Ctrl+S e link nell'editor; su `master`, non pushate né taggate; prima 0.40.1 dettaglio progetto più leggibile, su `master` (`2b3f8d1`),
 pushata e taggata; prima 0.40.0 altre repo di codice nel
 wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0.39.2 Feature richiudibili, su `master`, non pushata né taggata).
 
@@ -28,8 +28,9 @@ wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0
   Completo con una decisione precedente (visti solo etichette, `da` e selettore). Passo 4, **0.44.0**: comandi di righe e colonne
   nella barra dell'editor quando il cursore è in una tabella (`TABLE_TOOLS` in `milkdown-editor.tsx`; comandi gfm di
   Milkdown più `deleteRow`/`deleteColumn` di `@milkdown/kit/prose/tables`). Provati nell'editor senza salvare; **da
-  provare**: salvare una tabella cambiata e guardarla in Cronologia. Prossimo: passo 5 (Ctrl+S, nota accanto a Salva,
-  finestra del link e Link nella barra fissa).
+  provare**: salvare una tabella cambiata e guardarla in Cronologia. Passo 5, **0.44.1**: Ctrl+S, nota accanto a Salva,
+  finestra del link (`openLink`/`applyLink` in `milkdown-editor.tsx`). **Da provare**: Ctrl+S con un salvataggio vero,
+  aggiornare e togliere un link esistente. Prossimo: passo 6, menu «Chiedi a Claude» nell'intestazione.
 
 - **0.40.1** (`master`, `2b3f8d1`, pushata e taggata `0.40.1`): dettaglio progetto ridisegnato. Intestazione a tre
   righe con menu «⋯» (`project-menu.tsx`, al posto di `reindex-button.tsx`); riga dell'intervento con selettore a
