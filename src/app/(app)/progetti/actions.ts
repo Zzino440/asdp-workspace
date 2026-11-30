@@ -12,11 +12,9 @@ import {
 } from "@/lib/documents";
 import { nextInterventionCode } from "@/lib/interventions";
 import { ASDP_ROLES } from "@/lib/labels";
-import { graphClient } from "@/lib/microsoft";
 import { createClient } from "@/lib/supabase/server";
 import {
-  createProjectChannel,
-  gitlabCreationEnabled,
+  createProjectWithSetup,
   provisionGitLab,
   suggestRepositories,
   relinkDocsRepository,
@@ -91,12 +89,12 @@ const setupSchema = z
     return new Set(names).size === names.length;
   });
 
-// Codice libero? Lo chiede il wizard al primo passo (lo crea solo l'admin, che vede tutti i
-// progetti); il vincolo unico resta comunque nel database.
+// Codice libero? Lo chiede il wizard al primo passo. Chi crea progetti non vede quelli degli altri:
+// risponde project_code_taken; il vincolo unico resta comunque nel database.
 export async function projectCodeAvailable(code: string) {
   const supabase = await createClient();
-  const { data } = await supabase.from("projects").select("id").ilike("code", code.trim().replace(/[\\%_]/g, (c) => `\\${c}`)).limit(1);
-  return !data?.length;
+  const { data } = await supabase.rpc("project_code_taken", { p_code: code });
+  return !data;
 }
 
 export async function createProject(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -106,80 +104,34 @@ export async function createProject(_prev: FormState, formData: FormData): Promi
   if (!parsed.success || !setup.success) {
     return { error: String(fields.code ?? "").trim().length < 3 ? "Il codice deve avere almeno 3 caratteri." : "Compila tutti i campi obbligatori." };
   }
-  const create = setup.data.repos === "crea" && gitlabCreationEnabled();
-  const { fe, be, fe_path, be_path, extra_repos, pm, tl, teams_team } = setup.data;
+  const { repos, fe, be, fe_path, be_path, extra_repos, pm, tl, teams_team } = setup.data;
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("projects")
-    .insert({ ...parsed.data, ...(create && { gitlab_project_path: null }) })
-    .select("id")
-    .single();
-  if (error?.code === "23505") return { error: "Esiste già un progetto con questo codice." };
-  if (error?.code === "23514") return { error: "La fine prevista non può venire prima dell'inizio." };
-  if (error?.code === "42501") return { error: "Solo un amministratore può creare progetti." };
-  if (error) return { error: "Impossibile creare il progetto." };
-
-  // I passi dopo la creazione non la bloccano: i problemi arrivano come avviso nella pagina del
-  // progetto, dove la card "Area di lavoro" permette di rifare ciò che manca.
-  const problems: string[] = [];
-  if (create) {
-    try {
-      const fresh = [
+  let result;
+  try {
+    result = await createProjectWithSetup(await createClient(), {
+      project: parsed.data,
+      docsRepo: repos,
+      newRepos: [
         ...(fe === "nuova" ? [{ name: "fe", role: "fe" as const }] : []),
         ...(be === "nuova" ? [{ name: "be", role: "be" as const }] : []),
         ...extra_repos.flatMap((r) => (r.choice === "nuova" ? [{ name: r.name, role: r.role }] : [])),
-      ];
-      problems.push(...(await provisionGitLab(supabase, data.id, fresh)).warnings);
-    } catch (e) {
-      problems.push(e instanceof Error ? e.message : "Preparazione GitLab non riuscita.");
-    }
-  } else {
-    const webhook = await ensureProjectWebhook(supabase, data.id);
-    if (webhook) problems.push(webhook);
+      ],
+      existingRepos: [
+        ...(fe === "esistente" && fe_path ? [{ path: fe_path, role: "fe" as const }] : []),
+        ...(be === "esistente" && be_path ? [{ path: be_path, role: "be" as const }] : []),
+        ...extra_repos.flatMap((r) => (r.choice === "esistente" ? [{ path: r.path, role: r.role }] : [])),
+      ],
+      pm,
+      tl,
+      teamsTeam: teams_team,
+    });
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Impossibile creare il progetto." };
   }
 
-  const existing = [
-    { role: "fe" as const, choice: fe, gitlab_path: fe_path },
-    { role: "be" as const, choice: be, gitlab_path: be_path },
-    ...extra_repos.map((r) => ({ role: r.role, choice: r.choice, gitlab_path: r.choice === "esistente" ? r.path : null })),
-  ].flatMap(({ role, choice, gitlab_path }) => (choice === "esistente" && gitlab_path ? [{ role, gitlab_path }] : []));
-  for (const repo of existing) {
-    const { error } = await supabase
-      .from("project_repositories")
-      .insert({ project_id: data.id, ...repo, branch: "main" });
-    if (error && error.code !== "23505") problems.push(`Repo ${repo.gitlab_path} non collegata.`);
-    else {
-      const warning = await checkRepository(repo.gitlab_path, "main");
-      if (warning) problems.push(warning);
-    }
-  }
-  if (existing.length > 0) await syncCodeRepositories(supabase, data.id);
-
-  // PM e TL sulla stessa persona: una riga con i due ruoli (accorpamento).
-  const members = new Map<string, ("pm" | "tl")[]>();
-  if (pm) members.set(pm, ["pm"]);
-  if (tl) members.set(tl, [...(members.get(tl) ?? []), "tl"]);
-  if (members.size > 0) {
-    const { error } = await supabase
-      .from("project_members")
-      .upsert([...members].map(([user_id, roles]) => ({ project_id: data.id, user_id, roles })));
-    if (error) problems.push("PM e TL non salvati: assegnali da Impostazioni › Team.");
-  }
-
-  if (teams_team) {
-    try {
-      const graph = await graphClient(supabase);
-      if (!graph) throw new Error();
-      await createProjectChannel(supabase, graph, data.id, teams_team);
-    } catch (e) {
-      console.error("Creazione del canale Teams non riuscita", e);
-      problems.push(`Canale Teams non creato (${e instanceof Error && e.message ? e.message : "account Microsoft non collegato"}): riprova dalla scheda File.`);
-    }
-  }
-
-  const problem = problems.join(" ");
-  redirect(`/progetti/${data.id}${problem ? `?avviso=${encodeURIComponent(problem)}` : ""}`);
+  // I problemi dopo la creazione arrivano come avviso nella pagina del progetto.
+  const problem = result.warnings.join(" ");
+  redirect(`/progetti/${result.id}${problem ? `?avviso=${encodeURIComponent(problem)}` : ""}`);
 }
 
 // Passo "Repo documenti" della card: crea (o riusa) gruppo, adsp e repo di codice scelte.
@@ -255,6 +207,30 @@ export async function setInterventionPhase(interventionId: string, phase: number
     .select("id");
   if (error?.code === "42501") return { error: error.message || PHASE_ERROR };
   if (!data?.length) return { error: INTERVENTION_FORBIDDEN };
+  refresh();
+  return { error: null, ok: true };
+}
+
+// «Non serve in questo intervento» su un tipo di documento e il suo ripristino: admin o PM, su un
+// intervento aperto, non sui tipi portanti. Le regole le controlla la RLS di intervention_skipped_types.
+const SKIP_FORBIDDEN = "Solo l'amministratore o il PM del progetto saltano un documento, su un intervento aperto.";
+
+export async function setDocumentTypeSkipped(interventionId: string, typeCode: string, skipped: boolean): Promise<FormState> {
+  const supabase = await createClient();
+  if (skipped) {
+    const { error } = await supabase
+      .from("intervention_skipped_types")
+      .upsert({ intervention_id: interventionId, type_code: typeCode }, { ignoreDuplicates: true });
+    if (error) return { error: SKIP_FORBIDDEN };
+  } else {
+    const { data } = await supabase
+      .from("intervention_skipped_types")
+      .delete()
+      .eq("intervention_id", interventionId)
+      .eq("type_code", typeCode)
+      .select("type_code");
+    if (!data?.length) return { error: SKIP_FORBIDDEN };
+  }
   refresh();
   return { error: null, ok: true };
 }

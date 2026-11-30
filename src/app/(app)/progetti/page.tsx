@@ -37,11 +37,11 @@ function PageHeader() {
   );
 }
 
-// Il bottone è solo una comodità: la creazione è permessa dalla RLS solo all'admin.
+// Il bottone è solo una comodità: la creazione la permette la RLS (admin e chi ha il permesso).
 async function NewProjectButton() {
   const supabase = await createClient();
-  const { data: isAdmin } = await supabase.rpc("is_admin");
-  if (!isAdmin) return null;
+  const { data: canCreate } = await supabase.rpc("can_create_projects");
+  if (!canCreate) return null;
   return (
     <Link href="/progetti/nuovo" className={buttonVariants()}>
       <Plus />
@@ -70,7 +70,7 @@ type Doc = {
   stato: string | null;
   scadenza: string | null;
 };
-type InterventionRow = { project_id: string; code: string; name: string; nature: string; current_phase: number; status: string };
+type InterventionRow = { id: string; project_id: string; code: string; name: string; nature: string; current_phase: number; status: string };
 
 // Relazione molti-a-uno: PostgREST restituisce un oggetto, i tipi non generati un array.
 const nameOf = (m: Member) => {
@@ -97,7 +97,7 @@ async function Projects() {
   const supabase = await createClient();
   const teams = microsoftEnabled();
   // Nessun filtro per utente: la RLS restituisce solo ciò che chi è loggato può vedere.
-  const [{ data: projects, error }, members, documents, { data: types }, { data: repos }, { data: folders }, { data: isAdmin }, { data: claims }, { data: interventions }] =
+  const [{ data: projects, error }, members, documents, { data: types }, { data: repos }, { data: folders }, { data: isAdmin }, { data: claims }, { data: interventions }, { data: skippedRows }] =
     await Promise.all([
       supabase
         .from("projects")
@@ -119,8 +119,11 @@ async function Projects() {
       teams ? supabase.from("project_file_locations").select("project_id") : { data: null },
       supabase.rpc("is_admin"),
       supabase.auth.getClaims(),
-      supabase.from("interventions").select("project_id, code, name, nature, current_phase, status"),
+      supabase.from("interventions").select("id, project_id, code, name, nature, current_phase, status"),
+      supabase.from("intervention_skipped_types").select("intervention_id, type_code"),
     ]);
+  // Tipi saltati dal PM: valgono come facoltativi nel loro intervento, come in projectSteps.
+  const skipped = new Set((skippedRows ?? []).map((s) => `${s.intervention_id}:${s.type_code}`));
 
   if (error || !projects || projects.length === 0)
     return (
@@ -158,7 +161,7 @@ async function Projects() {
     const mapTypes = (types ?? []).map((t) => ({
       phase: t.phase as number,
       perFeature: t.per_feature as boolean,
-      optional: ((t.optional_for ?? []) as string[]).includes(nature),
+      optional: ((t.optional_for ?? []) as string[]).includes(nature) || skipped.has(`${intervention?.id}:${t.code}`),
       docs: current
         .filter((d) => d.document_type === t.code && d.path.endsWith(".md"))
         .map((d) => ({ state: d.stato, feature: featureOf(d.path) })),

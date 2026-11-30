@@ -6,6 +6,7 @@ import {
   inviteUser,
   resendAccess,
   setAdmin,
+  setCanCreateProjects,
   setStatus,
   setUserProjectRoles,
   type ActionResult,
@@ -44,6 +45,21 @@ export function AdminSwitch({ userId, checked, disabled }: { userId: string; che
         checked={checked}
         disabled={disabled || pending}
         onCheckedChange={(value) => run(() => setAdmin(userId, value))}
+      />
+      {error && <span className="text-xs text-destructive">{error}</span>}
+    </div>
+  );
+}
+
+export function CreateProjectsSwitch({ userId, checked }: { userId: string; checked: boolean }) {
+  const { pending, error, run } = useServerAction();
+  return (
+    <div className="flex items-center gap-2">
+      <Switch
+        aria-label="Può creare progetti"
+        checked={checked}
+        disabled={pending}
+        onCheckedChange={(value) => run(() => setCanCreateProjects(userId, value))}
       />
       {error && <span className="text-xs text-destructive">{error}</span>}
     </div>

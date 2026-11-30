@@ -35,11 +35,12 @@ async function Settings({
   if (!canManage) notFound();
 
   const supabase = await createClient();
-  const [{ data: people }, { data: folders }] = await Promise.all([
+  const [{ data: people }, { data: folders }, { data: canCreate }] = await Promise.all([
     supabase.from("profiles").select("id, full_name, email").neq("status", "sospeso").order("full_name"),
     microsoftEnabled()
       ? supabase.from("project_file_locations").select("id, label, web_url, drive_id").eq("project_id", id).order("created_at")
       : { data: null },
+    supabase.rpc("can_create_projects"),
   ]);
   // Team da proporre: quello appena scelto (?membri=) o quello della prima cartella collegata.
   const suggested = membri || folders?.length ? await suggestions(membri ?? null, folders?.[0]?.drive_id ?? null) : null;
@@ -65,7 +66,8 @@ async function Settings({
       </Section>
 
       <Section id="repository" title="Repository" description="Repo dei documenti e del codice su GitLab.">
-        {!project.gitlab_project_path && isAdmin && gitlabCreationEnabled() && (
+        {/* Senza repo documenti la crea l'admin o il PM che può creare progetti (trigger check_project_repository). */}
+        {!project.gitlab_project_path && canCreate && gitlabCreationEnabled() && (
           <div className="rounded-md border p-4 text-sm">
             <GitLabSetupButton projectId={id} />
           </div>

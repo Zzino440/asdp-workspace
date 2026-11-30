@@ -43,8 +43,12 @@ export type MapType = {
   phase: number;
   skill: string;
   perFeature: boolean;
-  // Facoltativo per la natura dell'intervento (document_types.optional_for): finché manca non è un passo aperto.
+  // Facoltativo per la natura dell'intervento (document_types.optional_for) o saltato dal PM in
+  // questo intervento: finché manca non è un passo aperto né un prerequisito.
   optional: boolean;
+  // Si può saltare (document_types.skippable) e, se è stato saltato, da chi e quando.
+  skippable: boolean;
+  skipped: { by: string; at: string } | null;
   scope: DocumentScope;
   // Documento di prodotto pronto ma non ancora rivisto o confermato in questo intervento.
   pendingReview: boolean;
@@ -74,7 +78,7 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string, 
     listDocuments(supabase, projectId),
     supabase
       .from("document_types")
-      .select("code, name, phase, skill_name, per_feature, requires, sort_order, optional_for, scope")
+      .select("code, name, phase, skill_name, per_feature, requires, sort_order, optional_for, scope, skippable")
       .not("skill_name", "is", null)
       .order("sort_order"),
     listActivity(supabase, projectId, 200),
@@ -91,15 +95,29 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string, 
     ? allDocuments.filter((d) => !d.intervention || d.intervention === intervention.code)
     : allDocuments;
   const productPaths = allDocuments.filter((d) => scopes.get(d.document_type ?? "") === "prodotto").map((d) => d.path);
-  const { data: productEvents } =
+  const [{ data: productEvents }, { data: skippedRows }] = await Promise.all([
     intervention && productPaths.length > 0
-      ? await supabase
+      ? supabase
           .from("document_events")
           .select("path, kind, intervention, created_at")
           .eq("project_id", projectId)
           .in("kind", ["approve", "confirm"])
           .in("path", productPaths)
-      : { data: [] };
+      : { data: [] },
+    intervention
+      ? supabase
+          .from("intervention_skipped_types")
+          .select("type_code, skipped_at, profiles(full_name)")
+          .eq("intervention_id", intervention.id)
+      : { data: [] },
+  ]);
+  const skippedTypes = new Map(
+    (skippedRows ?? []).map((s) => {
+      const profile = s.profiles as { full_name: string } | { full_name: string }[] | null;
+      const by = (Array.isArray(profile) ? profile[0] : profile)?.full_name ?? "";
+      return [s.type_code as string, { by, at: s.skipped_at as string }];
+    }),
+  );
 
   // Ultimo passo del flusso di approvazione per documento: se è "Richiede modifiche" e il
   // documento è ancora In corso, il motivo del revisore resta in vista.
@@ -145,7 +163,8 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string, 
   const nature = intervention?.nature ?? project?.nature ?? "";
   const mapTypes: MapType[] = (types ?? []).map((t) => {
     const docs = documents.filter((d) => d.document_type === t.code && d.path.endsWith(".md")).map(withAttachments);
-    const optional = ((t.optional_for ?? []) as string[]).includes(nature);
+    const skipped = skippedTypes.get(t.code) ?? null;
+    const optional = ((t.optional_for ?? []) as string[]).includes(nature) || skipped !== null;
     const scope = (t.scope ?? "intervento") as DocumentScope;
     // Un documento di prodotto facoltativo per l'intervento (T2.2 in un'evolutiva) non va rivisto.
     const pendingReview =
@@ -162,6 +181,8 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string, 
       skill: t.skill_name as string,
       perFeature: t.per_feature,
       optional,
+      skippable: t.skippable as boolean,
+      skipped,
       scope,
       pendingReview,
       requires: t.requires ?? [],

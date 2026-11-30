@@ -25,12 +25,13 @@ export default function NuovoProgettoPage() {
 // non collegato).
 async function Form() {
   const supabase = await createClient();
-  // Solo l'admin crea progetti (RLS projects_admin_insert): gli altri lo sanno subito, non al quarto passo.
-  const { data: isAdmin } = await supabase.rpc("is_admin");
-  if (!isAdmin) {
+  // Creano progetti l'admin e chi ha il permesso (RLS projects_insert): gli altri lo sanno subito, non al quarto passo.
+  const { data: canCreate } = await supabase.rpc("can_create_projects");
+  if (!canCreate) {
     return (
       <p className="text-sm text-muted-foreground">
-        Solo un amministratore crea i progetti. Chiedi a un amministratore di crearlo e di aggiungerti al team.
+        Non hai il permesso di creare progetti. Chiedi a un amministratore di crearlo o di darti il permesso «Può creare
+        progetti».
       </p>
     );
   }

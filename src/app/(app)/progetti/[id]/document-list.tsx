@@ -28,7 +28,7 @@ export async function DocumentList({
   isAdmin: boolean;
   canManage: boolean;
 }) {
-  const [{ mapTypes, otherFiles, supportFiles, features, open }, { project: data }] = await Promise.all([
+  const [{ mapTypes, otherFiles, supportFiles, features, open }, { project: data, canManage: adminOrPm }] = await Promise.all([
     loadProjectSteps(projectId, intervention?.code),
     loadProject(projectId),
   ]);
@@ -50,6 +50,8 @@ export async function DocumentList({
         meetings: meetingsIn(supportFiles.map((d) => d.path), data.docs_root),
         many: project.many,
         intervention: intervention ? { id: intervention.id, code: intervention.code, name: intervention.name } : null,
+        // «Non serve in questo intervento»: admin o PM, su un intervento aperto (RLS intervention_skipped_types).
+        canSkip: adminOrPm && Boolean(intervention) && !closed,
       }}
       currentPhase={currentPhase}
       types={mapTypes}

@@ -4,11 +4,15 @@
 begin;
 select plan(20);
 
+-- Totale dei profili letto prima della RLS: il DB locale può avere utenti oltre al seed.
+create temp table total_profiles as select count(*)::int as n from public.profiles;
+grant select on total_profiles to authenticated;
+
 -- PM
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
 
-select is((select count(*)::int from public.profiles), 5, 'il PM vede tutti i profili');
+select is((select count(*)::int from public.profiles), (select n from total_profiles), 'il PM vede tutti i profili');
 
 select lives_ok(
   $$insert into public.project_members (project_id, user_id, roles)

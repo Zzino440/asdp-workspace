@@ -1,9 +1,11 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { Check, ChevronDown, ChevronRight, Search } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "cn";
+import { setDocumentTypeSkipped } from "../actions";
 import { DocumentStateBadge } from "@/components/document-state-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +31,8 @@ type ProjectInfo = {
   intervention: { id: string; code: string; name: string } | null;
   // Più interventi nel progetto: il codice compare nel Prossimo passo.
   many: boolean;
+  // Admin o PM su un intervento aperto: «Non serve in questo intervento» e «Ripristina».
+  canSkip: boolean;
 };
 
 // Colore del pallino di un documento: i token --state-* del frontespizio.
@@ -601,10 +605,25 @@ function TypeItems({
           <span className="flex flex-wrap items-center gap-2 text-muted-foreground">
             {type.name}
             {type.scope === "prodotto" && <Badge variant="outline">Prodotto</Badge>}
-            {type.optional && <Badge variant="outline">Facoltativo</Badge>}
+            {type.skipped ? (
+              <Badge variant="outline">Saltato</Badge>
+            ) : (
+              type.optional && <Badge variant="outline">Facoltativo</Badge>
+            )}
           </span>
           <span className="text-xs text-muted-foreground">
-            {type.optional ? "Si crea se serve" : "Da creare"} · <GuideLink code={type.code} />
+            {type.skipped
+              ? `Non serve in questo intervento (${[type.skipped.by, formatDate(type.skipped.at.slice(0, 10))].filter(Boolean).join(", ")})`
+              : type.optional
+                ? "Si crea se serve"
+                : "Da creare"}{" "}
+            · <GuideLink code={type.code} />
+            {project.canSkip && project.intervention && (type.skipped || (type.skippable && !type.optional && type.docs.length === 0)) && (
+              <>
+                {" · "}
+                <SkipToggle interventionId={project.intervention.id} code={type.code} skipped={Boolean(type.skipped)} />
+              </>
+            )}
             <MissingNote missing={missing} showPhase={showPhase} />
           </span>
         </div>
@@ -796,6 +815,21 @@ function GuideLink({ code }: { code: string }) {
     <Link href={href} className={HELP_LINK}>
       Come si fa
     </Link>
+  );
+}
+
+// «Non serve in questo intervento» / «Ripristina»: il tipo vale come facoltativo nell'intervento.
+function SkipToggle({ interventionId, code, skipped }: { interventionId: string; code: string; skipped: boolean }) {
+  const [pending, startTransition] = useTransition();
+  const toggle = () =>
+    startTransition(async () => {
+      const response = await setDocumentTypeSkipped(interventionId, code, !skipped);
+      if (response.error) toast.error(response.error);
+    });
+  return (
+    <button type="button" onClick={toggle} disabled={pending} className={HELP_LINK}>
+      {skipped ? "Ripristina" : "Non serve in questo intervento"}
+    </button>
   );
 }
 

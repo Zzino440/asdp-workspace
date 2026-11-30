@@ -32,6 +32,8 @@ const type = (
   skill: `asdp:${code}`,
   perFeature,
   optional,
+  skippable: true,
+  skipped: null,
   scope: "intervento",
   pendingReview: false,
   requires,
