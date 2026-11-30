@@ -45,6 +45,27 @@ export function changedBlocks(before: string, after: string) {
   return changed;
 }
 
+// Confronto tra due versioni per la Cronologia: i blocchi di "after" con, al loro posto, quelli
+// tolti da "before". Un blocco modificato esce come rimosso + aggiunto.
+export type BlockDiff = { kind: "same" | "added" | "removed"; text: string };
+export function diffBlocks(before: string, after: string): BlockDiff[] {
+  const b = blocks(before);
+  const c = blocks(after);
+  const lcs = lcsTable(b, c);
+  const out: BlockDiff[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < b.length || j < c.length) {
+    if (i < b.length && j < c.length && b[i].text === c[j].text) {
+      out.push({ kind: "same", text: c[j].text });
+      i++;
+      j++;
+    } else if (i < b.length && (j >= c.length || lcs[i + 1][j] >= lcs[i][j + 1])) out.push({ kind: "removed", text: b[i++].text });
+    else out.push({ kind: "added", text: c[j++].text });
+  }
+  return out;
+}
+
 // null se i blocchi del sorgente e della baseline non si corrispondono uno a uno.
 export function spliceMarkdown(original: string, baseline: string, current: string): string | null {
   const o = blocks(original);

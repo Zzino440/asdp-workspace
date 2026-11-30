@@ -105,7 +105,7 @@
 *In corso dal 2026-11-30, un passo per versione. Decisa con Lorenzo: l'attrito maggiore è rivedere e approvare.*
 
 - [x] Modifiche richieste in vista con prompt per Claude (0.41.0)
-- [ ] Diff leggibile: blocchi aggiunti e rimossi sul testo, campi del frontespizio cambiati
+- [x] Diff leggibile: blocchi aggiunti e rimossi sul testo, campi del frontespizio cambiati (0.42.0)
 - [ ] Confronto con l'ultima revisione: badge in Cronologia, «Rispetto a», scorciatoia per chi approva
 - [ ] Tabelle nell'editor: righe e colonne
 - [ ] Ctrl+S, nota accanto a Salva, finestra del link

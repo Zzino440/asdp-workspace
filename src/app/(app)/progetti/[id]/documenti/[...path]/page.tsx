@@ -18,7 +18,8 @@ import { SUPPORT_FOLDER, SUPPORT_TYPE } from "@/lib/document-type";
 import { gateFor } from "@/lib/gates";
 import { type ProductEvent, productReviewed } from "@/lib/interventions";
 import { guidaHrefForType } from "@/lib/guida";
-import { PHASES } from "@/lib/labels";
+import { FRONT_MATTER_LABELS, PHASES } from "@/lib/labels";
+import { type BlockDiff, diffBlocks } from "@/lib/markdown-splice";
 import { isDone } from "@/lib/phase-progress";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { answersPrompt, changesPrompt } from "@/lib/prompts";
@@ -452,10 +453,12 @@ async function VersionView(props: {
         ) : (
           <Markdown>{version.body}</Markdown>
         )
-      ) : version.diff === null || !previous ? (
-        <p className="text-sm text-muted-foreground">Prima versione del documento: nessuna versione precedente.</p>
-      ) : (
+      ) : previous && version.previous && version.body !== null ? (
+        <ChangesView before={version.previous} after={version} />
+      ) : previous && version.diff !== null ? (
         <DiffView diff={version.diff} />
+      ) : (
+        <p className="text-sm text-muted-foreground">Prima versione del documento: nessuna versione precedente.</p>
       )}
     </div>
   );
@@ -491,7 +494,94 @@ function CsvTable({ content }: { content: string }) {
   );
 }
 
-// Diff unificato di GitLab: righe aggiunte in verde, rimosse in rosso (token esistenti).
+type VersionContent = { frontMatter: Record<string, unknown>; body: string | null };
+const fieldText = (value: unknown) =>
+  value === null || value === undefined || value === ""
+    ? "—"
+    : Array.isArray(value)
+      ? value.join(", ") || "—"
+      : typeof value === "object"
+        ? JSON.stringify(value)
+        : String(value);
+
+// Cosa cambia tra due versioni di un Markdown: i campi del frontespizio e il testo blocco per
+// blocco (aggiunti in verde, tolti in rosso e barrati), con i tratti invariati richiusi.
+function ChangesView({ before, after }: { before: VersionContent; after: VersionContent }) {
+  const keys = [...new Set([...Object.keys(before.frontMatter), ...Object.keys(after.frontMatter)])];
+  const fields = keys.filter((key) => fieldText(before.frontMatter[key]) !== fieldText(after.frontMatter[key]));
+  const unix = (text: string | null) => (text ?? "").replace(/\r\n/g, "\n");
+  // Blocchi di fila dello stesso tipo, con la sezione (ultimo titolo) in cui cade ogni modifica.
+  const groups: { kind: BlockDiff["kind"]; blocks: string[]; section: string | null }[] = [];
+  let section: string | null = null;
+  for (const block of diffBlocks(unix(before.body), unix(after.body))) {
+    const last = groups.at(-1);
+    if (last?.kind === block.kind) last.blocks.push(block.text);
+    else groups.push({ kind: block.kind, blocks: [block.text], section });
+    const heading = /^#{1,6} +(.+)$/.exec(block.text.split("\n")[0]);
+    if (heading && block.kind !== "removed") section = heading[1];
+  }
+  const textChanged = groups.some((g) => g.kind !== "same");
+
+  if (fields.length === 0 && !textChanged)
+    return <p className="text-sm text-muted-foreground">Nessuna modifica al file in questa versione.</p>;
+  return (
+    <div className="flex flex-col gap-4">
+      {fields.length > 0 && (
+        <dl className="flex flex-col gap-1 rounded-md border p-3 text-sm">
+          {fields.map((key) => (
+            <div key={key} className="flex flex-wrap gap-x-2">
+              <dt className="text-muted-foreground">{FRONT_MATTER_LABELS[key] ?? key}</dt>
+              <dd>
+                <span className="text-muted-foreground line-through">{fieldText(before.frontMatter[key])}</span>
+                {" → "}
+                {fieldText(after.frontMatter[key])}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {!textChanged ? (
+        <p className="text-sm text-muted-foreground">Il testo non cambia: solo i dettagli qui sopra.</p>
+      ) : (
+        groups.map((group, i) =>
+          group.kind === "same" ? (
+            <details key={i} className="text-sm text-muted-foreground">
+              <summary className="cursor-pointer hover:text-foreground">
+                {group.blocks.length} {group.blocks.length === 1 ? "blocco invariato" : "blocchi invariati"}
+              </summary>
+              <div className="opacity-70">
+                <Markdown>{group.blocks.join("\n\n")}</Markdown>
+              </div>
+            </details>
+          ) : (
+            <div key={i} className="flex flex-col gap-1">
+              {/* La sezione si scrive una volta, sul primo gruppo di modifiche dopo un tratto invariato. */}
+              {group.section && groups[i - 1]?.kind === "same" && (
+                <p className="text-xs text-muted-foreground">In «{group.section}»</p>
+              )}
+              {group.blocks.map((block, j) => (
+                <div
+                  key={j}
+                  title={group.kind === "added" ? "Aggiunto" : "Tolto"}
+                  className={cn(
+                    "rounded-md border-l-2 px-3",
+                    group.kind === "added"
+                      ? "border-(--state-approved-border) bg-(--state-approved)/30"
+                      : "border-destructive bg-destructive/10 text-muted-foreground line-through decoration-destructive/50",
+                  )}
+                >
+                  <Markdown>{block}</Markdown>
+                </div>
+              ))}
+            </div>
+          ),
+        )
+      )}
+    </div>
+  );
+}
+
+// Diff unificato di GitLab (file non Markdown): righe aggiunte in verde, rimosse in rosso.
 function DiffView({ diff }: { diff: string }) {
   if (diff === "") return <p className="text-sm text-muted-foreground">Nessuna modifica al file in questo commit.</p>;
   return (

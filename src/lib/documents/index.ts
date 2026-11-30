@@ -1177,13 +1177,17 @@ export async function readVersion(
   const project = await visibleProject(supabase, projectId, path);
   if (!project) return null;
   const repo = project.repo;
-  const [file, diff] = await Promise.all([
+  // Markdown: la versione di confronto intera, per il diff a blocchi; altri file: il diff di GitLab.
+  const markdown = path.endsWith(".md");
+  const [file, previous, diff] = await Promise.all([
     readFile(repo, commitId, path),
-    previousId ? compareFile(repo, previousId, commitId, path) : Promise.resolve(null),
+    previousId && markdown ? readFile(repo, previousId, path).catch(() => null) : Promise.resolve(null),
+    previousId && !markdown ? compareFile(repo, previousId, commitId, path) : Promise.resolve(null),
   ]);
   return {
     diff,
-    ...(path.endsWith(".md")
+    previous: previous ? splitFrontMatter(previous.content) : null,
+    ...(markdown
       ? splitFrontMatter(file.content)
       : { frontMatter: {}, frontMatterSource: null, frontMatterError: null, body: null }),
   };

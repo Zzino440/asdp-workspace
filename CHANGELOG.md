@@ -25,6 +25,28 @@
 
 ## Storia
 
+## [0.42.0] 2026-11-30 — Cronologia: modifiche leggibili
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Cronologia, vista «Modifiche»** dei documenti Markdown: al posto del diff di Git si legge il testo formattato,
+  blocco per blocco. I blocchi aggiunti hanno il fondo verde, quelli tolti il fondo rosso e il testo barrato; i tratti
+  invariati sono richiusi in «N blocchi invariati» (si aprono con un clic) e sopra ogni modifica c'è la sezione in cui
+  cade.
+- **Dettagli cambiati**: sopra il testo, i campi del frontespizio cambiati nella versione («Stato: In corso → Completo»).
+  Una versione che cambia solo i dettagli lo dice.
+- I file non Markdown (es. il CSV del backlog) tengono il diff di GitLab.
+- Codice: `diffBlocks` in `src/lib/markdown-splice.ts`; `readVersion` legge anche la versione di confronto.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- Typecheck, lint, unit test (2 nuovi su `diffBlocks`) e build.
+- Browser, PSW, `T4.2-F05`: versione «Risponde a D4» (blocco delle opzioni tolto e aggiunto, 81 blocchi invariati
+  richiusi) e «Segna come completo» (solo Stato e Completato il).
+
 ## [0.41.0] 2026-11-30 — Modifiche richieste in vista nel documento
 
 **Autore**: Lorenzo Belli con Claude Code

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changedBlocks, spliceMarkdown } from "./markdown-splice";
+import { changedBlocks, diffBlocks, spliceMarkdown } from "./markdown-splice";
 
 // original: sorgente su GitLab; baseline: come lo riscrive l'editor appena aperto; current: al salvataggio.
 const original = "# Titolo\n\nTesto con \_escape\_ originale.\n\n| a | b |\n|-|-|\n| 1 | 2 |\n";
@@ -33,5 +33,24 @@ describe("spliceMarkdown", () => {
 describe("changedBlocks", () => {
   it("elenca solo i blocchi nuovi o cambiati", () => {
     expect(changedBlocks("A.\n\nB.\n", "A.\n\nB2.\n\nC.\n")).toEqual(["B2.", "C."]);
+  });
+});
+
+describe("diffBlocks", () => {
+  it("segna il blocco modificato come rimosso e aggiunto, gli altri invariati", () => {
+    expect(diffBlocks("# T\n\nUno.\n\nDue.\n", "# T\n\nUno nuovo.\n\nDue.\n")).toEqual([
+      { kind: "same", text: "# T" },
+      { kind: "removed", text: "Uno." },
+      { kind: "added", text: "Uno nuovo." },
+      { kind: "same", text: "Due." },
+    ]);
+  });
+
+  it("segna i blocchi aggiunti e tolti", () => {
+    expect(diffBlocks("Uno.\n\nDue.\n", "Due.\n\nTre.\n")).toEqual([
+      { kind: "removed", text: "Uno." },
+      { kind: "same", text: "Due." },
+      { kind: "added", text: "Tre." },
+    ]);
   });
 });
