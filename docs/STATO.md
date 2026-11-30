@@ -8,13 +8,13 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, non committato; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, committato in `183c2a2`; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
 ramo `feat/aiuto-contestuale`, quattro passi fatti e committati, 0.54.1; poi 0.54.2: pannello del «?» che si apre dall'inizio; 0.55.0: menu moderno, percorso e Ctrl+K; aiuto nelle pagine 0.52.0 sullo stesso ramo;
 collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
 
-- **Percorso più profondo** (0.56.1, ramo `feat/percorso-profondo` da `master`, **non committato**; seconda review
+- **Percorso più profondo** (0.56.1, ramo `feat/percorso-profondo` da `master`, committato in `183c2a2`; seconda review
   dell'architettura del 2026-11-30, solo la scheda Percorso, piano in due passi deciso con Lorenzo).
   1. **Fatto**: la mappa non ricalcola più le regole: `derivePath` dà `phases` (avanzamento, gruppi Feature con
      `missing` per Feature), `behindPhase`, `MapType.missing` e `skipToggle`, `start`, `uncovered`, `NextStep.action`
@@ -28,7 +28,7 @@ collegamento repo 0.51.0 in `master` con `5f74374`).
   dall'app come admin) per provare `loadPercorso`: intervento dall'URL, dal cookie, di default senza cookie,
   codice inesistente → cookie, selettore I02 → I01; menu dell'intervento su I01 senza Elimina, su I02 con Elimina.
   **Non provati**: vista da PM e da TL nel browser (menu «Non serve», voci del menu dell'intervento; i flag sono
-  coperti dai test di `percorsoActions`). Resta: commit, PR verso `master`, tag `0.56.1`.
+  coperti dai test di `percorsoActions`). Resta: PR verso `master`, tag `0.56.1`.
 
 - **Percorso e stato del documento in un posto solo** (ramo `feat/percorso-unico` da `master`, dopo la review
   dell'architettura del 2026-11-30; piano in due commit, deciso con Lorenzo).
