@@ -89,6 +89,7 @@ type Draft = { baseCommit: string; baseline: string; body: string; savedAt: stri
 
 const MESSAGE_LEAVE = "Hai modifiche non salvate. Uscire senza salvarle?";
 const dateTimeFormat = new Intl.DateTimeFormat("it-IT", { dateStyle: "short", timeStyle: "short" });
+const shortDate = new Intl.DateTimeFormat("it-IT", { dateStyle: "short" });
 
 // "2026-12-12" → "12/12/2026"; altri formati restano come sono.
 const formatDate = (value: unknown) => {
@@ -743,6 +744,29 @@ export function DocumentWorkspace(props: {
                     <Property label="Approvazione">
                       {approval ?? <span className="text-muted-foreground">In attesa di {props.gate.approver}</span>}
                     </Property>
+                  )}
+                  {/* Copia su Teams: c'è ed è aggiornata, è vecchia, o si può pubblicare e non c'è ancora. */}
+                  {props.more?.publication ? (
+                    <Property label="Teams">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "size-2 rounded-full",
+                            props.more.publication.outdated ? "bg-(--state-progress-border)" : "bg-(--state-approved-border)",
+                          )}
+                        />
+                        {props.more.publication.outdated
+                          ? "Da ripubblicare"
+                          : `Pubblicato il ${shortDate.format(new Date(props.more.publication.published_at))}`}
+                      </span>
+                    </Property>
+                  ) : (
+                    props.more?.publish && (
+                      <Property label="Teams">
+                        <span className="text-muted-foreground">Non pubblicato</span>
+                      </Property>
+                    )
                   )}
                   {questions.length + resolved > 0 && (
                     <Property label="Domande">

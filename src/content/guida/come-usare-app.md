@@ -168,7 +168,7 @@ Per collegare una repository incolla il suo indirizzo copiato da GitLab, oppure 
 
 ### Lettura
 
-In alto c'è il percorso (progetto, fase, tipo di documento). Sotto il titolo vedi i dati chiave: lo **stato**, l'**Owner** e, se il documento ne ha, le **Domande** con il loro conteggio. **Scadenza** (in rosso se scaduta) e **Approvazione** compaiono solo quando hanno un valore: la scadenza se è stata fissata, l'approvazione da quando il documento è Completo.
+In alto c'è il percorso (progetto, fase, tipo di documento). Sotto il titolo vedi i dati chiave: lo **stato**, l'**Owner** e, se il documento ne ha, le **Domande** con il loro conteggio. **Scadenza** (in rosso se scaduta) e **Approvazione** compaiono solo quando hanno un valore: la scadenza se è stata fissata, l'approvazione da quando il documento è Completo. Dove Teams è attivo, **Teams** dice se il documento ha una copia pubblicata: pallino verde e data se è aggiornata, pallino blu e «Da ripubblicare» se il documento è cambiato dopo, «Non pubblicato» se puoi pubblicarlo e non l'hai ancora fatto.
 
 A destra un pannello ha tre gruppi: **Domande** (le D[N] del documento, con un pallino per lo stato), **Risolte** (i punti cambiati da una risposta) e **In questa pagina** (le sezioni). Un clic porta al punto. Con il pulsante in alto nel pannello lo riduci a una colonnina, che si riapre passandoci sopra. A sinistra, sugli schermi molto larghi (da 1536 px), c'è l'elenco degli altri documenti del progetto.
 
@@ -185,7 +185,7 @@ Accanto al titolo, secondo lo stato del documento e i tuoi permessi:
   - **Tutti i dettagli**: i dati del frontespizio (vedi sotto).
   - **Segnala frizione**: registra un punto in cui il metodo, il template o la skill di questo documento non ha retto (vedi [Frizioni del framework](/guida/frizioni)).
   - **Cos'è questo documento**: apre la pagina della Guida sul tipo di documento.
-  - **Esporta**: scarica il documento in PDF, Word o Markdown. Dove Teams è attivo, chi approva può pubblicare su Teams un documento Approvato; un pallino sul pulsante **⋯** dice che la copia su Teams è da ripubblicare.
+  - **Esporta**: scarica il documento in PDF, Word o Markdown. Dove Teams è attivo, chi approva può pubblicare su Teams un documento Approvato; lo stato della copia si legge sotto il titolo, alla voce **Teams**, e un pallino sul pulsante **⋯** ricorda che è da ripubblicare.
 
 Se il documento ha un file collegato, per esempio la tabella delle User Story del Backlog, un pulsante lo apre.
 

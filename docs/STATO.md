@@ -8,11 +8,17 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (lettura e modifica: il testo resta fermo, 0.57.7, su `master`, committato; prima: pagina del documento: intestazione più leggera, 0.57.6, su `master`, committato in `e0f122f`; prima: skeleton al posto di «Caricamento…» in tutte le pagine, 0.57.5, ramo `feat/skeleton-ovunque`, committato; prima: prestazioni: funzioni Vercel a `fra1` e meno stadi nella pagina progetto, 0.57.4, ramo `feature/config`, committato in `a089329`; prima: Percorso: una fase alla volta dallo stepper, 0.57.3, ramo `feature/project-ux-ui`, committato; prima: Percorso: gerarchia più chiara, 0.57.2, committato in `27306c7`; prima: frizioni del framework v1, 0.57.0, ramo `feature/frictions`, committato; prima: letture del Percorso più leggere, 0.56.2, committato in `10743ff`, vista anche sul cloud; prima: Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, committato in `183c2a2`; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (stato della copia su Teams sotto il titolo, 0.57.8, su `master`, committato, non provato nel browser; prima: lettura e modifica: il testo resta fermo, 0.57.7, su `master`, committato in `0ad62d6`; prima: pagina del documento: intestazione più leggera, 0.57.6, su `master`, committato in `e0f122f`; prima: skeleton al posto di «Caricamento…» in tutte le pagine, 0.57.5, ramo `feat/skeleton-ovunque`, committato; prima: prestazioni: funzioni Vercel a `fra1` e meno stadi nella pagina progetto, 0.57.4, ramo `feature/config`, committato in `a089329`; prima: Percorso: una fase alla volta dallo stepper, 0.57.3, ramo `feature/project-ux-ui`, committato; prima: Percorso: gerarchia più chiara, 0.57.2, committato in `27306c7`; prima: frizioni del framework v1, 0.57.0, ramo `feature/frictions`, committato; prima: letture del Percorso più leggere, 0.56.2, committato in `10743ff`, vista anche sul cloud; prima: Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, committato in `183c2a2`; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
 ramo `feat/aiuto-contestuale`, quattro passi fatti e committati, 0.54.1; poi 0.54.2: pannello del «?» che si apre dall'inizio; 0.55.0: menu moderno, percorso e Ctrl+K; aiuto nelle pagine 0.52.0 sullo stesso ramo;
 collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
+
+- **Stato della copia su Teams sotto il titolo** (0.57.8, su `master`, committato). Con il menu «⋯» della
+  0.57.6 era sparito il pallino verde di «pubblicato su Teams». Ora tra i dati sotto il titolo c'è la voce
+  «Teams»: pubblicato con data (verde), da ripubblicare (blu), non pubblicato (solo se si può pubblicare).
+  Solo `document-workspace.tsx` e Guida. Provato: typecheck e lint. **Non provato nel browser** (scelta di
+  Lorenzo): va guardato su PSW con un documento Approvato pubblicato e poi modificato.
 
 - **Lettura e modifica: il testo resta fermo** (0.57.7, su `master`, committato). Segnalato da Lorenzo
   dopo la 0.57.6: passando in modifica il testo si spostava. Cause trovate misurando nel browser: per circa 1 s

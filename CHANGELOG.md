@@ -25,6 +25,22 @@
 
 ## Storia
 
+## [0.57.8] 2026-11-30 — Stato della copia su Teams sotto il titolo
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- UI, pagina del documento: tra i dati sotto il titolo la voce «Teams» dice se la copia è pubblicata (pallino
+  verde e data), da ripubblicare (pallino blu) o non ancora pubblicata (solo per chi può pubblicare). Con la
+  0.57.6 il pallino verde del pulsante Esporta era sparito e restava solo quello di «da ripubblicare» su «⋯».
+- Guida: «Come si usa questa app», pagina del documento.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck e lint. Non provato nel browser (scelta di Lorenzo): serve un documento pubblicato su Teams.
+
 ## [0.57.7] 2026-11-30 — Lettura e modifica: il testo resta fermo
 
 **Autore**: Lorenzo Belli con Claude Code
