@@ -41,6 +41,14 @@ pila `feat/`, unita in `master` e provata. Restano:
 
 ## Ambiente cloud di test
 
+- [ ] **Migrazioni automatiche al rilascio — valutate il 2026-11-30: non ora.** Finché il cloud di test si
+  accende solo per le prove e rilascia una persona sola, basta `db push --remote` a mano con la riga in
+  `docs/STATO.md` che dice quali migrazioni mancano. Da fare quando esiste una produzione o un cloud sempre
+  acceso usato da altri: job `migrate` in `.github/workflows/ci.yml` su push a `master`, dopo `check` e `rls`
+  (`supabase link` + `supabase db push`, secret `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`,
+  `SUPABASE_PROJECT_REF`), con il deploy di Vercel avviato dalla CI dopo la migrazione e approvazione manuale
+  per la produzione (GitHub Environments). Non dal build di Vercel: girerebbe anche sulle preview dei rami.
+  `config push` resta manuale.
 - [ ] **Email di invito sul progetto cloud.** Sul piano free con l'email predefinita di Supabase il
   template non si può cambiare (`config push` → `entitlement_required`), quindi l'invito usa il
   link standard (`{{ .ConfirmationURL }}`), gestito dalla pagina `/auth/invito` (sessione nel
@@ -222,6 +230,15 @@ Punti in cui si esce dall'app, visti con Lorenzo. Scelti: riunioni (ROADMAP voce
 - **Guscio dell'app responsive**: spostato in `docs/ROADMAP.md` (voce 6).
 - **Riquadri D[N] e "Da chiarire" anche nell'editor**: spostati in `docs/ROADMAP.md` (voce 11).
 - **Descrizione e date del progetto nell'intestazione**: spostate in `docs/ROADMAP.md` (voce 9).
+- [ ] **Piccoli «?» sui concetti non ovvi** (seguito di 0.52.0): D[N], Prodotto, Saltato, Puoi anticipare, Serve
+  prima, con la definizione del glossario. Serve il Popover di shadcn, che `DESIGN.md` non descrive (va aggiunto
+  anche all'artefatto del design system), e voci nuove nel glossario. Li spegne lo stesso interruttore di
+  Preferenze. Da decidere dopo aver visto i primi utenti: se il «?» di pagina basta, non serve.
+- [ ] **Regola «Guida sempre allineata» anche in `dst-claude-skills`**: in questa repo è in `AGENTS.md` (0.52.0);
+  quando cambia una skill, la pagina della Guida del suo documento va aggiornata qui. Da riportare nelle regole
+  di quella repo.
+- [ ] **Collegamenti personali in Preferenze**: Microsoft e Fathom oggi si collegano dalla scheda File del
+  progetto; la pagina Preferenze (0.52.0) sarebbe il posto naturale per vederli e scollegarli.
 
 ## Distribuzione
 

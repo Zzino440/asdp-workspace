@@ -8,10 +8,23 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (analisi dei Managed Agents, solo
-documenti, non committata; collegamento repo 0.51.0 in `master` con `5f74374`).
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (aiuto nelle pagine 0.52.0 sul ramo
+`feat/aiuto-contestuale`, committato; analisi dei Managed Agents, solo documenti, non committata;
+collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
+
+- **Aiuto nelle pagine, benvenuto e Preferenze** (0.52.0, ramo `feat/aiuto-contestuale`, committato, da unire a `master`): «?»
+  accanto ai titoli che apre la sezione della Guida (`PageHelp`, mappa `GUIDA_AIUTO` in `src/lib/guida.ts`), scheda
+  di benvenuto in Dashboard, pagina `/preferenze` con «Mostra aiuti e suggerimenti» (tabella `user_preferences`,
+  migrazione `20261130162031` applicata SOLO in locale con `migration up`, non sul cloud). Regola nuova in
+  `AGENTS.md`: la Guida si aggiorna insieme a ogni modifica di app o framework. Decisioni con Lorenzo: niente tour
+  a passi né etichette on/off; testi solo dalla Guida; preferenza nel database; l'interruttore spegne tutto (la
+  voce Guida resta). Typecheck, lint, test, build, pgTAP del file nuovo ok. Provato nel browser in locale come
+  Marco Rinaldi: «?» su Dashboard, Progetti, Approvazioni, progetto PFS (pannello lungo che scorre), presente su
+  Notifiche e Nuovo progetto; interruttore spento → niente «?» né benvenuto, riacceso → tornano; «Ho capito» e
+  «Rivedi il benvenuto». **Non provati**: «?» nella pagina del documento (PFS in locale non ha documenti),
+  secondo utente, utente senza progetti. Seguiti in `TODO.md` («Interfaccia»).
 
 - **Skill nel cloud con i Managed Agents: solo analisi** (2026-11-30, nessun codice e nessuna prova):
   `docs/ANALISI-MANAGED-AGENTS.md`, ROADMAP voce 27, ARCHITETTURA §4 flusso 3 riscritto (l'agente passa dall'MCP

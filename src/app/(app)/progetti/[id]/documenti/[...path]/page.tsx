@@ -21,6 +21,7 @@ import { SUPPORT_FOLDER, SUPPORT_TYPE } from "@/lib/document-type";
 import { gateFor } from "@/lib/gates";
 import { type ProductEvent, productReviewed } from "@/lib/interventions";
 import { guidaHrefForType } from "@/lib/guida";
+import { PageHelp } from "@/components/page-help";
 import { FRONT_MATTER_LABELS, PHASES } from "@/lib/labels";
 import { type BlockDiff, diffBlocks } from "@/lib/markdown-splice";
 import { isDone } from "@/lib/phase-progress";
@@ -244,6 +245,7 @@ async function DocumentView({
       projectId={id}
       path={document.path}
       title={title}
+      help={<PageHelp page="documento" />}
       hideFirstHeading={firstHeading !== null && title.startsWith(firstHeading)}
       frontMatterSource={document.frontMatterSource}
       frontMatterError={document.frontMatterError}

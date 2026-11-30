@@ -25,6 +25,32 @@
 
 ## Storia
 
+## [0.52.0] 2026-11-30 — Aiuto nelle pagine, benvenuto e Preferenze
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- «?» accanto al titolo di Dashboard, Notifiche, Progetti, Nuovo progetto, pagina del progetto, pagina del documento
+  e Approvazioni: apre a lato la sezione della Guida che spiega la pagina, con «Apri nella Guida»
+  (`src/components/page-help.tsx`). Il testo è quello di `src/content/guida/`: la mappa pagina → sezione è
+  `GUIDA_AIUTO` in `src/lib/guida.ts`, un test fallisce se una sezione viene rinominata solo nella Guida.
+- Dashboard: scheda di benvenuto con i primi tre passi (metodo, collegare Claude, aprire il progetto), finché
+  l'utente non preme «Ho capito».
+- Nuova pagina personale **Preferenze** (link in fondo al menu, accanto a «Esci»): interruttore «Mostra aiuti e
+  suggerimenti» che toglie i «?» e la scheda di benvenuto, e «Rivedi il benvenuto». Vale per l'utente su ogni
+  dispositivo.
+- Guida «Come si usa questa app»: sezione «Aiuto nelle pagine e Preferenze».
+- `AGENTS.md`: regola «The Guida is part of every change» (la Guida si aggiorna nello stesso cambiamento che tocca
+  app o framework) e righe della Guida e di Preferenze nel Layout.
+
+### Migrazioni e configurazione
+- `20261130162031_user_preferences.sql`: tabella `user_preferences` (una riga per utente, RLS solo la propria).
+  Applicata in locale con `migration up`; **non** applicata al cloud di test.
+
+### Test eseguiti
+- Typecheck, lint, test unitari (nuovo `guida.test.ts`), build e pgTAP `user_preferences.test.sql`: ok.
+- Browser in locale: vedi `docs/STATO.md`.
+
 ## [0.51.0] 2026-11-30 — Collegare repo: indirizzo incollato e messaggi chiari
 
 **Autore**: Lorenzo Belli con Claude Code

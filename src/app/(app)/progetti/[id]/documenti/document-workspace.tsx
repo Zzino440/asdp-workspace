@@ -110,6 +110,8 @@ export function DocumentWorkspace(props: {
   projectId: string;
   path: string;
   title: string;
+  // Il «?» di aiuto della pagina, accanto al titolo.
+  help: ReactNode;
   frontMatterSource: string | null;
   // Messaggio del parser se il YAML del frontespizio non è valido.
   frontMatterError: string | null;
@@ -652,6 +654,7 @@ export function DocumentWorkspace(props: {
           {props.breadcrumb}
           <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
             <h1 className="min-w-0 flex-1 basis-80 text-2xl font-semibold">{props.title}</h1>
+            {props.help}
             <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">
               {isEditing ? (
                 <>

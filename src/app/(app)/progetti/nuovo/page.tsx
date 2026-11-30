@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PageHelp } from "@/components/page-help";
 import { graphClient, listTeams, microsoftEnabled } from "@/lib/microsoft";
 import { createClient } from "@/lib/supabase/server";
 import { gitlabCreationEnabled } from "@/lib/workspace";
@@ -8,7 +9,10 @@ export default function NuovoProgettoPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">Nuovo progetto</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-semibold">Nuovo progetto</h1>
+          <PageHelp page="nuovo-progetto" />
+        </div>
         <p className="text-sm text-muted-foreground">
           In quattro passi crei il progetto, le repo, il team e il canale Teams. Quello che salti lo completi dopo dalla
           pagina del progetto.

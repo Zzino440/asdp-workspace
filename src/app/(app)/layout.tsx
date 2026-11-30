@@ -1,7 +1,8 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppSidebar } from "@/components/app-sidebar";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { listToApprove } from "@/lib/documents";
 import { myNotifications } from "@/lib/my-notifications";
@@ -51,11 +52,16 @@ async function SidebarForUser() {
       />
       <div className="mt-auto flex flex-col gap-2 px-3 text-sm">
         <span className="truncate font-medium">{profile?.full_name || profile?.email}</span>
-        <form action={logout}>
-          <Button type="submit" variant="outline" size="sm">
-            Esci
-          </Button>
-        </form>
+        <div className="flex items-center gap-2">
+          <Link href="/preferenze" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            Preferenze
+          </Link>
+          <form action={logout}>
+            <Button type="submit" variant="outline" size="sm">
+              Esci
+            </Button>
+          </form>
+        </div>
       </div>
     </>
   );

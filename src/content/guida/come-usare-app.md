@@ -1,5 +1,11 @@
 ASDP Workspace è il posto dove vivono i documenti ASDP dei tuoi progetti. Qui li trovi, li leggi, li modifichi e vedi a che punto è ogni fase. Questa pagina spiega le schermate principali e cosa l'app fa oggi.
 
+## Aiuto nelle pagine e Preferenze
+
+Al primo accesso la Dashboard mostra una scheda di **benvenuto** con i primi passi: resta finché non premi **Ho capito**. Accanto al titolo delle pagine principali c'è un **?**: apre a lato la parte di questa guida che spiega la pagina in cui sei, senza lasciarla.
+
+In fondo al menu, sotto il tuo nome, **Preferenze** raccoglie le scelte che valgono solo per te, su ogni dispositivo. Con **Mostra aiuti e suggerimenti** spento spariscono i ? e la scheda di benvenuto; la voce Guida del menu resta sempre. Da lì puoi anche rimettere la scheda di benvenuto dopo averla chiusa.
+
 ## Dashboard
 
 È la prima pagina dopo l'accesso e risponde a una domanda: cosa tocca a me? Raccoglie gli interventi aperti dei progetti di cui fai parte, una riga per intervento:

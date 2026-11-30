@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { PageHelp } from "@/components/page-help";
 import { buttonVariants } from "@/components/ui/button";
 import { featureOf } from "@/lib/features";
 import { defaultIntervention } from "@/lib/interventions";
@@ -29,7 +30,10 @@ export default function ProgettiPage() {
 function PageHeader() {
   return (
     <div className="flex items-center justify-between gap-4">
-      <h1 className="text-2xl font-semibold">Progetti</h1>
+      <div className="flex items-center gap-2">
+        <h1 className="text-2xl font-semibold">Progetti</h1>
+        <PageHelp page="progetti" />
+      </div>
       <Suspense>
         <NewProjectButton />
       </Suspense>

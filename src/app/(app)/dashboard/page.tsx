@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cn } from "cn";
 import { DocumentStateBadge } from "@/components/document-state-badge";
+import { PageHelp } from "@/components/page-help";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -10,6 +11,7 @@ import { PHASES } from "@/lib/labels";
 import { myWork, type WorkDoc } from "@/lib/my-work";
 import { createClient } from "@/lib/supabase/server";
 import type { StepTurn } from "@/lib/turn";
+import { WelcomeCard } from "./welcome-card";
 
 // Dashboard «Tocca a me»: cosa tocca all'utente nei suoi progetti, cosa aspetta altri, scadenze e
 // avanzamento. Le decisioni di gate restano in Approvazioni (qui solo il contatore).
@@ -17,9 +19,13 @@ export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-semibold">Dashboard</h1>
+          <PageHelp page="dashboard" />
+        </div>
         <p className="text-sm text-muted-foreground">Cosa tocca a te nei progetti di cui fai parte.</p>
       </div>
+      <WelcomeCard />
       <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
         <Content />
       </Suspense>

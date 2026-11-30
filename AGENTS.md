@@ -32,7 +32,8 @@ items go to `TODO.md`.
 | Unit tests (Vitest, pure modules in `src/lib/`) | `pnpm test` |
 | New migration | `pnpm exec supabase migration new <name>` |
 
-Run typecheck, lint, unit tests and build before declaring a change done.
+Run typecheck, lint, unit tests and build before declaring a change done, and check the Guida
+(rule below).
 
 ## Stack facts that differ from older defaults
 
@@ -63,6 +64,14 @@ Run typecheck, lint, unit tests and build before declaring a change done.
   Italian or English but stay consistent within a file.
 - **Secrets** only in server env vars without the `NEXT_PUBLIC_` prefix.
 - Minimal changes: no unrequested abstractions, options or dependencies.
+- **The Guida is part of every change.** `src/content/guida/*.md` (index in `src/lib/guida.ts`) is
+  what users read in `/guida`, in the in-page «?» help and what Claude reads through `read_guide`.
+  Any change to how the app or the framework works — a screen, a button or its label, a flow, a
+  permission, a state, a document type, a phase or gate rule, an MCP tool users are told to use —
+  updates the matching Guida pages in the same change. Before declaring the work done, search the
+  Guida for the labels and steps you touched. A section title used by `GUIDA_AIUTO`
+  (`src/lib/guida.ts`) is renamed in both places. If nothing in the Guida needs to change, say so
+  in the final report.
 - **Design system**: read `DESIGN.md` before any UI work. Use only its tokens (CSS variables in
   `src/app/globals.css`, Tailwind classes built on them); no hard-coded colors, radii or spacing.
   The source is the Claude design system (workflow below); `DESIGN.md` is its copy in the repo,
@@ -135,6 +144,10 @@ src/app/api/mcp/          MCP server (Streamable HTTP, Bearer JWT from Supabase 
 src/app/oauth/consent/    OAuth consent page for MCP clients (Claude)
 src/components/ui/        shadcn components (generated, edit only when needed)
 src/lib/supabase/         Supabase clients (admin.ts: service role, see the rule above; token.ts: Bearer JWT for MCP)
+src/app/(app)/preferenze/ personal preferences of the user (help on/off), table user_preferences
+src/content/guida/        Guida pages (Italian Markdown), shown in /guida, in the «?» page help and by read_guide
+src/lib/guida.ts          Guida index, page → section map of the «?» help (GUIDA_AIUTO)
+src/components/page-help.tsx  the «?» next to a page title: opens its Guida section in a Sheet
 src/lib/labels.ts         Italian labels of the schema enums
 src/lib/gitlab.ts         GitLab REST client (server-only, GITLAB_URL / GITLAB_TOKEN)
 src/lib/documents/        document service layer shared by UI and MCP

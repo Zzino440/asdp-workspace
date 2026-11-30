@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "cn";
+import { PageHelp } from "@/components/page-help";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { PROJECT_STATUS_LABELS } from "@/lib/labels";
@@ -46,6 +47,7 @@ async function Header({ params }: { params: Promise<{ id: string }> }) {
             <span className="font-mono text-sm text-muted-foreground">{project.code}</span>
             <Badge variant="secondary">{PROJECT_STATUS_LABELS[project.status]}</Badge>
             <span className="text-sm text-muted-foreground">{project.client}</span>
+            <PageHelp page="progetto" />
           </div>
           {canManage && <ProjectMenu projectId={project.id} />}
         </div>

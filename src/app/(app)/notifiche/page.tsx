@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { PageHelp } from "@/components/page-help";
 import { myNotifications } from "@/lib/my-notifications";
 import { createClient } from "@/lib/supabase/server";
 import { NotificationList } from "./notification-list";
@@ -10,7 +11,10 @@ export default function NotifichePage() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">Notifiche</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-semibold">Notifiche</h1>
+          <PageHelp page="notifiche" />
+        </div>
         <p className="text-sm text-muted-foreground">
           Cosa è successo ai documenti su cui lavori o che approvi, negli ultimi 30 giorni.
         </p>

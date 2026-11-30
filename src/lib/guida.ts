@@ -370,6 +370,33 @@ export const GUIDA: GuidaPagina[] = [
   },
 ];
 
+// Aiuto nella pagina (il «?» accanto al titolo): quale sezione della Guida spiega ogni pagina.
+// heading è il testo di un titolo ## o ### del file: se lo rinomini nella Guida, rinominalo qui.
+export const GUIDA_AIUTO = {
+  dashboard: { slug: "come-usare-app", heading: "Dashboard" },
+  notifiche: { slug: "come-usare-app", heading: "Notifiche" },
+  progetti: { slug: "come-usare-app", heading: "Elenco progetti" },
+  "nuovo-progetto": { slug: "come-usare-app", heading: "Creare e preparare un progetto" },
+  progetto: { slug: "come-usare-app", heading: "Pagina del progetto" },
+  documento: { slug: "come-usare-app", heading: "Pagina del documento" },
+  approvazioni: { slug: "gate", heading: "La pagina Approvazioni" },
+} as const;
+
+// Testo sotto il titolo (## o ###) uguale a heading, fino al prossimo titolo dello stesso livello
+// o superiore. null se il titolo non c'è.
+export function guidaSection(body: string, heading: string) {
+  const lines = body.split(/\r?\n/);
+  const start = lines.findIndex((line) => /^#{2,3} /.test(line) && line.replace(/^#+ /, "").trim() === heading);
+  if (start === -1) return null;
+  const level = lines[start].indexOf(" ");
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => {
+    const match = /^(#+) /.exec(line);
+    return match !== null && match[1].length <= level;
+  });
+  return (end === -1 ? rest : rest.slice(0, end)).join("\n").trim();
+}
+
 export function guidaHref(slug: string) {
   return slug ? `/guida/${slug}` : "/guida";
 }

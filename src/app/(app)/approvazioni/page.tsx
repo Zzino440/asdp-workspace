@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { cn } from "cn";
+import { PageHelp } from "@/components/page-help";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { listApproved, listToApprove } from "@/lib/documents";
@@ -14,7 +15,10 @@ import { ApprovalQueue, type QueueRow } from "./approval-queue";
 export default function ApprovazioniPage({ searchParams }: PageProps<"/approvazioni">) {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Approvazioni</h1>
+      <div className="flex items-center gap-2">
+        <h1 className="text-2xl font-semibold">Approvazioni</h1>
+        <PageHelp page="approvazioni" />
+      </div>
       <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
         <Content searchParams={searchParams} />
       </Suspense>
