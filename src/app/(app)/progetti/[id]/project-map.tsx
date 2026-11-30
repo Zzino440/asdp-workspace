@@ -14,11 +14,18 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from "@/components/ui/input";
 import { PHASES } from "@/lib/labels";
 import { guidaHref, guidaHrefForType } from "@/lib/guida";
-import { isDone, phaseComplete, phaseProgress } from "@/lib/phase-progress";
+import { isDone } from "@/lib/document-status";
 import { answersPrompt, stepPrompt } from "@/lib/prompts";
 import { QUESTION_STATUS_LABEL, statusOf, type QuestionStatus } from "@/lib/questions";
-import type { MapDoc, MapType, NextStep } from "@/lib/project-steps";
-import { missingRequires, type MissingType } from "@/lib/step-requires";
+import {
+  type MapDoc,
+  type MapType,
+  missingRequires,
+  type MissingType,
+  type NextStep,
+  phaseComplete,
+  phaseProgress,
+} from "@/lib/percorso";
 import type { StepTurn } from "@/lib/turn";
 import { PhaseChangeButton } from "./advance-phase";
 import { CopyPromptButton } from "./copy-prompt-button";

@@ -1,18 +1,24 @@
 import { cache } from "react";
 import type { Intervention } from "@/lib/interventions";
 import { meetingsIn } from "@/lib/meeting-file";
-import { phaseComplete } from "@/lib/phase-progress";
-import { nextStep, projectSteps } from "@/lib/project-steps";
+import { derivePath } from "@/lib/percorso";
+import { loadPathInput } from "@/lib/project-steps";
 import { createClient } from "@/lib/supabase/server";
-import { approverRoles, type StepTurn, turnOf, workerRoles } from "@/lib/turn";
 import { loadProject } from "./project-data";
 import { ProjectMap } from "./project-map";
 
-// Percorso di un intervento per la mappa e per la riga dell'intervento (cache: una sola lettura
-// per richiesta e intervento).
-export const loadProjectSteps = cache(async (projectId: string, intervention?: string) =>
-  projectSteps(await createClient(), projectId, intervention),
-);
+// Dati del Percorso del progetto (cache: una sola lettura per richiesta, per tutti gli interventi).
+const loadPath = cache(async (projectId: string) => {
+  const supabase = await createClient();
+  const [input, { data: claims }] = await Promise.all([loadPathInput(supabase, projectId), supabase.auth.getClaims()]);
+  return { input, userId: claims?.claims.sub };
+});
+
+// Percorso di un intervento per la mappa, la riga dell'intervento e la colonna del Percorso.
+export async function loadProjectSteps(projectId: string, intervention?: string) {
+  const { input, userId } = await loadPath(projectId);
+  return derivePath(input, { intervention, userId });
+}
 
 // Mappa del percorso ASDP dell'intervento scelto.
 export async function DocumentList({
@@ -28,18 +34,11 @@ export async function DocumentList({
   isAdmin: boolean;
   canManage: boolean;
 }) {
-  const [{ mapTypes, otherFiles, supportFiles, features, open }, { project: data, canManage: adminOrPm }] = await Promise.all([
-    loadProjectSteps(projectId, intervention?.code),
-    loadProject(projectId),
-  ]);
+  const [{ mapTypes, otherFiles, supportFiles, features, next, goal, behind, parallel, turn, closed, phaseDone }, { project: data, canManage: adminOrPm }] =
+    await Promise.all([loadProjectSteps(projectId, intervention?.code), loadProject(projectId)]);
   const currentPhase = intervention?.current_phase ?? 0;
-  // Un intervento chiuso non ha prossimo passo, arretrati né passi da anticipare: la mappa resta in consultazione.
-  const closed = intervention?.status === "chiuso";
-  const { next, goal, behind, parallel } = closed
-    ? { next: null, goal: null, behind: [], parallel: [] }
-    : nextStep(open, currentPhase);
   // "Passa alla Fase N+1" nel Prossimo passo quando la fase corrente è completa (admin, PM o TL).
-  const advance = canManage && Boolean(intervention) && !closed && currentPhase < 4 && phaseComplete(mapTypes, features, currentPhase);
+  const advance = canManage && phaseDone;
 
   return (
     <ProjectMap
@@ -62,22 +61,8 @@ export async function DocumentList({
       next={next}
       goal={goal}
       parallel={parallel}
-      turn={next ? await stepTurn(projectId, next.code, next.review) : null}
+      turn={turn}
       behind={behind.length}
     />
   );
-}
-
-// A chi tocca il prossimo passo (regola in src/lib/turn.ts).
-// La revisione di un documento di prodotto («Nessuna modifica» o nuova approvazione) tocca a chi
-// lo approva; gli altri passi a chi ci lavora.
-async function stepTurn(projectId: string, documentType: string, review: boolean): Promise<StepTurn> {
-  const supabase = await createClient();
-  const [{ members }, { data: claims }, { data: permissions }] = await Promise.all([
-    loadProject(projectId),
-    supabase.auth.getClaims(),
-    supabase.from("role_permissions").select("role, document_type, level").eq("document_type", documentType),
-  ]);
-  const roles = review ? approverRoles(permissions ?? [], documentType) : workerRoles(permissions ?? [], documentType);
-  return turnOf(members, roles, claims?.claims.sub);
 }

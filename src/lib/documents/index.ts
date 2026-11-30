@@ -32,6 +32,8 @@ import { type NotificationKind, workflowKind } from "@/lib/notifications";
 import { answerQuestion as withAnswer, optionsOf, questionsOf } from "@/lib/questions";
 import { netRenames, type Rename } from "@/lib/renames";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { readAll } from "@/lib/supabase/read-all";
+import { REVIEW_KINDS, type ReviewEvent } from "@/lib/document-status";
 import { expandMoves, type Move, planUploads, supportUploadName } from "@/lib/support-paths";
 
 // Livello di servizio unico per i documenti: lo usano le server action della UI e i tool MCP.
@@ -1152,6 +1154,21 @@ export async function listActivity(supabase: SupabaseClient, projectId: string, 
     .order("created_at", { ascending: false })
     .limit(limit);
   return data ?? [];
+}
+
+// Passi del flusso di approvazione (Completo, Approvato, Richiede modifiche, Revoca) dal più recente,
+// di un documento o di tutto il progetto: il primo di ogni documento dice se ci sono modifiche
+// richieste. Tutti, senza la finestra degli ultimi salvataggi.
+export async function listReviews(supabase: SupabaseClient, projectId: string, path?: string) {
+  return readAll<ReviewEvent>((from, to) => {
+    let query = supabase
+      .from("document_events")
+      .select("path, kind, commit_id, author_name, detail, created_at")
+      .eq("project_id", projectId)
+      .in("kind", [...REVIEW_KINDS]);
+    if (path) query = query.eq("path", path);
+    return query.order("created_at", { ascending: false }).order("commit_id").range(from, to);
+  });
 }
 
 // Storico del documento: un commit per versione, con il canale da cui arriva (trailer "Via:").

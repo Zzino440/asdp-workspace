@@ -3,7 +3,8 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { createDocument, DocumentError, listVersions, readDocument, saveDocument } from "@/lib/documents";
 import { questionsOf } from "@/lib/questions";
-import { projectSteps } from "@/lib/project-steps";
+import { derivePath } from "@/lib/percorso";
+import { loadPathInput } from "@/lib/project-steps";
 import { SAVE_ERRORS } from "../errors";
 import {
   type ClientFor,
@@ -42,11 +43,12 @@ export function registerDocumentTools(server: McpServer, clientFor: ClientFor) {
       const { supabase } = clientFor(ctx);
       const id = await projectId(supabase, project);
       if (!id) return failure(NOT_FOUND);
-      const interventions = await projectInterventions(supabase, id);
+      const input = await loadPathInput(supabase, id);
+      const { interventions } = input;
       if (intervention && !interventions.some((i) => i.code === intervention))
         return failure(`Intervento ${intervention} non trovato: usa list_projects per vedere gli interventi del progetto.`);
       const codes = intervention ? [intervention] : interventions.length > 0 ? interventions.map((i) => i.code) : [undefined];
-      const all = await Promise.all(codes.map((code) => projectSteps(supabase, id, code)));
+      const all = codes.map((code) => derivePath(input, { intervention: code }));
       const byPath = new Map(
         all.flatMap(({ mapTypes, otherFiles, supportFiles }) =>
           [...mapTypes.flatMap((t) => t.docs), ...otherFiles, ...supportFiles]

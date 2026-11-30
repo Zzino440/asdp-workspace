@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { type Intervention, INTERVENTION_COLUMNS } from "@/lib/interventions";
-import type { MapDoc } from "@/lib/project-steps";
+import type { MapDoc } from "@/lib/percorso";
 
 // Helper comuni ai tool MCP (src/lib/mcp/tools/).
 // Progetti identificati dal codice (es. "PFS"), documenti dal percorso nella repo.

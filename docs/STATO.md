@@ -14,6 +14,17 @@ collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
 
+- **Percorso e stato del documento in un posto solo** (ramo `feat/percorso-unico` da `master`, dopo la review
+  dell'architettura del 2026-11-30; piano in due commit, deciso con Lorenzo).
+  1. **Fatto (0.55.1)**: regole del Percorso solo in `src/lib/percorso.ts` (`derivePath`, puro, testato),
+     caricamento in `project-steps.ts` (`loadPathInput`). Corrette le modifiche richieste perse oltre i 200
+     salvataggi e «Nessuna modifica per Ixx» proposto dove il tipo è facoltativo o saltato; lista Progetti con la
+     stessa regola (scelta di Lorenzo). Provato nel browser su PFS come PM. **Non provati**: I02 con documenti di
+     prodotto (in locale non c'è), tool MCP.
+  2. **Da fare**: `src/lib/document-status.ts` (`documentStatus`, passi di approvazione, scadenza, regola T1.4)
+     usato da pagina del documento, workspace, approval-actions, project-map, Dashboard; `read_document` con
+     `state` e `changes_requested` (0.56.0).
+
 - **Miglioramenti UX per i colleghi nuovi** (ramo `feat/aiuto-contestuale`, lo stesso dell'aiuto nelle pagine:
   un ramo solo per tutti questi sviluppi, deciso da Lorenzo; un commit per passo). Analisi del
   2026-11-30 con Lorenzo su navigabilità, chiarezza e framework; piano in quattro passi:

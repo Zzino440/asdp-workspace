@@ -7,7 +7,8 @@ import { documentLevel, listActivity } from "@/lib/documents";
 import { GUIDA, guidaHref } from "@/lib/guida";
 import { defaultIntervention, type Intervention } from "@/lib/interventions";
 import { microsoftEnabled } from "@/lib/microsoft";
-import { nextStep, projectSteps } from "@/lib/project-steps";
+import { derivePath } from "@/lib/percorso";
+import { loadPathInput } from "@/lib/project-steps";
 import { createProjectWithSetup, loadSetupState, missingSteps, TEAMS_FOLDERS } from "@/lib/workspace";
 import {
   type ClientFor,
@@ -122,8 +123,7 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
       if (requested && !interventions.some((i) => i.code === requested))
         return failure(`Intervento ${requested} non trovato: usa list_projects per vedere gli interventi del progetto.`);
       const selected = requested ? interventions.find((i) => i.code === requested)! : defaultIntervention(interventions);
-      const openOthers = interventions.filter((i) => i.status === "aperto" && i.code !== selected?.code);
-      const [{ data: info }, { data: members }, { data: repositories }, { data: types }, steps, setup, { data: folders }, otherSteps] = await Promise.all([
+      const [{ data: info }, { data: members }, { data: repositories }, { data: types }, pathInput, setup, { data: folders }] = await Promise.all([
         supabase
           .from("projects")
           .select(
@@ -137,11 +137,11 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
           .from("document_types")
           .select("code, name, phase, folder, skill_name, per_feature, scope, requires")
           .order("sort_order"),
-        projectSteps(supabase, id, selected?.code),
+        loadPathInput(supabase, id),
         loadSetupState(supabase, id),
         supabase.from("project_file_locations").select("label, web_url").eq("project_id", id).order("created_at"),
-        Promise.all(openOthers.map((i) => projectSteps(supabase, id, i.code))),
       ]);
+      const steps = derivePath(pathInput, { intervention: selected?.code });
       const levels = await Promise.all((types ?? []).map((t) => documentLevel(supabase, id, t.code)));
       const team = (members ?? []).map((m) => {
         const profile = m.profiles as unknown as { full_name: string; email: string } | null;
@@ -151,11 +151,7 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
       const documents = [...steps.mapTypes.flatMap((t) => t.docs), ...steps.otherFiles, ...steps.supportFiles].flatMap(
         (d) => [d, ...d.attachments],
       );
-      // Un intervento chiuso non ha prossimo passo, arretrati né passi da anticipare, come nel Percorso dell'app.
-      const { next, goal, behind, parallel } =
-        selected?.status === "chiuso"
-          ? { next: null, goal: null, behind: [], parallel: [] }
-          : nextStep(steps.open, selected?.current_phase ?? 0);
+      const { next, goal, behind, parallel } = steps;
       const step = (s: NonNullable<typeof next>) => ({
         type: s.code,
         name: s.name,
@@ -168,9 +164,8 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
       });
       const nextOf = (i: Intervention) => {
         if (i.status !== "aperto") return undefined;
-        const open = i.code === selected?.code ? steps.open : otherSteps[openOthers.findIndex((o) => o.code === i.code)]?.open;
-        const n = open ? nextStep(open, i.current_phase) : null;
-        return n?.next ? { ...step(n.next), leads_to: n.goal?.code ?? null } : null;
+        const n = i.code === selected?.code ? steps : derivePath(pathInput, { intervention: i.code });
+        return n.next ? { ...step(n.next), leads_to: n.goal?.code ?? null } : null;
       };
       return text({
         ...info,

@@ -7,6 +7,7 @@ import { guidaHref, guidaHrefForType } from "@/lib/guida";
 import { ASDP_ROLES, ROLE_LABELS } from "@/lib/labels";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { cookies } from "next/headers";
+import { listActivity } from "@/lib/documents";
 import { interventionCookie, pickIntervention } from "@/lib/interventions";
 import { createClient } from "@/lib/supabase/server";
 import { timeAgo } from "@/lib/time";
@@ -178,7 +179,7 @@ async function Percorso({
         </section>
 
         <Suspense fallback={null}>
-          <RecentActivity projectId={id} intervention={intervention?.code} />
+          <RecentActivity projectId={id} names={new Map(steps.mapTypes.map((t) => [t.code, t.name]))} />
         </Suspense>
       </aside>
     </div>
@@ -187,10 +188,9 @@ async function Percorso({
 
 // Ultimi salvataggi dei documenti (app, Claude via MCP, push diretti su GitLab): i salvataggi di
 // fila dello stesso documento stanno in una voce sola, con l'ultimo e il numero degli altri.
-async function RecentActivity({ projectId, intervention }: { projectId: string; intervention?: string }) {
-  const { activity, mapTypes } = await loadProjectSteps(projectId, intervention);
+async function RecentActivity({ projectId, names }: { projectId: string; names: Map<string, string> }) {
+  const activity = await listActivity(await createClient(), projectId, 200);
   if (activity.length === 0) return null;
-  const names = new Map(mapTypes.map((t) => [t.code, t.name]));
   const label = (e: (typeof activity)[number]) => names.get(e.document_type ?? "") ?? e.path.split("/").pop()!;
   const groups: { event: (typeof activity)[number]; more: number }[] = [];
   for (const event of activity) {

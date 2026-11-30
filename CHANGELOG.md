@@ -25,6 +25,39 @@
 
 ## Storia
 
+## [0.55.1] 2026-11-30 — Percorso calcolato in un posto solo
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Codice: le regole del Percorso (passi aperti, prossimo passo, arretrati e passi da anticipare, avanzamento
+  della fase, revisione dei documenti di prodotto, a chi tocca, intervento chiuso) stanno solo in
+  `src/lib/percorso.ts` (`derivePath`, senza I/O, con test). `src/lib/project-steps.ts` ora carica soltanto i
+  dati (`loadPathInput`, una lettura per tutti gli interventi del progetto). Tolti `step-requires.ts` e
+  `phase-progress.ts`, assorbiti. Mappa del Percorso, colonna del Percorso, Dashboard, lista Progetti, pagina
+  del documento, `get_project` e `list_documents` leggono lo stesso risultato invece di ricomporlo.
+- Correzione, modifiche richieste: Percorso, Dashboard e MCP (`changes_requested`) le cercavano negli ultimi
+  200 salvataggi del progetto; su un progetto attivo una richiesta più vecchia spariva, mentre la pagina del
+  documento la mostrava ancora. Ora si leggono tutti i passi del flusso di approvazione (`listReviews`).
+  `changes_requested` ha anche la data (`at`).
+- Correzione, documenti di prodotto: la pagina del documento proponeva «Nessuna modifica per Ixx» anche negli
+  interventi in cui il tipo è facoltativo per la natura (Architettura in un'evolutiva) o segnato «Non serve in
+  questo intervento». Ora usa la stessa regola del Percorso.
+- Lista Progetti: avanzamento della fase e ruoli mancanti con la stessa regola del Percorso (un documento di
+  prodotto da rivedere nell'intervento non conta come pronto; i ruoli mancanti vengono dai passi aperti),
+  sempre con le letture in blocco.
+- MCP: `get_project` e `list_documents` caricano i dati del progetto una volta sola anche con più interventi.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- `pnpm test` (207 test, nuovi su `derivePath` e `productReviewDue` con le due regressioni), typecheck, lint,
+  build ok.
+- Browser in locale come PM su PFS: lista Progetti, Percorso e Dashboard danno lo stesso stato (fase 2, 0/2,
+  prossimo passo Requisiti Consolidati, tocca all'AF che manca). Non provati: un intervento I02 con documenti
+  di prodotto (in locale non c'è) e i tool MCP (da provare dopo l'autorizzazione del connettore).
+
 ## [0.55.0] 2026-11-30 — Menu moderno, percorso e ricerca rapida
 
 **Autore**: Lorenzo Belli con Claude Code

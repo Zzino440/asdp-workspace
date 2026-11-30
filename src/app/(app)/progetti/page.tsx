@@ -3,11 +3,12 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { PageHelp } from "@/components/page-help";
 import { buttonVariants } from "@/components/ui/button";
-import { featureOf } from "@/lib/features";
-import { defaultIntervention } from "@/lib/interventions";
+import { isDone } from "@/lib/document-status";
+import { defaultIntervention, type Intervention, type ProductEvent } from "@/lib/interventions";
 import { NATURE_LABELS, PHASES, ROLE_LABELS, type AsdpRole } from "@/lib/labels";
 import { microsoftEnabled } from "@/lib/microsoft";
-import { isDone, phaseProgress } from "@/lib/phase-progress";
+import { derivePath, type PathTypeRow } from "@/lib/percorso";
+import { readAll } from "@/lib/supabase/read-all";
 import { createClient } from "@/lib/supabase/server";
 import { uncoveredRoles } from "@/lib/turn";
 import { missingSteps } from "@/lib/workspace";
@@ -65,7 +66,6 @@ const SETUP_LABELS: Record<string, string> = {
   kickoff: "kickoff",
 };
 
-const PAGE = 1000; // max_rows di PostgREST: oltre, le righe si perdono senza errore.
 const isoDate = (value: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(String(value ?? "")) ? String(value) : null);
 
 type Member = { project_id: string; user_id: string; roles: AsdpRole[]; profiles: unknown };
@@ -77,7 +77,7 @@ type Doc = {
   stato: string | null;
   scadenza: string | null;
 };
-type InterventionRow = { id: string; project_id: string; code: string; name: string; nature: string; current_phase: number; status: string };
+type InterventionRow = Intervention & { project_id: string };
 
 // Relazione molti-a-uno: PostgREST restituisce un oggetto, i tipi non generati un array.
 const nameOf = (m: Member) => {
@@ -90,21 +90,11 @@ const namesWith = (team: Member[], role: AsdpRole) =>
     .map(nameOf)
     .join(", ");
 
-// Legge tutte le righe a pagine, per non fermarsi al tetto di max_rows.
-async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown[] | null }>) {
-  const rows: T[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const { data } = await page(from, from + PAGE - 1);
-    rows.push(...((data ?? []) as T[]));
-    if (!data || data.length < PAGE) return rows;
-  }
-}
-
 async function Projects() {
   const supabase = await createClient();
   const teams = microsoftEnabled();
   // Nessun filtro per utente: la RLS restituisce solo ciò che chi è loggato può vedere.
-  const [{ data: projects, error }, members, documents, { data: types }, { data: repos }, { data: folders }, { data: isAdmin }, { data: claims }, { data: interventions }, { data: skippedRows }, { data: permissions }] =
+  const [{ data: projects, error }, members, documents, { data: types }, { data: repos }, { data: folders }, { data: isAdmin }, { data: claims }, { data: interventions }, { data: skippedRows }, { data: permissions }, productEvents] =
     await Promise.all([
       supabase
         .from("projects")
@@ -121,17 +111,30 @@ async function Projects() {
           .order("path")
           .range(from, to),
       ),
-      supabase.from("document_types").select("code, name, phase, per_feature, optional_for").not("skill_name", "is", null),
+      supabase
+        .from("document_types")
+        .select("code, name, phase, skill_name, per_feature, requires, optional_for, scope, skippable")
+        .not("skill_name", "is", null)
+        .order("sort_order"),
       supabase.from("project_repositories").select("project_id"),
       teams ? supabase.from("project_file_locations").select("project_id") : { data: null },
       supabase.rpc("is_admin"),
       supabase.auth.getClaims(),
-      supabase.from("interventions").select("id, project_id, code, name, nature, current_phase, status"),
-      supabase.from("intervention_skipped_types").select("intervention_id, type_code"),
+      supabase.from("interventions").select("id, project_id, code, name, nature, current_phase, status, start_date, end_date, created_at"),
+      supabase.from("intervention_skipped_types").select("intervention_id, type_code, skipped_at"),
       supabase.from("role_permissions").select("role, document_type, level").in("level", ["edit", "approve"]),
+      // Approvazioni e «Nessuna modifica» dei documenti di prodotto: dicono se vanno rivisti nell'intervento.
+      readAll<ProductEvent & { project_id: string }>((from, to) =>
+        supabase
+          .from("document_events")
+          .select("project_id, path, kind, intervention, created_at")
+          .in("kind", ["approve", "confirm"])
+          .order("project_id")
+          .order("created_at")
+          .order("path")
+          .range(from, to),
+      ),
     ]);
-  // Tipi saltati dal PM: valgono come facoltativi nel loro intervento, come in projectSteps.
-  const skipped = new Set((skippedRows ?? []).map((s) => `${s.intervention_id}:${s.type_code}`));
 
   if (error || !projects || projects.length === 0)
     return (
@@ -159,31 +162,34 @@ async function Projects() {
     const intervention = defaultIntervention(projectInterventions);
     const nature = intervention?.nature ?? p.nature;
     const phase = intervention?.current_phase ?? p.current_phase;
-    const current = intervention ? docs.filter((d) => !d.intervention || d.intervention === intervention.code) : docs;
     // In approvazione e scaduti: documenti degli interventi aperti (e di prodotto), come in dashboard.
     const closedCodes = new Set(projectInterventions.filter((i) => i.status === "chiuso").map((i) => i.code));
     const active = docs.filter((d) => !d.intervention || !closedCodes.has(d.intervention));
 
-    // Avanzamento della fase attuale dell'intervento, come nella mappa del progetto (senza il
-    // controllo delle revisioni dei documenti di prodotto, che resta nel Percorso).
-    const mapTypes = (types ?? []).map((t) => ({
-      code: t.code as string,
-      name: t.name as string,
-      phase: t.phase as number,
-      perFeature: t.per_feature as boolean,
-      optional: ((t.optional_for ?? []) as string[]).includes(nature) || skipped.has(`${intervention?.id}:${t.code}`),
-      docs: current
-        .filter((d) => d.document_type === t.code && d.path.endsWith(".md"))
-        .map((d) => ({ state: d.stato, feature: featureOf(d.path) })),
-    }));
-    const features = [...new Set(mapTypes.filter((t) => t.perFeature).flatMap((t) => t.docs.map((d) => d.feature ?? "")))].sort();
-    const progress = phaseProgress(mapTypes, features, phase);
+    // Percorso dell'intervento mostrato, con le stesse regole della mappa del progetto (dalle righe
+    // già lette in blocco: nessuna lettura per progetto).
+    const path = derivePath(
+      {
+        projectId: p.id,
+        nature: p.nature,
+        phase: p.current_phase,
+        types: (types ?? []) as PathTypeRow[],
+        documents: docs.map((d) => ({ ...d, front_matter: { stato: d.stato, scadenza: d.scadenza } })),
+        reviews: [],
+        productEvents: productEvents.filter((e) => e.project_id === p.id),
+        skipped: (skippedRows ?? []).map((s) => ({ intervention_id: s.intervention_id, type_code: s.type_code, by: "", at: s.skipped_at })),
+        interventions: projectInterventions,
+        members: [],
+        permissions: [],
+      },
+      { intervention: intervention?.code },
+    );
+    const progress = path.progress;
 
-    // Ruoli mancanti: PM e TL sempre; gli altri se serve chi lavora un documento ancora da fare
-    // (stessa regola del riquadro Team nel Percorso).
+    // Ruoli mancanti: PM e TL sempre; gli altri se serve chi lavora un passo aperto (stessa regola
+    // del riquadro Team nel Percorso).
     const pmTl = (["pm", "tl"] as const).filter((r) => !roles.includes(r)).map((r) => ROLE_LABELS[r]);
-    const toDo = mapTypes.filter((t) => (t.docs.length === 0 ? !t.optional : t.docs.some((d) => !isDone(d))));
-    const uncovered = intervention?.status === "aperto" ? uncoveredRoles(team, permissions ?? [], toDo) : [];
+    const uncovered = intervention?.status === "aperto" ? uncoveredRoles(team, permissions ?? [], path.open) : [];
     const others = uncovered.map((u) => u.role).filter((role) => !role.split(" o ").some((r) => pmTl.includes(r)));
 
     // Il setup lo vede solo chi può sistemarlo (admin o PM del progetto).

@@ -19,12 +19,13 @@ import { documentLevel, listDocuments, listToApprove, listVersions, readDocument
 import { phaseFolderName, publicationStatus } from "@/lib/documents/publish";
 import { SUPPORT_FOLDER, SUPPORT_TYPE } from "@/lib/document-type";
 import { gateFor } from "@/lib/gates";
-import { type ProductEvent, productReviewed } from "@/lib/interventions";
 import { guidaHrefForType } from "@/lib/guida";
 import { PageHelp } from "@/components/page-help";
 import { FRONT_MATTER_LABELS, PHASES } from "@/lib/labels";
 import { type BlockDiff, diffBlocks } from "@/lib/markdown-splice";
-import { isDone } from "@/lib/phase-progress";
+import { isDone } from "@/lib/document-status";
+import { productReviewDue } from "@/lib/percorso";
+import { loadPathInput } from "@/lib/project-steps";
 import { meetingsIn } from "@/lib/meeting-file";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { answersPrompt, changesPrompt, reviewPrompt, stepPrompt } from "@/lib/prompts";
@@ -135,7 +136,7 @@ async function DocumentView({
   const manyInterventions = documents.some((d) => d.intervention && d.intervention !== "I01");
   const reviewIn =
     type?.scope === "prodotto" && level === "approve" && isDone({ state: String(document.frontMatter.stato ?? "") })
-      ? await productReviewsDue(supabase, id, document.path)
+      ? productReviewDue(await loadPathInput(supabase, id), document.path)
       : [];
 
   const hrefOf = (p: string) => `/progetti/${id}/documenti/${p.split("/").map(encodeURIComponent).join("/")}`;
@@ -755,27 +756,4 @@ function DiffView({ diff }: { diff: string }) {
         ))}
     </pre>
   );
-}
-
-// Interventi aperti dopo I01 in cui il documento di prodotto non è ancora stato rivisto o
-// confermato (stessa regola del Percorso, src/lib/interventions.ts).
-async function productReviewsDue(supabase: Awaited<ReturnType<typeof createClient>>, projectId: string, path: string) {
-  const [{ data: interventions }, { data: events }] = await Promise.all([
-    supabase
-      .from("interventions")
-      .select("code, name, created_at")
-      .eq("project_id", projectId)
-      .eq("status", "aperto")
-      .neq("code", "I01")
-      .order("code"),
-    supabase
-      .from("document_events")
-      .select("path, kind, intervention, created_at")
-      .eq("project_id", projectId)
-      .eq("path", path)
-      .in("kind", ["complete", "approve", "confirm"]),
-  ]);
-  return (interventions ?? [])
-    .filter((i) => !productReviewed(path, i, (events ?? []) as ProductEvent[]))
-    .map((i) => ({ code: i.code as string, name: i.name as string }));
 }
