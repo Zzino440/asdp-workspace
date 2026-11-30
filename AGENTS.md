@@ -140,7 +140,8 @@ src/lib/gitlab.ts         GitLab REST client (server-only, GITLAB_URL / GITLAB_T
 src/lib/documents/        document service layer shared by UI and MCP
 src/lib/fathom.ts         Fathom API client (server-only, per-user API key, feature on with FATHOM_TOKEN_KEY)
 src/lib/workspace.ts      project setup: GitLab group and repos, Teams channel, setup checklist state
-src/lib/mcp/              MCP tools: thin adapters over src/lib/documents/
+src/lib/mcp/              MCP server: tools/ one file per area (thin adapters over src/lib/documents/),
+                          shared.ts (helpers, READ/WRITE/DELETE annotations: every tool needs one), instructions.ts, errors.ts
 src/proxy.ts              auth gate and session refresh
 supabase/migrations/      schema, RLS, framework reference data
 supabase/seed.sql         local-only test users and projects

@@ -25,6 +25,28 @@
 
 ## Storia
 
+## [0.50.1] 2026-11-30 — Strumenti MCP nelle sezioni giuste
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- MCP: tutti i 27 strumenti hanno le annotazioni `readOnlyHint`/`destructiveHint`, così Claude li mostra nella
+  sezione giusta del connettore invece che in «Altri strumenti»: 11 di sola lettura, 14 di scrittura, 2 di
+  eliminazione (`delete_document`, `delete_project_file`, con `destructiveHint`). Gli `edit_*`, `move_project_file`
+  e `create_project_upload_link` non sono più segnati come distruttivi.
+- MCP: `src/lib/mcp/server.ts` (1200 righe) diviso per area: `tools/projects.ts`, `tools/documents.ts`,
+  `tools/support-files.ts`, `tools/teams-files.ts`, più `shared.ts`, `instructions.ts`, `errors.ts`. Nomi,
+  descrizioni, parametri e istruzioni invariati; cambia solo l'ordine dell'elenco degli strumenti.
+- PATCH e non MINOR: nessuno strumento nuovo, rimosso o con parametri diversi, solo metadati.
+
+### Migrazioni e configurazione
+- Nessuna. Nei client va riconnesso il connettore per rileggere l'elenco degli strumenti.
+
+### Test eseguiti
+- Elenco strumenti (nome, titolo, descrizione, schema JSON dei parametri) e istruzioni del server confrontati
+  prima e dopo il refactor, strumenti Teams compresi: identici, cambiano solo le annotazioni.
+- Typecheck, lint, 172 test unitari, build.
+
 ## [0.50.0] 2026-11-30 — Creare un progetto da Claude
 
 **Autore**: Lorenzo Belli con Claude Code

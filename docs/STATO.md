@@ -13,6 +13,11 @@
 
 ## Dove siamo
 
+- **MCP riordinato** (0.50.1, su `master`, da committare e taggare): `src/lib/mcp/server.ts` diviso in `tools/` per
+  area + `shared.ts`/`instructions.ts`/`errors.ts`; annotazioni READ/WRITE/DELETE su tutti i 27 strumenti (in
+  Claude Desktop la UI ha solo «sola lettura» e «scrittura/eliminazione»: le eliminazioni si distinguono con
+  `destructiveHint`). Typecheck, lint, test, build ok; elenco strumenti identico salvo annotazioni. Da provare:
+  riconnettere il connettore di sviluppo e controllare che «Altri strumenti» sia vuota.
 - **Creare progetti: anche i PM abilitati, e da Claude** (0.50.0, in master con la PR #1, tag 0.50.0; migrazioni NON applicate al cloud (disattivato); migrazione
   `20261130104407_project_creators` applicata SOLO in locale con `migration up`):
   - Permesso «Può creare progetti» (`profiles.can_create_projects`), attivato dall'admin nella pagina utente.
