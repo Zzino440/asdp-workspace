@@ -60,9 +60,15 @@ pila `feat/`, unita in `master` e provata. Restano:
   (oggi sono solo Production) e i domini delle anteprime sono già tra i redirect ammessi di
   Supabase (`[remotes.test.auth]` in `supabase/config.toml`).
 
-- [ ] **Token GitLab per i progetti veri.** Oggi `GITLAB_TOKEN` è un project access token della
-  sola sandbox. Per più repo documenti serve un token di gruppo (o un service account) con
-  ruolo Maintainer, che serve anche per creare i webhook in automatico.
+- [ ] **Token GitLab per i progetti veri.** Oggi `GITLAB_TOKEN` è un group access token del solo
+  gruppo `asdp-sandbox`: l'app scrive documenti, crea webhook e repo solo lì. Fuori vede le repo
+  `internal` e `public` in sola lettura, non le private. Le repo di codice si collegano comunque
+  scrivendo il percorso a mano (senza suggerimenti né verifica). Per i progetti veri serve un
+  token sul gruppo che li conterrà, con ruolo Maintainer per documenti e webhook; per vedere
+  tutte le repo, un secondo token di sola lettura (`read_api`) di un utente amministratore.
+- [ ] **Rinnovare il token GitLab entro il 2026-12-26.** `GITLAB_TOKEN` è il group access token
+  `asdp-workspace` del gruppo `asdp-sandbox` (Owner, scope `api` + `read_api`) e scade quel
+  giorno: crearne uno nuovo e sostituirlo in `.env.local` e su Vercel.
 - [ ] **Webhook vecchi al cambio di dominio.** Se cambia l'URL di produzione (es. dominio
   `dstech.it`), "Reindicizza" crea il nuovo webhook ma non toglie quello vecchio: va rimosso a
   mano da GitLab.
