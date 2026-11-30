@@ -67,10 +67,11 @@ Il canale Teams si crea in un Team che esiste già, con le cartelle Input client
 
 ## Pagina del progetto
 
-Sotto il nome del progetto ci sono tre schede:
+Sotto il nome del progetto ci sono quattro schede:
 
 - **Percorso**: la mappa dei documenti al centro; a destra l'area di lavoro, il team e i collegamenti (repo su GitLab, cartelle Teams, come collegare Claude).
 - **File**: i file della cartella Teams del progetto, dove disponibile, e i **File di supporto** della repo documenti (vedi sotto).
+- **Frizioni**: dove il metodo non ha retto, segnalato da persone e da Claude; il PM le rivede (vedi [Frizioni del framework](/guida/frizioni)).
 - **Impostazioni** (amministratore e PM): dati del progetto, team, repository e cartelle Teams. Natura e fase stanno sugli interventi, nel Percorso.
 
 Il **Percorso** è la mappa dei documenti dell'intervento scelto.
@@ -172,6 +173,7 @@ A destra del titolo, secondo lo stato del documento e i tuoi permessi:
 - **Cronologia**: le versioni del documento (vedi sotto).
 - **Chiedi a Claude**: richieste pronte da incollare in Claude, cioè applicare le modifiche richieste, applicare le risposte alle domande, portare il documento a Completo e, per chi approva, preparare la revisione voce per voce. Scegliere una voce copia il prompt.
 - **Esporta**: scarica il documento in PDF, Word o Markdown. Dove Teams è attivo, chi approva può pubblicare su Teams un documento Approvato; un pallino sul pulsante dice se la copia su Teams è aggiornata.
+- **Segnala frizione**: registra un punto in cui il metodo, il template o la skill di questo documento non ha retto (vedi [Frizioni del framework](/guida/frizioni)).
 - I pulsanti dell'approvazione (vedi sotto) e **Modifica testo**.
 
 Se il documento ha un file collegato, per esempio la tabella delle User Story del Backlog, un pulsante lo apre.

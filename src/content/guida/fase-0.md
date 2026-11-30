@@ -50,6 +50,7 @@ Dalla checklist del framework:
 - [ ] Ambiente AI configurato
 - [ ] Contesto tecnico di progetto (pilastri e vincoli) compilato
 - [ ] Repository creato
+- [ ] [Frizioni](/guida/frizioni) della fase riviste dal PM
 
 Con le skill, Charter e contesto tecnico coincidono con il pack e il verbale. Il verbale distribuito dal PM è il punto di controllo della fase. Vedi anche [Gate](/guida/gate).
 

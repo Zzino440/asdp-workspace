@@ -25,6 +25,34 @@
 
 ## Storia
 
+## [0.57.0] 2026-11-30 — Frizioni del framework
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Database: tabella `frictions` (template G-REGISTRO_FRIZIONI). Segnalano i membri del progetto e l'admin; il PM
+  (o l'admin) rivede solo stato, tipo e nota (trigger `check_friction_review`); l'admin vede tutti i progetti ed
+  elimina. Le frizioni sono dati dell'app e non un `FRIZIONI.md` nella repo, così si leggono tra progetti.
+- UI: scheda **Frizioni** del progetto (filtro per stato, Segnala, Rivedi), **Segnala frizione** nella barra della
+  pagina del documento (passo, documento e intervento già compilati), **Amministrazione → Frizioni** con tutti i
+  progetti.
+- MCP: tool `report_friction`; istruzioni del server: ai gate e agli STOP delle skill Claude chiede «Frizione in
+  questo passo?» e registra la riga solo dopo la conferma dell'utente.
+- Servizio unico `src/lib/frictions.ts` per server action e MCP.
+- Guida: nuova pagina «Frizioni del framework»; scheda e pulsante in «Come usare l'app»; riga «Frizioni della fase
+  riviste dal PM» nelle checklist di fine fase 0–4.
+
+### Migrazioni e configurazione
+- `20261130193147_frictions.sql`.
+
+### Test eseguiti
+- pgTAP `frictions.test.sql` (11 test) verde; `user_preferences.test.sql` fallisce in locale anche senza questa
+  modifica (riga reale del PM nel DB locale).
+- typecheck, lint, unit test (225), build: ok.
+- Browser su PSW da admin: segnalazione dalla scheda e dalla pagina di un documento (campi precompilati), revisione
+  ad «Valutata», vista in Amministrazione → Frizioni.
+- Non provati: `report_friction` da Claude (serve ricollegare il connettore), viste da PM e developer.
+
 ## [0.56.2] 2026-11-30 — Percorso e lista Progetti: letture più leggere
 
 **Autore**: Lorenzo Belli con Claude Code

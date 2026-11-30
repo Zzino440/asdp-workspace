@@ -12,6 +12,7 @@ const SECTIONS = [
     description: "Cosa ogni ruolo ASDP può vedere, modificare e approvare.",
   },
   { href: "/amministrazione/impostazioni", title: "Impostazioni", description: "Funzioni AI integrate nell'app." },
+  { href: "/amministrazione/frizioni", title: "Frizioni", description: "Le frizioni del framework segnalate in tutti i progetti." },
 ];
 
 export const metadata = { title: "Amministrazione" };

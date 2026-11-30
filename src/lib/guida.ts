@@ -338,6 +338,13 @@ export const GUIDA: GuidaPagina[] = [
     titolo: "Aggiornare un documento",
     sottotitolo: "Rilanciare una skill su un documento che esiste già.",
   },
+  {
+    slug: "frizioni",
+    file: "frizioni",
+    sezione: "Lavorare con Claude",
+    titolo: "Frizioni del framework",
+    sottotitolo: "Segnalare dove il metodo non ha retto e rivederle a fine fase.",
+  },
 
   // Riferimento
   {
@@ -380,6 +387,7 @@ export const GUIDA_AIUTO = {
   progetto: { slug: "come-usare-app", heading: "Pagina del progetto" },
   documento: { slug: "come-usare-app", heading: "Pagina del documento" },
   approvazioni: { slug: "gate", heading: "La pagina Approvazioni" },
+  frizioni: { slug: "frizioni", heading: "Rivedere le frizioni" },
 } as const;
 
 // Testo sotto il titolo (## o ###) uguale a heading, fino al prossimo titolo dello stesso livello

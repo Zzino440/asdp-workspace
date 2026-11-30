@@ -56,6 +56,7 @@ Chi esegue riceve il piano e il file della sua User Story. Fa prima i task di fo
 - [ ] Riconciliazione con la stima d'offerta, differenza motivata
 - [ ] Gate G1: backlog approvato
 - [ ] Import in iceScrum, baseline congelata
+- [ ] [Frizioni](/guida/frizioni) della fase riviste dal PM
 
 **Per ogni Feature entrata in sprint**
 

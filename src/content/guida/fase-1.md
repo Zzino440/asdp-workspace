@@ -60,6 +60,7 @@ Dalla checklist del framework:
 - [ ] Nessun punto aperto bloccante residuo
 - [ ] Tracciabilità completa, senza elementi orfani non motivati
 - [ ] Analisi Funzionale approvata, con verdetto "Pronto" e firma del perimetro
+- [ ] [Frizioni](/guida/frizioni) della fase riviste dal PM
 
 Con le skill il brief è assorbito nei Requisiti Consolidati e l'approvazione del PO sostituisce la firma.
 

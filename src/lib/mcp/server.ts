@@ -3,6 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { microsoftEnabled } from "@/lib/microsoft";
 import type { ClientFor } from "./shared";
 import { registerDocumentTools } from "./tools/documents";
+import { registerFrictionTools } from "./tools/frictions";
 import { registerProjectTools } from "./tools/projects";
 import { registerSupportFileTools } from "./tools/support-files";
 import { registerFileTools } from "./tools/teams-files";
@@ -15,5 +16,6 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
   registerProjectTools(server, clientFor);
   registerDocumentTools(server, clientFor);
   registerSupportFileTools(server, clientFor);
+  registerFrictionTools(server, clientFor);
   if (microsoftEnabled()) registerFileTools(server, clientFor);
 }

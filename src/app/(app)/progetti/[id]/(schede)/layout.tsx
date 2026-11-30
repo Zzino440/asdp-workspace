@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: LayoutProps<"/progetti/[id]">
   return { title: `${project.name} · ${project.code}` };
 }
 
-// Intestazione compatta del progetto e schede Percorso · File · Impostazioni; le pagine
+// Intestazione compatta del progetto e schede Percorso · File · Frizioni · Impostazioni; le pagine
 // documento stanno fuori da questo gruppo e hanno la loro intestazione.
 export default function ProjectLayout({ children, params }: LayoutProps<"/progetti/[id]">) {
   return (

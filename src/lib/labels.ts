@@ -70,3 +70,22 @@ export const USER_STATUS_LABELS: Record<string, string> = {
   sospeso: "Sospeso",
   invitato: "Invitato",
 };
+
+// Frizioni del framework (tabella frictions, template G-REGISTRO_FRIZIONI).
+export const FRICTION_STATUSES = ["aperta", "valutata", "applicata", "scartata"] as const;
+export const FRICTION_STATUS_LABELS: Record<string, string> = {
+  aperta: "Aperta",
+  valutata: "Valutata",
+  applicata: "Applicata",
+  scartata: "Scartata",
+};
+export const FRICTION_KINDS = ["lacuna_framework", "errore_esecuzione"] as const;
+export const FRICTION_KIND_LABELS: Record<string, string> = {
+  lacuna_framework: "Lacuna del framework",
+  errore_esecuzione: "Errore di esecuzione",
+};
+export const FRICTION_SOURCE_LABELS: Record<string, string> = {
+  persona: "Persona",
+  domanda: "Claude, su domanda",
+  segnale: "Claude, segnale",
+};

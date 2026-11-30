@@ -54,6 +54,7 @@ Dalla checklist del framework:
 - [ ] Architettura documentata
 - [ ] ADR create
 - [ ] Linee guida prodotte
+- [ ] [Frizioni](/guida/frizioni) della fase riviste dal PM
 
 Con le skill le linee guida sono il Contesto Tecnico. Entrambi i documenti li approva il TL. Vedi anche [Gate](/guida/gate).
 

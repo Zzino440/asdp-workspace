@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ChevronRight, CircleHelp, Download, Sheet } from "lucide-react";
 import { cn } from "cn";
 import { AskClaudeMenu } from "../ask-claude-menu";
+import { FrictionDialog } from "../../frictions";
 import { CompareSelect } from "../compare-select";
 import { DocumentWorkspace } from "../document-workspace";
 import { MarkSeen } from "../mark-seen";
@@ -463,6 +464,12 @@ async function DocumentView({
               </Link>
             ))}
             {claudeItems.length > 0 && <AskClaudeMenu items={claudeItems} />}
+            <FrictionDialog
+              projectId={id}
+              step={type ? `Fase ${type.phase} · ${type.code} ${type.name}` : document.path}
+              documentPath={document.path}
+              intervention={intervention ?? ""}
+            />
             <ExportMenu
               projectId={id}
               path={document.path}

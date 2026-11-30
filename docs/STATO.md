@@ -8,11 +8,22 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (letture del Percorso più leggere, 0.56.2, committato in `10743ff`, vista anche sul cloud; prima: Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, committato in `183c2a2`; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (frizioni del framework v1, 0.57.0, ramo `feature/frictions`, committato; prima: letture del Percorso più leggere, 0.56.2, committato in `10743ff`, vista anche sul cloud; prima: Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, committato in `183c2a2`; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
 ramo `feat/aiuto-contestuale`, quattro passi fatti e committati, 0.54.1; poi 0.54.2: pannello del «?» che si apre dall'inizio; 0.55.0: menu moderno, percorso e Ctrl+K; aiuto nelle pagine 0.52.0 sullo stesso ramo;
 collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
+
+- **Frizioni del framework v1** (0.57.0, ramo `feature/frictions` da `master`, committato; nato dal confronto
+  app ↔ plugin `asdp-project` di Paolo del 2026-11-30). Tabella `frictions` (migrazione `20261130193147`, applicata
+  solo in locale con `migration up`; la policy di insert, poi estesa all'admin, è stata riapplicata a mano in
+  locale), servizio `src/lib/frictions.ts`, tool MCP `report_friction` con regola nelle istruzioni (Claude chiede
+  conferma prima di registrare), scheda Frizioni del progetto, Segnala frizione nella pagina documento,
+  Amministrazione → Frizioni (solo admin), pagina della Guida. Decisioni di Lorenzo: conferma dell'utente prima di
+  registrare da Claude, vista trasversale solo admin. Provato: pgTAP, typecheck, lint, test, build, browser su PSW da
+  admin (segnala dalla scheda e dal documento, rivedi, vista admin). **Non provati**: `report_friction` da Claude
+  (ricollegare il connettore), viste da PM e developer, cloud (`db push` da fare). Restano v2/v3 in `TODO.md` e da
+  concordare con Paolo che il registro sta nell'app.
 
 - **Letture del Percorso più leggere** (0.56.2, ramo `feat/percorso-profondo`, committato in `10743ff`; dopo l'analisi
   critica dei due refactor del Percorso, 2026-11-30). Vista `document_last_reviews` (migrazione

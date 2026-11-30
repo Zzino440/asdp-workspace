@@ -4,6 +4,16 @@ Cose da fare non ancora pianificate in una milestone. Quando una voce entra tra 
 sposta nella lista ordinata di `docs/ROADMAP.md`; quando viene presa in carico, in
 `docs/ARCHITETTURA.md` (§7 o §8).
 
+## Frizioni del framework (dopo 0.57.0)
+
+- [ ] **v2, causa della rielaborazione**: su «Revoca approvazione» e «Richiedi modifiche» la scelta obbligatoria
+  della causa (informazione mancante, errore di analisi, nuova richiesta del cliente, segnalazione UX o audit,
+  editoriale), con la frizione proposta per le prime due (template G-REGISTRO_FRIZIONI, «Come si cattura» 3).
+- [ ] **v3, segnali automatici** da `document_events`: stato che regredisce, versione che salta dopo `Completo`;
+  come proposte da confermare, per non fare rumore.
+- [ ] **Export Markdown** del registro di un progetto, per la revisione di fine fase fuori dall'app.
+- [ ] Concordare con Paolo che il registro sta nell'app e non in `FRIZIONI.md` (plugin `asdp-project`).
+
 ## Dall'analisi del 2026-11-29 (rimasti dopo `feat/sicurezza-bug`)
 
 Analisi di frizioni e incoerenze del 2026-11-29: i blocchi 1–6 e le rifiniture urgenti sono sulla

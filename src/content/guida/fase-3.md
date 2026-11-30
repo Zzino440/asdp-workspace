@@ -64,6 +64,7 @@ Dalla checklist del framework:
 - [ ] Risk Register compilato
 - [ ] Mitigazioni definite
 - [ ] Condiviso con stakeholder
+- [ ] [Frizioni](/guida/frizioni) della fase riviste dal PM
 
 Vedi anche [Gate](/guida/gate).
 
