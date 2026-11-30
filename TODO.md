@@ -140,6 +140,9 @@ l'analisi GDPR per l'IT.
   Fathom come fornitore. Finché manca, `FATHOM_TOKEN_KEY` solo in locale. Dalla 0.48.0 le **funzioni AI integrate**: il testo
   del documento va a Google (Gemini API, free tier per le prove); finché manca,
   `GOOGLE_GENERATIVE_AI_API_KEY` solo in locale e solo su dati di prova (PSW), interruttore admin spento sul cloud.
+  Se si fanno i **run delle skill nel cloud** (ROADMAP voce 27): i Managed Agents non sono idonei a Zero Data
+  Retention, la cronologia della sessione resta su Anthropic finché non si cancella e l'inferenza si fissa solo su
+  `us` o `global`; fino alla DPIA solo dati di prova.
 - [ ] **Avviso nel canale Teams** quando un documento va in approvazione o è approvato
   (`ChannelMessage.Send`, già concesso). Lo vedono altri, anche ospiti del cliente: prima un
   Team di test, poi solo dopo l'analisi GDPR.

@@ -28,7 +28,7 @@ Problemi che risolve (call Lorenzo–Denis del 2026-11-18):
 | UI | Tailwind 4 + shadcn/ui (Base UI) + lucide | Componenti nel repo, modificabili; stile dal design system su Claude (DESIGN.md) |
 | Dati e auth | Supabase: Postgres + RLS, Auth, Storage, Realtime | Permessi per ruolo applicati nel DB; login con Microsoft (Entra, tenant DST) o email e password su invito |
 | Documenti | GitLab DST, un Project `adsp` per progetto | Unica copia, versioning, già usato dal team tecnico |
-| AI | Anthropic Managed Agents (skill) + Messages API (modifiche puntuali). Funzioni AI nell'app con Vercel AI SDK (`ai`), indipendente dal provider: Gemini (free tier) per le prove su dati di prova, Anthropic come destinazione (decisione del 2026-11-30, `src/lib/documents/suggest.ts`) | Nessuna infrastruttura per eseguire le skill; sessioni lunghe asincrone; il provider si cambia in una riga |
+| AI | Anthropic Managed Agents (skill avviate dall'app, non ancora fatte: `docs/ANALISI-MANAGED-AGENTS.md`) + Messages API (modifiche puntuali). Funzioni AI nell'app con Vercel AI SDK (`ai`), indipendente dal provider: Gemini (free tier) per le prove su dati di prova, Anthropic come destinazione (decisione del 2026-11-30, `src/lib/documents/suggest.ts`) | Nessuna infrastruttura per eseguire le skill; sessioni lunghe asincrone; il provider si cambia in una riga |
 | Deploy | Vercel | Preview per branch, zero configurazione |
 | Validazione | Zod | Input di form e webhook |
 
@@ -49,9 +49,9 @@ meno.
  │                    │  - indexer (webhook GitLab)         │   └──────────────┘
  │                    │  - skill runs (start/resume/webhook)│──▶ Anthropic Managed Agents
  │                    │  - "Modifica con AI" (Messages API) │    (skill asdp via Skills API,
- │                    │  - server MCP (stessi servizi)      │
+ │                    │  - server MCP (stessi servizi)      │◀── che leggono e salvano dall'MCP)
  │                    │  - riunioni (trascrizioni)          │──▶ Fathom API (chiave dell'utente)
- └────────────────────┴─────────────────────────────────────┘     output in /mnt/session/outputs)
+ └────────────────────┴─────────────────────────────────────┘
         │ supabase-js (JWT utente → RLS)
         ▼
  Supabase: Auth · Postgres (indice + dati app, RLS) · Storage (riservati, evidenze) · Realtime
@@ -113,13 +113,16 @@ permessi, stessi commit.
    integrazioni. Il webhook lo crea l'app (creazione del progetto e "Reindicizza") sulla repo
    documenti, verso `https://$VERCEL_PROJECT_PRODUCTION_URL/api/gitlab/webhook`: serve che il
    token GitLab sia Maintainer della repo. In locale non viene creato (GitLab non raggiunge il PC).
-3. **Skill in cloud.** Avvio asincrono dalla UI → upload degli input come `file` resource →
-   sessione Managed Agents con le skill `asdp` della versione del progetto → gli eventi
-   aggiornano `skill_runs` (Realtime verso la UI). Ai gate A/B delle skill la sessione si ferma
-   (`awaiting_review`); l'utente approva o chiede modifiche dalla UI. A fine run l'app scarica gli
-   output da `/mnt/session/outputs` e li committa su GitLab (flusso 1). Il montaggio di repository
-   e la scoperta di `.claude/skills` dei Managed Agents funzionano solo con GitHub: input e skill
-   si passano in modo esplicito.
+3. **Skill in cloud** (non ancora fatto; disegno e passi in `docs/ANALISI-MANAGED-AGENTS.md`,
+   ROADMAP voce 27). Funzione facoltativa, accesa dall'admin, che affianca Claude Desktop. Avvio
+   asincrono dalla UI → sessione Managed Agents con le skill `asdp` (caricate con la Skills API) e
+   il server MCP dell'app, con il token dell'utente in un vault → messaggio iniziale da
+   `src/lib/prompts.ts` → l'agente legge gli input e salva gli output dall'MCP come l'utente
+   (flusso 1, stessi permessi di Claude Desktop) → il webhook di Anthropic aggiorna `skill_runs`
+   (Realtime verso la UI). Prima versione: solo azioni senza dialogo (risposte alle D[N],
+   modifiche richieste, esito del gate in sola lettura). Il montaggio di repository e la scoperta
+   di `.claude/skills` dei Managed Agents funzionano solo con GitHub: le skill si caricano in modo
+   esplicito e il codice su GitLab non è disponibile all'agente.
 4. **Skill in locale.** Claude Desktop (Cowork o chat) o Claude Code sulla cartella del codice,
    con il plugin `asdp` e l'MCP dell'app; con l'MCP collegato le skill di norma leggono gli input
    (`read_document`) e salvano gli output (`create_document` / `update_document` → flusso 1).
@@ -250,7 +253,7 @@ Nelle milestone: `open_questions`, `gates`, `skill_runs`, `comments`,
 | 2f | **In parte**: ponte passo → Claude. Fatti "Copia prompt" (0.12.0) e `next_step` in `get_project` (0.14.0); mancano prompt MCP per passo e pagina "Collega Claude" |
 | 3 | **In corso**: gate e approvazioni. Fatto il flusso manuale nella pagina del documento (Completo = in approvazione, checklist del gate da `src/lib/gates.ts`, `changeApproval`) e coda `/approvazioni` (`listToApprove`); mancano AI/MCP, evidenza esterna in Storage |
 | 3b | Fase modificabile **fatta** (0.20.0: avanti con conferma, indietro solo admin). Dashboard «Tocca a me» **fatta** (0.26.0: prossimi passi e modifiche richieste che toccano all'utente, suoi documenti in attesa di altri, scadenze, avanzamento; per le approvazioni solo un contatore verso `/approvazioni`; regola «a chi tocca» in `src/lib/turn.ts`). Percorso per natura **fatto** (0.29.0: in un'evolutiva T0.1a, T0.1, T2.2, T3.1 facoltativi, `document_types.optional_for`). Progetto di dettaglio T2.7 **fatto** (0.39.0: tipo facoltativo, gate «Progetto di dettaglio approvato»; passi per riga della mappa e prerequisito nel Percorso rimandati all'uso reale). Da fare: profilo BugFix |
-| 4 | Skill in cloud con gate A/B; sincronizzazione versioni framework → Skills API |
+| 4 | Skill in cloud con i Managed Agents, facoltative e senza dialogo nella prima versione; sincronizzazione versioni framework → Skills API. Analisi fatta il 2026-11-30 (`docs/ANALISI-MANAGED-AGENTS.md`), nessun codice: si parte dalla prova tecnica quando ci sono i crediti API |
 | 5 | Modifica con AI, Domande aperte di progetto. **Fatto** (0.21.0): D[N] con quattro stati nel documento, nel Percorso e nell'MCP; (0.27.0) risposta con un clic nella pagina del documento (spunta la casella con un commit, la skill la applica poi) |
 | 6 | Riservati, login Microsoft Entra, deploy Vercel. **Fatto** (0.16.0): Esporta (PDF, Word, .md; motore in `src/lib/documents/export/`) e Pubblica su Teams degli approvati (`src/lib/documents/publish.ts`) |
 | 7 | **In corso**, solo in locale per Lorenzo finché l'IT non vede l'analisi GDPR. 7a fatta (0.10.0): card "File di progetto" e pagina di collegamento. 7b fatta (0.11.0): carica, nuova cartella, rinomina, sposta, elimina, solo dentro la cartella collegata. 7c fatta (0.12.0, 0.17.0, 0.18.0): tool MCP dei file e di Word, Excel, PowerPoint. File di progetto da Teams/SharePoint (Graph, account Microsoft dell'utente): 7a sfoglia e apri in Office per il web; 7b carica, cartelle, sposta, rinomina; 7c file come input delle skill; la pubblicazione degli approvati (6) scrive nella stessa cartella. La prova `/file-microsoft` (0.8.1) è stata tolta in 0.10.1 |
@@ -258,8 +261,14 @@ Nelle milestone: `open_questions`, `gates`, `skill_runs`, `comments`,
 
 ## 8. Punti aperti
 
-- Skill che chiedono input interattivi oltre ai gate A/B: da verificare sul primo run reale.
-- Costi dei Managed Agents (runtime di sessione + token) per progetto.
+- Skill in cloud (`docs/ANALISI-MANAGED-AGENTS.md`): skill che chiedono input oltre alle D[N], da
+  verificare sul primo run reale; costo di un run (token più runtime di sessione), solo stimato;
+  qualità rispetto a Claude Desktop da misurare con gli evals delle skill; codice delle repo
+  GitLab non montabile (conta nelle evolutive); la prova si fa solo sul cloud, perché Anthropic non
+  raggiunge l'MCP locale.
+- Managed Agents e dati personali: non idonei a Zero Data Retention, cronologia della sessione
+  conservata finché non si cancella, inferenza solo `us` o `global`. Da coprire nella DPIA prima
+  di usarli con dati reali.
 - MCP da Claude desktop (pannello Server MCP del tab Code): in locale l'app ottiene l'URL di
   login ma non apre il browser, probabilmente perché il server OAuth è su `http://`. Da
   riprovare con un URL `https` (tunnel o deploy di prova); ripiego: token come header.

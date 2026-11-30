@@ -8,13 +8,16 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (collegamento repo 0.51.0 sul ramo
-`feat/collegamento-repo`, non committato).
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (analisi dei Managed Agents, solo
+documenti, non committata; collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
 
-- **Collegare repo: indirizzo incollato e messaggi chiari** (0.51.0, ramo `feat/collegamento-repo`, NON
-  committato): `repoPath` (`src/lib/repo-path.ts`) nei campi repo e sul server; `checkRepository` distingue
+- **Skill nel cloud con i Managed Agents: solo analisi** (2026-11-30, nessun codice e nessuna prova):
+  `docs/ANALISI-MANAGED-AGENTS.md`, ROADMAP voce 27, ARCHITETTURA §4 flusso 3 riscritto (l'agente passa dall'MCP
+  dell'app come l'utente, niente file avanti e indietro). Si riparte dal passo 0 dell'analisi quando ci sono i
+  crediti API. Non committato: i cinque file di documentazione su `master`.
+- **Collegare repo: indirizzo incollato e messaggi chiari** (0.51.0, in `master` con `5f74374`): `repoPath` (`src/lib/repo-path.ts`) nei campi repo e sul server; `checkRepository` distingue
   nota (repo che l'app non vede, grigia) e avviso (branch inesistente, rosso); scritta «non verificabile
   dall'app» nell'elenco; wizard e `create_project` usano il branch predefinito delle repo visibili e
   restituiscono `notes`. Typecheck, lint, test, build ok. Provato nel browser in locale da Impostazioni ›
@@ -129,6 +132,8 @@ fuori da quella lista.
    (`TODO.md`, «File di progetto da Teams»).
 3. Riaccendere il cloud di test per la prova completa (sezione «Da fare sul cloud»), poi
    rispegnere.
+4. Quando arrivano i crediti API di Anthropic: prova tecnica dei Managed Agents (ROADMAP voce 27, passo 0 di
+   `docs/ANALISI-MANAGED-AGENTS.md`).
 
 ## Da provare
 
@@ -229,6 +234,11 @@ Nessuna: tutto `master` fino a 0.47.0 è provato da Lorenzo (2026-11-30).
 
 ## Decisioni prese
 
+- **Skill nel cloud con i Managed Agents** (2026-11-30, Lorenzo): affiancano Claude Desktop con il plugin, che
+  resta il canale principale (la decisione del 2026-11-25 non cambia). Prima versione solo con azioni senza
+  dialogo: risposte alle D[N], modifiche richieste, esito del gate in sola lettura; niente chat nell'app e niente
+  codice delle repo nel cloud. L'agente agisce come l'utente attraverso l'MCP dell'app. Per ora solo analisi: la
+  prova tecnica parte quando ci sono i crediti API, la funzione solo se la prova regge, i dati reali dopo la DPIA.
 - **Riunioni da Fathom** (2026-11-30, Lorenzo): le riunioni con i clienti si registrano con Fathom. Chiave API
   personale di ogni utente, non un account di servizio; l'utente sceglie quali riunioni collegare, niente
   importazione automatica né webhook per ora; la trascrizione sta su GitLab tra i file di supporto

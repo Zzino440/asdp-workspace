@@ -48,6 +48,7 @@
   nella finestra Approva l'esito di Claude accanto a ogni voce, da spuntare a mano. Dettagli e
   passi successivi (tool per `changeApproval`, evidenza in Storage) in `TODO.md`.
 - **Fatto quando**: un approvatore vede l'esito di Claude voce per voce prima di decidere.
+- **Vedi anche**: voce 27, dove l'esito può arrivare da un run nel cloud senza Claude Desktop.
 
 ### 8. [ ] Ricerca unica nel progetto
 
@@ -189,6 +190,28 @@ secondo è la voce 26. Solo lettura.*
 - **Poi**: campo «Commessa Tarko» nel progetto e riquadro «Ore» per fase, letto dal server con la chiave in env.
 - **Fatto quando**: nel dettaglio progetto si vedono ore previste ed effettive per fase senza Claude e senza password
   personali sul server.
+
+### 27. [ ] Run delle skill nel cloud (Managed Agents)
+
+*Milestone 4. Analisi del 2026-11-30 con Lorenzo: `docs/ANALISI-MANAGED-AGENTS.md` (giudizio, critica, disegno,
+passi). Posizione in lista da confermare. Nessun codice finora.*
+
+- **Perché**: per applicare le risposte alle D[N] o le modifiche richieste oggi si copia un prompt e lo si incolla in
+  Claude Desktop, che va prima collegato; chi fa solo passi standard potrebbe farli con un clic dall'app, con il run
+  visibile a tutto il team.
+- **Cosa**: funzione facoltativa accesa dall'admin. Un pulsante accanto a «Copia prompt» avvia una sessione dei Claude
+  Managed Agents con le skill `asdp` e l'MCP dell'app; l'agente legge e salva come l'utente che l'ha lanciato, con un
+  tetto di spesa per run.
+- **Perimetro deciso**: solo azioni senza dialogo (risposte alle D[N], modifiche richieste, esito del gate in sola
+  lettura, che copre il primo passo della voce 7). Affianca Claude Desktop, non lo sostituisce.
+- **Primo passo**: la prova tecnica (passo 0 dell'analisi): uno script, una skill, un run su PSW nel cloud di test,
+  confronto con Claude Desktop; misura costo, tempo e qualità. La funzione si costruisce solo se la prova regge.
+- **Bloccata finché**: non ci sono i crediti API sull'organizzazione Anthropic Console. Con dati reali solo dopo la
+  DPIA (`TODO.md`, «Analisi GDPR per l'IT»).
+- **Fuori**: chat nell'app; codice delle repo nel cloud (T2.4, T4.2, T4.3 restano al TL in Claude Code); creazione
+  dei documenti da zero, che è il passo 2 dell'analisi.
+- **Fatto quando**: su PSW nel cloud di test una risposta a una D[N] viene applicata da un run avviato dall'app, con
+  commit a nome dell'utente e costo visibile; con l'interruttore spento il pulsante non c'è.
 
 ## Rimandate di proposito
 
