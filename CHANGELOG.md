@@ -25,6 +25,25 @@
 
 ## Storia
 
+## [0.45.0] 2026-11-30 — «Chiedi a Claude» nel documento
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Pagina del documento**: menu «Chiedi a Claude» nell'intestazione, per i documenti con una skill. Ogni voce copia
+  la richiesta pronta da incollare in Claude; compaiono solo quelle che hanno senso per stato e permessi:
+  «Applica le modifiche richieste», «Applica le risposte alle domande» (D[N] con risposta da applicare), «Porta a
+  Completo» (documento Da fare o In corso) e, per chi approva un documento Completo, «Prepara la revisione» (esito voce
+  per voce della checklist del gate, senza modificare il documento: nuovo `reviewPrompt` in `src/lib/prompts.ts`).
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- Typecheck, lint, unit test e build.
+- Browser, PSW, `T4.2-F05` In corso con modifiche richieste e una D[N] da applicare: il menu mostra le tre voci attese.
+  Non vista dal vivo: «Prepara la revisione» su un documento Completo.
+
 ## [0.44.1] 2026-11-30 — Editor: Ctrl+S, nota accanto a Salva, finestra del link
 
 **Autore**: Lorenzo Belli con Claude Code

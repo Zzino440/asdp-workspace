@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ChevronRight, CircleHelp, Download, Sheet } from "lucide-react";
 import { cn } from "cn";
+import { AskClaudeMenu } from "../ask-claude-menu";
 import { CompareSelect } from "../compare-select";
 import { DocumentWorkspace } from "../document-workspace";
 import { MarkSeen } from "../mark-seen";
@@ -23,7 +24,8 @@ import { FRONT_MATTER_LABELS, PHASES } from "@/lib/labels";
 import { type BlockDiff, diffBlocks } from "@/lib/markdown-splice";
 import { isDone } from "@/lib/phase-progress";
 import { microsoftEnabled } from "@/lib/microsoft";
-import { answersPrompt, changesPrompt } from "@/lib/prompts";
+import { answersPrompt, changesPrompt, reviewPrompt, stepPrompt } from "@/lib/prompts";
+import { questionsOf, statusOf } from "@/lib/questions";
 import { ProductReview } from "../product-review";
 import { createClient } from "@/lib/supabase/server";
 
@@ -170,6 +172,46 @@ async function DocumentView({
     inFlow && microsoftEnabled() && level === "approve" && document.frontMatter.stato === "Approvato" && (locations ?? []).length > 0;
   const isMarkdown = document.body !== null;
   const canEdit = document.body !== null && !document.frontMatterError && (level === "edit" || level === "approve");
+
+  // «Chiedi a Claude»: le richieste che hanno senso per lo stato del documento e i permessi.
+  const docState = String(document.frontMatter.stato ?? "");
+  const gate = gateFor(document.documentType);
+  const changesReason =
+    lastReview?.kind === "request_changes" && docState === "In corso" ? ((lastReview.detail as string | null) ?? "") : null;
+  const promptDoc = { name: type?.name ?? "", skill: type?.skill_name ?? "", docPath: document.path };
+  const claudeItems =
+    inFlow && project
+      ? [
+          canEdit &&
+            changesReason !== null && {
+              label: "Applica le modifiche richieste",
+              hint: "Parte dal motivo di chi approva",
+              prompt: changesPrompt(project, promptDoc, changesReason),
+            },
+          canEdit &&
+            document.documentType !== "T1.4" &&
+            questionsOf(document.body ?? "").some((q) => statusOf(q) === "da_applicare") && {
+              label: "Applica le risposte alle domande",
+              hint: "Le D[N] con una risposta spuntata",
+              prompt: answersPrompt(project, promptDoc),
+            },
+          canEdit &&
+            (docState === "Da fare" || docState === "In corso") && {
+              label: "Porta a Completo",
+              hint: "Controlla cosa manca e aggiorna il documento",
+              prompt: stepPrompt(
+                { code: project.code, nature: "", teams: (locations ?? []).length > 0 },
+                { code: type!.code, name: type!.name, skill: type!.skill_name!, feature: null, docPath: document.path },
+              ),
+            },
+          level === "approve" &&
+            docState === "Completo" && {
+              label: "Prepara la revisione",
+              hint: "Esito voce per voce della checklist del gate",
+              prompt: reviewPrompt(project, promptDoc, gate),
+            },
+        ].filter((item) => item !== false)
+      : [];
 
   const docTitle = (d: (typeof documents)[number]) =>
     String(d.front_matter?.titolo || (types.find((t) => t.code === d.document_type && !t.per_feature)?.name ?? d.path.split("/").pop()));
@@ -397,6 +439,7 @@ async function DocumentView({
                 {attachmentLabel(a.path, a.document_type)}
               </Link>
             ))}
+            {claudeItems.length > 0 && <AskClaudeMenu items={claudeItems} />}
             <ExportMenu
               projectId={id}
               path={document.path}

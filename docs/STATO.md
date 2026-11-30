@@ -8,8 +8,8 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (0.41.0–0.44.1 pagina del documento: modifiche richieste in vista,
-Cronologia leggibile, confronto con l'ultima revisione, tabelle, Ctrl+S e link nell'editor; su `master`, non pushate né taggate; prima 0.40.1 dettaglio progetto più leggibile, su `master` (`2b3f8d1`),
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (0.41.0–0.45.0 pagina del documento: modifiche richieste in vista,
+Cronologia leggibile, confronto con l'ultima revisione, tabelle, Ctrl+S e link nell'editor, «Chiedi a Claude»; su `master`, non pushate né taggate; prima 0.40.1 dettaglio progetto più leggibile, su `master` (`2b3f8d1`),
 pushata e taggata; prima 0.40.0 altre repo di codice nel
 wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0.39.2 Feature richiudibili, su `master`, non pushata né taggata).
 
@@ -30,7 +30,10 @@ wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0
   Milkdown più `deleteRow`/`deleteColumn` di `@milkdown/kit/prose/tables`). Provati nell'editor senza salvare; **da
   provare**: salvare una tabella cambiata e guardarla in Cronologia. Passo 5, **0.44.1**: Ctrl+S, nota accanto a Salva,
   finestra del link (`openLink`/`applyLink` in `milkdown-editor.tsx`). **Da provare**: Ctrl+S con un salvataggio vero,
-  aggiornare e togliere un link esistente. Prossimo: passo 6, menu «Chiedi a Claude» nell'intestazione.
+  aggiornare e togliere un link esistente. Passo 6, **0.45.0**: menu «Chiedi a Claude»
+  (`ask-claude-menu.tsx`, voci costruite in `page.tsx`; in più rispetto al piano «Prepara la revisione» per chi approva,
+  `reviewPrompt`). **Da provare**: «Prepara la revisione» su un documento Completo. Prossimo: passo 7, ripristina il
+  testo di una versione.
 
 - **0.40.1** (`master`, `2b3f8d1`, pushata e taggata `0.40.1`): dettaglio progetto ridisegnato. Intestazione a tre
   righe con menu «⋯» (`project-menu.tsx`, al posto di `reindex-button.tsx`); riga dell'intervento con selettore a

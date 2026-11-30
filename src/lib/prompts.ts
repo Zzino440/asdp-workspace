@@ -36,6 +36,16 @@ export function changesPrompt(project: { code: string }, doc: { name: string; sk
   return `Progetto ${project.code}. Chi approva ha chiesto modifiche a ${doc.name} (${doc.docPath}).${why} Leggi il documento dal connettore ASDP Workspace, aggiornalo con la skill ${doc.skill} cambiando solo ciò che serve e salvalo sullo stesso file.`;
 }
 
+// Per chi approva: Claude prepara l'esito voce per voce, la decisione resta a chi approva.
+export function reviewPrompt(
+  project: { code: string },
+  doc: { name: string; docPath: string },
+  gate: { name: string | null; checklist: string[] },
+) {
+  const list = gate.checklist.map((item) => `\n- ${item}`).join("");
+  return `Progetto ${project.code}. Devo approvare ${doc.name} (${doc.docPath})${gate.name ? `, gate «${gate.name}»` : ""}. Leggilo dal connettore ASDP Workspace e, senza modificarlo, dimmi per ogni voce della checklist se è soddisfatta e in quale punto del testo, poi elenca cosa chiederesti di cambiare.${list}`;
+}
+
 export function stepPrompt(project: PromptProject, step: Step) {
   const teams = teamsLine(project, step.code);
   if (step.review && step.docPath) {

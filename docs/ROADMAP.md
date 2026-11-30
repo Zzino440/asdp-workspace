@@ -109,7 +109,7 @@
 - [x] Confronto con l'ultima revisione: badge in Cronologia, «Rispetto a», scorciatoia per chi approva (0.43.0)
 - [x] Tabelle nell'editor: righe e colonne (0.44.0)
 - [x] Ctrl+S, nota accanto a Salva, finestra del link (0.44.1)
-- [ ] Menu «Chiedi a Claude» nell'intestazione del documento
+- [x] Menu «Chiedi a Claude» nell'intestazione del documento (0.45.0)
 - [ ] Ripristina il testo di una versione
 - **Fuori**: avviso di versione nuova mentre si scrive, stato e scadenza dall'intestazione, commenti per sezione.
 
