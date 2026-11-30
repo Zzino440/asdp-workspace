@@ -11,7 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-type Repository = { id: string; gitlab_path: string; role: string; branch: string; href: string | null };
+// gitlab_project_id nullo = l'app non ha mai visto la repo su GitLab.
+type Repository = { id: string; gitlab_path: string; gitlab_project_id: number | null; role: string; branch: string; href: string | null };
 type DocsRepository = { path: string | null; branch: string; root: string; href: string | null };
 
 const ROLE_ITEMS = [
@@ -38,7 +39,7 @@ export function Repositories({
 }) {
   const [removing, startRemove] = useTransition();
   const [removeError, setRemoveError] = useState<string | null>(null);
-  const [warning, setWarning] = useState<string | null>(null);
+  const [added, setAdded] = useState<FormState>(initialState);
 
   return (
     <div className="flex flex-col gap-4">
@@ -67,6 +68,14 @@ export function Repositories({
                 <Badge variant="secondary">{ROLE_LABELS[r.role]}</Badge>
                 <RepoLink path={r.gitlab_path} href={r.href} />
                 <span className="text-muted-foreground">{r.branch}</span>
+                {r.gitlab_project_id === null && (
+                  <span
+                    className="text-xs text-muted-foreground"
+                    title="L'app non ha accesso a questa repo su GitLab: il collegamento vale lo stesso, ma percorso e branch non sono controllati."
+                  >
+                    non verificabile dall&apos;app
+                  </span>
+                )}
                 {canEdit && (
                   <Button
                     variant="ghost"
@@ -75,7 +84,7 @@ export function Repositories({
                     disabled={removing}
                     onClick={() =>
                       startRemove(async () => {
-                        setWarning(null);
+                        setAdded(initialState);
                         setRemoveError((await removeRepository(r.id)).error);
                       })
                     }
@@ -88,10 +97,11 @@ export function Repositories({
           </ul>
         )}
         {removeError && <p className="text-sm text-destructive">{removeError}</p>}
-        {warning && <p className="text-sm text-destructive">{warning}</p>}
+        {added.warning && <p className="text-sm text-destructive">{added.warning}</p>}
+        {added.note && <p className="text-sm text-muted-foreground">{added.note}</p>}
       </section>
 
-      {canEdit && <AddRepositoryDialog projectId={projectId} onAdded={setWarning} />}
+      {canEdit && <AddRepositoryDialog projectId={projectId} onAdded={setAdded} />}
     </div>
   );
 }
@@ -111,12 +121,12 @@ function RepoLink({ path, href }: { path: string; href: string | null }) {
   );
 }
 
-function AddRepositoryDialog({ projectId, onAdded }: { projectId: string; onAdded: (warning: string | null) => void }) {
+function AddRepositoryDialog({ projectId, onAdded }: { projectId: string; onAdded: (result: FormState) => void }) {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(async (prev: FormState, formData: FormData) => {
     const result = await addRepository(projectId, prev, formData);
     if (result.ok) {
-      onAdded(result.warning ?? null);
+      onAdded(result);
       setOpen(false);
     }
     return result;
@@ -135,7 +145,7 @@ function AddRepositoryDialog({ projectId, onAdded }: { projectId: string; onAdde
         <form action={formAction} className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <Label htmlFor="gitlab_path">Percorso GitLab</Label>
-            <RepoPathInput id="gitlab_path" name="gitlab_path" placeholder="dst/progetto/backend" required />
+            <RepoPathInput id="gitlab_path" name="gitlab_path" placeholder="dst/progetto/backend" required hint />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-2">

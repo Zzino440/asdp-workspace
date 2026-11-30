@@ -8,11 +8,20 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (AI integrata 0.48.0 sul ramo
-`feat/ai-proponi-dn`, committata e provata da Lorenzo; da unire in `master`).
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (collegamento repo 0.51.0 sul ramo
+`feat/collegamento-repo`, non committato).
 
 ## Dove siamo
 
+- **Collegare repo: indirizzo incollato e messaggi chiari** (0.51.0, ramo `feat/collegamento-repo`, NON
+  committato): `repoPath` (`src/lib/repo-path.ts`) nei campi repo e sul server; `checkRepository` distingue
+  nota (repo che l'app non vede, grigia) e avviso (branch inesistente, rosso); scritta «non verificabile
+  dall'app» nell'elenco; wizard e `create_project` usano il branch predefinito delle repo visibili e
+  restituiscono `notes`. Typecheck, lint, test, build ok. Provato nel browser in locale da Impostazioni ›
+  Repository (su PFS: l'utente della sessione, Marco Rinaldi, non vede PSW; repo di prova scollegate):
+  indirizzo incollato → percorso, avviso rosso con «master», nota grigia ed etichetta su una repo inventata.
+  **Non provati**: wizard (`?nota=`) e `create_project` (serve un progetto usa e getta). Token GitLab: scade
+  il 2026-12-26, vedi `TODO.md`.
 - **Cloud di test riacceso e allineato a `master`** (2026-11-30, 0.50.2): Supabase con tutte le 36 migrazioni
   (`db push --remote`), Vercel con deploy di `2ba27bd`, `GITLAB_PROJECTS_GROUP=asdp-sandbox` su Vercel, `master`
   e tag pushati. Sul cloud c'è solo il progetto `1234` e un utente. Microsoft: redirect in Entra e variabili

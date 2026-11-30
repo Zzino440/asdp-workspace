@@ -23,7 +23,7 @@ import { WorkspaceSetup } from "../workspace-setup";
 export default function PercorsoPage({ params, searchParams }: PageProps<"/progetti/[id]">) {
   return (
     <Suspense fallback={<ContentSkeleton card />}>
-      <Percorso params={params} searchParams={searchParams as Promise<{ avviso?: string; intervento?: string }>} />
+      <Percorso params={params} searchParams={searchParams as Promise<{ avviso?: string; nota?: string; intervento?: string }>} />
     </Suspense>
   );
 }
@@ -33,9 +33,9 @@ async function Percorso({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ avviso?: string; intervento?: string }>;
+  searchParams: Promise<{ avviso?: string; nota?: string; intervento?: string }>;
 }) {
-  const [{ id }, { avviso, intervento }] = await Promise.all([params, searchParams]);
+  const [{ id }, { avviso, nota, intervento }] = await Promise.all([params, searchParams]);
   const { project, canManage, canManageInterventions, isAdmin, members, repositories, interventions } = await loadProject(id);
   const remembered = (await cookies()).get(interventionCookie(id))?.value;
   const intervention = pickIntervention(interventions, intervento, remembered);
@@ -67,6 +67,11 @@ async function Percorso({
         {avviso && (
           <Alert variant="destructive">
             <AlertDescription>{avviso}</AlertDescription>
+          </Alert>
+        )}
+        {nota && (
+          <Alert>
+            <AlertDescription>{nota}</AlertDescription>
           </Alert>
         )}
         {intervention && <RememberIntervention projectId={project.id} code={intervention.code} syncUrl />}

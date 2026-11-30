@@ -1236,14 +1236,27 @@ export async function ensureProjectWebhook(supabase: SupabaseClient, projectId: 
   }
 }
 
-// Controllo di una repo di codice collegata: torna un avviso se l'app non la trova. Non
-// blocca, perché le skill leggono il codice da un clone locale e il token dell'app può non
-// avere accesso a tutte le repo.
-export async function checkRepository(gitlabPath: string, branch: string) {
+// note = l'app non vede la repo, niente da correggere; warning = la repo c'è ma il branch no.
+export type RepositoryCheck = { level: "note" | "warning"; text: string };
+
+export const repositoryNotVisible = (gitlabPath: string) =>
+  `L'app non ha accesso a ${gitlabPath} su GitLab e non può controllarla. È normale per le repo fuori dal gruppo dell'app: il collegamento vale lo stesso. Apri il link per verificare che sia la repo giusta.`;
+
+// Controllo di una repo di codice collegata. Non blocca, perché le skill leggono il codice da un
+// clone locale e il token dell'app può non avere accesso a tutte le repo.
+export async function checkRepository(gitlabPath: string, branch: string): Promise<RepositoryCheck | null> {
   try {
-    if (await branchExists(gitlabPath, branch)) return null;
+    const remote = await getProject(gitlabPath);
+    if (remote) {
+      if (await branchExists(String(remote.id), branch)) return null;
+      const actual = remote.default_branch ? `il predefinito è «${remote.default_branch}»` : "la repo è vuota";
+      return {
+        level: "warning",
+        text: `La repo ${gitlabPath} non ha il branch «${branch}» (${actual}): scollegala e ricollegala con il branch giusto.`,
+      };
+    }
   } catch (error) {
     console.error("Verifica repo GitLab non riuscita", error);
   }
-  return "Repo collegata, ma non trovata su GitLab con l'accesso dell'app: controlla percorso e branch.";
+  return { level: "note", text: repositoryNotVisible(gitlabPath) };
 }

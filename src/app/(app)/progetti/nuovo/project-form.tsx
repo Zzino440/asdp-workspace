@@ -1,6 +1,6 @@
 "use client";
 
-import { RepoPathInput } from "../repo-path-input";
+import { REPO_PATH_HINT, RepoPathInput } from "../repo-path-input";
 import { useActionState, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, Plus, X } from "lucide-react";
@@ -316,7 +316,8 @@ export function ProjectForm({
                         id="gitlab_project_path"
                         name="gitlab_project_path"
                         placeholder="dst/cliente/adsp"
-                        onInput={(e) => setDocsPath(e.currentTarget.value)}
+                        hint
+                        onValue={setDocsPath}
                       />
                     </Field>
                     <Field label="Branch" htmlFor="gitlab_branch">
@@ -335,7 +336,8 @@ export function ProjectForm({
                 <CardTitle>Repo di codice</CardTitle>
                 <CardDescription>
                   Le skill le leggono come input.{" "}
-                  {canCreateCode ? "Nuove repo vuote nel gruppo del progetto o repo che esistono già." : "Repo che esistono già su GitLab."}
+                  {canCreateCode ? "Nuove repo vuote nel gruppo del progetto o repo che esistono già." : "Repo che esistono già su GitLab."}{" "}
+                  Per quelle che esistono: {REPO_PATH_HINT.charAt(0).toLowerCase() + REPO_PATH_HINT.slice(1)}
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col divide-y divide-border">
@@ -378,10 +380,7 @@ export function ProjectForm({
                         aria-label={`Percorso GitLab della repo ${ROLE_NAMES[role]}`}
                         placeholder={`dst/cliente/${role}`}
                         defaultValue={codePaths[role]}
-                        onInput={(e) => {
-                          const value = e.currentTarget.value;
-                          setCodePaths((p) => ({ ...p, [role]: value }));
-                        }}
+                        onValue={(value) => setCodePaths((p) => ({ ...p, [role]: value }))}
                       />
                     )}
                   </div>
@@ -469,7 +468,7 @@ export function ProjectForm({
                         aria-label="Percorso GitLab della repo"
                         placeholder="dst/cliente/repo"
                         defaultValue={r.path}
-                        onInput={(e) => updateExtra(r.id, { path: e.currentTarget.value })}
+                        onValue={(path) => updateExtra(r.id, { path })}
                       />
                     )}
                   </div>

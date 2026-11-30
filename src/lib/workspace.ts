@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { checkRepository, ensureProjectWebhook, reindexProject } from "@/lib/documents";
+import { ensureProjectWebhook, reindexProject, repositoryNotVisible } from "@/lib/documents";
+import { repoPath } from "@/lib/repo-path";
 import { branchExists, commitFiles, searchProjects, createGroup, createProject, getGroup, getProject, GitLabError } from "@/lib/gitlab";
 import {
   channelFolder,
@@ -115,18 +116,20 @@ export type NewProject = {
 
 // Creazione di un progetto con la sua area di lavoro (wizard e tool MCP create_project). Solo
 // l'insert blocca (errore col messaggio per l'utente); i passi dopo finiscono in warnings, perché
-// la card "Area di lavoro" del progetto permette di rifare ciò che manca.
+// la card "Area di lavoro" del progetto permette di rifare ciò che manca. notes: repo di codice
+// collegate che l'app non vede (non è un problema da risolvere). I percorsi accettano anche l'URL.
 export async function createProjectWithSetup(
   supabase: SupabaseClient,
   input: NewProject,
-): Promise<SetupResult & { id: string; indexed: number | null }> {
+): Promise<SetupResult & { id: string; indexed: number | null; notes: string[] }> {
   const create = input.docsRepo === "crea" && gitlabCreationEnabled();
+  const docsPath = input.project.gitlab_project_path && repoPath(input.project.gitlab_project_path);
   // Id scelto qui e insert senza select: chi crea senza essere admin vede il progetto solo dopo
   // che il trigger projects_add_creator l'ha messo nel team come PM.
   const id = crypto.randomUUID();
   const { error } = await supabase
     .from("projects")
-    .insert({ id, ...input.project, ...(create && { gitlab_project_path: null }) });
+    .insert({ id, ...input.project, gitlab_project_path: create ? null : docsPath });
   if (error?.code === "23505") throw new Error("Esiste già un progetto con questo codice.");
   if (error?.code === "23514") throw new Error("La fine prevista non può venire prima dell'inizio.");
   if (error?.code === "42501") throw new Error(CREATE_FORBIDDEN);
@@ -145,7 +148,7 @@ export async function createProjectWithSetup(
     const webhook = await ensureProjectWebhook(supabase, id);
     if (webhook) warnings.push(webhook);
     // Repo documenti esistente: primo indice subito, senza aspettare un push o «Reindicizza».
-    if (input.project.gitlab_project_path) {
+    if (docsPath) {
       try {
         indexed = (await reindexProject(supabase, id)).count;
       } catch (e) {
@@ -154,15 +157,20 @@ export async function createProjectWithSetup(
     }
   }
 
-  for (const { path, role } of input.existingRepos) {
-    const { error } = await supabase
-      .from("project_repositories")
-      .insert({ project_id: id, gitlab_path: path, role, branch: "main" });
+  // Repo che l'app vede: numero e branch predefinito da GitLab; le altre su main, con una nota.
+  const notes: string[] = [];
+  for (const { path: given, role } of input.existingRepos) {
+    const path = repoPath(given);
+    const remote = await getProject(path).catch(() => null);
+    const { error } = await supabase.from("project_repositories").insert({
+      project_id: id,
+      gitlab_path: path,
+      gitlab_project_id: remote?.id ?? null,
+      role,
+      branch: remote?.default_branch ?? "main",
+    });
     if (error && error.code !== "23505") warnings.push(`Repo ${path} non collegata.`);
-    else {
-      const warning = await checkRepository(path, "main");
-      if (warning) warnings.push(warning);
-    }
+    else if (!remote) notes.push(repositoryNotVisible(path));
   }
   if (input.existingRepos.length > 0) await syncCodeRepositories(supabase, id);
 
@@ -191,7 +199,7 @@ export async function createProjectWithSetup(
     }
   }
 
-  return { id, warnings, indexed };
+  return { id, warnings, notes, indexed };
 }
 
 // Gruppo del progetto sotto GITLAB_PROJECTS_GROUP con la repo documenti "adsp" (README che
@@ -407,7 +415,7 @@ export async function syncCodeRepositories(supabase: SupabaseClient, projectId: 
 export async function relinkDocsRepository(supabase: SupabaseClient, projectId: string, path: string): Promise<SetupResult> {
   await manageableProject(supabase, projectId, "Solo l'amministratore collega la repo documenti.");
   const { data: current } = await supabase.from("projects").select("gitlab_branch").eq("id", projectId).single();
-  const remote = await getProject(path);
+  const remote = await getProject(repoPath(path));
   if (!remote) throw new Error("Repo non trovata su GitLab o non accessibile all'app.");
   if (!(await branchExists(String(remote.id), current?.gitlab_branch ?? "main"))) {
     throw new Error(`La repo non ha il branch ${current?.gitlab_branch ?? "main"}.`);

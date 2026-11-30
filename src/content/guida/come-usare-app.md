@@ -133,6 +133,8 @@ Da quel momento **Copia prompt per Claude** di [Verbale Kickoff](/guida/t0-1) e 
 
 Sotto la mappa trovi i dati del progetto, il **Team** con i ruoli di ogni persona e le **Repository di codice** collegate (backend, frontend, altro). Le repository servono alle skill che leggono il codice. Team e repository li gestiscono il PM e l'amministratore.
 
+Per collegare una repository incolla il suo indirizzo copiato da GitLab, oppure scrivi il percorso (`gruppo/progetto/be`). Si può collegare anche una repository che l'app non vede su GitLab: nell'elenco compare la scritta «non verificabile dall'app». Non è un errore, il collegamento vale lo stesso; in quel caso l'app non controlla percorso e branch, quindi apri il link per verificare che sia quella giusta. Un avviso rosso compare solo quando l'app vede la repository ma il branch indicato non esiste.
+
 ## Pagina del documento
 
 ### Lettura

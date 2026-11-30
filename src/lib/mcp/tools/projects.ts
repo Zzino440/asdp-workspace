@@ -244,7 +244,9 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
         "Prima di chiamarlo riepiloga all'utente i dati e aspetta la sua conferma. docs_repo crea = nuovo gruppo " +
         "GitLab del progetto con la repo documenti adsp (e le new_repositories nel gruppo); collega = repo documenti " +
         "esistente, i cui documenti vengono indicizzati subito. existing_repositories collega repo di codice che " +
-        "esistono già. Il canale Teams e la fase dell'intervento si impostano dall'app. Dopo la creazione, il " +
+        "esistono già; i percorsi delle repo accettano anche l'indirizzo copiato da GitLab. Nel risultato warnings " +
+        "sono problemi da risolvere, notes solo informazioni (es. repo di codice collegata che l'app non vede: non " +
+        "è un errore). Il canale Teams e la fase dell'intervento si impostano dall'app. Dopo la creazione, il " +
         "materiale esterno da conservare va nei file di supporto con upload_support_files.",
       inputSchema: z.object({
         code: z.string().trim().toUpperCase().min(3).max(20).describe("Codice univoco, es. PFS"),
@@ -324,6 +326,7 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
           code: args.code,
           indexed_documents: created.indexed,
           warnings: created.warnings,
+          notes: created.notes,
           setup_missing: missingSteps(await loadSetupState(supabase, created.id)),
         });
       } catch (e) {

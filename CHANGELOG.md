@@ -25,6 +25,33 @@
 
 ## Storia
 
+## [0.51.0] 2026-11-30 — Collegare repo: indirizzo incollato e messaggi chiari
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Campi «repo GitLab» (wizard, Impostazioni, collegamento repo di codice): si può incollare l'indirizzo copiato da
+  GitLab (pagina della repo, clone https o SSH) e resta il percorso (`repoPath` in `src/lib/repo-path.ts`, applicato
+  anche sul server e quindi a `create_project`). Sotto il campo una riga spiega che si collegano anche le repo che
+  l'app non vede.
+- Repo di codice che l'app non vede: non più un avviso rosso ma una nota grigia che dice che è normale e che il
+  collegamento vale. L'avviso rosso resta per il caso certo: repo visibile ma branch inesistente, con il nome del
+  branch predefinito (`checkRepository` in `src/lib/documents/`).
+- Elenco delle repo del progetto: scritta fissa «non verificabile dall'app» su quelle che l'app non ha mai visto
+  (`gitlab_project_id` nullo). Una repo visibile collegata prima di questa versione la perde con «Reindicizza».
+- Wizard e `create_project`: una repo di codice esistente che l'app vede viene collegata sul suo branch predefinito
+  (prima sempre `main`) e con il suo numero GitLab; le altre restano su `main`.
+- MCP `create_project`: nuovo campo `notes` nel risultato (informazioni, non errori), separato da `warnings`;
+  descrizione aggiornata. MINOR perché il risultato dello strumento ha un campo nuovo.
+- Guida «Come usare l'app»: paragrafo sul collegamento delle repository.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- Typecheck, lint, test unitari (nuovi casi di `repoPath`) e build: ok.
+- Browser in locale su PSW, Impostazioni › Repository: vedi `docs/STATO.md`.
+
 ## [0.50.2] 2026-11-30 — File Teams anche sul cloud
 
 **Autore**: Lorenzo Belli con Claude Code

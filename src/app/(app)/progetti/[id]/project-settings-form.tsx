@@ -57,7 +57,7 @@ export function ProjectSettingsForm({ project, isAdmin }: { project: Project; is
         <Label htmlFor="gitlab_project_path">Repo documenti (GitLab)</Label>
         {isAdmin ? (
           <>
-            <RepoPathInput id="gitlab_project_path" name="gitlab_project_path" defaultValue={project.gitlab_project_path ?? ""} placeholder="dst/cliente/adsp" />
+            <RepoPathInput id="gitlab_project_path" name="gitlab_project_path" defaultValue={project.gitlab_project_path ?? ""} placeholder="dst/cliente/adsp" hint />
             <p className="text-xs text-muted-foreground">
               Se la cambi l&apos;app la verifica e reindicizza. Il webhook sulla repo vecchia va tolto a mano da GitLab.
             </p>

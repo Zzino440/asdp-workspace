@@ -23,7 +23,7 @@ export const loadProject = cache(async (id: string) => {
       supabase.rpc("is_admin"),
       supabase.rpc("has_project_role", { p_project_id: id, p_roles: ["pm"] }),
       supabase.rpc("has_project_role", { p_project_id: id, p_roles: ["pm", "tl"] }),
-      supabase.from("project_repositories").select("id, gitlab_path, role, branch").eq("project_id", id).order("gitlab_path"),
+      supabase.from("project_repositories").select("id, gitlab_path, gitlab_project_id, role, branch").eq("project_id", id).order("gitlab_path"),
       supabase.from("interventions").select(INTERVENTION_COLUMNS).eq("project_id", id).order("code"),
     ]);
 

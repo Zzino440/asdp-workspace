@@ -219,7 +219,7 @@ export async function ensurePushWebhook(projectPath: string, url: string, token:
 // --- Preparazione del progetto (gruppo e repo), usata da src/lib/workspace.ts ---
 
 type Group = { id: number; full_path: string; web_url: string };
-type GitLabProject = { id: number; path_with_namespace: string; web_url: string; empty_repo: boolean };
+type GitLabProject = { id: number; path_with_namespace: string; web_url: string; empty_repo: boolean; default_branch: string | null };
 
 const json = (method: string, body: unknown): RequestInit => ({
   method,

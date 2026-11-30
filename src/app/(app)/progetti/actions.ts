@@ -12,6 +12,7 @@ import {
 } from "@/lib/documents";
 import { nextInterventionCode } from "@/lib/interventions";
 import { ASDP_ROLES } from "@/lib/labels";
+import { repoPath } from "@/lib/repo-path";
 import { createClient } from "@/lib/supabase/server";
 import {
   createProjectWithSetup,
@@ -22,7 +23,8 @@ import {
 } from "@/lib/workspace";
 
 // ok distingue il salvataggio riuscito dallo stato iniziale (serve ai dialog per chiudersi).
-export type FormState = { error: string | null; ok?: boolean; warning?: string | null };
+// note: informazione che non chiede di correggere nulla (es. repo che l'app non vede).
+export type FormState = { error: string | null; ok?: boolean; warning?: string | null; note?: string | null };
 
 // Campo facoltativo del form: vuoto → null.
 const optional = z.string().trim().optional().transform((v) => v || null);
@@ -129,9 +131,11 @@ export async function createProject(_prev: FormState, formData: FormData): Promi
     return { error: e instanceof Error ? e.message : "Impossibile creare il progetto." };
   }
 
-  // I problemi dopo la creazione arrivano come avviso nella pagina del progetto.
-  const problem = result.warnings.join(" ");
-  redirect(`/progetti/${result.id}${problem ? `?avviso=${encodeURIComponent(problem)}` : ""}`);
+  // I problemi dopo la creazione arrivano come avviso nella pagina del progetto, le note a parte.
+  const query = new URLSearchParams();
+  if (result.warnings.length) query.set("avviso", result.warnings.join(" "));
+  if (result.notes.length) query.set("nota", result.notes.join(" "));
+  redirect(`/progetti/${result.id}${query.size ? `?${query}` : ""}`);
 }
 
 // Passo "Repo documenti" della card: crea (o riusa) gruppo, adsp e repo di codice scelte.
@@ -370,7 +374,7 @@ export async function reindexDocuments(projectId: string): Promise<ReindexResult
 }
 
 const repositorySchema = z.object({
-  gitlab_path: z.string().trim().min(1),
+  gitlab_path: z.string().transform(repoPath).pipe(z.string().min(1)),
   role: z.enum(["be", "fe", "altro"]),
   branch: z.string().trim().min(1),
 });
@@ -390,10 +394,15 @@ export async function addRepository(
     .insert({ project_id: projectId, ...parsed.data });
   if (error?.code === "23505") return { error: "Repo già collegata." };
   if (error) return { error: "Non hai i permessi per modificare le repo del progetto." };
-  const warning = await checkRepository(parsed.data.gitlab_path, parsed.data.branch);
-  if (!warning) await syncCodeRepositories(supabase, projectId);
+  const check = await checkRepository(parsed.data.gitlab_path, parsed.data.branch);
+  if (check?.level !== "note") await syncCodeRepositories(supabase, projectId);
   refresh();
-  return { error: null, ok: true, warning };
+  return {
+    error: null,
+    ok: true,
+    warning: check?.level === "warning" ? check.text : null,
+    note: check?.level === "note" ? check.text : null,
+  };
 }
 
 export async function removeRepository(id: string): Promise<FormState> {
