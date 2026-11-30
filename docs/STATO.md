@@ -8,10 +8,17 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (riunioni da Fathom unite in
-`master` come 0.47.0; tutto `master` provato da Lorenzo, voci aperte chiuse).
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (AI integrata 0.48.0 sul ramo
+`feat/ai-proponi-dn`, committata e provata da Lorenzo; da unire in `master`).
 
 ## Dove siamo
+
+- **AI integrata** (0.48.0, ramo `feat/ai-proponi-dn`, committato): «Proponi con AI» nel dialog di risposta
+  a una D[N] (`src/lib/documents/suggest.ts`, `src/lib/answer-suggestion.ts`), Vercel AI SDK con Gemini
+  `gemini-3.5-flash-lite` (free tier; `gemini-flash-latest` dava 503, `gemini-3.8-flash` non rispondeva), interruttore
+  admin in Amministrazione → Impostazioni (`app_settings`, migrazione applicata in locale e già accesa). Decisioni:
+  niente ponte con il Claude Code locale, API lato server, Gemini solo su dati di prova (PSW) fino alla DPIA.
+  Provato tutto, anche il giro completo su PSW da Lorenzo (2026-11-30). Manca: merge in `master` e tag.
 
 - **Versione**: `0.47.0` su `master` (riunioni da Fathom, unite il 2026-11-30), commit e tag in locale, da
   pushare. Tutto `master` fino a 0.47.0 è provato da Lorenzo (2026-11-29 e 2026-11-30); la storia di ogni
@@ -117,6 +124,8 @@ Nessuna: tutto `master` fino a 0.47.0 è provato da Lorenzo (2026-11-30).
   `https://uirrkpvkrhuvbobthrna.supabase.co/auth/v1/callback` in Entra, `config push` con
   `MICROSOFT_CLIENT_ID/SECRET` nell'env della shell; verificare se DST ha domini email oltre
   `dstech.it` (lista nell'hook `before_user_created`).
+- **Funzioni AI** (dalla 0.48.0): `GOOGLE_GENERATIVE_AI_API_KEY` non va su Vercel e l'interruttore in
+  Amministrazione → Impostazioni resta spento fino alla DPIA.
 - **File Teams** (solo dopo l'analisi GDPR): URI di produzione nell'app registration
   (`REDIRECT_URI` oggi fisso su localhost in `src/lib/microsoft.ts`), variabili `MICROSOFT_*` su
   Vercel.

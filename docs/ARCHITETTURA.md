@@ -28,7 +28,7 @@ Problemi che risolve (call Lorenzo–Denis del 2026-11-18):
 | UI | Tailwind 4 + shadcn/ui (Base UI) + lucide | Componenti nel repo, modificabili; stile dal design system su Claude (DESIGN.md) |
 | Dati e auth | Supabase: Postgres + RLS, Auth, Storage, Realtime | Permessi per ruolo applicati nel DB; login con Microsoft (Entra, tenant DST) o email e password su invito |
 | Documenti | GitLab DST, un Project `adsp` per progetto | Unica copia, versioning, già usato dal team tecnico |
-| AI | Anthropic Managed Agents (skill) + Messages API (modifiche puntuali) | Nessuna infrastruttura per eseguire le skill; sessioni lunghe asincrone |
+| AI | Anthropic Managed Agents (skill) + Messages API (modifiche puntuali). Funzioni AI nell'app con Vercel AI SDK (`ai`), indipendente dal provider: Gemini (free tier) per le prove su dati di prova, Anthropic come destinazione (decisione del 2026-11-30, `src/lib/documents/suggest.ts`) | Nessuna infrastruttura per eseguire le skill; sessioni lunghe asincrone; il provider si cambia in una riga |
 | Deploy | Vercel | Preview per branch, zero configurazione |
 | Validazione | Zod | Input di form e webhook |
 

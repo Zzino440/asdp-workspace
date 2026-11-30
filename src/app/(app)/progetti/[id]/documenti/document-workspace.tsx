@@ -116,6 +116,8 @@ export function DocumentWorkspace(props: {
   body: string | null;
   lastCommitId: string;
   canEdit: boolean;
+  // Funzioni AI accese (chiave nell'ambiente e interruttore dell'admin, src/lib/ai.ts).
+  ai: boolean;
   canApprove: boolean;
   // false per i file fuori dal flusso ASDP (supporto, allegati): niente stato né approvazione.
   inFlow: boolean;
@@ -1036,6 +1038,7 @@ export function DocumentWorkspace(props: {
           lastCommitId={props.lastCommitId}
           question={answeringQuestion}
           options={optionsOf(props.body ?? "", answeringQuestion.id)}
+          ai={props.ai}
           onClose={() => setAnswering(null)}
         />
       )}

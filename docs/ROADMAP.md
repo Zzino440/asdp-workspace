@@ -142,6 +142,17 @@ Posizione in lista da confermare.*
   (il cliente entra nell'app per la prima volta).
 - **Fatto quando**: un PO approva la T1.4 dal link e nell'app resta l'evidenza senza ricopiare niente.
 
+### 24. [ ] AI integrata nell'app
+
+*Decisa con Lorenzo il 2026-11-30: API lato server con Vercel AI SDK, Gemini free tier per le prove su PSW,
+niente ponte con il Claude Code locale.*
+
+- **Fatto in 0.48.0** (ramo `feat/ai-proponi-dn`, da provare): «Proponi con AI» nel dialog di risposta a una D[N],
+  con indicazioni facoltative; interruttore in Amministrazione → Impostazioni.
+- **Poi**: risposta a parole su più D[N] insieme; «Modifica con AI» sulla selezione (flusso 6); chat di progetto
+  con componenti chat standard.
+- **Fatto quando**: su PSW la proposta preseleziona un'opzione sensata e la conferma salva come oggi.
+
 ## Rimandate di proposito
 
 - Restyling generale, app desktop (Electron), PWA: dopo le priorità funzionali.

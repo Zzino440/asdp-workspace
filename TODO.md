@@ -131,7 +131,9 @@ l'analisi GDPR per l'IT.
   convertiti in Markdown): dati del cliente che finiscono nella repo documenti. Dalla 0.47.0
   anche le **trascrizioni Fathom**: nomi e parole delle persone del cliente
   su GitLab e, lette dal connettore, ad Anthropic; chiave API personale cifrata in Supabase;
-  Fathom come fornitore. Finché manca, `FATHOM_TOKEN_KEY` solo in locale.
+  Fathom come fornitore. Finché manca, `FATHOM_TOKEN_KEY` solo in locale. Dalla 0.48.0 le **funzioni AI integrate**: il testo
+  del documento va a Google (Gemini API, free tier per le prove); finché manca,
+  `GOOGLE_GENERATIVE_AI_API_KEY` solo in locale e solo su dati di prova (PSW), interruttore admin spento sul cloud.
 - [ ] **Avviso nel canale Teams** quando un documento va in approvazione o è approvato
   (`ChannelMessage.Send`, già concesso). Lo vedono altri, anche ospiti del cliente: prima un
   Team di test, poi solo dopo l'analisi GDPR.

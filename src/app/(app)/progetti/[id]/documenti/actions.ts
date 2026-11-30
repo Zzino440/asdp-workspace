@@ -18,6 +18,8 @@ import {
 import { SUPPORT_FOLDER, validSupportPath } from "@/lib/document-type";
 import { EXPORT_FORMATS } from "@/lib/documents/export";
 import { type Publication, PublishError, publishDocument } from "@/lib/documents/publish";
+import { AiError, suggestAnswer } from "@/lib/documents/suggest";
+import type { Suggestion } from "@/lib/answer-suggestion";
 import { MicrosoftError } from "@/lib/microsoft";
 import { markDocumentRead } from "@/lib/my-notifications";
 import { createClient } from "@/lib/supabase/server";
@@ -199,6 +201,32 @@ export async function answerQuestionAction(input: z.input<typeof answerSchema>):
     if (e instanceof DocumentError) return { error: MESSAGES[e.code as keyof typeof MESSAGES] };
     console.error(e);
     return { error: "Salvataggio non riuscito." };
+  }
+}
+
+const suggestSchema = z.object({
+  projectId: z.guid(),
+  path: z.string().min(1),
+  questionId: z.string().regex(/^D\d+$/),
+  notes: z.string().max(2000).optional(),
+});
+
+// Proposta dell'AI per una D[N]: non salva nulla, la conferma passa da answerQuestionAction.
+export async function suggestAnswerAction(
+  input: z.input<typeof suggestSchema>,
+): Promise<{ error: string; suggestion?: undefined } | { error: null; suggestion: Suggestion }> {
+  const parsed = suggestSchema.safeParse(input);
+  if (!parsed.success) return { error: "Dati non validi." };
+
+  const supabase = await createClient();
+  try {
+    return { error: null, suggestion: await suggestAnswer(supabase, parsed.data) };
+  } catch (e) {
+    if (e instanceof AiError && e.code === "disabled") return { error: "Le funzioni AI sono spente." };
+    if (e instanceof AiError) return { error: "L'AI non ha dato una proposta valida: riprova o scegli a mano." };
+    if (e instanceof DocumentError) return { error: "Domanda non trovata: aggiorna la pagina." };
+    console.error(e);
+    return { error: "Proposta non riuscita: riprova tra poco." };
   }
 }
 

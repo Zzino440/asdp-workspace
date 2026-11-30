@@ -3,12 +3,14 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "cn";
+import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { answerQuestionAction } from "./actions";
+import { answerQuestionAction, suggestAnswerAction } from "./actions";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { isOtherOption, type Question } from "@/lib/questions";
 
 // Risposta a una D[N] con un clic: si sceglie un'opzione e l'app spunta solo quella casella con un
@@ -19,6 +21,8 @@ export function AnswerQuestionDialog(props: {
   lastCommitId: string;
   question: Question;
   options: string[];
+  // Funzioni AI accese: «Proponi con AI» preseleziona un'opzione, l'utente conferma.
+  ai: boolean;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -29,6 +33,28 @@ export function AnswerQuestionDialog(props: {
   const [other, setOther] = useState(otherNow);
   const [error, setError] = useState<{ message: string; conflict: boolean } | null>(null);
   const [pending, startTransition] = useTransition();
+  const [notes, setNotes] = useState("");
+  const [reason, setReason] = useState<string | null>(null);
+  const [suggesting, startSuggest] = useTransition();
+
+  function suggest() {
+    startSuggest(async () => {
+      setError(null);
+      const response = await suggestAnswerAction({
+        projectId: props.projectId,
+        path: props.path,
+        questionId: props.question.id,
+        notes: notes.trim() || undefined,
+      });
+      if (response.error !== null) {
+        setError({ message: response.error, conflict: false });
+        return;
+      }
+      setChoice(response.suggestion.option);
+      if (response.suggestion.other) setOther(response.suggestion.other);
+      setReason(response.suggestion.reason);
+    });
+  }
 
   const needsText = choice !== null && isOtherOption(props.options[choice]);
   const ready = choice !== null && (!needsText || other.trim() !== "");
@@ -88,7 +114,7 @@ export function AnswerQuestionDialog(props: {
             Questa domanda non ha opzioni da spuntare: rispondi in Modifica testo o in chat con Claude.
           </p>
         ) : (
-          <fieldset className="flex flex-col gap-2" disabled={pending}>
+          <fieldset className="flex flex-col gap-2" disabled={pending || suggesting}>
             <legend className="sr-only">Risposta</legend>
             {props.options.map((option, i) => (
               <label
@@ -117,13 +143,30 @@ export function AnswerQuestionDialog(props: {
                 onChange={(e) => setOther(e.target.value)}
               />
             )}
+            {reason && <p className="text-sm text-muted-foreground">Proposta AI: {reason}</p>}
           </fieldset>
+        )}
+        {props.ai && props.options.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <Textarea
+              aria-label="Indicazioni per l'AI"
+              placeholder="Indicazioni per l'AI, facoltative (es. «il cliente vuole il login aziendale»)"
+              rows={2}
+              value={notes}
+              disabled={pending || suggesting}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+            <Button variant="outline" size="sm" className="self-start" onClick={suggest} disabled={pending || suggesting}>
+              <Sparkles />
+              {suggesting ? "Proposta in corso…" : "Proponi con AI"}
+            </Button>
+          </div>
         )}
         <DialogFooter>
           <Button variant="ghost" onClick={props.onClose} disabled={pending}>
             Annulla
           </Button>
-          <Button onClick={save} disabled={pending || !ready}>
+          <Button onClick={save} disabled={pending || suggesting || !ready}>
             {pending ? "Salvataggio…" : "Salva la risposta"}
           </Button>
         </DialogFooter>

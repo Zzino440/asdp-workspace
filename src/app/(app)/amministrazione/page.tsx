@@ -11,6 +11,7 @@ const SECTIONS = [
     title: "Ruoli e permessi",
     description: "Cosa ogni ruolo ASDP può vedere, modificare e approvare.",
   },
+  { href: "/amministrazione/impostazioni", title: "Impostazioni", description: "Funzioni AI integrate nell'app." },
 ];
 
 export default function AmministrazionePage() {

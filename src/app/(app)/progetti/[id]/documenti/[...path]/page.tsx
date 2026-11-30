@@ -13,6 +13,7 @@ import { Markdown } from "@/components/markdown";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { aiEnabled } from "@/lib/ai";
 import { attachmentParent, parseCsv } from "@/lib/attachments";
 import { documentLevel, listDocuments, listToApprove, listVersions, readDocument, readVersion } from "@/lib/documents";
 import { phaseFolderName, publicationStatus } from "@/lib/documents/publish";
@@ -89,7 +90,7 @@ async function DocumentView({
     supabase.from("projects").select("name, code, docs_root").eq("id", id).maybeSingle(),
   ]);
   if (!document) notFound();
-  const [level, publication, { data: locations }, { data: reviews }] = await Promise.all([
+  const [level, publication, { data: locations }, { data: reviews }, ai] = await Promise.all([
     documentLevel(supabase, id, document.documentType),
     publicationStatus(supabase, id, document.path, document.lastCommitId),
     supabase.from("project_file_locations").select("id, label").eq("project_id", id).order("created_at"),
@@ -103,6 +104,7 @@ async function DocumentView({
       .in("kind", ["complete", "approve", "request_changes", "revoke"])
       .order("created_at", { ascending: false })
       .limit(100),
+    aiEnabled(supabase),
   ]);
   const lastReview = reviews?.[0];
   const reviewOf = new Map((reviews ?? []).map((r) => [r.commit_id as string, r.kind as keyof typeof REVIEW_LABELS]));
@@ -248,6 +250,7 @@ async function DocumentView({
       body={document.body}
       lastCommitId={document.lastCommitId}
       canEdit={canEdit}
+      ai={ai}
       canApprove={inFlow && level === "approve"}
       inFlow={inFlow}
       gate={gateFor(document.documentType)}

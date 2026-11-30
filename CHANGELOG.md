@@ -25,6 +25,29 @@
 
 ## Storia
 
+## [0.48.0] 2026-11-30 — AI integrata: proposta di risposta alle D[N]
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Pagina del documento, dialog di risposta a una D[N]: «Proponi con AI» con indicazioni facoltative. L'AI legge
+  il documento, sceglie una delle opzioni (o «Altro» con un testo) e spiega perché; l'opzione è solo
+  preselezionata, si salva con «Salva la risposta» come prima.
+- Amministrazione → Impostazioni (nuova): interruttore «Funzioni AI», solo per l'admin.
+- Vercel AI SDK (`ai`, `@ai-sdk/google`): provider Gemini per le prove, cambiabile in una riga.
+- Nessuna modifica al server MCP.
+
+### Migrazioni e configurazione
+- Migrazione `app_settings` (una riga, `ai_enabled` spento; legge chiunque, cambia l'admin).
+- `GOOGLE_GENERATIVE_AI_API_KEY` (chiave da Google AI Studio): senza, le funzioni AI restano spente. Solo in
+  locale e su dati di prova finché non c'è la DPIA.
+
+### Test eseguiti
+- `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test` (172, con `answer-suggestion.test.ts`), `pnpm build`: ok.
+- pgTAP `app_settings.test.sql` (4): lettura per tutti, modifica solo admin, nessuna seconda riga: ok.
+- Browser: interruttore in Amministrazione → Impostazioni salvato nel DB; «Proponi con AI» su PSW `T4.2-F05`,
+  preselezione con motivo e salvataggio della risposta, provato da Lorenzo: ok.
+
 ## [0.47.0] 2026-11-30 — Riunioni da Fathom
 
 **Autore**: Lorenzo Belli con Claude Code
