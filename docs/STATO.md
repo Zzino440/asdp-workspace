@@ -8,13 +8,26 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (0.41.0–0.46.0 pagina del documento: modifiche richieste in vista,
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (riunioni da Fathom sul ramo
+`feat/riunioni-fathom`, staccato da `master` 0.46.2, senza cambio di versione: vedi «Dove siamo»; prima 0.41.0–0.46.0 pagina del documento: modifiche richieste in vista,
 Cronologia leggibile, confronto con l'ultima revisione, tabelle, Ctrl+S e link nell'editor, «Chiedi a Claude»,
 ripristino di una versione; su `master`, non pushate né taggate; prima 0.40.1 dettaglio progetto più leggibile, su `master` (`2b3f8d1`),
 pushata e taggata; prima 0.40.0 altre repo di codice nel
 wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0.39.2 Feature richiudibili, su `master`, non pushata né taggata).
 
 ## Dove siamo
+
+- **Riunioni da Fathom** (ROADMAP voce 22, ramo `feat/riunioni-fathom` da `master` 0.46.2, pushato, **non unito**;
+  versione e CHANGELOG al merge: sarà una MINOR). Nei file di supporto «Importa da Fathom»
+  (`fathom-import.tsx`, azioni in `progetti/fathom-actions.ts`): chiave API personale cifrata in `fathom_accounts`
+  (migrazione `20261130011406_fathom_accounts.sql`), elenco delle riunioni degli ultimi 30 giorni
+  (`src/lib/fathom.ts`), trascrizioni scelte salvate in `supporto/riunioni/` con un commit
+  (`importMeetings` in `src/lib/documents/meetings.ts`, testo in `src/lib/meeting-file.ts`); il prompt di T0.1 e
+  P1.3 nomina la cartella quando ha file (`meetingsLine` in `src/lib/prompts.ts`). Nessuna modifica a
+  `src/lib/mcp/`. Spenta senza `FATHOM_TOKEN_KEY`. Passano test unitari, typecheck, lint e build; **non eseguiti**:
+  pgTAP `fathom_accounts.test.sql` e la prova nel browser (in sessione cloud Supabase non era acceso), e
+  **nessuna chiamata vera a Fathom** (client scritto sulla reference pubblica). Prova in «Da provare».
+  Dalla stessa analisi: ROADMAP voce 23 (link per il cliente, rimandata) e `TODO.md` «Integrazioni».
 
 - **Pagina del documento, serie in corso** (ROADMAP voce 20, sette passi, uno per versione). Fatto il passo 1,
   **0.41.0**: riquadro «Modifiche richieste da … il …» con motivo e «Copia prompt per Claude»
@@ -74,7 +87,8 @@ wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0
   mappa né prerequisito della T4.2 nel Percorso finché l'uso reale non lo chiede (la prima versione,
   con parser della mappa, è stata scartata prima del commit).
 - **Branch**: `master` (principale) e `develop` (fermo a `0.19.1`, `c62abf0`). I branch `feat/*` e
-  `unificazione` sono eliminati in locale e su origin. Lo sviluppo nuovo parte da `master`.
+  `unificazione` sono eliminati in locale e su origin. Lo sviluppo nuovo parte da `master`, su un ramo
+  `feat/` proprio: oggi `feat/riunioni-fathom`.
 - **Tag**: solo le MINOR da `0.25.0` a `0.37.0` sui commit di `master` che alzano la versione,
   più `0.37.1`. Le PATCH intermedie non hanno tag (decisione di Lorenzo del 2026-11-29).
 - **DB locale**: tutte le migrazioni applicate fino a
@@ -146,6 +160,18 @@ Tutte le funzioni in `master` fino a 0.38.0 sono state provate da Lorenzo il 202
 3. Da 0.39.2 (Feature richiudibili in Fase 4): provare con più Feature (aperta solo quella del
    Prossimo passo), una Feature completa (spunta al posto del conteggio) e più Task + Scaffold
    nella stessa Feature. PSW I01 ha solo F05.
+4. **Riunioni da Fathom** (ramo `feat/riunioni-fathom`). Preparazione: `git switch feat/riunioni-fathom`,
+   `pnpm exec supabase migration up`, in `.env.local` `FATHOM_TOKEN_KEY` (già aggiunta il 2026-11-30, non cambiarla), riavvio di
+   `pnpm dev`; `pnpm exec supabase test db` per `fathom_accounts.test.sql`. Poi su PSW, scheda File → File di supporto:
+   - chiave sbagliata → messaggio d'errore; chiave vera (Fathom → Settings → API Access) → elenco delle riunioni;
+   - guardare se l'elenco è completo e in ordine (la reference non dichiara l'ordine: se mancano le più recenti va
+     stretta la finestra in `listRecentMeetings`);
+   - importare due riunioni → un solo commit a tuo nome in `asdp/supporto/riunioni/`, file leggibili; riaprire →
+     «Già importata»; una riunione appena finita → «la trascrizione non è ancora pronta»;
+   - «Copia prompt» di T0.1 e P1.3 contiene la riga sulle trascrizioni; da Claude `read_document` le legge (se con
+     Microsoft attivo Claude le cerca solo su Teams, va corretta `FILES_INSTRUCTIONS` nel server MCP, con bump);
+   - «Scollega» cancella la riga; con un utente senza permesso sui file di supporto il pulsante non c'è; senza
+     `FATHOM_TOKEN_KEY` il pulsante non c'è.
 
 ## Da fare sul cloud (alla prossima riaccensione)
 
@@ -176,6 +202,12 @@ Tutte le funzioni in `master` fino a 0.38.0 sono state provate da Lorenzo il 202
     "Sensitive" per Production, poi Redeploy. Senza, con Microsoft attivo, la scheda File dà errore.
     Non va cambiata dopo: con una chiave nuova gli utenti devono ricollegare l'account Microsoft.
     Su Supabase non serve nulla (cifra l'app).
+- **Riunioni da Fathom** (dopo il merge, e solo quando l'analisi GDPR le copre): migrazione
+  `fathom_accounts` con il `db push`; **`FATHOM_TOKEN_KEY`** da generare per ogni ambiente cloud (Vercel o
+  qualunque altro hosting), chiave nuova diversa da quella locale
+  (`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`), come "Sensitive" per
+  Production, poi Redeploy. Senza la variabile la funzione resta nascosta. Non va cambiata dopo: con una
+  chiave nuova ognuno deve reinserire la sua chiave API Fathom. Su Supabase non serve nulla (cifra l'app).
 - **Altro**: `GITLAB_PROJECTS_GROUP` su Vercel e token di gruppo GitLab; PDF dell'export su Vercel
   (Chromium); regione delle funzioni `fra1` invece di `iad1`.
 
@@ -217,6 +249,15 @@ Tutte le funzioni in `master` fino a 0.38.0 sono state provate da Lorenzo il 202
 
 ## Decisioni prese
 
+- **Riunioni da Fathom** (2026-11-30, Lorenzo): le riunioni con i clienti si registrano con Fathom. Chiave API
+  personale di ogni utente, non un account di servizio; l'utente sceglie quali riunioni collegare, niente
+  importazione automatica né webhook per ora; la trascrizione sta su GitLab tra i file di supporto
+  (`supporto/riunioni/`), non su Teams né solo come link. Si importa solo la trascrizione (riassunti e azioni di
+  Fathom sono in inglese). «Già importata» dal frontespizio nell'indice, senza tabella.
+- **Link per il cliente rimandato** (2026-11-30, Lorenzo): approvazione di T1.4 e D[N] senza account restano in
+  ROADMAP voce 23, con le scelte ancora aperte.
+- **Nessun vincolo fisso sulle integrazioni** (2026-11-30, Lorenzo): Microsoft, API di Claude nell'app e accesso
+  del cliente si valutano proposta per proposta.
 - **Design system su Claude, Stitch abbandonato** (2026-11-29): la fonte è il design system
   "ASDP Workspace" su Claude (https://claude.ai/artifact/H39pAx9J9V8EEgpoeHGu5B); `DESIGN.md` è
   riscritto a mano sul design effettivo dell'app e si allinea a mano all'artifact (flusso in
@@ -278,6 +319,7 @@ Tabella completa in `docs/ARCHITETTURA.md` §7.
 | 5 | D[N] evidenziate e con stati (0.21.0); risposta con un clic (0.27.0) |
 | 6 | Esporta e Pubblica su Teams fatti (0.16.0); login Microsoft fatto in locale |
 | 7 — file Teams | 7a, 7b, 7c fatti (tool MCP dei file e Office), solo per Lorenzo in locale |
+| 8 — riunioni da Fathom | Fatta nel codice sul ramo `feat/riunioni-fathom`; da provare con una chiave vera |
 
 ## Ambienti
 

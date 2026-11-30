@@ -15,8 +15,11 @@ import { FileSelection, RowCheckbox, RowMenuButton, SelectAllCheckbox } from "@/
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { documentLevel, listDocuments, searchSupportFiles } from "@/lib/documents";
 import { SUPPORT_FOLDER, SUPPORT_TYPE } from "@/lib/document-type";
+import { fathomEnabled } from "@/lib/fathom";
+import { MEETINGS_FOLDER } from "@/lib/meeting-file";
 import { childOf } from "@/lib/support-paths";
 import { createClient } from "@/lib/supabase/server";
+import { FathomImport } from "./fathom-import";
 import { FileSearch } from "./file-search";
 import { gitlabHref } from "./project-data";
 import { SupportRow, SupportSelectionBar, SupportToolbar, SupportUploadArea } from "./support-actions";
@@ -174,6 +177,10 @@ export async function SupportFiles({
           query={query}
         />
         <FileSearch base={base} keep={folder ? { supporto: folder } : {}} query={query} />
+        {/* Trascrizioni delle riunioni da Fathom, nella cartella riunioni/ (solo con la funzione attiva). */}
+        {canEdit && !query && fathomEnabled() && (
+          <FathomImport projectId={projectId} folderHref={folderHref(MEETINGS_FOLDER.slice(SUPPORT_FOLDER.length, -1))} />
+        )}
         {gitlab && (
           <a href={gitlab} target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline", size: "sm" })}>
             <ExternalLink /> Apri in GitLab

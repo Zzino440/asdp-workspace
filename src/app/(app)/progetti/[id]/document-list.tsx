@@ -1,5 +1,6 @@
 import { cache } from "react";
 import type { Intervention } from "@/lib/interventions";
+import { meetingsIn } from "@/lib/meeting-file";
 import { phaseComplete } from "@/lib/phase-progress";
 import { nextStep, projectSteps } from "@/lib/project-steps";
 import { createClient } from "@/lib/supabase/server";
@@ -27,7 +28,10 @@ export async function DocumentList({
   isAdmin: boolean;
   canManage: boolean;
 }) {
-  const { mapTypes, otherFiles, features, open } = await loadProjectSteps(projectId, intervention?.code);
+  const [{ mapTypes, otherFiles, supportFiles, features, open }, { project: data }] = await Promise.all([
+    loadProjectSteps(projectId, intervention?.code),
+    loadProject(projectId),
+  ]);
   const currentPhase = intervention?.current_phase ?? 0;
   // Un intervento chiuso non ha prossimo passo, arretrati né passi da anticipare: la mappa resta in consultazione.
   const closed = intervention?.status === "chiuso";
@@ -43,6 +47,7 @@ export async function DocumentList({
         code: project.code,
         nature: intervention?.nature ?? "",
         teams: project.teams,
+        meetings: meetingsIn(supportFiles.map((d) => d.path), data.docs_root),
         many: project.many,
         intervention: intervention ? { id: intervention.id, code: intervention.code, name: intervention.name } : null,
       }}

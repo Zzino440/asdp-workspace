@@ -23,6 +23,7 @@ import { guidaHrefForType } from "@/lib/guida";
 import { FRONT_MATTER_LABELS, PHASES } from "@/lib/labels";
 import { type BlockDiff, diffBlocks } from "@/lib/markdown-splice";
 import { isDone } from "@/lib/phase-progress";
+import { meetingsIn } from "@/lib/meeting-file";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { answersPrompt, changesPrompt, reviewPrompt, stepPrompt } from "@/lib/prompts";
 import { questionsOf, statusOf } from "@/lib/questions";
@@ -85,7 +86,7 @@ async function DocumentView({
     listVersions(supabase, id, filePath),
     listDocuments(supabase, id),
     supabase.from("document_types").select("code, name, phase, sort_order, per_feature, skill_name, scope").order("sort_order"),
-    supabase.from("projects").select("name, code").eq("id", id).maybeSingle(),
+    supabase.from("projects").select("name, code, docs_root").eq("id", id).maybeSingle(),
   ]);
   if (!document) notFound();
   const [level, publication, { data: locations }, { data: reviews }] = await Promise.all([
@@ -203,7 +204,12 @@ async function DocumentView({
               label: "Porta a Completo",
               hint: "Controlla cosa manca e aggiorna il documento",
               prompt: stepPrompt(
-                { code: project.code, nature: "", teams: (locations ?? []).length > 0 },
+                {
+                  code: project.code,
+                  nature: "",
+                  teams: (locations ?? []).length > 0,
+                  meetings: meetingsIn(documents.map((d) => d.path), project.docs_root),
+                },
                 { code: type!.code, name: type!.name, skill: type!.skill_name!, feature: null, docPath: document.path },
               ),
             },

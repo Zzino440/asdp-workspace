@@ -128,7 +128,10 @@ l'analisi GDPR per l'IT.
   riposo; Scollega lo cancella nell'app ma non lo revoca su Microsoft), minimizzazione, registro
   dei trattamenti, informativa, DPIA per l'AI. Deve includere le voci qui sotto e, dalla 0.36.0,
   la copia su richiesta di file del cliente da Teams ai file di supporto su GitLab (via MCP,
-  convertiti in Markdown): dati del cliente che finiscono nella repo documenti.
+  convertiti in Markdown): dati del cliente che finiscono nella repo documenti. Dal ramo
+  `feat/riunioni-fathom` anche le **trascrizioni Fathom**: nomi e parole delle persone del cliente
+  su GitLab e, lette dal connettore, ad Anthropic; chiave API personale cifrata in Supabase;
+  Fathom come fornitore. Finché manca, `FATHOM_TOKEN_KEY` solo in locale.
 - [ ] **Avviso nel canale Teams** quando un documento va in approvazione o è approvato
   (`ChannelMessage.Send`, già concesso). Lo vedono altri, anche ospiti del cliente: prima un
   Team di test, poi solo dopo l'analisi GDPR.
@@ -178,6 +181,28 @@ Dettagli in `docs/ANALISI-TASKVIEW.md`.
     documento.
   Da definire col team prima del codice.
 - [ ] **Self-hosting** come ripiego solo se l'analisi GDPR boccia Vercel/Supabase cloud.
+
+## Integrazioni (analisi del 2026-11-30)
+
+Punti in cui si esce dall'app, visti con Lorenzo. Scelti: riunioni (ROADMAP voce 22) e cliente
+(voce 23). Il resto è qui.
+
+- [ ] **Fathom, proposta automatica**: webhook di Fathom a riunione finita (firma HMAC con
+  `webhook-id`, `webhook-timestamp`, `webhook-signature`); l'app avvisa chi ha registrato e propone
+  il progetto, per esempio dal dominio degli invitati. Serve l'app sul cloud; un webhook per utente,
+  perché il payload non dice di chi è la chiave.
+- [ ] **Fathom, filtro per cliente**: nell'elenco di «Importa da Fathom» solo le riunioni con
+  invitati del dominio del cliente (`calendar_invitees_domains[]`); serve il dominio nel progetto.
+- [ ] **Fathom, da valutare dopo l'uso**: trascrizioni molto lunghe pesano a Claude in lettura
+  (spezzarle?); riga sulle trascrizioni nelle istruzioni del server MCP, che con Microsoft attivo
+  dicono «su Teams» (`FILES_INSTRUCTIONS`); frase «niente dati personali reali» della Guida
+  (`lanciare-skill.md`) da riallineare dopo l'analisi GDPR.
+- [ ] **Contesto ASDP nei repo di codice**: T2.4 e i task T4.3 non arrivano dove lavora Claude Code.
+  L'app oggi non scrive nei repo di codice: valutare una copia a comando (merge request) o la sola
+  lettura dal connettore.
+- [ ] **Membri su GitLab**: oggi si aggiungono a mano ai gruppi; l'app conosce già team e ruoli.
+- [ ] **Avanzamento dello sviluppo**: dopo la Fase 4 l'app non vede più nulla. Il team usa strumenti
+  diversi: prima va scelto dove si tracciano i task (vedi anche «issue da T4.1/T4.3» sopra).
 
 ## Interfaccia
 

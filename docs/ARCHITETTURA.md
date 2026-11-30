@@ -50,6 +50,7 @@ meno.
  │                    │  - skill runs (start/resume/webhook)│──▶ Anthropic Managed Agents
  │                    │  - "Modifica con AI" (Messages API) │    (skill asdp via Skills API,
  │                    │  - server MCP (stessi servizi)      │
+ │                    │  - riunioni (trascrizioni)          │──▶ Fathom API (chiave dell'utente)
  └────────────────────┴─────────────────────────────────────┘     output in /mnt/session/outputs)
         │ supabase-js (JWT utente → RLS)
         ▼
@@ -92,7 +93,9 @@ permessi, stessi commit.
 | Indice documenti, `D[N]` estratte | Supabase (derivato) | Ricostruito dall'indexer a ogni push; non si modifica a mano |
 | Utenti, ruoli per progetto, permessi, gate, run, commenti, risposte `D[N]` | Supabase | Dati che esistono solo nell'app |
 | File riservati, evidenze di approvazione | Supabase Storage | Fuori da Git; i riservati non vanno mai all'AI. Restano qui e non su SharePoint: lì li leggerebbero Copilot e i connettori M365 |
-| File di progetto non ASDP (Word, Excel, PDF, verbali…) | SharePoint, cartella del canale Teams del progetto | L'app li sfoglia, carica e sposta via Microsoft Graph con l'account Microsoft dell'utente; si aprono in Office per il web (co-editing e versioni di SharePoint). Mai copiati su GitLab |
+| File di progetto non ASDP (Word, Excel, PDF, verbali…) | SharePoint, cartella del canale Teams del progetto | L'app li sfoglia, carica e sposta via Microsoft Graph con l'account Microsoft dell'utente; si aprono in Office per il web (co-editing e versioni di SharePoint). Mai copiati su GitLab, salvo su richiesta esplicita dell'utente dal connettore (decisione del 2026-11-29) |
+| Trascrizioni delle riunioni | Fathom; la copia importata sta su GitLab, `<docs_root>supporto/riunioni/` | File di supporto in Markdown creati da «Importa da Fathom» (`src/lib/documents/meetings.ts`), uno per riunione scelta dall'utente. Il frontespizio porta `fathom_recording_id`: da lì l'indice sa quali riunioni sono già nel progetto, senza tabelle in più. Riassunti e azioni di Fathom non si importano (sono solo in inglese) |
+| Chiave Fathom collegata | Supabase, `fathom_accounts` | Chiave API personale, cifrata con `FATHOM_TOKEN_KEY`; RLS: solo la propria riga |
 | Copie pubblicate su Teams | SharePoint, `ASDP/Fase N - …/` nella cartella collegata; cosa è stato pubblicato in Supabase, `document_publications` | Copie, non fonte: ereditano i permessi del canale. Ripubblicare sostituisce i file; "Da ripubblicare" se il documento cambia dopo |
 | Account Microsoft collegato | Supabase, `microsoft_accounts` | Refresh token dell'utente per Graph; RLS: solo la propria riga |
 | Cartelle Teams collegate al progetto | Supabase, `project_file_locations` | Etichetta, drive e cartella SharePoint; le vedono i membri, le cambiano PM e admin. I file restano su SharePoint |
@@ -152,6 +155,15 @@ permessi, stessi commit.
    fa login nell'app e autorizza nella pagina `/oauth/consent`, che accetta solo i ritorni verso
    claude.ai, `claude://` (app desktop) e localhost (Claude Code da terminale). Collegamento da
    Claude Code: `claude mcp add --transport http asdp <url-app>/api/mcp`, poi `/mcp` → Authenticate.
+9. **Riunioni da Fathom.** Scheda File → File di supporto → «Importa da Fathom». L'utente collega una
+   volta la sua chiave API di Fathom (provata con una chiamata, poi salvata cifrata). L'app elenca le
+   sue riunioni degli ultimi 30 giorni (`GET /meetings`, al massimo 50) e segna quelle già nel
+   progetto; per quelle scelte (al massimo 10 per volta) legge la trascrizione
+   (`GET /recordings/{id}/transcript`) e salva un file per riunione in `supporto/riunioni/` con un
+   solo commit a nome dell'utente (flusso 1, `uploadSupportFiles`). Dal browser arrivano solo i
+   numeri delle registrazioni: titolo, data e testo si rileggono da Fathom. Il prompt copiato per
+   T0.1 e P1.3 nomina la cartella quando contiene file, e Claude li legge con `list_documents` e
+   `read_document`: nessun tool MCP in più. Niente webhook di Fathom né importazione automatica.
 
 ## 5. Modello dati
 
@@ -202,6 +214,11 @@ Nelle milestone: `open_questions`, `gates`, `skill_runs`, `comments`,
 - **File di progetto su SharePoint**: deroga voluta alla regola "permessi solo in RLS". L'app
   chiama Graph con il token delegato dell'utente, quindi decide SharePoint chi vede e modifica;
   la RLS decide solo quale cartella è collegata al progetto e chi può cambiarla.
+- **Fathom**: quali riunioni si vedono lo decide Fathom dalla chiave personale dell'utente (le sue e
+  quelle condivise con lui); chi può portarle in un progetto lo decide la RLS (livello "edit" sul
+  tipo `SUPPORTO`). La chiave è cifrata nel database (`src/lib/token-crypto.ts`), non arriva mai al
+  browser dopo l'inserimento e non entra in log o messaggi d'errore. La funzione esiste solo dove è
+  impostata `FATHOM_TOKEN_KEY`.
 - **Accesso con Microsoft o su invito**: provider `azure` di Supabase Auth (app registration
   `ASDP`, solo tenant DST), ritorno su `/auth/callback`. La registrazione di Auth è aperta
   (`enable_signup = true`, serve al primo accesso con Microsoft), ma chi può creare un account lo
@@ -234,6 +251,7 @@ Nelle milestone: `open_questions`, `gates`, `skill_runs`, `comments`,
 | 5 | Modifica con AI, Domande aperte di progetto. **Fatto** (0.21.0): D[N] con quattro stati nel documento, nel Percorso e nell'MCP; (0.27.0) risposta con un clic nella pagina del documento (spunta la casella con un commit, la skill la applica poi) |
 | 6 | Riservati, login Microsoft Entra, deploy Vercel. **Fatto** (0.16.0): Esporta (PDF, Word, .md; motore in `src/lib/documents/export/`) e Pubblica su Teams degli approvati (`src/lib/documents/publish.ts`) |
 | 7 | **In corso**, solo in locale per Lorenzo finché l'IT non vede l'analisi GDPR. 7a fatta (0.10.0): card "File di progetto" e pagina di collegamento. 7b fatta (0.11.0): carica, nuova cartella, rinomina, sposta, elimina, solo dentro la cartella collegata. 7c fatta (0.12.0, 0.17.0, 0.18.0): tool MCP dei file e di Word, Excel, PowerPoint. File di progetto da Teams/SharePoint (Graph, account Microsoft dell'utente): 7a sfoglia e apri in Office per il web; 7b carica, cartelle, sposta, rinomina; 7c file come input delle skill; la pubblicazione degli approvati (6) scrive nella stessa cartella. La prova `/file-microsoft` (0.8.1) è stata tolta in 0.10.1 |
+| 8 | Riunioni da Fathom. **Fatto** nel codice (ramo `feat/riunioni-fathom`): chiave personale, elenco delle riunioni recenti, trascrizioni nei file di supporto, riga nel prompt di T0.1 e P1.3. Da provare con una chiave vera. Dopo: proposta automatica a riunione finita (webhook), filtro per dominio del cliente |
 
 ## 8. Punti aperti
 
@@ -248,6 +266,14 @@ Nelle milestone: `open_questions`, `gates`, `skill_runs`, `comments`,
   `dst-claude-skills`, da portare su `main` quando ci sarà l'URL di produzione.
 - Teams esce dal giro dei documenti ASDP (diverge dalla Guida §18.4.3, va deciso con il team);
   rientra per i file non ASDP (milestone 7, decisione di Lorenzo del 2026-11-26).
+- Riunioni da Fathom e dati personali: una trascrizione porta nomi e parole delle persone del cliente
+  su GitLab e, quando Claude la legge dal connettore, ad Anthropic. Va coperta dall'analisi GDPR per
+  l'IT prima di impostare `FATHOM_TOKEN_KEY` fuori dal locale; nel frontespizio (che finisce
+  nell'indice su Supabase) non ci sono nomi né email. Eliminare il file lo toglie dall'app ma non
+  dalla storia di Git.
+- Riunioni da Fathom, da verificare con una chiave vera: l'ordine dell'elenco (la reference non lo
+  dichiara: l'app legge fino a 5 pagine e ordina lei) e la risposta quando la trascrizione non è
+  ancora pronta (oggi 404 o elenco vuoto contano come «non pronta»).
 - File di progetto: clienti esterni (guest SharePoint, ruolo nell'app) da decidere.
 - File di progetto: app registration `ASDP` su Entra del tenant DST (fatta da Lorenzo, permessi
   già aggiunti). Il tenant non permette il consenso degli utenti: serve il consenso
