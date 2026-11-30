@@ -30,6 +30,12 @@ export function answersPrompt(project: { code: string }, doc: { name: string; sk
   return `Progetto ${project.code}. Ho risposto ad alcune domande D[N] di ${doc.name} (${doc.docPath}). Aggiorna il documento con la skill ${doc.skill} applicando le risposte, senza toccare le domande ancora aperte, e salvalo dal connettore ASDP Workspace.`;
 }
 
+// Chi approva ha chiesto modifiche: rilancia la skill partendo dal motivo.
+export function changesPrompt(project: { code: string }, doc: { name: string; skill: string; docPath: string }, reason: string) {
+  const why = reason.trim() ? ` Motivo: «${reason.trim()}».` : "";
+  return `Progetto ${project.code}. Chi approva ha chiesto modifiche a ${doc.name} (${doc.docPath}).${why} Leggi il documento dal connettore ASDP Workspace, aggiornalo con la skill ${doc.skill} cambiando solo ciò che serve e salvalo sullo stesso file.`;
+}
+
 export function stepPrompt(project: PromptProject, step: Step) {
   const teams = teamsLine(project, step.code);
   if (step.review && step.docPath) {

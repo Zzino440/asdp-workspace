@@ -8,11 +8,19 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (0.40.1 dettaglio progetto più leggibile, su `master` (`2b3f8d1`),
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (0.41.0 modifiche richieste in vista nel documento,
+su `master`, non pushata né taggata; prima 0.40.1 dettaglio progetto più leggibile, su `master` (`2b3f8d1`),
 pushata e taggata; prima 0.40.0 altre repo di codice nel
 wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0.39.2 Feature richiudibili, su `master`, non pushata né taggata).
 
 ## Dove siamo
+
+- **Pagina del documento, serie in corso** (ROADMAP voce 20, sette passi, uno per versione). Fatto il passo 1,
+  **0.41.0**: riquadro «Modifiche richieste da … il …» con motivo e «Copia prompt per Claude»
+  (`changesRequested` in `[...path]/page.tsx` → `document-workspace.tsx`, `changesPrompt` in `src/lib/prompts.ts`).
+  Provato nel browser su PSW: `T4.2-F05` è rimasto In corso con una richiesta di modifiche di prova
+  («Prova: chiarire i gruppi Entra ID…»), due commit in più nella repo PSW. Prossimo: passo 2, diff leggibile
+  (`diffBlocks` in `src/lib/markdown-splice.ts`, `readVersion`, `VersionView`).
 
 - **0.40.1** (`master`, `2b3f8d1`, pushata e taggata `0.40.1`): dettaglio progetto ridisegnato. Intestazione a tre
   righe con menu «⋯» (`project-menu.tsx`, al posto di `reindex-button.tsx`); riga dell'intervento con selettore a

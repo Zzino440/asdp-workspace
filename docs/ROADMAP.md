@@ -100,6 +100,19 @@
 - **Fatto quando**: Claude risponde a «cosa devo fare?» con una sola chiamata, uguale alla
   dashboard, e dà il link per aprire il documento.
 
+### 20. [ ] Pagina del documento: revisione, editor, ponte con Claude
+
+*In corso dal 2026-11-30, un passo per versione. Decisa con Lorenzo: l'attrito maggiore è rivedere e approvare.*
+
+- [x] Modifiche richieste in vista con prompt per Claude (0.41.0)
+- [ ] Diff leggibile: blocchi aggiunti e rimossi sul testo, campi del frontespizio cambiati
+- [ ] Confronto con l'ultima revisione: badge in Cronologia, «Rispetto a», scorciatoia per chi approva
+- [ ] Tabelle nell'editor: righe e colonne
+- [ ] Ctrl+S, nota accanto a Salva, finestra del link
+- [ ] Menu «Chiedi a Claude» nell'intestazione del documento
+- [ ] Ripristina il testo di una versione
+- **Fuori**: avviso di versione nuova mentre si scrive, stato e scadenza dall'intestazione, commenti per sezione.
+
 ## Rimandate di proposito
 
 - Restyling generale, app desktop (Electron), PWA: dopo le priorità funzionali.

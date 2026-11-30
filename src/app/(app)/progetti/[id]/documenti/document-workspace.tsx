@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { saveDocumentAction } from "./actions";
 import { AnswerQuestionDialog } from "./answer-question";
 import { ApprovalActions } from "./approval-actions";
+import { CopyPromptButton } from "../copy-prompt-button";
 import { DocumentDetails, toText } from "./document-details";
 import { DocumentOutline } from "./document-outline";
 import { MilkdownEditor } from "./milkdown-editor";
@@ -119,6 +120,8 @@ export function DocumentWorkspace(props: {
   // false per i file fuori dal flusso ASDP (supporto, allegati): niente stato né approvazione.
   inFlow: boolean;
   gate: Gate;
+  // Chi approva ha chiesto modifiche e il documento è ancora In corso: motivo e prompt per Claude.
+  changesRequested: { by: string; reason: string; at: string; prompt: string | null } | null;
   // Esito dell'ultima decisione di approvazione, con il prossimo documento della coda.
   outcome: { esito: "approvato" | "modifiche"; next: { title: string; project: string; href: string } | null } | null;
   readView: ReactNode;
@@ -759,6 +762,22 @@ export function DocumentWorkspace(props: {
                     Vai alle Approvazioni
                   </Link>
                 </span>
+              )}
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {props.changesRequested && !props.versionView && (
+          <Alert>
+            <AlertTitle>
+              Modifiche richieste da {props.changesRequested.by} il {props.changesRequested.at}
+            </AlertTitle>
+            <AlertDescription className="flex flex-col items-start gap-2">
+              <span className="whitespace-pre-wrap text-foreground">
+                {props.changesRequested.reason || "Nessun motivo indicato."}
+              </span>
+              {props.changesRequested.prompt && props.canEdit && (
+                <CopyPromptButton prompt={props.changesRequested.prompt} variant="ghost" />
               )}
             </AlertDescription>
           </Alert>

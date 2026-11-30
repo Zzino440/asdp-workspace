@@ -25,6 +25,24 @@
 
 ## Storia
 
+## [0.41.0] 2026-11-30 — Modifiche richieste in vista nel documento
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Pagina del documento**: se chi approva ha chiesto modifiche e il documento è ancora In corso, sopra il testo c'è un
+  riquadro con chi le ha chieste, quando e il motivo (prima si leggeva solo in dashboard, Percorso e Cronologia).
+- **Prompt per Claude**: nel riquadro «Copia prompt per Claude» (`changesPrompt` in `src/lib/prompts.ts`), che rilancia
+  la skill del documento partendo dal motivo. Solo per chi può modificare il documento.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- Typecheck, lint, unit test e build.
+- Browser, PSW, `T4.2-F05`: Segna come completo → Richiedi modifiche con un motivo → il riquadro compare con autore,
+  data, motivo e pulsante del prompt.
+
 ## [0.40.1] 2026-11-30 — Dettaglio progetto più leggibile
 
 **Autore**: Lorenzo Belli con Claude Code

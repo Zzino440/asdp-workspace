@@ -21,7 +21,7 @@ import { guidaHrefForType } from "@/lib/guida";
 import { PHASES } from "@/lib/labels";
 import { isDone } from "@/lib/phase-progress";
 import { microsoftEnabled } from "@/lib/microsoft";
-import { answersPrompt } from "@/lib/prompts";
+import { answersPrompt, changesPrompt } from "@/lib/prompts";
 import { ProductReview } from "../product-review";
 import { createClient } from "@/lib/supabase/server";
 
@@ -81,11 +81,21 @@ async function DocumentView({
     supabase.from("projects").select("name, code").eq("id", id).maybeSingle(),
   ]);
   if (!document) notFound();
-  const [level, publication, { data: locations }] = await Promise.all([
+  const [level, publication, { data: locations }, { data: reviews }] = await Promise.all([
     documentLevel(supabase, id, document.documentType),
     publicationStatus(supabase, id, document.path, document.lastCommitId),
     supabase.from("project_file_locations").select("id, label").eq("project_id", id).order("created_at"),
+    // Ultimo passo del flusso di approvazione (stessa regola del Percorso, src/lib/project-steps.ts).
+    supabase
+      .from("document_events")
+      .select("kind, author_name, detail, created_at")
+      .eq("project_id", id)
+      .eq("path", document.path)
+      .in("kind", ["complete", "approve", "request_changes", "revoke"])
+      .order("created_at", { ascending: false })
+      .limit(1),
   ]);
+  const lastReview = reviews?.[0];
   // Dopo Approva o Richiedi modifiche (?esito=…): il prossimo documento della coda.
   const esito = query.esito === "approvato" || query.esito === "modifiche" ? query.esito : null;
   const next = esito
@@ -173,6 +183,23 @@ async function DocumentView({
       canApprove={inFlow && level === "approve"}
       inFlow={inFlow}
       gate={gateFor(document.documentType)}
+      changesRequested={
+        inFlow && lastReview?.kind === "request_changes" && document.frontMatter.stato === "In corso"
+          ? {
+              by: lastReview.author_name as string,
+              reason: (lastReview.detail as string | null) ?? "",
+              at: dateFormat.format(new Date(lastReview.created_at as string)),
+              prompt:
+                project && type?.skill_name
+                  ? changesPrompt(
+                      project,
+                      { name: type.name, skill: type.skill_name, docPath: document.path },
+                      (lastReview.detail as string | null) ?? "",
+                    )
+                  : null,
+            }
+          : null
+      }
       outcome={
         esito && {
           esito,
