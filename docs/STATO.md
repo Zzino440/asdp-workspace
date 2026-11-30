@@ -13,7 +13,7 @@
 
 ## Dove siamo
 
-- **Creare progetti: anche i PM abilitati, e da Claude** (0.50.0, in master con la PR #1, tag non ancora fatto; migrazioni NON applicate al cloud (disattivato); migrazione
+- **Creare progetti: anche i PM abilitati, e da Claude** (0.50.0, in master con la PR #1, tag 0.50.0; migrazioni NON applicate al cloud (disattivato); migrazione
   `20261130104407_project_creators` applicata SOLO in locale con `migration up`):
   - Permesso «Può creare progetti» (`profiles.can_create_projects`), attivato dall'admin nella pagina utente.
     Il creatore non admin diventa PM (trigger) e collega/crea la repo documenti finché il progetto non ne ha
