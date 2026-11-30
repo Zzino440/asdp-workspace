@@ -39,6 +39,8 @@
   dall'intestazione del progetto, sostituito dal percorso.
 - UI, ricerca rapida (Ctrl/⌘+K): pagine, progetti visibili all'utente (anche per codice), pagine della Guida
   e ricerca nel testo della Guida.
+  Voce selezionata (tastiera o mouse) evidenziata su `accent` con il cursore a manina: lo stock usava
+  `muted`, uguale al fondo `popover`, e `data-selected:` valeva anche per `data-selected="false"`.
 - Componenti shadcn aggiunti: sidebar, tooltip, separator, breadcrumb, command (dipendenza `cmdk`),
   input-group; `use-mobile` riscritto con `useSyncExternalStore` per il lint. Testi a schermo dei componenti
   generati tradotti.
