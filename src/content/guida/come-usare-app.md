@@ -111,6 +111,18 @@ Funziona come la scheda Teams:
 - Ogni operazione è un solo commit a tuo nome; un file eliminato resta nello storico di GitLab.
 - Claude li legge e li scrive con il connettore, come i documenti: per esempio «salva questi appunti come file di supporto del progetto PFS», «carica nei file di supporto di PFS la cartella Verbali del mio computer» o, solo se lo chiedi, «copia nei file di supporto il verbale che sta su Teams».
 
+### Riunioni da Fathom
+
+Dove la funzione è attiva, tra i file di supporto c'è **Importa da Fathom**: porta nel progetto le trascrizioni delle riunioni registrate con Fathom, senza scaricarle e ricaricarle a mano.
+
+1. La prima volta collega il tuo account: in Fathom apri **Settings** → **API Access**, genera una chiave e incollala nella finestra. L'app la salva cifrata e la usa solo per leggere le riunioni che vedi già su Fathom (le tue e quelle condivise con te). **Scollega** la cancella dall'app.
+2. Scegli le riunioni tra quelle degli ultimi 30 giorni, al massimo 10 per volta. Quelle già nel progetto sono segnate **Già importata**.
+3. **Importa**: ogni trascrizione diventa un file nella cartella `riunioni` dei file di supporto, con data e titolo nel nome, in un solo commit a tuo nome. Nel file ci sono i partecipanti e chi ha detto cosa, con l'ora; il riassunto di Fathom non viene importato.
+
+Da quel momento **Copia prompt per Claude** di [Verbale Kickoff](/guida/t0-1) e [Requisiti Consolidati](/guida/p1-3) dice a Claude di leggere le trascrizioni da quella cartella. Vale anche per una trascrizione caricata a mano in `riunioni`.
+
+> **Attenzione:** una trascrizione contiene nomi e parole delle persone del cliente. Importa solo le riunioni del progetto, e ricorda che un file eliminato resta nello storico di GitLab.
+
 ### Dati del progetto, team e repository
 
 Sotto la mappa trovi i dati del progetto, il **Team** con i ruoli di ogni persona e le **Repository di codice** collegate (backend, frontend, altro). Le repository servono alle skill che leggono il codice. Team e repository li gestiscono il PM e l'amministratore.

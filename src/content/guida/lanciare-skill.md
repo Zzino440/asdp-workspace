@@ -25,14 +25,14 @@ Se hai il plugin `asdp-project`, puoi chiedere direttamente "cosa faccio adesso?
 ## 2. Prepara gli input
 
 - **Documenti già nell'app** (per esempio il consolidato per la T1.4): non serve allegarli. Indica a Claude il codice del progetto e il documento: li legge dal connettore.
-- **Materiale esterno** (trascrizioni, offerta, note dei workshop): allegalo in chat, oppure mettilo nella cartella aperta in Cowork o in Claude Code.
+- **Materiale esterno** (trascrizioni, offerta, note dei workshop): allegalo in chat, oppure mettilo nella cartella aperta in Cowork o in Claude Code. Le riunioni registrate con Fathom non serve allegarle: [importale](/guida/come-usare-app) nei file di supporto del progetto.
 - **Il tipo di progetto**, greenfield o evolutiva, se la skill lo chiede.
 
 > **Attenzione:** niente dati personali reali o dati di produzione nei documenti e nelle conversazioni.
 
 ## 3. Chiedi a Claude
 
-Dalla mappa del progetto, **Copia prompt per Claude** (nel Prossimo passo o accanto a un documento da creare) ti dà la richiesta già pronta da incollare. Per Kickoff e Requisiti Consolidati, se il progetto ha una cartella Teams, la richiesta dice anche in quali cartelle (Input cliente, Verbali e trascrizioni) Claude trova i file del cliente. Se preferisci scriverla tu, usa il linguaggio naturale: nomina il progetto, la skill o il documento, e gli input. Alcuni esempi:
+Dalla mappa del progetto, **Copia prompt per Claude** (nel Prossimo passo o accanto a un documento da creare) ti dà la richiesta già pronta da incollare. Per Kickoff e Requisiti Consolidati, se il progetto ha una cartella Teams, la richiesta dice anche in quali cartelle (Input cliente, Verbali e trascrizioni) Claude trova i file del cliente; se tra i file di supporto c'è la cartella `riunioni` con delle trascrizioni, la richiesta gli dice di leggerle da lì. Se preferisci scriverla tu, usa il linguaggio naturale: nomina il progetto, la skill o il documento, e gli input. Alcuni esempi:
 
 > Usa p1-3-requirements-consolidation sulla trascrizione allegata. Progetto ABC, greenfield.
 

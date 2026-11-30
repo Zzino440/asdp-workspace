@@ -24,6 +24,8 @@ type ProjectInfo = {
   code: string;
   nature: string;
   teams: boolean;
+  // Cartella con le trascrizioni delle riunioni, se ne contiene: entra nel prompt di T0.1 e P1.3.
+  meetings: string | null;
   intervention: { id: string; code: string; name: string } | null;
   // Più interventi nel progetto: il codice compare nel Prossimo passo.
   many: boolean;

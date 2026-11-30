@@ -2,7 +2,14 @@
 // dell'app) per fare un passo del percorso. Gli input precisi li conosce la skill.
 
 type Step = { code: string; name: string; skill: string; feature: string | null; docPath: string | null; review?: boolean };
-type PromptProject = { code: string; nature: string; teams: boolean; intervention?: { code: string; name: string } | null };
+type PromptProject = {
+  code: string;
+  nature: string;
+  teams: boolean;
+  // Cartella dei file di supporto con le trascrizioni delle riunioni, se ne contiene (meetingsIn).
+  meetings: string | null;
+  intervention?: { code: string; name: string } | null;
+};
 
 // Progetto e, se c'è, intervento: le skill passano intervention a create_document.
 const where = (project: PromptProject) =>
@@ -23,6 +30,15 @@ function teamsLine(project: { teams: boolean }, code: string) {
   if (!project.teams || !folders) return "";
   const names = folders.map((f) => `«${f}»`).join(" e ");
   return ` I file del cliente sono nella cartella Teams del progetto, in ${names}: elencali con list_project_files e leggi quelli utili con read_project_file.`;
+}
+
+// Passi che partono dalle riunioni: con trascrizioni nei file di supporto (importate da Fathom o
+// caricate a mano), dove leggerle.
+const MEETING_STEPS = ["T0.1", "P1.3"];
+
+function meetingsLine(project: { meetings: string | null }, code: string) {
+  if (!project.meetings || !MEETING_STEPS.includes(code)) return "";
+  return ` Le trascrizioni delle riunioni sono nei file di supporto, in ${project.meetings}: elencale con list_documents e leggi quelle utili con read_document.`;
 }
 
 // Domande D[N] con la risposta spuntata: rilancia la skill in aggiornamento (Guida, domande-aperte).
@@ -47,7 +63,7 @@ export function reviewPrompt(
 }
 
 export function stepPrompt(project: PromptProject, step: Step) {
-  const teams = teamsLine(project, step.code);
+  const teams = `${teamsLine(project, step.code)}${meetingsLine(project, step.code)}`;
   if (step.review && step.docPath) {
     return `${where(project)}. ${step.name} (${step.docPath}) è un documento di prodotto: confrontalo con il codice attuale e con i documenti dell'intervento e, se serve, aggiornalo con la skill ${step.skill} dal connettore ASDP Workspace. Se non cambia nulla dimmelo: lo confermo nell'app.${teams}`;
   }

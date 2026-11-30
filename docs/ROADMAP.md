@@ -140,6 +140,36 @@
 - **Da verificare**: aggancio alle notifiche, che oggi nascono dai commit (`document_events`).
 - **Fatto quando**: chi rivede commenta un punto, chi corregge lo trova lì e Claude lo applica e lo segna risolto.
 
+### 22. [ ] Riunioni da Fathom
+
+*Dall'analisi delle integrazioni del 2026-11-30 con Lorenzo. Fatta nel codice sul ramo `feat/riunioni-fathom`: resta
+la prova con una chiave vera, poi il merge.*
+
+- **Perché**: le trascrizioni di kickoff e workshop alimentano T0.1 e P1.3, ma si portavano a mano.
+- **Cosa**: «Importa da Fathom» nei file di supporto (chiave API personale cifrata, riunioni degli ultimi 30 giorni,
+  al massimo 10 per volta); un file per riunione in `supporto/riunioni/`; il prompt di T0.1 e P1.3 nomina la cartella.
+  Attiva solo con `FATHOM_TOKEN_KEY`.
+- **Fuori**: proposta automatica a riunione finita (webhook), riassunti di Fathom, tool MCP nuovi (`TODO.md`).
+- **Fatto quando**: una riunione vera entra nel progetto con due clic e Claude scrive il Verbale Kickoff leggendola
+  dal connettore. Prova in `docs/STATO.md`, «Da provare».
+
+### 23. [ ] Link per il cliente: approvazione e domande senza account
+
+*Dall'analisi delle integrazioni del 2026-11-30: scelta da Lorenzo come priorità insieme alle riunioni, poi rimandata.
+Posizione in lista da confermare.*
+
+- **Perché**: l'approvazione del PO del cliente su T1.4 passa per email e il PM ricopia l'evidenza a mano; lo stesso
+  per le D[N] che spettano al cliente.
+- **Cosa**: il PM genera un link personale (lungo, con scadenza, revocabile) per una versione precisa del documento;
+  il PO apre una pagina senza account, legge quella versione e preme Approvo o Chiedo modifiche con una nota. L'app
+  registra chi, quando e quale versione, e il PM approva con l'evidenza già compilata. Secondo uso dello stesso
+  meccanismo: il PM gira al cliente alcune D[N], che risponde con un clic; il PM conferma e le risposte entrano nel
+  documento come oggi.
+- **Da decidere**: da quale dei due usi partire; quanto deve essere forte la prova d'identità (solo link personale
+  mandato dal PM, oppure link più codice via email, che richiede prima un servizio SMTP); dati personali e GDPR
+  (il cliente entra nell'app per la prima volta).
+- **Fatto quando**: un PO approva la T1.4 dal link e nell'app resta l'evidenza senza ricopiare niente.
+
 ## Rimandate di proposito
 
 - Restyling generale, app desktop (Electron), PWA: dopo le priorità funzionali.

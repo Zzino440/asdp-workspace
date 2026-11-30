@@ -23,7 +23,7 @@ describe("sealToken / openToken", () => {
     expect(() => openToken(`${sealed.slice(0, -2)}AA`, KEY)).toThrow();
   });
   it("chiede una chiave valida", () => {
-    expect(() => sealToken("x", undefined)).toThrow(/MICROSOFT_TOKEN_KEY/);
-    expect(() => sealToken("x", "corta")).toThrow(/MICROSOFT_TOKEN_KEY/);
+    expect(() => sealToken("x", undefined)).toThrow(/Chiave di cifratura/);
+    expect(() => sealToken("x", "corta")).toThrow(/Chiave di cifratura/);
   });
 });
