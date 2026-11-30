@@ -25,6 +25,27 @@
 
 ## Storia
 
+## [0.43.0] 2026-11-30 — Confronto con l'ultima revisione
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Cronologia**: le versioni che sono un passo dell'approvazione hanno un'etichetta (Completo, Approvato, Modifiche
+  richieste, Revocato).
+- **«Rispetto a»** nella barra della versione aperta: si sceglie con quale versione più vecchia confrontarla (di base la
+  precedente). Il confronto scelto sta nell'indirizzo (`?v=…&da=…`).
+- **«Cosa è cambiato dall'ultima revisione»** nell'intestazione, per chi approva un documento Completo già approvato o
+  rimandato indietro in passato: apre il confronto tra il testo attuale e la versione di quella decisione. Nel riquadro
+  delle modifiche richieste lo stesso link è «Cosa è cambiato da allora», quando ci sono salvataggi successivi.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- Typecheck, lint, unit test e build.
+- Browser, PSW, `T4.2-F05`: etichette in Cronologia; versione attuale confrontata con la prima (`da`) con tutte le
+  modifiche sommate; selettore «Rispetto a». Non visto dal vivo: il link nell'intestazione su un documento Completo.
+
 ## [0.42.0] 2026-11-30 — Cronologia: modifiche leggibili
 
 **Autore**: Lorenzo Belli con Claude Code

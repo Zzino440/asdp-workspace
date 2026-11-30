@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, History, PanelRightClose, PanelRightOpen, Pencil, SlidersHorizontal, X } from "lucide-react";
+import { ChevronRight, GitCompareArrows, History, PanelRightClose, PanelRightOpen, Pencil, SlidersHorizontal, X } from "lucide-react";
 import { cn } from "cn";
 import { parse } from "yaml";
 import { toast } from "sonner";
@@ -17,7 +17,7 @@ import { MilkdownEditor } from "./milkdown-editor";
 import { type Anchor, anchorOf, captureAnchor, editorBlocks, readBlocks, restoreAnchor } from "./scroll-anchor";
 import { DocumentStateBadge } from "@/components/document-state-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { Gate } from "@/lib/gates";
@@ -121,7 +121,9 @@ export function DocumentWorkspace(props: {
   inFlow: boolean;
   gate: Gate;
   // Chi approva ha chiesto modifiche e il documento è ancora In corso: motivo e prompt per Claude.
-  changesRequested: { by: string; reason: string; at: string; prompt: string | null } | null;
+  changesRequested: { by: string; reason: string; at: string; prompt: string | null; sinceHref: string | null } | null;
+  // Per chi approva un documento Completo: confronto tra il testo attuale e l'ultima revisione.
+  sinceReviewHref: string | null;
   // Esito dell'ultima decisione di approvazione, con il prossimo documento della coda.
   outcome: { esito: "approvato" | "modifiche"; next: { title: string; project: string; href: string } | null } | null;
   readView: ReactNode;
@@ -638,6 +640,12 @@ export function DocumentWorkspace(props: {
                     <History />
                     Cronologia
                   </Button>
+                  {!props.versionView && props.sinceReviewHref && (
+                    <Link href={props.sinceReviewHref} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                      <GitCompareArrows />
+                      Cosa è cambiato dall&apos;ultima revisione
+                    </Link>
+                  )}
                   {!props.versionView && props.exportMenu}
                   {!props.versionView && props.productReview}
                   {!props.versionView && props.body !== null && props.inFlow && (
@@ -776,9 +784,17 @@ export function DocumentWorkspace(props: {
               <span className="whitespace-pre-wrap text-foreground">
                 {props.changesRequested.reason || "Nessun motivo indicato."}
               </span>
-              {props.changesRequested.prompt && props.canEdit && (
-                <CopyPromptButton prompt={props.changesRequested.prompt} variant="ghost" />
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {props.changesRequested.prompt && props.canEdit && (
+                  <CopyPromptButton prompt={props.changesRequested.prompt} variant="ghost" />
+                )}
+                {props.changesRequested.sinceHref && (
+                  <Link href={props.changesRequested.sinceHref} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                    <GitCompareArrows />
+                    Cosa è cambiato da allora
+                  </Link>
+                )}
+              </div>
             </AlertDescription>
           </Alert>
         )}

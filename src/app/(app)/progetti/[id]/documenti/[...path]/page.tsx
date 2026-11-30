@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ChevronRight, CircleHelp, Download, Sheet } from "lucide-react";
 import { cn } from "cn";
+import { CompareSelect } from "../compare-select";
 import { DocumentWorkspace } from "../document-workspace";
 import { MarkSeen } from "../mark-seen";
 import { RememberIntervention } from "../../remember-intervention";
@@ -35,6 +36,8 @@ export default function DocumentoPage({ params, searchParams }: PageProps<"/prog
 }
 
 const VIA_LABELS = { app: "App", mcp: "MCP", git: "Git" };
+// Versioni della Cronologia che sono un passo del flusso di approvazione.
+const REVIEW_LABELS = { complete: "Completo", approve: "Approvato", request_changes: "Modifiche richieste", revoke: "Revocato" };
 const dateFormat = new Intl.DateTimeFormat("it-IT", { dateStyle: "short", timeStyle: "short" });
 
 // Pallino di stato nell'albero (token --state-* di DESIGN.md).
@@ -86,17 +89,19 @@ async function DocumentView({
     documentLevel(supabase, id, document.documentType),
     publicationStatus(supabase, id, document.path, document.lastCommitId),
     supabase.from("project_file_locations").select("id, label").eq("project_id", id).order("created_at"),
-    // Ultimo passo del flusso di approvazione (stessa regola del Percorso, src/lib/project-steps.ts).
+    // Passi del flusso di approvazione, dal più recente: il primo dice se ci sono modifiche richieste
+    // (stessa regola del Percorso, src/lib/project-steps.ts); tutti, le etichette della Cronologia.
     supabase
       .from("document_events")
-      .select("kind, author_name, detail, created_at")
+      .select("kind, commit_id, author_name, detail, created_at")
       .eq("project_id", id)
       .eq("path", document.path)
       .in("kind", ["complete", "approve", "request_changes", "revoke"])
       .order("created_at", { ascending: false })
-      .limit(1),
+      .limit(100),
   ]);
   const lastReview = reviews?.[0];
+  const reviewOf = new Map((reviews ?? []).map((r) => [r.commit_id as string, r.kind as keyof typeof REVIEW_LABELS]));
   // Dopo Approva o Richiedi modifiche (?esito=…): il prossimo documento della coda.
   const esito = query.esito === "approvato" || query.esito === "modifiche" ? query.esito : null;
   const next = esito
@@ -115,6 +120,8 @@ async function DocumentView({
   const hrefOf = (p: string) => `/progetti/${id}/documenti/${p.split("/").map(encodeURIComponent).join("/")}`;
   const baseHref = hrefOf(document.path);
   const selectedIndex = versions?.findIndex((v) => v.id === query.v) ?? -1;
+  // ?da=…: versione più vecchia con cui confrontare quella aperta (di base la precedente).
+  const fromIndex = versions?.findIndex((v) => v.id === query.da) ?? -1;
   const versionView =
     versions && selectedIndex >= 0 ? (
       <VersionView
@@ -122,10 +129,19 @@ async function DocumentView({
         filePath={filePath}
         versions={versions}
         index={selectedIndex}
+        compareIndex={fromIndex > selectedIndex ? fromIndex : selectedIndex + 1}
+        reviewOf={reviewOf}
         showText={query.vista === "testo"}
         baseHref={baseHref}
       />
     ) : null;
+  // Ultima decisione di chi approva (approvato o modifiche richieste) che è ancora nella Cronologia
+  // e non è la versione attuale: da lì si legge «cosa è cambiato dall'ultima revisione».
+  const lastDecision = (reviews ?? []).find((r) => r.kind === "approve" || r.kind === "request_changes");
+  const sinceReviewHref =
+    lastDecision && (versions?.findIndex((v) => v.id === lastDecision.commit_id) ?? -1) > 0
+      ? `${baseHref}?v=${versions![0].id}&da=${lastDecision.commit_id}`
+      : null;
 
   // File collegati a questo documento e, se questo è un file collegato, il documento a cui appartiene.
   const paths = documents.map((d) => d.path);
@@ -190,6 +206,7 @@ async function DocumentView({
               by: lastReview.author_name as string,
               reason: (lastReview.detail as string | null) ?? "",
               at: dateFormat.format(new Date(lastReview.created_at as string)),
+              sinceHref: sinceReviewHref,
               prompt:
                 project && type?.skill_name
                   ? changesPrompt(
@@ -201,6 +218,7 @@ async function DocumentView({
             }
           : null
       }
+      sinceReviewHref={inFlow && level === "approve" && document.frontMatter.stato === "Completo" ? sinceReviewHref : null}
       outcome={
         esito && {
           esito,
@@ -401,6 +419,11 @@ async function DocumentView({
                   {v.title}
                   {i === 0 && <span className="text-muted-foreground"> · attuale</span>}
                 </span>
+                {reviewOf.has(v.id) && (
+                  <Badge variant="secondary" className="my-0.5 self-start">
+                    {REVIEW_LABELS[reviewOf.get(v.id)!]}
+                  </Badge>
+                )}
                 <span className="text-xs text-muted-foreground">
                   {v.authorName} · {dateFormat.format(new Date(v.authoredDate))} · {VIA_LABELS[v.via]}
                 </span>
@@ -420,22 +443,48 @@ async function VersionView(props: {
   filePath: string;
   versions: NonNullable<Awaited<ReturnType<typeof listVersions>>>;
   index: number;
+  // Versione di confronto: la precedente, o quella scelta in «Rispetto a».
+  compareIndex: number;
+  reviewOf: Map<string, keyof typeof REVIEW_LABELS>;
   showText: boolean;
   baseHref: string;
 }) {
   const selected = props.versions[props.index];
-  const previous = props.versions[props.index + 1] ?? null;
+  const previous = props.versions[props.compareIndex] ?? null;
+  const older = props.versions.slice(props.index + 1);
   const supabase = await createClient();
   const version = await readVersion(supabase, props.projectId, props.filePath, selected.id, previous?.id ?? null);
   if (!version) notFound();
-  const hrefFor = (text: boolean) => `${props.baseHref}?v=${selected.id}${text ? "&vista=testo" : ""}`;
+  // Il confronto scelto resta nell'indirizzo solo se non è con la versione precedente.
+  const from = (id: string) => (id === older[0]?.id ? "" : `&da=${id}`);
+  const hrefFor = (text: boolean) =>
+    `${props.baseHref}?v=${selected.id}${previous ? from(previous.id) : ""}${text ? "&vista=testo" : ""}`;
 
   return (
     <div className="flex flex-col gap-4">
       <div className="sticky top-(--doc-header-h) z-10 flex flex-wrap items-center gap-3 border-b bg-card py-2">
         <span className="font-medium">{selected.title}</span>
         <Badge variant="secondary">{VIA_LABELS[selected.via]}</Badge>
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {!props.showText && previous && older.length > 1 && (
+            <>
+              <span className="text-xs text-muted-foreground">Rispetto a</span>
+              <CompareSelect
+                value={previous.id}
+                items={older.map((v, i) => ({
+                  value: v.id,
+                  label: [
+                    i === 0 ? "Versione precedente" : v.title,
+                    props.reviewOf.has(v.id) ? REVIEW_LABELS[props.reviewOf.get(v.id)!] : null,
+                    dateFormat.format(new Date(v.authoredDate)),
+                  ]
+                    .filter(Boolean)
+                    .join(" · "),
+                  href: `${props.baseHref}?v=${selected.id}${from(v.id)}`,
+                }))}
+              />
+            </>
+          )}
           <Link href={hrefFor(false)} className={buttonVariants({ variant: props.showText ? "ghost" : "secondary", size: "sm" })}>
             Modifiche
           </Link>

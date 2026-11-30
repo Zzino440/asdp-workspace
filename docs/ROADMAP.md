@@ -106,7 +106,7 @@
 
 - [x] Modifiche richieste in vista con prompt per Claude (0.41.0)
 - [x] Diff leggibile: blocchi aggiunti e rimossi sul testo, campi del frontespizio cambiati (0.42.0)
-- [ ] Confronto con l'ultima revisione: badge in Cronologia, «Rispetto a», scorciatoia per chi approva
+- [x] Confronto con l'ultima revisione: badge in Cronologia, «Rispetto a», scorciatoia per chi approva (0.43.0)
 - [ ] Tabelle nell'editor: righe e colonne
 - [ ] Ctrl+S, nota accanto a Salva, finestra del link
 - [ ] Menu «Chiedi a Claude» nell'intestazione del documento

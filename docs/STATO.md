@@ -8,8 +8,8 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (0.42.0 Cronologia con modifiche leggibili e 0.41.0 modifiche richieste
-in vista nel documento, su `master`, non pushate né taggate; prima 0.40.1 dettaglio progetto più leggibile, su `master` (`2b3f8d1`),
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (0.41.0–0.43.0 pagina del documento: modifiche richieste in vista,
+Cronologia leggibile, confronto con l'ultima revisione; su `master`, non pushate né taggate; prima 0.40.1 dettaglio progetto più leggibile, su `master` (`2b3f8d1`),
 pushata e taggata; prima 0.40.0 altre repo di codice nel
 wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0.39.2 Feature richiudibili, su `master`, non pushata né taggata).
 
@@ -22,8 +22,11 @@ wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0
   («Prova: chiarire i gruppi Entra ID…»), due commit in più nella repo PSW. Passo 2, **0.42.0**: nella Cronologia
   la vista «Modifiche» dei Markdown mostra il testo formattato a blocchi (aggiunti, tolti, invariati richiusi) e i campi
   del frontespizio cambiati (`ChangesView` in `page.tsx`, `diffBlocks` in `src/lib/markdown-splice.ts`, `readVersion`
-  con `previous`). Provato su PSW. Prossimo: passo 3, confronto con l'ultima revisione (parametro `da`, badge in
-  Cronologia, «Rispetto a»).
+  con `previous`). Provato su PSW. Passo 3, **0.43.0**: etichette dei passi di approvazione in Cronologia,
+  «Rispetto a» (`compare-select.tsx`, parametro `da`), link «Cosa è cambiato dall'ultima revisione» per chi approva un
+  Completo e «da allora» nel riquadro delle modifiche richieste. **Da provare**: il link nell'intestazione su un documento
+  Completo con una decisione precedente (visti solo etichette, `da` e selettore). Prossimo: passo 4, tabelle nell'editor
+  (verificare prima i comandi tabella esportati da `@milkdown/kit` 7.23).
 
 - **0.40.1** (`master`, `2b3f8d1`, pushata e taggata `0.40.1`): dettaglio progetto ridisegnato. Intestazione a tre
   righe con menu «⋯» (`project-menu.tsx`, al posto di `reindex-button.tsx`); riga dell'intervento con selettore a
