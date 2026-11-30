@@ -351,6 +351,8 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
     quando la fase è completa e si può passare alla successiva).
 - Fase del Prossimo passo (senza, la fase dell'intervento) su `muted` in `foreground` peso 500, le altre
   `muted-foreground`; hover su `muted`.
+- Un clic apre la fase nella lista e la porta in vista; il suo riquadro passa per 1,6s a bordo `primary`
+  su `primary/10`, poi torna normale con una transizione di 500ms.
 
 ### Menu (DropdownMenu, ContextMenu, Select)
 - `popover`, `rounded-lg`, padding 4px, `shadow-md` più anello `foreground` al 10%.

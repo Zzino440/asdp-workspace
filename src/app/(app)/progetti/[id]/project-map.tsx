@@ -105,9 +105,14 @@ export function ProjectMap({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Apre una fase e la porta in vista.
+  // Apre una fase, la porta in vista e la evidenzia per un attimo, così si vede dove si è arrivati.
+  const [flash, setFlash] = useState<number | null>(null);
+  const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const showPhase = (n: number) => {
     setOpen((current) => new Set(current).add(n));
+    setFlash(n);
+    clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => setFlash(null), 1600);
     requestAnimationFrame(() => document.getElementById(`fase-${n}`)?.scrollIntoView({ behavior: "smooth" }));
   };
   const ready =
@@ -235,7 +240,10 @@ export function ProjectMap({
                   key={phase.n}
                   id={`fase-${phase.n}`}
                   // Margine di scorrimento: intestazione del progetto più stepper, entrambi fissi.
-                  className="scroll-mt-[calc(var(--project-header-h)+7rem)] rounded-lg border border-border"
+                  className={cn(
+                    "scroll-mt-[calc(var(--project-header-h)+7rem)] rounded-lg border transition-[border-color,background-color] duration-500",
+                    flash === phase.n ? "border-primary bg-primary/10" : "border-border",
+                  )}
                 >
                   <div className="flex items-center gap-3 px-4 py-3">
                     <button

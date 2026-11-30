@@ -113,7 +113,7 @@ Sopra la lista, una riga fissa riassume le cinque fasi. Per ogni fase una barra 
 - **anticipabile**: la fase ha un passo che puoi già fare (vedi **Puoi anticipare**).
 - **fase intervento**: la fase in cui si trova formalmente l'intervento. Con **può avanzare** la fase è completa: passa alla successiva con **Passa alla Fase N** nel Prossimo passo.
 
-Clicca una fase per aprirla nella lista e portarla in vista.
+Clicca una fase per aprirla nella lista e portarla in vista: per un attimo il suo riquadro si illumina, così vedi dove sei arrivato.
 
 Sotto ci sono tutte e cinque le fasi, una sotto l'altra. Ogni fase mostra quanti documenti sono pronti su quelli attesi, per esempio "2/3". Un documento è pronto quando è **Completo** o **Approvato** (vedi [Stati e frontespizio](/guida/stati)). **fase intervento** indica dove si trova l'intervento; un segno di spunta indica una fase completa.
 

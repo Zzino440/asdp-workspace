@@ -35,6 +35,8 @@
   «anticipabile», «fase intervento» (con «· può avanzare» quando si può passare alla fase dopo). Prima
   l'evidenza stava sulla fase formale dell'intervento anche quando il lavoro era più avanti, e il blu valeva sia
   per la fase in corso sia per quelle con un passo anticipato. Tolti i trattini tra le fasi.
+- Un clic su una fase dello stepper (o su «Mostra» e «Serve prima») evidenzia per un attimo il riquadro della
+  fase nella lista, così si vede dove si è arrivati.
 - Nella lista delle fasi l'etichetta «attuale» diventa «fase intervento».
 - DESIGN.md (Stepper delle fasi) e Guida (Come usare l'app → Le fasi) aggiornati.
 
