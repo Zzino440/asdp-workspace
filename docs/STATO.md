@@ -36,9 +36,9 @@ collegamento repo 0.51.0 in `master` con `5f74374`).
      perché il guscio è statico), gruppi, menu utente, barra in alto con percorso (non sticky: il documento
      usa lo scroll della finestra) e ricerca rapida Ctrl+K (`command-menu.tsx`, dipendenza `cmdk`); poi bordo trascinabile
      (`SidebarResizeRail`, larghezza in localStorage), elenco progetti richiudibile e nome troncato. Scelte
-     di Lorenzo. **Non provati**: percorso in Amministrazione e sulla pagina del documento. Da riallineare
-     l'artefatto del design system (README e card della sidebar).
-  Artefatto del design system riallineato (versione 8: schede NavItem e PhaseStepper, `bundle.css`). Resta:
+     di Lorenzo. **Non provati**: percorso in Amministrazione e sulla pagina del documento.
+  Artefatto del design system riallineato (versione 10: README con layout, sidebar e icone; scheda NavItem e
+  `bundle.css` sulla sidebar shadcn; tokens invariati). Resta:
   unire il ramo in `master` con tag `0.53.0` e `0.54.0`. Il resto dell'analisi è in `TODO.md` («Interfaccia»).
   Decisioni di Lorenzo: si ottimizza per chi entra per la prima volta; un passo bloccato propone il primo
   prerequisito; la pagina del documento si riguarda con documenti veri (PSW in locale). Nota: il connettore
