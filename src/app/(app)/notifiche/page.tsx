@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { ContentSkeleton } from "@/components/skeletons";
 import { PageHelp } from "@/components/page-help";
 import { myNotifications } from "@/lib/my-notifications";
 import { createClient } from "@/lib/supabase/server";
@@ -21,7 +22,7 @@ export default function NotifichePage() {
           Cosa è successo ai documenti su cui lavori o che approvi, negli ultimi 30 giorni.
         </p>
       </div>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+      <Suspense fallback={<ContentSkeleton />}>
         <Content />
       </Suspense>
     </div>

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ContentSkeleton } from "@/components/skeletons";
 import { PageHelp } from "@/components/page-help";
 import { graphClient, listTeams, microsoftEnabled } from "@/lib/microsoft";
 import { createClient } from "@/lib/supabase/server";
@@ -20,7 +21,7 @@ export default function NuovoProgettoPage() {
           pagina del progetto.
         </p>
       </div>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+      <Suspense fallback={<ContentSkeleton rows={4} />}>
         <Form />
       </Suspense>
     </div>

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { ContentSkeleton } from "@/components/skeletons";
 import { PageHelp } from "@/components/page-help";
 import { listFrictions } from "@/lib/frictions";
 import { createClient } from "@/lib/supabase/server";
@@ -19,7 +20,7 @@ export default function FrizioniPage({ searchParams }: PageProps<"/amministrazio
         </div>
         <p className="text-sm text-muted-foreground">Le frizioni del framework segnalate in tutti i progetti.</p>
       </div>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+      <Suspense fallback={<ContentSkeleton />}>
         <Content searchParams={searchParams as Promise<{ stato?: string }>} />
       </Suspense>
     </div>

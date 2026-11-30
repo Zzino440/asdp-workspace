@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Download, ExternalLink } from "lucide-react";
+import { ContentSkeleton } from "@/components/skeletons";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -78,7 +79,7 @@ export function VersionsSheet({
 
         <div className="flex flex-col gap-4 overflow-y-auto p-4">
           {error && <p className="text-sm text-destructive">{error}</p>}
-          {!error && !versions && <p className="text-sm text-muted-foreground">Caricamento…</p>}
+          {!error && !versions && <ContentSkeleton rows={3} />}
           {versions?.length === 0 && <p className="text-sm text-muted-foreground">Nessuna cronologia disponibile.</p>}
           {versions &&
             byDay(versions).map(({ day, versions: group }) => (

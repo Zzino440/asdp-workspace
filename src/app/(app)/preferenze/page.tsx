@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CardsSkeleton } from "@/components/skeletons";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getPreferences } from "@/lib/preferences";
 import { HelpSwitch, ShowWelcomeButton } from "./help-controls";
@@ -13,7 +14,7 @@ export default function PreferenzePage() {
         <h1 className="text-2xl font-semibold">Preferenze</h1>
         <p className="text-sm text-muted-foreground">Valgono solo per te, su ogni dispositivo.</p>
       </div>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+      <Suspense fallback={<CardsSkeleton />}>
         <Preferences />
       </Suspense>
     </div>

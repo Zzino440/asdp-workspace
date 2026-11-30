@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ContentSkeleton, HeaderSkeleton } from "@/components/skeletons";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -18,7 +19,7 @@ export const metadata = { title: "Utenti" };
 
 export default function UtentePage({ params }: PageProps<"/amministrazione/utenti/[id]">) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+    <Suspense fallback={<div className="flex flex-col gap-6"><HeaderSkeleton /><ContentSkeleton /></div>}>
       <UserDetail params={params} />
     </Suspense>
   );

@@ -10,6 +10,7 @@ import { DocumentWorkspace } from "../document-workspace";
 import { MarkSeen } from "../mark-seen";
 import { RememberIntervention } from "../../remember-intervention";
 import { ExportMenu } from "../publish-actions";
+import { ContentSkeleton, HeaderSkeleton } from "@/components/skeletons";
 import { Markdown } from "@/components/markdown";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -51,7 +52,7 @@ export async function generateMetadata({ params }: PageProps<"/progetti/[id]/doc
 
 export default function DocumentoPage({ params, searchParams }: PageProps<"/progetti/[id]/documenti/[...path]">) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+    <Suspense fallback={<div className="flex flex-col gap-6"><HeaderSkeleton /><ContentSkeleton /></div>}>
       <DocumentView params={params} searchParams={searchParams} />
     </Suspense>
   );

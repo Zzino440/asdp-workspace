@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ContentSkeleton } from "@/components/skeletons";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -23,7 +24,7 @@ export default function UtentiPage() {
         <h1 className="text-2xl font-semibold">Utenti</h1>
         <InviteDialog />
       </div>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+      <Suspense fallback={<ContentSkeleton />}>
         <UsersTable />
       </Suspense>
     </div>

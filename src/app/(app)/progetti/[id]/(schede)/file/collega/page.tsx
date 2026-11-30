@@ -3,6 +3,7 @@ import Link from "next/link";
 import Form from "next/form";
 import { notFound, redirect } from "next/navigation";
 import { ChevronRight, Lock, Search, Users } from "lucide-react";
+import { ContentSkeleton } from "@/components/skeletons";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,7 +30,7 @@ export default function CollegaCartellaPage({ params, searchParams }: PageProps<
   return (
     <div className="flex flex-col gap-6">
       <h2 className="text-lg font-semibold">Collega una cartella di Teams</h2>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+      <Suspense fallback={<ContentSkeleton />}>
         <Content params={params} searchParams={searchParams} />
       </Suspense>
     </div>

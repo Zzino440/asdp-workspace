@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { loadProject } from "../../project-data";
 import { type FilesParams, ProjectFiles } from "../../project-files";
-import { ContentSkeleton } from "../../skeletons";
+import { ContentSkeleton } from "@/components/skeletons";
 import { type SupportParams, SupportFiles } from "../../support-files";
 
 type Params = FilesParams & SupportParams & { fonte?: string };

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CardsSkeleton } from "@/components/skeletons";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,7 +20,7 @@ export const metadata = { title: "Amministrazione" };
 
 export default function AmministrazionePage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+    <Suspense fallback={<CardsSkeleton count={4} grid />}>
       <Sections />
     </Suspense>
   );

@@ -25,6 +25,23 @@
 
 ## Storia
 
+## [0.57.5] 2026-11-30 — Skeleton al posto di «Caricamento…»
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- UI: le pagine che aspettano i dati mostrano segnaposto grigi con la forma del contenuto invece del testo
+  «Caricamento…» (Dashboard, Progetti, Approvazioni, Notifiche, Preferenze, Amministrazione e sottopagine,
+  Guida → Cerca, documento, Nuovo progetto, collega cartella, cronologia versioni dei file).
+- Codice: tre modelli condivisi in `src/components/skeletons.tsx` (`HeaderSkeleton`, `ContentSkeleton` con
+  `rows`, `CardsSkeleton` nuovo), spostati dalla pagina progetto, che li usava già.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, unit test, build; pagine viste nel browser in locale.
+
 ## [0.57.4] 2026-11-30 — Prestazioni: funzioni Vercel in Europa, meno attese nella pagina progetto
 
 **Autore**: Lorenzo Belli con Claude Code

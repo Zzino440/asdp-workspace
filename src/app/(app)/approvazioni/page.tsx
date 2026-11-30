@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { cn } from "cn";
+import { ContentSkeleton } from "@/components/skeletons";
 import { PageHelp } from "@/components/page-help";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -21,7 +22,7 @@ export default function ApprovazioniPage({ searchParams }: PageProps<"/approvazi
         <h1 className="text-2xl font-semibold">Approvazioni</h1>
         <PageHelp page="approvazioni" />
       </div>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+      <Suspense fallback={<ContentSkeleton />}>
         <Content searchParams={searchParams} />
       </Suspense>
     </div>

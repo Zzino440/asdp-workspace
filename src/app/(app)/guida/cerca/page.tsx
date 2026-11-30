@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { GUIDA, guidaHref, searchGuida } from "@/lib/guida";
 import { GuidaNav } from "../guida-page";
+import { ContentSkeleton } from "@/components/skeletons";
 
 export const metadata = { title: "Cerca · Guida" };
 
@@ -11,7 +12,7 @@ export const metadata = { title: "Cerca · Guida" };
 // Il testo cercato sta nell'indirizzo (?q=…), letto dietro <Suspense> (Cache Components).
 export default function GuidaCercaPage({ searchParams }: PageProps<"/guida/cerca">) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+    <Suspense fallback={<ContentSkeleton />}>
       <Results searchParams={searchParams} />
     </Suspense>
   );

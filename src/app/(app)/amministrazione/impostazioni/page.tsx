@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { CardsSkeleton } from "@/components/skeletons";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { aiConfigured } from "@/lib/ai";
 import { createClient } from "@/lib/supabase/server";
@@ -11,7 +12,7 @@ export default function ImpostazioniPage() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">Impostazioni</h1>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+      <Suspense fallback={<CardsSkeleton count={1} />}>
         <Settings />
       </Suspense>
     </div>

@@ -6,7 +6,7 @@ import { microsoftEnabled } from "@/lib/microsoft";
 import { loadProject } from "../project-data";
 import { ProjectMenu } from "../project-menu";
 import { ProjectTabs } from "../project-tabs";
-import { HeaderSkeleton } from "../skeletons";
+import { HeaderSkeleton } from "@/components/skeletons";
 import { StickyHeader } from "../sticky-header";
 
 // Titolo della scheda del browser: «Portale Fornitori · PFS».

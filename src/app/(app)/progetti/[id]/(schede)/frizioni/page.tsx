@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { FrictionDialog, FrictionTable } from "../../frictions";
 import { FrictionFilter, frictionStatus } from "../../friction-filter";
 import { loadProject } from "../../project-data";
-import { ContentSkeleton } from "../../skeletons";
+import { ContentSkeleton } from "@/components/skeletons";
 
 // Scheda Frizioni: registro delle frizioni del framework nel progetto. Le segnala ogni membro, le
 // rivede il PM (o l'admin) a fine fase.

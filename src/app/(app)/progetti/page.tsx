@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { ContentSkeleton } from "@/components/skeletons";
 import { PageHelp } from "@/components/page-help";
 import { buttonVariants } from "@/components/ui/button";
 import { isOverdue } from "@/lib/document-status";
@@ -22,7 +23,7 @@ export default function ProgettiPage() {
       fallback={
         <div className="flex flex-col gap-6">
           <PageHeader />
-          <p className="text-sm text-muted-foreground">Caricamento…</p>
+          <ContentSkeleton />
         </div>
       }
     >

@@ -14,7 +14,7 @@ import { loadSetupState } from "@/lib/workspace";
 import { DocumentList, loadPercorso } from "../document-list";
 import { InterventionBar } from "../intervention-bar";
 import { RememberIntervention } from "../remember-intervention";
-import { ContentSkeleton } from "../skeletons";
+import { ContentSkeleton } from "@/components/skeletons";
 import { gitlabHref, loadProject } from "../project-data";
 import { WorkspaceSetup } from "../workspace-setup";
 

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { ContentSkeleton } from "@/components/skeletons";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { createClient } from "@/lib/supabase/server";
 import { PermissionMatrix } from "./permission-matrix";
@@ -16,7 +17,7 @@ export default function PermessiPage() {
           dei permessi.
         </AlertDescription>
       </Alert>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+      <Suspense fallback={<ContentSkeleton />}>
         <Matrix />
       </Suspense>
     </div>
