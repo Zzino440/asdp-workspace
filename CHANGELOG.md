@@ -77,8 +77,9 @@
 - Nessuna
 
 ### Test eseguiti
-- `pnpm test` (207 test, nuovi su `derivePath` e `productReviewDue` con le due regressioni), typecheck, lint,
-  build ok.
+- `pnpm test` (207 test, nuovi su `derivePath` e `productReviewDue`, con la regressione della revisione di
+  prodotto per tipo facoltativo o saltato), typecheck, lint, build ok. La correzione della finestra dei 200
+  salvataggi sta nella lettura (`listReviews`) e non ha un test automatico.
 - Browser in locale come PM su PFS: lista Progetti, Percorso e Dashboard danno lo stesso stato (fase 2, 0/2,
   prossimo passo Requisiti Consolidati, tocca all'AF che manca). Non provati: un intervento I02 con documenti
   di prodotto (in locale non c'è) e i tool MCP (da provare dopo l'autorizzazione del connettore).

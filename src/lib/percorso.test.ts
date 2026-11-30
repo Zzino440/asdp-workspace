@@ -336,8 +336,8 @@ describe("derivePath", () => {
     expect(p.mapTypes[0].docs[0].changesRequested).toEqual({ by: "Paolo", reason: "Manca il glossario", at: "2026-03-02" });
   });
 
-  it("modifiche richieste anche se dopo ci sono molti altri salvataggi nel progetto (regressione: finestra di 200 eventi)", () => {
-    // reviews contiene solo i passi del flusso di approvazione: i salvataggi non li spingono fuori.
+  it("modifiche richieste dal passo più recente del documento anche con molti passi di altri documenti", () => {
+    // Il caricamento (listReviews) legge tutti i passi del flusso: qui solo la regola, non la query.
     const others = Array.from({ length: 250 }, (_, i) => review(`asdp/altro-${i}.md`, "complete", `2026-04-${String((i % 28) + 1).padStart(2, "0")}`));
     const p = derivePath(
       input({
