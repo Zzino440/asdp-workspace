@@ -95,9 +95,9 @@ async function Percorso({
         />
       </div>
 
-      {/* Sotto xl la colonna sta sopra la mappa come striscia (senza l'attività), così team e
-          collegamenti non finiscono in fondo alla pagina. */}
-      <aside className="grid gap-6 max-xl:order-first sm:grid-cols-3 xl:sticky xl:top-[calc(var(--project-header-h)+1.5rem)] xl:flex xl:flex-col">
+      {/* Sotto xl la colonna sta sotto la mappa come striscia (senza l'attività): il Prossimo passo
+          resta il primo blocco a ogni larghezza. */}
+      <aside className="grid gap-6 sm:grid-cols-3 xl:sticky xl:top-[calc(var(--project-header-h)+1.5rem)] xl:flex xl:flex-col">
         {setup && (
           <WorkspaceSetup
             projectId={id}
@@ -119,7 +119,7 @@ async function Percorso({
           <ul className="flex flex-col gap-1.5 text-sm">
             <RailLink href={gitlabHref(project.gitlab_project_path)} external label="Documenti su GitLab" />
             {repositories.map((r) => (
-              <RailLink key={r.id} href={gitlabHref(r.gitlab_path)} external label={`Codice ${r.role.toUpperCase()} su GitLab`} />
+              <RailLink key={r.id} href={gitlabHref(r.gitlab_path)} external label={`Codice ${r.role.toUpperCase()} · ${r.gitlab_path.split("/").pop()}`} />
             ))}
             {folders?.map((f) => <RailLink key={f.id} href={`${base}/file?file=${f.id}`} label={`File · ${f.label}`} />)}
             <RailLink href={guidaHref("collegare-claude")} label="Collegare Claude" />

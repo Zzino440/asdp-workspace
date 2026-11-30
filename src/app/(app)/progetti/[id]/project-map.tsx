@@ -46,8 +46,9 @@ const DOT: Record<string, string> = {
 // Link di aiuto verso la Guida: discreti, il primary resta al Prossimo passo (DESIGN.md, Colori).
 const HELP_LINK = "text-muted-foreground underline underline-offset-3 hover:text-foreground";
 
-// Percorso del progetto come timeline: tutte le fasi in un elenco, aperte quelle con lavoro da
-// fare e le future, chiuse quelle complete (con i pallini di stato dei documenti).
+// Percorso del progetto come timeline: tutte le fasi in un elenco, aperte quelle dove c'è lavoro
+// adesso (Prossimo passo, passo anticipabile, documenti già creati), chiuse le altre (con i pallini
+// di stato dei documenti).
 export function ProjectMap({
   isAdmin,
   advance,
@@ -84,7 +85,14 @@ export function ProjectMap({
   const q = query.trim().toLowerCase();
   const search = useRef<HTMLInputElement>(null);
 
-  const [open, setOpen] = useState(() => new Set(phases.filter((p) => !p.done).map((p) => p.n)));
+  const [open, setOpen] = useState(
+    () =>
+      new Set(
+        phases
+          .filter((p) => !p.done && (p.started || p.n === next?.phase || parallel.some((s) => s.phase === p.n)))
+          .map((p) => p.n),
+      ),
+  );
   const toggle = (n: number) =>
     setOpen((current) => {
       const updated = new Set(current);
@@ -121,7 +129,7 @@ export function ProjectMap({
   return (
     <div className="flex flex-col gap-5">
       {next ? <NextStepCard project={project} next={next} goal={goal} turn={turn} ready={ready} /> : ready}
-      {parallel.length > 0 && <ParallelSteps project={project} types={types} steps={parallel} />}
+      {parallel.length > 0 && <ParallelSteps project={project} steps={parallel} />}
       {behind > 0 && (
         <Alert>
           <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -143,19 +151,23 @@ export function ProjectMap({
         </Alert>
       )}
 
-      <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          ref={search}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => e.key === "Escape" && setQuery("")}
-          placeholder="Cerca un documento"
-          className="pr-8 pl-8"
-        />
-        <kbd className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border px-1.5 font-mono text-xs text-muted-foreground">
-          /
-        </kbd>
+      {/* Da qui in giù tutto il percorso: titolo con la ricerca, stepper, fasi. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 className="text-sm font-medium">Fasi e documenti</h2>
+        <div className="relative w-full sm:w-64">
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            ref={search}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+            placeholder="Cerca un documento"
+            className="pr-8 pl-8"
+          />
+          <kbd className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border px-1.5 font-mono text-xs text-muted-foreground">
+            /
+          </kbd>
+        </div>
       </div>
 
       {q ? (
@@ -164,7 +176,7 @@ export function ProjectMap({
         <>
           {/* Stepper: avanzamento di ogni fase e dove si agisce (Prossimo passo); fisso sotto l'intestazione,
               un clic apre la fase e la porta in vista. */}
-          <nav aria-label="Fasi del percorso" className="sticky top-(--project-header-h) z-10 bg-background py-2">
+          <nav aria-label="Fasi del percorso" className="sticky top-(--project-header-h) z-10 border-b border-border bg-background py-2">
             <ol className="flex items-center gap-1">
               {project.many && project.intervention && (
                 <li
@@ -443,52 +455,50 @@ function NextStepCard({
 
 // Passi di fasi successive che si possono anticipare: i loro prerequisiti sono pronti. Non cambiano
 // la fase del progetto; il prossimo passo resta quello consigliato.
-function ParallelSteps({ project, types, steps }: { project: ProjectInfo; types: MapType[]; steps: NextStep[] }) {
-  const nameOf = (code: string) => types.find((t) => t.code === code)?.name ?? code;
+function ParallelSteps({ project, steps }: { project: ProjectInfo; steps: NextStep[] }) {
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-border px-5 py-4">
-      <span className="text-xs font-medium text-muted-foreground">Puoi anticipare</span>
+      <div className="flex flex-col">
+        <span className="text-xs font-medium text-muted-foreground">Puoi anticipare</span>
+        <span className="text-sm text-muted-foreground">
+          I documenti che servono sono già pronti. La fase non cambia.{" "}
+          <Link href={guidaHref("percorso")} className={HELP_LINK}>
+            Perché
+          </Link>
+        </span>
+      </div>
       <ul className="flex flex-col gap-2">
-        {steps.map((s) => {
-          const requires = types.find((t) => t.code === s.code)?.requires ?? [];
-          return (
-            <li key={`${s.code}-${s.feature ?? ""}`} className="flex flex-wrap items-center gap-3">
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="font-medium">
-                  {/* La Feature va dopo, come « · Feature F01». */}
-                  {stepTitle({ ...s, perFeature: false })}
-                  {s.feature ? ` · Feature ${s.feature}` : ""}
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  Fase {s.phase} · {PHASES[s.phase].name}.{" "}
-                  {requires.length > 0 &&
-                    `${requires.length === 1 ? "Serve solo un documento già pronto" : "Servono solo documenti già pronti"}: ${requires.map(nameOf).join(" e ")}. `}
-                  La fase non cambia.{" "}
-                  <Link href={guidaHref("percorso")} className={HELP_LINK}>
-                    Perché
-                  </Link>
-                </span>
-              </div>
-              {s.doc ? (
-                <Link href={s.doc.href} className={buttonVariants({ variant: "ghost" })}>
-                  Apri documento
-                </Link>
-              ) : (
-                <CopyPromptButton
-                  variant="ghost"
-                  label="Copia prompt"
-                  prompt={stepPrompt(project, {
-                    code: s.code,
-                    name: s.name,
-                    skill: s.skill,
-                    feature: s.feature,
-                    docPath: null,
-                  })}
-                />
-              )}
-            </li>
-          );
-        })}
+        {steps.map((s) => (
+          <li key={`${s.code}-${s.feature ?? ""}`} className="flex flex-wrap items-center gap-3">
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span className="font-medium">
+                {/* La Feature va dopo, come « · Feature F01». */}
+                {stepTitle({ ...s, perFeature: false })}
+                {s.feature ? ` · Feature ${s.feature}` : ""}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                Fase {s.phase} · {PHASES[s.phase].name}
+              </span>
+            </div>
+            {s.doc ? (
+              <Link href={s.doc.href} className={buttonVariants({ variant: "ghost" })}>
+                Apri documento
+              </Link>
+            ) : (
+              <CopyPromptButton
+                variant="ghost"
+                label="Copia prompt"
+                prompt={stepPrompt(project, {
+                  code: s.code,
+                  name: s.name,
+                  skill: s.skill,
+                  feature: s.feature,
+                  docPath: null,
+                })}
+              />
+            )}
+          </li>
+        ))}
       </ul>
     </div>
   );

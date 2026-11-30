@@ -8,11 +8,21 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (frizioni del framework v1, 0.57.0, ramo `feature/frictions`, committato; prima: letture del Percorso più leggere, 0.56.2, committato in `10743ff`, vista anche sul cloud; prima: Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, committato in `183c2a2`; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (Percorso: gerarchia più chiara, 0.57.2, ramo `feature/stepper`, committato; prima: frizioni del framework v1, 0.57.0, ramo `feature/frictions`, committato; prima: letture del Percorso più leggere, 0.56.2, committato in `10743ff`, vista anche sul cloud; prima: Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, committato in `183c2a2`; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
 ramo `feat/aiuto-contestuale`, quattro passi fatti e committati, 0.54.1; poi 0.54.2: pannello del «?» che si apre dall'inizio; 0.55.0: menu moderno, percorso e Ctrl+K; aiuto nelle pagine 0.52.0 sullo stesso ramo;
 collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
+
+- **Percorso: gerarchia più chiara** (0.57.2, ramo `feature/stepper`, committato). Analisi UX del dettaglio
+  progetto con Lorenzo (2026-11-30): problema «non si capisce dove guardare». Scelte: solo ritocchi al Percorso,
+  Prossimo passo prima dello stepper, fasi aperte solo dove c'è lavoro. Fatto: ricerca accanto al titolo «Fasi e
+  documenti», «Puoi anticipare» con la spiegazione una volta sola, fasi aperte all'ingresso = Prossimo passo,
+  anticipabili o con documenti creati, bordo sotto lo stepper fisso, colonna destra sotto il percorso sotto `xl`,
+  nome della repo nei Collegamenti. File: `project-map.tsx`, `(schede)/page.tsx`, Guida, DESIGN.md; artefatto del
+  design system riallineato (versione 14, scheda PhaseStepper). Provato:
+  typecheck, lint, test, build, browser su PSW e APA come admin. **Non provati**: PM e TL, sotto 640 px. Lasciati
+  fuori di proposito: righe documento con lo stato sempre nella stessa colonna, fase ripetuta in riga intervento.
 
 - **Stepper delle fasi più chiaro** (0.57.1, ramo `feature/stepper` da `feature/frictions`, committato in `6a7d513`). Barra pronti/attesi per
   fase, evidenza sulla fase del Prossimo passo, etichette «Prossimo passo» / «anticipabile» / «fase intervento ·

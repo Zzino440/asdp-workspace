@@ -117,7 +117,7 @@ Clicca una fase per aprirla nella lista e portarla in vista: per un attimo il su
 
 Sotto ci sono tutte e cinque le fasi, una sotto l'altra. Ogni fase mostra quanti documenti sono pronti su quelli attesi, per esempio "2/3". Un documento è pronto quando è **Completo** o **Approvato** (vedi [Stati e frontespizio](/guida/stati)). **fase intervento** indica dove si trova l'intervento; un segno di spunta indica una fase completa.
 
-Le fasi complete sono chiuse, con un pallino colorato per lo stato di ogni documento; le altre sono aperte. Clicca il nome di una fase per aprirla o chiuderla.
+All'ingresso sono aperte solo le fasi dove c'è lavoro adesso: quella del Prossimo passo, quelle con un passo che puoi anticipare e quelle con documenti già creati ma non ancora pronti. Le altre sono chiuse, con un pallino colorato per lo stato di ogni documento. Clicca il nome di una fase, o la fase nella riga in alto, per aprirla o chiuderla.
 
 Per ogni tipo di documento della fase vedi il documento, con versione e stato, se esiste; se manca, la skill da usare e **Copia prompt**. Se per crearlo serve prima un altro documento, compare **Serve prima** con il documento mancante: cliccalo per aprire la sua fase. Finché manca, il prompt non c'è.
 
@@ -127,7 +127,7 @@ Nella [Fase 4](/guida/fase-4) l'Analisi Tecnica, il Piano di lavoro e i Task + S
 
 ### Ricerca e altri file
 
-La casella **Cerca un documento** filtra per nome, codice o titolo; premi **/** per andarci subito. **Reindicizza da GitLab** è nel menu **⋯** in alto a destra, sulla riga del nome del progetto (amministratore e PM). In fondo, **Altri file nella cartella del progetto** raccoglie i file che non corrispondono a un tipo di documento ASDP (tranne i file di supporto, che stanno nella scheda File).
+La casella **Cerca un documento**, accanto al titolo **Fasi e documenti**, filtra per nome, codice o titolo; premi **/** per andarci subito. **Reindicizza da GitLab** è nel menu **⋯** in alto a destra, sulla riga del nome del progetto (amministratore e PM). In fondo, **Altri file nella cartella del progetto** raccoglie i file che non corrispondono a un tipo di documento ASDP (tranne i file di supporto, che stanno nella scheda File).
 
 ### File di supporto
 
@@ -160,7 +160,7 @@ Da quel momento **Copia prompt per Claude** di [Verbale Kickoff](/guida/t0-1) e 
 
 ### Dati del progetto, team e repository
 
-Nella colonna destra del Percorso trovi il **Team** con i ruoli di ogni persona e i **Collegamenti** alle repo su GitLab e alle cartelle Teams. Dati del progetto, team, **repository di codice** (backend, frontend, altro) e cartelle Teams si gestiscono nella scheda **Impostazioni**, che vedono il PM e l'amministratore. Le repository servono alle skill che leggono il codice.
+Nella colonna destra del Percorso (sotto il percorso, se la finestra è stretta) trovi il **Team** con i ruoli di ogni persona e i **Collegamenti** alle repo su GitLab e alle cartelle Teams. Dati del progetto, team, **repository di codice** (backend, frontend, altro) e cartelle Teams si gestiscono nella scheda **Impostazioni**, che vedono il PM e l'amministratore. Le repository servono alle skill che leggono il codice.
 
 Per collegare una repository incolla il suo indirizzo copiato da GitLab, oppure scrivi il percorso (`gruppo/progetto/be`). Si può collegare anche una repository che l'app non vede su GitLab: nell'elenco compare la scritta «non verificabile dall'app». Non è un errore, il collegamento vale lo stesso; in quel caso l'app non controlla percorso e branch, quindi apri il link per verificare che sia quella giusta. Un avviso rosso compare solo quando l'app vede la repository ma il branch indicato non esiste.
 

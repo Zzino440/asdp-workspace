@@ -25,6 +25,36 @@
 
 ## Storia
 
+## [0.57.2] 2026-11-30 — Percorso: gerarchia più chiara
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- UI, scheda Percorso: la ricerca dei documenti passa dalla barra a tutta larghezza tra «Puoi anticipare» e lo
+  stepper a una casella accanto al titolo nuovo «Fasi e documenti». Sopra resta cosa fare adesso (Prossimo
+  passo, Puoi anticipare), sotto tutto il percorso.
+- «Puoi anticipare» più corto: la spiegazione («I documenti che servono sono già pronti. La fase non cambia.»)
+  compare una volta sola, ogni voce ha titolo, fase e pulsante.
+- All'ingresso sono aperte solo le fasi dove c'è lavoro adesso (Prossimo passo, passo anticipabile, documenti
+  già creati ma non pronti); prima erano aperte tutte le fasi non complete.
+- Lo stepper fisso ha un bordo sotto: le righe che scorrono non sembrano più tagliate.
+- Con la finestra stretta (sotto 1280 px) Area di lavoro, Collegamenti e Team stanno sotto il percorso invece
+  che sopra: il Prossimo passo è il primo blocco a ogni larghezza.
+- Collegamenti: le repo di codice hanno il nome della repo («Codice BE · api»), così due repo con lo stesso
+  ruolo si distinguono.
+- Guida («Come usare l'app») e `DESIGN.md` (stepper) allineati.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, test unitari (225), build: ok.
+- Browser in locale come admin, PSW a 1440 px: ordine dei blocchi, «/» e ricerca («backlog»), clic sullo stepper,
+  bordo sotto lo stepper in scorrimento, repo «Codice BE · be» e «Codice BE · fe». PSW a 1000 px: Prossimo passo
+  primo blocco. APA (Fase 1): aperte Fase 1 e Fase 2 (anticipabile), chiuse 0, 3 e 4; la Fase 3 si apre dallo
+  stepper. Guida riletta.
+- Non provati: vista da PM e TL, larghezze sotto 640 px.
+
 ## [0.57.1] 2026-11-30 — Stepper delle fasi più chiaro
 
 **Autore**: Lorenzo Belli con Claude Code

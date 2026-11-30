@@ -337,7 +337,8 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
   Progetti (codice in mono a destra), Guida e, se c'è del testo, «Cerca … nel testo della Guida».
 
 ### Stepper delle fasi
-- Riga con le cinque fasi in cima al Percorso, fissa sotto l'intestazione del progetto su `background`.
+- Riga con le cinque fasi sopra la lista delle fasi, fissa sotto l'intestazione del progetto su `background`
+  con `border-b`, così le righe che scorrono sotto non sembrano tagliate.
   Dice due cose: quanto è avanti ogni fase e dove si agisce.
 - Ogni passo è un pulsante `rounded-lg` `px-2 py-1.5` `text-sm`, in colonna con gap 6px:
   - cerchio 24px col numero (bordo `border`; avviata: token `state-progress`; fase del Prossimo passo:
