@@ -14,7 +14,7 @@ collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
 
-- **Stepper delle fasi più chiaro** (0.57.1, ramo `feature/frictions`, committato in `6a7d513`). Barra pronti/attesi per
+- **Stepper delle fasi più chiaro** (0.57.1, ramo `feature/stepper` da `feature/frictions`, committato in `6a7d513`). Barra pronti/attesi per
   fase, evidenza sulla fase del Prossimo passo, etichette «Prossimo passo» / «anticipabile» / «fase intervento ·
   può avanzare» (decisione di Lorenzo: avanzamento + dove agire, fase formale come etichetta discreta). Solo
   `project-map.tsx`, DESIGN.md, Guida. Provato: typecheck, lint, test, build, browser su PSW. **Non provato**:
