@@ -338,11 +338,19 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
 
 ### Stepper delle fasi
 - Riga con le cinque fasi in cima al Percorso, fissa sotto l'intestazione del progetto su `background`.
-  Ogni passo è un pulsante `rounded-lg` `px-2 py-1.5` `text-sm`: cerchio 24px col numero (bordo `border`;
-  avviata: token `state-progress`; completa: token `state-approved` con la spunta) e, a fianco, il nome
-  della fase (va a capo, mai troncato) con sotto il conteggio `text-xs` in `muted-foreground`; tra i
-  passi una linea `border` di 12px. Fase attuale su
-  `muted` in `foreground` peso 500, le altre `muted-foreground`; hover su `muted`.
+  Dice due cose: quanto è avanti ogni fase e dove si agisce.
+- Ogni passo è un pulsante `rounded-lg` `px-2 py-1.5` `text-sm`, in colonna con gap 6px:
+  - cerchio 24px col numero (bordo `border`; avviata: token `state-progress`; fase del Prossimo passo:
+    `primary` pieno; completa: token `state-approved` con la spunta) e, a fianco, il nome della fase
+    (va a capo, mai troncato);
+  - barra 6px `rounded-full` su `muted`, riempita per documenti pronti/attesi: `state-approved-border`
+    se completa, `primary` nella fase del Prossimo passo, altrimenti `state-progress-border`. Le barre
+    affiancate fanno da linea del percorso;
+  - riga `text-xs` `muted-foreground`: «N/M pronti» e al più un'etichetta: «Prossimo passo» (`primary`),
+    «anticipabile» (fase con un passo che si può anticipare), «fase intervento» (con «· può avanzare»
+    quando la fase è completa e si può passare alla successiva).
+- Fase del Prossimo passo (senza, la fase dell'intervento) su `muted` in `foreground` peso 500, le altre
+  `muted-foreground`; hover su `muted`.
 
 ### Menu (DropdownMenu, ContextMenu, Select)
 - `popover`, `rounded-lg`, padding 4px, `shadow-md` più anello `foreground` al 10%.

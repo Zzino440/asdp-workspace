@@ -157,37 +157,65 @@ export function ProjectMap({
         <SearchResults types={types} otherFiles={otherFiles} q={q} />
       ) : (
         <>
-          {/* Stepper: le fasi in una riga, fissa sotto l'intestazione; un clic apre la fase e la porta in vista. */}
+          {/* Stepper: avanzamento di ogni fase e dove si agisce (Prossimo passo); fisso sotto l'intestazione,
+              un clic apre la fase e la porta in vista. */}
           <nav aria-label="Fasi del percorso" className="sticky top-(--project-header-h) z-10 bg-background py-2">
             <ol className="flex items-center gap-1">
               {project.many && project.intervention && (
-                <li className="shrink-0 pr-1 font-mono text-xs text-muted-foreground">{project.intervention.code}</li>
+                <li
+                  className="shrink-0 pr-1 font-mono text-xs text-muted-foreground"
+                  title={`Intervento ${project.intervention.code} · ${project.intervention.name}`}
+                >
+                  {project.intervention.code}
+                </li>
               )}
-              {PHASES.map((phase, i) => {
+              {PHASES.map((phase) => {
                 const p = phases[phase.n];
-                const current = phase.n === currentPhase;
+                // Evidenza sulla fase dove si agisce; senza Prossimo passo, sulla fase dell'intervento.
+                const active = phase.n === (next?.phase ?? currentPhase);
+                const isNext = phase.n === next?.phase;
+                const label = isNext
+                  ? "Prossimo passo"
+                  : parallel.some((s) => s.phase === phase.n)
+                    ? "anticipabile"
+                    : phase.n === currentPhase
+                      ? advance
+                        ? "fase intervento · può avanzare"
+                        : "fase intervento"
+                      : null;
                 return (
-                  <li key={phase.n} className="flex min-w-0 flex-1 items-center gap-1">
-                    {i > 0 && <span className="h-px w-3 shrink-0 bg-border" aria-hidden />}
+                  <li key={phase.n} className="flex min-w-0 flex-1">
                     <button
                       type="button"
                       onClick={() => showPhase(phase.n)}
-                      aria-current={current ? "step" : undefined}
+                      aria-current={active ? "step" : undefined}
                       title={`Fase ${phase.n} · ${phase.name}`}
                       className={cn(
-                        "flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-muted",
-                        current ? "bg-muted font-medium" : "text-muted-foreground",
+                        "flex min-w-0 flex-1 flex-col gap-1.5 rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-muted",
+                        active ? "bg-muted font-medium" : "text-muted-foreground",
                       )}
                     >
-                      <PhaseBadge n={phase.n} done={p.done} started={p.started} />
-                      {/* Nome su più righe invece che troncato, con il conteggio sotto. */}
-                      <span className="flex min-w-0 flex-col">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <PhaseBadge n={phase.n} done={p.done} started={p.started} next={isNext} />
+                        {/* Nome su più righe invece che troncato. */}
                         <span className="hidden leading-tight lg:inline">{phase.name}</span>
-                        {p.expected > 0 && (
-                          <span className="hidden text-xs font-normal text-muted-foreground sm:inline">
-                            {p.ready}/{p.expected}
-                          </span>
-                        )}
+                      </span>
+                      <span className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+                        <span
+                          className={cn(
+                            "block h-full rounded-full",
+                            p.done
+                              ? "bg-(--state-approved-border)"
+                              : isNext
+                                ? "bg-primary"
+                                : "bg-(--state-progress-border)",
+                          )}
+                          style={{ width: `${p.expected > 0 ? (p.ready / p.expected) * 100 : 0}%` }}
+                        />
+                      </span>
+                      <span className="hidden flex-wrap gap-x-1.5 text-xs font-normal text-muted-foreground sm:flex">
+                        {p.expected > 0 && <span>{p.ready}/{p.expected} pronti</span>}
+                        {label && <span className={cn(isNext && "text-primary")}>{label}</span>}
                       </span>
                     </button>
                   </li>
@@ -207,7 +235,7 @@ export function ProjectMap({
                   key={phase.n}
                   id={`fase-${phase.n}`}
                   // Margine di scorrimento: intestazione del progetto più stepper, entrambi fissi.
-                  className="scroll-mt-[calc(var(--project-header-h)+5.5rem)] rounded-lg border border-border"
+                  className="scroll-mt-[calc(var(--project-header-h)+7rem)] rounded-lg border border-border"
                 >
                   <div className="flex items-center gap-3 px-4 py-3">
                     <button
@@ -220,7 +248,7 @@ export function ProjectMap({
                       <span className={cn("truncate font-medium", phase.n > currentPhase && "text-muted-foreground")}>
                         Fase {phase.n} · {phase.name}
                       </span>
-                      {phase.n === currentPhase && <span className="shrink-0 text-xs text-primary">attuale</span>}
+                      {phase.n === currentPhase && <span className="shrink-0 text-xs text-primary">fase intervento</span>}
                       <span className="ml-auto flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
                         {!isOpen && (
                           <span className="flex gap-1" aria-hidden>
@@ -278,15 +306,18 @@ export function ProjectMap({
   );
 }
 
-// Cerchio con il numero della fase: verde con la spunta se completa, blu se avviata.
-function PhaseBadge({ n, done, started }: { n: number; done: boolean; started: boolean }) {
+// Cerchio con il numero della fase: verde con la spunta se completa, primary se c'è il Prossimo passo,
+// blu se avviata.
+function PhaseBadge({ n, done, started, next }: { n: number; done: boolean; started: boolean; next?: boolean }) {
   return (
     <span
       className={cn(
         "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium",
         done
           ? "border-(--state-approved-border) bg-(--state-approved) text-(--state-approved-foreground)"
-          : started
+          : next
+            ? "border-primary bg-primary text-primary-foreground"
+            : started
             ? "border-(--state-progress-border) bg-(--state-progress) text-(--state-progress-foreground)"
             : "border-border text-muted-foreground",
       )}

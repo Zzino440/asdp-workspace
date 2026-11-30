@@ -25,6 +25,27 @@
 
 ## Storia
 
+## [0.57.1] 2026-11-30 — Stepper delle fasi più chiaro
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- UI, scheda Percorso: lo stepper delle fasi mostra per ogni fase una barra dei documenti pronti su quelli
+  attesi («1/2 pronti») e un'etichetta: «Prossimo passo» (fase evidenziata, cerchio e barra in primary),
+  «anticipabile», «fase intervento» (con «· può avanzare» quando si può passare alla fase dopo). Prima
+  l'evidenza stava sulla fase formale dell'intervento anche quando il lavoro era più avanti, e il blu valeva sia
+  per la fase in corso sia per quelle con un passo anticipato. Tolti i trattini tra le fasi.
+- Nella lista delle fasi l'etichetta «attuale» diventa «fase intervento».
+- DESIGN.md (Stepper delle fasi) e Guida (Come usare l'app → Le fasi) aggiornati.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, test unitari (225), build: ok.
+- Browser su PSW (I01): Fase 0 e 1 complete, Fase 0 «fase intervento · può avanzare», Fase 2 evidenziata con
+  «Prossimo passo» e barra a metà, Fase 3 e 4 «anticipabile».
+
 ## [0.57.0] 2026-11-30 — Frizioni del framework
 
 **Autore**: Lorenzo Belli con Claude Code

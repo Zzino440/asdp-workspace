@@ -107,7 +107,15 @@ Se documenti di fasi precedenti non sono pronti, sotto il riquadro compare un av
 
 ### Le fasi
 
-Sotto ci sono tutte e cinque le fasi, una sotto l'altra. Ogni fase mostra quanti documenti sono pronti su quelli attesi, per esempio "2/3". Un documento è pronto quando è **Completo** o **Approvato** (vedi [Stati e frontespizio](/guida/stati)). **attuale** indica dove si trova l'intervento; un segno di spunta indica una fase completa.
+Sopra la lista, una riga fissa riassume le cinque fasi. Per ogni fase una barra si riempie con i documenti pronti su quelli attesi ("1/2 pronti"); sotto, un'etichetta dice cosa c'è da sapere:
+
+- **Prossimo passo**: la fase dove si agisce adesso, evidenziata. È quella del riquadro Prossimo passo.
+- **anticipabile**: la fase ha un passo che puoi già fare (vedi **Puoi anticipare**).
+- **fase intervento**: la fase in cui si trova formalmente l'intervento. Con **può avanzare** la fase è completa: passa alla successiva con **Passa alla Fase N** nel Prossimo passo.
+
+Clicca una fase per aprirla nella lista e portarla in vista.
+
+Sotto ci sono tutte e cinque le fasi, una sotto l'altra. Ogni fase mostra quanti documenti sono pronti su quelli attesi, per esempio "2/3". Un documento è pronto quando è **Completo** o **Approvato** (vedi [Stati e frontespizio](/guida/stati)). **fase intervento** indica dove si trova l'intervento; un segno di spunta indica una fase completa.
 
 Le fasi complete sono chiuse, con un pallino colorato per lo stato di ogni documento; le altre sono aperte. Clicca il nome di una fase per aprirla o chiuderla.
 

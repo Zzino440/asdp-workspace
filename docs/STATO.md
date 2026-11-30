@@ -14,6 +14,12 @@ collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
 
+- **Stepper delle fasi più chiaro** (0.57.1, ramo `feature/frictions`, non committato). Barra pronti/attesi per
+  fase, evidenza sulla fase del Prossimo passo, etichette «Prossimo passo» / «anticipabile» / «fase intervento ·
+  può avanzare» (decisione di Lorenzo: avanzamento + dove agire, fase formale come etichetta discreta). Solo
+  `project-map.tsx`, DESIGN.md, Guida. Provato: typecheck, lint, test, build, browser su PSW. **Non provato**:
+  larghezze strette (sotto `lg` i nomi si nascondono come prima).
+
 - **Frizioni del framework v1** (0.57.0, ramo `feature/frictions` da `master`, committato; nato dal confronto
   app ↔ plugin `asdp-project` di Paolo del 2026-11-30). Tabella `frictions` (migrazione `20261130193147`, applicata
   solo in locale con `migration up`; la policy di insert, poi estesa all'admin, è stata riapplicata a mano in
