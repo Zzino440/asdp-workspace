@@ -7,7 +7,6 @@ export function HeaderSkeleton() {
   return (
     <div role="status" aria-label="Caricamento" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <Skeleton className="h-7 w-20" />
         <Skeleton className="h-8 w-80 max-w-full" />
       </div>
       <Skeleton className="h-7 w-64" />

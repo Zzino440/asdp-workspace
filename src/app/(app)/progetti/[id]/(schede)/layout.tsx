@@ -1,10 +1,6 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { cn } from "cn";
 import { PageHelp } from "@/components/page-help";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import { PROJECT_STATUS_LABELS } from "@/lib/labels";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { loadProject } from "../project-data";
@@ -40,13 +36,6 @@ async function Header({ params }: { params: Promise<{ id: string }> }) {
   return (
     <StickyHeader>
       <div className="flex flex-col gap-1">
-        <Link
-          href="/progetti"
-          className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2 self-start text-muted-foreground")}
-        >
-          <ArrowLeft />
-          Progetti
-        </Link>
         <div className="flex items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h1 className="text-2xl font-semibold">{project.name}</h1>

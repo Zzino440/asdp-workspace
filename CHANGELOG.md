@@ -25,6 +25,36 @@
 
 ## Storia
 
+## [0.55.0] 2026-11-30 — Menu moderno, percorso e ricerca rapida
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- UI, menu a sinistra: sidebar shadcn che si riduce a sole icone (pulsante o Ctrl/⌘+B, scelta ricordata in
+  un cookie) e su schermi stretti diventa un pannello. Logo «AW» in alto, voci in gruppi (Lavoro, Progetti,
+  in fondo Guida e Amministrazione), menu utente in basso con Preferenze, Guida ed Esci al posto dei due
+  pulsanti.
+- UI, barra in alto: percorso (es. Progetti › Portale Fornitori) e «Cerca… Ctrl K». Tolto il «← Progetti»
+  dall'intestazione del progetto, sostituito dal percorso.
+- UI, ricerca rapida (Ctrl/⌘+K): pagine, progetti visibili all'utente (anche per codice), pagine della Guida
+  e ricerca nel testo della Guida.
+- Componenti shadcn aggiunti: sidebar, tooltip, separator, breadcrumb, command (dipendenza `cmdk`),
+  input-group; `use-mobile` riscritto con `useSyncExternalStore` per il lint. Testi a schermo dei componenti
+  generati tradotti.
+- Guida: nuova sezione «Menu, percorso e ricerca» in Come si usa questa app; menu utente e «Tutti i
+  progetti» aggiornati. DESIGN.md: layout, voce della sidebar, menu utente, ricerca rapida.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Browser (pm@, PFS): sidebar chiusa a icone e ripristinata dopo il ricaricamento, menu utente, Ctrl K
+  (progetto per nome, ricerca nel testo della Guida), percorso su Dashboard, progetto e Guida › Cerca,
+  intestazione sticky del progetto, vista mobile 375px (pannello che si chiude cambiando pagina).
+- Typecheck, lint, unit test e build: ok.
+- Non provati: percorso nelle pagine di Amministrazione (serve un admin) e sulla pagina di un documento
+  (in locale non ci sono documenti).
+
 ## [0.54.2] 2026-11-30 — Aiuto della pagina che si apre dall'inizio
 
 **Autore**: Lorenzo Belli con Claude Code

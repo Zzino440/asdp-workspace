@@ -187,7 +187,8 @@ Le superfici a livelli separano i piani; le ombre servono solo ai pannelli che g
 - `card`: card, tabelle dentro card (livello 1).
 - `popover` / `muted`: menu, dialog, sheet, hover di ghost e outline, voce di nav attiva (livello 2).
 - `accent`: hover nelle liste e nei menu (livello 3).
-- `sidebar` è definito ma la sidebar dell'app oggi usa `muted` al 30% (vedi Layout).
+- `sidebar` con `sidebar-foreground`: fondo della sidebar; `sidebar-accent` per hover e voce attiva,
+  `sidebar-border` per il bordo.
 
 ### Testo
 - `foreground` per il contenuto, `muted-foreground` per descrizioni, metadati, placeholder e voci
@@ -233,9 +234,13 @@ Stato sconosciuto: come Da fare. Nessuno stato: "—" in `muted-foreground`.
 ## Layout e spaziatura
 
 - Griglia di 8px con sotto-griglia di 4px (`space-xs` … `space-xl`).
-- Nessuna barra in alto. Sidebar sticky a sinistra larga 240px (`w-60`), alta quanto lo schermo,
-  `border-r`, fondo `muted` al 30%, padding 16px; in alto il nome "ASDP Workspace" (`text-sm`
-  semibold) con la versione in mono, in basso il profilo.
+- Sidebar shadcn a sinistra, larga 256px, richiudibile a sole icone (48px) con il pulsante in alto o
+  Ctrl/⌘+B; lo stato resta in un cookie. Sotto i 768px diventa un pannello (Sheet) che si apre dallo
+  stesso pulsante. In alto il logo (quadrato `primary` 28px con «AW») e il nome "ASDP Workspace"
+  (`text-sm` semibold) con la versione in mono; in basso il menu utente.
+- Barra in alto nell'area principale, alta 48px con `border-b`, che scorre con la pagina: pulsante
+  della sidebar, percorso (Breadcrumb) fino al progetto o alla pagina della Guida, a destra «Cerca…
+  Ctrl K».
 - Area principale fluida con padding 32px (`p-8`, = `margin-desktop`).
 - Densità medio-compatta: `space-sm` tra badge e azioni in linea, `space-md` nel corpo delle card,
   `space-lg` tra blocchi.
@@ -311,12 +316,22 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
   `muted` al 50%. Celle vuote: "—"; SHA e percorsi in mono `muted-foreground`.
 
 ### Voce della sidebar
-- `px-3 py-2`, `rounded-md`, `text-sm`, icona 16px, gap 8px. Inattiva `muted-foreground`; hover e
-  attiva su `muted` in `foreground`, l'attiva anche peso 500. Contatore come Badge `default`
-  allineato a destra.
-- Sotto «Progetti», i progetti aperti dell'utente (al massimo 6, poi «e altri N» in `text-xs`): stessa
-  voce senza icona, rientrata sotto l'etichetta (`pl-9`, `py-1.5`), nome troncato e codice in mono
-  `text-xs` `muted-foreground` a destra. Dentro un progetto è attiva la sua voce, non «Progetti».
+- `SidebarMenuButton` stock: h 32px, `rounded-md`, `text-sm`, icona 16px, gap 8px, testo
+  `sidebar-foreground`; hover e attiva su `sidebar-accent`, l'attiva anche peso 500. A sidebar chiusa
+  resta l'icona, con il nome in un Tooltip. Contatore a destra come Badge `default` (`primary`,
+  `rounded-4xl`).
+- Gruppi con etichetta `text-xs` `muted`: «Lavoro» (Dashboard, Notifiche, Approvazioni), «Progetti»
+  (Tutti i progetti e sotto, rientrati, i progetti aperti dell'utente: al massimo 6, poi «e altri N»;
+  nome troncato e codice in mono `text-xs` `muted-foreground`), in fondo senza etichetta Guida e
+  Amministrazione. Dentro un progetto è attiva la sua voce, non «Tutti i progetti».
+
+### Menu utente
+- In fondo alla sidebar: iniziali in un cerchio 32px su `sidebar-accent`, nome (peso 500) ed email
+  (`text-xs` `muted-foreground`). Al clic, un DropdownMenu verso l'alto con Preferenze, Guida ed Esci.
+
+### Ricerca rapida (Command)
+- shadcn Command in un Dialog, aperta con Ctrl/⌘+K o con «Cerca…» nella barra in alto. Gruppi: Vai a,
+  Progetti (codice in mono a destra), Guida e, se c'è del testo, «Cerca … nel testo della Guida».
 
 ### Stepper delle fasi
 - Riga con le cinque fasi in cima al Percorso, fissa sotto l'intestazione del progetto su `background`.
@@ -330,5 +345,6 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
 - `popover`, `rounded-lg`, padding 4px, `shadow-md` più anello `foreground` al 10%.
 
 ### Altri componenti stock
-- Dialog, Sheet, Switch, Toggle, ToggleGroup, Sonner, Label, Skeleton: shadcn senza modifiche di stile.
+- Dialog, Sheet, Switch, Toggle, ToggleGroup, Sonner, Label, Skeleton, Tooltip, Breadcrumb, Separator:
+  shadcn senza modifiche di stile.
   Skeleton (`muted` che pulsa) sostituisce il testo «Caricamento…» dove il contenuto arriva in streaming.
