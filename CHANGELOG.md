@@ -25,6 +25,28 @@
 
 ## Storia
 
+## [0.46.2] 2026-11-30 — Cronologia: tornare al testo attuale
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Uscire da una versione**: chiudere la Cronologia (la «X» del pannello o il pulsante «Cronologia») riporta al testo
+  attuale; prima nascondeva solo l'elenco. Anche Esc, se non c'è una finestra, un menu o una tendina aperti.
+- **Riga in cima alla versione**: «← Testo attuale» con la freccia a sinistra e «Stai guardando la versione del … di …».
+  Sostituisce il pulsante «Torna al testo attuale» in fondo alla fila.
+- **Elenco della Cronologia**: prima voce «Testo attuale», evidenziata quando non c'è una versione aperta. L'ultimo
+  salvataggio resta una versione come le altre (senza «· attuale»), così si vedono ancora le sue modifiche.
+- **Intestazione**: su una versione, stato, owner, scadenza e approvazione (che sono quelli attuali) sono attenuati.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- Typecheck, lint, unit test e build.
+- Browser, PSW, `T4.2-F05`: riga in cima e intestazione attenuata; Esc, «X» e pulsante «Cronologia» riportano al testo
+  attuale; «Testo attuale» evidenziato nell'elenco. Non provato: Esc con la tendina «Rispetto a» o la finestra
+  «Ripristina» aperte.
+
 ## [0.46.1] 2026-11-30 — Lettura: niente «<br />» scritto nel testo
 
 **Autore**: Lorenzo Belli con Claude Code

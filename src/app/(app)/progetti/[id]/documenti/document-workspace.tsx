@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ChevronRight, GitCompareArrows, History, PanelRightClose, PanelRightOpen, Pencil, SlidersHorizontal, X } from "lucide-react";
 import { cn } from "cn";
 import { parse } from "yaml";
@@ -361,6 +361,21 @@ export function DocumentWorkspace(props: {
     return () => window.removeEventListener("keydown", keydown);
   }, [isEditing, dirty, pending]);
 
+  // Uscire da una versione della Cronologia: l'indirizzo senza ?v=… è il testo attuale. Ci si
+  // torna chiudendo la Cronologia o con Esc (se non c'è una finestra, un menu o una tendina
+  // aperti, che usano Esc per chiudersi).
+  const pathname = usePathname();
+  const viewingVersion = Boolean(props.versionView);
+  useEffect(() => {
+    if (!viewingVersion) return;
+    const keydown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || document.querySelector('[role="dialog"], [role="menu"], [role="listbox"]')) return;
+      router.push(pathname);
+    };
+    window.addEventListener("keydown", keydown);
+    return () => window.removeEventListener("keydown", keydown);
+  }, [viewingVersion, pathname, router]);
+
   // Dati chiave sempre visibili sotto il titolo.
   const hasFront = props.frontMatterSource !== null && !props.frontMatterError;
   const state = front.stato ? String(front.stato) : null;
@@ -659,7 +674,10 @@ export function DocumentWorkspace(props: {
                   <Button
                     variant={showHistory ? "secondary" : "ghost"}
                     size="sm"
-                    onClick={() => setHistoryOpen(!historyOpen)}
+                    onClick={() => {
+                      if (viewingVersion) router.push(pathname);
+                      setHistoryOpen(!historyOpen);
+                    }}
                   >
                     <History />
                     Cronologia
@@ -694,7 +712,11 @@ export function DocumentWorkspace(props: {
             </div>
           </div>
           {(hasFront || meta.length > 0) && (
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
+            <div
+              // Su una versione della Cronologia questi restano i dati del testo attuale: attenuati.
+              title={viewingVersion ? "Dati del testo attuale" : undefined}
+              className={cn("flex flex-wrap items-center gap-x-6 gap-y-2 pt-1", viewingVersion && "opacity-60")}
+            >
               {hasFront && props.inFlow && (
                 <dl className="flex flex-wrap items-center gap-x-6 gap-y-2">
                   <Property label="Stato">
@@ -953,7 +975,12 @@ export function DocumentWorkspace(props: {
           <div className="sticky top-8 flex max-h-[calc(100vh-4rem)] flex-col gap-3 overflow-y-auto">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold">Cronologia</h2>
-              <Button variant="ghost" size="icon-sm" aria-label="Chiudi la cronologia" onClick={() => setHistoryOpen(false)}>
+              <Button variant="ghost" size="icon-sm" aria-label="Chiudi la cronologia"
+                onClick={() => {
+                  if (viewingVersion) router.push(pathname);
+                  setHistoryOpen(false);
+                }}
+              >
                 <X />
               </Button>
             </div>

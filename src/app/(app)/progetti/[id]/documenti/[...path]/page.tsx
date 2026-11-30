@@ -455,16 +455,23 @@ async function DocumentView({
       }
       history={
         <ol className="flex flex-col gap-1">
+          {/* Il testo attuale: da una versione aperta si torna qui. */}
+          <li>
+            <Link
+              href={baseHref}
+              aria-current={selectedIndex < 0 ? "page" : undefined}
+              className={cn("block rounded-md px-2 py-1.5 text-sm font-medium hover:bg-muted", selectedIndex < 0 && "bg-accent")}
+            >
+              Testo attuale
+            </Link>
+          </li>
           {(versions ?? []).map((v, i) => (
             <li key={v.id}>
               <Link
                 href={`${baseHref}?v=${v.id}`}
                 className={cn("flex flex-col rounded-md px-2 py-1.5 text-sm hover:bg-muted", i === selectedIndex && "bg-accent")}
               >
-                <span className="truncate">
-                  {v.title}
-                  {i === 0 && <span className="text-muted-foreground"> · attuale</span>}
-                </span>
+                <span className="truncate">{v.title}</span>
                 {reviewOf.has(v.id) && (
                   <Badge variant="secondary" className="my-0.5 self-start">
                     {REVIEW_LABELS[reviewOf.get(v.id)!]}
@@ -510,7 +517,20 @@ async function VersionView(props: {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="sticky top-(--doc-header-h) z-10 flex flex-wrap items-center gap-3 border-b bg-card py-2">
+      <div className="sticky top-(--doc-header-h) z-10 flex flex-wrap items-center gap-x-3 gap-y-2 border-b bg-card py-2">
+        {/* Ritorno al testo attuale, con la freccia come il ritorno al progetto in cima alla pagina. */}
+        <div className="flex w-full flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+          <Link
+            href={props.baseHref}
+            className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2 font-medium text-foreground")}
+          >
+            <ArrowLeft />
+            Testo attuale
+          </Link>
+          <span>
+            Stai guardando la versione del {dateFormat.format(new Date(selected.authoredDate))} di {selected.authorName}
+          </span>
+        </div>
         <span className="font-medium">{selected.title}</span>
         <Badge variant="secondary">{VIA_LABELS[selected.via]}</Badge>
         <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -551,9 +571,6 @@ async function VersionView(props: {
               href={props.baseHref}
             />
           )}
-          <Link href={props.baseHref} className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Torna al testo attuale
-          </Link>
         </div>
       </div>
       {props.showText ? (
