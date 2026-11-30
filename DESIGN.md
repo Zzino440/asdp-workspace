@@ -235,7 +235,9 @@ Stato sconosciuto: come Da fare. Nessuno stato: "—" in `muted-foreground`.
 
 - Griglia di 8px con sotto-griglia di 4px (`space-xs` … `space-xl`).
 - Sidebar shadcn a sinistra, larga 256px, richiudibile a sole icone (48px) con il pulsante in alto o
-  Ctrl/⌘+B; lo stato resta in un cookie. Sotto i 768px diventa un pannello (Sheet) che si apre dallo
+  Ctrl/⌘+B; lo stato resta in un cookie. Il bordo destro si trascina (cursore `col-resize`, linea
+  `sidebar-border` in hover) tra 200 e 420px, larghezza salvata nel browser; un clic sul bordo la apre
+  o la chiude. Sotto i 768px diventa un pannello (Sheet) che si apre dallo
   stesso pulsante. In alto il logo (quadrato `primary` 28px con «AW») e il nome "ASDP Workspace"
   (`text-sm` semibold) con la versione in mono; in basso il menu utente.
 - Barra in alto nell'area principale, alta 48px con `border-b`, che scorre con la pagina: pulsante
@@ -322,7 +324,8 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
   `rounded-4xl`).
 - Gruppi con etichetta `text-xs` `muted`: «Lavoro» (Dashboard, Notifiche, Approvazioni), «Progetti»
   (Tutti i progetti e sotto, rientrati, i progetti aperti dell'utente: al massimo 6, poi «e altri N»;
-  nome troncato e codice in mono `text-xs` `muted-foreground`), in fondo senza etichetta Guida e
+  una riga sola, nome troncato con i puntini e codice in mono `text-xs` `muted-foreground` sempre
+  intero; l'elenco si chiude con la freccia accanto a «Tutti i progetti»), in fondo senza etichetta Guida e
   Amministrazione. Dentro un progetto è attiva la sua voce, non «Tutti i progetti».
 
 ### Menu utente

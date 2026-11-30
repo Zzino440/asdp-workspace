@@ -34,7 +34,8 @@ collegamento repo 0.51.0 in `master` con `5f74374`).
      ora il focus va sul testo (`initialFocus` in `page-help-sheet.tsx`). Provato nel browser su PFS.
   6. **Fatto (0.55.0)**: sidebar shadcn richiudibile a icone (Ctrl+B, cookie `sidebar_state` letto sul client
      perché il guscio è statico), gruppi, menu utente, barra in alto con percorso (non sticky: il documento
-     usa lo scroll della finestra) e ricerca rapida Ctrl+K (`command-menu.tsx`, dipendenza `cmdk`). Scelte
+     usa lo scroll della finestra) e ricerca rapida Ctrl+K (`command-menu.tsx`, dipendenza `cmdk`); poi bordo trascinabile
+     (`SidebarResizeRail`, larghezza in localStorage), elenco progetti richiudibile e nome troncato. Scelte
      di Lorenzo. **Non provati**: percorso in Amministrazione e sulla pagina del documento. Da riallineare
      l'artefatto del design system (README e card della sidebar).
   Artefatto del design system riallineato (versione 8: schede NavItem e PhaseStepper, `bundle.css`). Resta:

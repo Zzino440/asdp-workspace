@@ -1,8 +1,8 @@
 import { cache, Suspense } from "react";
 import { redirect } from "next/navigation";
-import { AppSidebar } from "@/components/app-sidebar";
+import { AppSidebar, SidebarResizeRail } from "@/components/app-sidebar";
 import { AppTopbar } from "@/components/app-topbar";
-import { Sidebar, SidebarHeader, SidebarInset, SidebarProvider, SidebarRail } from "@/components/ui/sidebar";
+import { Sidebar, SidebarHeader, SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { listToApprove } from "@/lib/documents";
 import { GUIDA, guidaHref } from "@/lib/guida";
@@ -14,7 +14,7 @@ import { APP_VERSION } from "@/lib/version";
 // dietro <Suspense> (requisito di Cache Components in Next 16).
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <SidebarProvider>
+    <SidebarProvider className="data-resizing:select-none data-resizing:**:transition-none">
       <Sidebar collapsible="icon">
         <SidebarHeader>
           <div className="flex items-center gap-2 p-1">
@@ -32,7 +32,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <SidebarForUser />
         </Suspense>
-        <SidebarRail />
+        <SidebarResizeRail />
       </Sidebar>
       <SidebarInset>
         <Suspense fallback={<div className="h-12 border-b" />}>

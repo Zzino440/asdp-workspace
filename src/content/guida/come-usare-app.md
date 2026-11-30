@@ -2,7 +2,7 @@ ASDP Workspace è il posto dove vivono i documenti ASDP dei tuoi progetti. Qui l
 
 ## Menu, percorso e ricerca
 
-Il menu a sinistra divide le voci in **Lavoro** (Dashboard, Notifiche, Approvazioni) e **Progetti** (Tutti i progetti e, sotto, i tuoi progetti aperti); in fondo ci sono **Guida** e, per l'amministratore, **Amministrazione**. Il pulsante in alto a sinistra, o **Ctrl+B** (⌘+B su Mac), lo riduce a sole icone per lasciare più spazio alla pagina: passando su un'icona ne vedi il nome, e l'app ricorda la scelta. Su uno schermo stretto il menu è nascosto e lo apre lo stesso pulsante.
+Il menu a sinistra divide le voci in **Lavoro** (Dashboard, Notifiche, Approvazioni) e **Progetti** (Tutti i progetti e, sotto, i tuoi progetti aperti); in fondo ci sono **Guida** e, per l'amministratore, **Amministrazione**. Il pulsante in alto a sinistra, o **Ctrl+B** (⌘+B su Mac), lo riduce a sole icone per lasciare più spazio alla pagina: passando su un'icona ne vedi il nome, e l'app ricorda la scelta. Per allargarlo o stringerlo trascina il suo bordo destro; la freccia accanto a **Tutti i progetti** nasconde o mostra l'elenco dei tuoi progetti. Su uno schermo stretto il menu è nascosto e lo apre lo stesso pulsante.
 
 Nella barra in alto il **percorso** dice dove sei, per esempio Progetti › Portale Fornitori: un clic su una voce ti riporta lì. A destra, **Cerca…** o **Ctrl+K** (⌘+K) apre la ricerca rapida: scrivi parte del nome di una pagina, di un progetto (anche il codice) o di una pagina della Guida e premi Invio; l'ultima voce cerca le parole nel testo della Guida.
 

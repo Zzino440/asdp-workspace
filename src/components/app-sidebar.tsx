@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, BookOpen, CheckSquare, ChevronsUpDown, FolderKanban, LayoutDashboard, LogOut, Settings, SlidersHorizontal } from "lucide-react";
+import { Bell, BookOpen, CheckSquare, ChevronRight, ChevronsUpDown, FolderKanban, LayoutDashboard, LogOut, Settings, SlidersHorizontal } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import {
   DropdownMenu,
@@ -21,6 +21,7 @@ import {
   SidebarGroupContent,
   SidebarGroupLabel,
   SidebarMenu,
+  SidebarMenuAction,
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -47,6 +48,7 @@ const ALTRO: Item[] = [
 const COUNT_LABELS: Record<string, string> = { "/notifiche": "non lette", "/approvazioni": "da approvare" };
 // Progetti dell'utente elencati sotto «Progetti»; gli altri si raggiungono dalla pagina.
 const MAX_PROJECTS = 6;
+const PROJECTS_OPEN_KEY = "asdp-sidebar-projects-open";
 
 export function AppSidebar({
   user,
@@ -76,9 +78,20 @@ export function AppSidebar({
     shownPath.current = pathname;
     setOpenMobile(false);
   }, [pathname, setOpenMobile]);
+  // Elenco dei miei progetti richiudibile; la scelta resta su questo browser.
+  const [projectsOpen, setProjectsOpen] = useState(true);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage esiste solo sul client
+    if (localStorage.getItem(PROJECTS_OPEN_KEY) === "false") setProjectsOpen(false);
+  }, []);
+  const toggleProjects = () => {
+    localStorage.setItem(PROJECTS_OPEN_KEY, String(!projectsOpen));
+    setProjectsOpen(!projectsOpen);
+  };
   const inProject = (id: string) => pathname.startsWith(`/progetti/${id}`);
   const shown = projects.slice(0, MAX_PROJECTS);
-  const openProject = shown.some((p) => inProject(p.id));
+  // Con l'elenco chiuso, dentro un progetto resta attiva «Tutti i progetti».
+  const openProject = projectsOpen && shown.some((p) => inProject(p.id));
 
   const menu = (items: Item[]) => (
     <SidebarMenu>
@@ -124,12 +137,24 @@ export function AppSidebar({
                   <span>Tutti i progetti</span>
                 </SidebarMenuButton>
                 {shown.length > 0 && (
+                  <SidebarMenuAction
+                    onClick={toggleProjects}
+                    aria-expanded={projectsOpen}
+                    aria-label={projectsOpen ? "Nascondi i miei progetti" : "Mostra i miei progetti"}
+                    title={projectsOpen ? "Nascondi i miei progetti" : "Mostra i miei progetti"}
+                  >
+                    <ChevronRight className={projectsOpen ? "rotate-90 transition-transform" : "transition-transform"} />
+                  </SidebarMenuAction>
+                )}
+                {shown.length > 0 && projectsOpen && (
                   <SidebarMenuSub>
                     {shown.map((p) => (
                       <SidebarMenuSubItem key={p.id}>
                         <SidebarMenuSubButton render={<Link href={`/progetti/${p.id}`} title={p.name} />} isActive={inProject(p.id)}>
-                          <span>{p.name}</span>
-                          <span className="ml-auto font-mono text-xs text-muted-foreground">{p.code}</span>
+                          {/* Il componente stock tronca solo l'ultimo span: qui va troncato il nome,
+                              il codice resta intero. */}
+                          <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                          <span className="shrink-0 font-mono text-xs text-muted-foreground">{p.code}</span>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>
                     ))}
@@ -211,5 +236,70 @@ function UserMenu({ user }: { user: { name: string; email: string } }) {
         </DropdownMenu>
       </SidebarMenuItem>
     </SidebarMenu>
+  );
+}
+
+// Larghezza della sidebar scelta dall'utente trascinandone il bordo (come in Claude e Notion);
+// un clic senza trascinare la apre o la chiude. Resta in localStorage, su questo browser.
+const WIDTH_KEY = "asdp-sidebar-width";
+const MIN_WIDTH = 200;
+const MAX_WIDTH = 420;
+
+function setWidth(wrapper: HTMLElement, px: number) {
+  const width = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, px));
+  wrapper.style.setProperty("--sidebar-width", `${width}px`);
+  return width;
+}
+
+export function SidebarResizeRail() {
+  const { state, toggleSidebar } = useSidebar();
+  const ref = useRef<HTMLButtonElement>(null);
+  // true se l'ultimo pointerdown è diventato un trascinamento: il clic che segue non apre né chiude.
+  const dragged = useRef(false);
+  const wrapper = () => ref.current?.closest<HTMLElement>("[data-slot=sidebar-wrapper]") ?? null;
+
+  useEffect(() => {
+    const saved = Number(localStorage.getItem(WIDTH_KEY));
+    const el = wrapper();
+    if (saved && el) setWidth(el, saved);
+  }, []);
+
+  const onPointerDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const el = wrapper();
+    if (!el || state === "collapsed" || event.button !== 0) return;
+    const startX = event.clientX;
+    const startWidth = el.querySelector("[data-slot=sidebar-gap]")!.getBoundingClientRect().width;
+    let moved = false;
+    dragged.current = false;
+    // Durante il trascinamento niente transizioni: la sidebar segue il puntatore.
+    el.dataset.resizing = "";
+    const onMove = (e: PointerEvent) => {
+      if (Math.abs(e.clientX - startX) > 3) moved = dragged.current = true;
+      if (moved) setWidth(el, startWidth + e.clientX - startX);
+    };
+    const onUp = (e: PointerEvent) => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      delete el.dataset.resizing;
+      if (moved) localStorage.setItem(WIDTH_KEY, String(setWidth(el, startWidth + e.clientX - startX)));
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
+
+  return (
+    <button
+      ref={ref}
+      type="button"
+      tabIndex={-1}
+      aria-label="Trascina per allargare il menu, clic per aprirlo o chiuderlo"
+      title="Trascina per allargare · clic per aprire o chiudere"
+      onPointerDown={onPointerDown}
+      onClick={() => {
+        if (!dragged.current) toggleSidebar();
+        dragged.current = false;
+      }}
+      className="absolute inset-y-0 -right-2 z-20 hidden w-4 cursor-col-resize after:absolute after:inset-y-0 after:left-1/2 after:w-0.5 hover:after:bg-sidebar-border sm:flex group-data-[collapsible=icon]:cursor-e-resize"
+    />
   );
 }

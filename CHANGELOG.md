@@ -33,7 +33,8 @@
 - UI, menu a sinistra: sidebar shadcn che si riduce a sole icone (pulsante o Ctrl/⌘+B, scelta ricordata in
   un cookie) e su schermi stretti diventa un pannello. Logo «AW» in alto, voci in gruppi (Lavoro, Progetti,
   in fondo Guida e Amministrazione), menu utente in basso con Preferenze, Guida ed Esci al posto dei due
-  pulsanti.
+  pulsanti. Il bordo si trascina per allargarla (200–420px, ricordata nel browser) e l'elenco dei miei
+  progetti si chiude con una freccia; nome del progetto troncato su una riga con il codice sempre visibile.
 - UI, barra in alto: percorso (es. Progetti › Portale Fornitori) e «Cerca… Ctrl K». Tolto il «← Progetti»
   dall'intestazione del progetto, sostituito dal percorso.
 - UI, ricerca rapida (Ctrl/⌘+K): pagine, progetti visibili all'utente (anche per codice), pagine della Guida
@@ -50,7 +51,9 @@
 ### Test eseguiti
 - Browser (pm@, PFS): sidebar chiusa a icone e ripristinata dopo il ricaricamento, menu utente, Ctrl K
   (progetto per nome, ricerca nel testo della Guida), percorso su Dashboard, progetto e Guida › Cerca,
-  intestazione sticky del progetto, vista mobile 375px (pannello che si chiude cambiando pagina).
+  intestazione sticky del progetto, vista mobile 375px (pannello che si chiude cambiando pagina),
+  trascinamento del bordo e clic per chiudere/riaprire, elenco progetti chiuso e riaperto, nome lungo
+  troncato con il codice visibile.
 - Typecheck, lint, unit test e build: ok.
 - Non provati: percorso nelle pagine di Amministrazione (serve un admin) e sulla pagina di un documento
   (in locale non ci sono documenti).
