@@ -11,12 +11,13 @@ import { GitLabSetupButton } from "../../gitlab-setup-button";
 import { gitlabHref, loadProject } from "../../project-data";
 import { ProjectSettingsForm } from "../../project-settings-form";
 import { Repositories } from "../../repositories";
+import { ContentSkeleton } from "../../skeletons";
 import { TeamEditor } from "../../team-editor";
 
 // Scheda Impostazioni (admin e PM): dati del progetto, team, repository e cartelle Teams.
 export default function ImpostazioniPage({ params, searchParams }: PageProps<"/progetti/[id]/impostazioni">) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+    <Suspense fallback={<ContentSkeleton />}>
       <Settings params={params} searchParams={searchParams as Promise<{ membri?: string }>} />
     </Suspense>
   );

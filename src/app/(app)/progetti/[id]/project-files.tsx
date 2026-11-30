@@ -78,10 +78,13 @@ export async function ProjectFiles({
   projectId,
   canManage,
   params,
+  sources,
 }: {
   projectId: string;
   canManage: boolean;
   params: FilesParams;
+  // Selettore Teams | File di supporto della scheda: sta a sinistra nella riga dei controlli.
+  sources?: React.ReactNode;
 }) {
   const supabase = await createClient();
   const [{ data: locations }, { data: publications }] = await Promise.all([
@@ -112,6 +115,7 @@ export async function ProjectFiles({
   );
   const message = (text: string, action?: React.ReactNode) => (
     <div className="flex flex-col items-start gap-3">
+      {sources}
       <p className="text-sm text-muted-foreground">{text}</p>
       {action}
     </div>
@@ -248,19 +252,23 @@ export async function ProjectFiles({
         </Alert>
       )}
 
-      {/* Cartelle collegate */}
+      {/* Una riga di controlli: fonte, cartelle collegate (solo se più di una: con una sola il
+          nome sta già nel percorso sotto), File | Attività. */}
       <div className="flex flex-wrap items-center gap-1 border-b pb-3">
-        {locations.map((l) => (
-          <Link
-            key={l.id}
-            href={href({ file: l.id, vista: params.vista })}
-            scroll={false}
-            aria-current={l.id === location.id ? "page" : undefined}
-            className={buttonVariants({ variant: l.id === location.id ? "secondary" : "ghost", size: "sm" })}
-          >
-            {l.label}
-          </Link>
-        ))}
+        {sources}
+        {sources && locations.length > 1 && <span className="mx-2 h-4 w-px bg-border" aria-hidden />}
+        {locations.length > 1 &&
+          locations.map((l) => (
+            <Link
+              key={l.id}
+              href={href({ file: l.id, vista: params.vista })}
+              scroll={false}
+              aria-current={l.id === location.id ? "page" : undefined}
+              className={buttonVariants({ variant: l.id === location.id ? "outline" : "ghost", size: "sm" })}
+            >
+              {l.label}
+            </Link>
+          ))}
         {/* File | Attività della cartella scelta */}
         <div className="ml-auto flex items-center gap-1">
           <Link

@@ -5,8 +5,9 @@ import Link from "next/link";
 import { Check, ChevronDown, ChevronRight, Search } from "lucide-react";
 import { cn } from "cn";
 import { DocumentStateBadge } from "@/components/document-state-badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PHASES } from "@/lib/labels";
 import { guidaHref, guidaHrefForType } from "@/lib/guida";
@@ -35,6 +36,9 @@ const DOT: Record<string, string> = {
   Completo: "bg-(--state-complete-border)",
   Approvato: "bg-(--state-approved-border)",
 };
+
+// Link di aiuto verso la Guida: discreti, il primary resta al Prossimo passo (DESIGN.md, Colori).
+const HELP_LINK = "text-muted-foreground underline underline-offset-3 hover:text-foreground";
 
 // Percorso del progetto come timeline: tutte le fasi in un elenco, aperte quelle con lavoro da
 // fare e le future, chiuse quelle complete (con i pallini di stato dei documenti).
@@ -107,24 +111,24 @@ export function ProjectMap({
       {next ? <NextStepCard project={project} next={next} turn={turn} ready={ready} /> : ready}
       {parallel.length > 0 && <ParallelSteps project={project} types={types} steps={parallel} />}
       {behind > 0 && (
-        <p className="flex flex-wrap gap-x-1.5 text-sm text-muted-foreground">
-          <button
-            type="button"
-            onClick={() => behindPhase && showPhase(behindPhase.n)}
-            className="text-left hover:text-foreground hover:underline"
-          >
-            {behind === 1
-              ? "1 documento delle fasi precedenti è ancora da fare: resta nel percorso, mostralo"
-              : `${behind} documenti delle fasi precedenti sono ancora da fare: restano nel percorso, mostrali`}
-          </button>
-          {/* Solo admin: riportare l'intervento alla fase rimasta indietro (es. approvazione revocata). */}
-          {isAdmin && behindPhase && project.intervention && (
-            <>
-              <span aria-hidden>·</span>
+        <Alert>
+          <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="flex-1">
+              {behind === 1
+                ? "1 documento delle fasi precedenti è ancora da fare: resta nel percorso."
+                : `${behind} documenti delle fasi precedenti sono ancora da fare: restano nel percorso.`}
+            </span>
+            {/* Solo admin: riportare l'intervento alla fase rimasta indietro (es. approvazione revocata). */}
+            {isAdmin && behindPhase && project.intervention && (
               <PhaseChangeButton interventionId={project.intervention.id} from={currentPhase} to={behindPhase.n} look="link" />
-            </>
-          )}
-        </p>
+            )}
+            {behindPhase && (
+              <Button variant="outline" size="sm" onClick={() => showPhase(behindPhase.n)}>
+                Mostra
+              </Button>
+            )}
+          </AlertDescription>
+        </Alert>
       )}
 
       <div className="relative">
@@ -146,6 +150,42 @@ export function ProjectMap({
         <SearchResults types={types} otherFiles={otherFiles} q={q} />
       ) : (
         <>
+          {/* Stepper: le fasi in una riga, fissa sotto l'intestazione; un clic apre la fase e la porta in vista. */}
+          <nav aria-label="Fasi del percorso" className="sticky top-(--project-header-h) z-10 bg-background py-2">
+            <ol className="flex items-center gap-1">
+              {project.many && project.intervention && (
+                <li className="shrink-0 pr-1 font-mono text-xs text-muted-foreground">{project.intervention.code}</li>
+              )}
+              {PHASES.map((phase, i) => {
+                const p = progress(phase.n);
+                const current = phase.n === currentPhase;
+                return (
+                  <li key={phase.n} className="flex min-w-0 flex-1 items-center gap-1">
+                    {i > 0 && <span className="h-px w-3 shrink-0 bg-border" aria-hidden />}
+                    <button
+                      type="button"
+                      onClick={() => showPhase(phase.n)}
+                      aria-current={current ? "step" : undefined}
+                      title={`Fase ${phase.n} · ${phase.name}`}
+                      className={cn(
+                        "flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-muted",
+                        current ? "bg-muted font-medium" : "text-muted-foreground",
+                      )}
+                    >
+                      <PhaseBadge n={phase.n} done={complete(phase.n)} started={p.started} />
+                      <span className="hidden truncate lg:inline">{phase.name}</span>
+                      {p.expected > 0 && (
+                        <span className="hidden shrink-0 text-xs font-normal text-muted-foreground sm:inline">
+                          {p.ready}/{p.expected}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+
           <ol className="flex flex-col gap-3">
             {PHASES.map((phase) => {
               const p = progress(phase.n);
@@ -153,7 +193,12 @@ export function ProjectMap({
               const phaseTypes = types.filter((t) => t.phase === phase.n);
               const isOpen = open.has(phase.n);
               return (
-                <li key={phase.n} id={`fase-${phase.n}`} className="scroll-mt-8 rounded-lg border border-border">
+                <li
+                  key={phase.n}
+                  id={`fase-${phase.n}`}
+                  // Margine di scorrimento: intestazione del progetto più stepper, entrambi fissi.
+                  className="scroll-mt-[calc(var(--project-header-h)+4rem)] rounded-lg border border-border"
+                >
                   <div className="flex items-center gap-3 px-4 py-3">
                     <button
                       type="button"
@@ -161,18 +206,7 @@ export function ProjectMap({
                       aria-expanded={isOpen}
                       className="flex min-w-0 flex-1 items-center gap-3 text-left"
                     >
-                      <span
-                        className={cn(
-                          "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium",
-                          done
-                            ? "border-(--state-approved-border) bg-(--state-approved) text-(--state-approved-foreground)"
-                            : p.started
-                              ? "border-(--state-progress-border) bg-(--state-progress) text-(--state-progress-foreground)"
-                              : "border-border text-muted-foreground",
-                        )}
-                      >
-                        {done ? <Check className="size-3.5" /> : phase.n}
-                      </span>
+                      <PhaseBadge n={phase.n} done={done} started={p.started} />
                       <span className={cn("truncate font-medium", phase.n > currentPhase && "text-muted-foreground")}>
                         Fase {phase.n} · {phase.name}
                       </span>
@@ -196,7 +230,7 @@ export function ProjectMap({
                     </button>
                     <Link
                       href={guidaHref(`fase-${phase.n}`)}
-                      className="hidden shrink-0 text-xs text-primary hover:underline sm:inline"
+                      className={cn("hidden shrink-0 text-xs sm:inline", HELP_LINK)}
                     >
                       Cosa si fa
                     </Link>
@@ -233,6 +267,24 @@ export function ProjectMap({
         </>
       )}
     </div>
+  );
+}
+
+// Cerchio con il numero della fase: verde con la spunta se completa, blu se avviata.
+function PhaseBadge({ n, done, started }: { n: number; done: boolean; started: boolean }) {
+  return (
+    <span
+      className={cn(
+        "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-medium",
+        done
+          ? "border-(--state-approved-border) bg-(--state-approved) text-(--state-approved-foreground)"
+          : started
+            ? "border-(--state-progress-border) bg-(--state-progress) text-(--state-progress-foreground)"
+            : "border-border text-muted-foreground",
+      )}
+    >
+      {done ? <Check className="size-3.5" /> : n}
+    </span>
   );
 }
 
@@ -356,7 +408,7 @@ function ParallelSteps({ project, types, steps }: { project: ProjectInfo; types:
                   {requires.length > 0 &&
                     `${requires.length === 1 ? "Serve solo un documento già pronto" : "Servono solo documenti già pronti"}: ${requires.map(nameOf).join(" e ")}. `}
                   La fase non cambia.{" "}
-                  <Link href={guidaHref("percorso")} className="text-primary hover:underline">
+                  <Link href={guidaHref("percorso")} className={HELP_LINK}>
                     Perché
                   </Link>
                 </span>
@@ -550,7 +602,7 @@ function TypeItems({
             {type.optional && <Badge variant="outline">Facoltativo</Badge>}
           </span>
           <span className="text-xs text-muted-foreground">
-            {type.optional ? "Se serve, si crea" : "Da creare"} con <Skill skill={type.skill} /> · <GuideLink code={type.code} />
+            {type.optional ? "Si crea se serve" : "Da creare"} · <GuideLink code={type.code} />
             <MissingNote missing={missing} showPhase={showPhase} />
           </span>
         </div>
@@ -701,7 +753,7 @@ function DocQuestions({ project, type, doc }: { project: ProjectInfo; type: MapT
               />
             )
           )}
-          <Link href={guidaHref("domande-aperte")} className="text-primary hover:underline">
+          <Link href={guidaHref("domande-aperte")} className={HELP_LINK}>
             Come si risponde
           </Link>
         </div>
@@ -726,7 +778,7 @@ function MissingNote({ missing, showPhase }: { missing: MissingType[]; showPhase
       {missing.map((m, i) => (
         <span key={m.code}>
           {i > 0 && ", "}
-          <button type="button" onClick={() => showPhase(m.phase)} className="text-primary hover:underline">
+          <button type="button" onClick={() => showPhase(m.phase)} className="text-foreground hover:underline">
             {m.name}
           </button>
         </span>
@@ -739,7 +791,7 @@ function GuideLink({ code }: { code: string }) {
   const href = guidaHrefForType(code);
   if (!href) return null;
   return (
-    <Link href={href} className="text-primary hover:underline">
+    <Link href={href} className={HELP_LINK}>
       Come si fa
     </Link>
   );

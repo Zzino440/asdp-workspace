@@ -197,6 +197,8 @@ Le superfici a livelli separano i piani; le ombre servono solo ai pannelli che g
 - `primary` con `primary-foreground`: azione principale della vista (una per vista), badge
   contatore, link, checkbox selezionata.
 - `secondary` con `secondary-foreground`: azioni di supporto.
+- Link di aiuto verso la Guida dentro liste e righe («Come si fa», «Cosa si fa»): `muted-foreground`
+  sottolineato, `foreground` in hover. Non usano `primary`, che resta all'azione della vista.
 - `destructive`: rosa chiaro, come testo e icona; come fondo solo al 10–20%.
 - `ring`: focus (bordo `ring` più anello di 3px al 50%).
 
@@ -313,8 +315,16 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
   attiva su `muted` in `foreground`, l'attiva anche peso 500. Contatore come Badge `default`
   allineato a destra.
 
+### Stepper delle fasi
+- Riga con le cinque fasi in cima al Percorso, fissa sotto l'intestazione del progetto su `background`.
+  Ogni passo è un pulsante `rounded-lg` `px-2 py-1.5` `text-sm`: cerchio 24px col numero (bordo `border`;
+  avviata: token `state-progress`; completa: token `state-approved` con la spunta), nome della fase e
+  conteggio `text-xs` in `muted-foreground`; tra i passi una linea `border` di 12px. Fase attuale su
+  `muted` in `foreground` peso 500, le altre `muted-foreground`; hover su `muted`.
+
 ### Menu (DropdownMenu, ContextMenu, Select)
 - `popover`, `rounded-lg`, padding 4px, `shadow-md` più anello `foreground` al 10%.
 
 ### Altri componenti stock
-- Dialog, Sheet, Switch, Toggle, ToggleGroup, Sonner, Label: shadcn senza modifiche di stile.
+- Dialog, Sheet, Switch, Toggle, ToggleGroup, Sonner, Label, Skeleton: shadcn senza modifiche di stile.
+  Skeleton (`muted` che pulsa) sostituisce il testo «Caricamento…» dove il contenuto arriva in streaming.

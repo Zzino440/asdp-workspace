@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { loadProject } from "../../project-data";
 import { type FilesParams, ProjectFiles } from "../../project-files";
+import { ContentSkeleton } from "../../skeletons";
 import { type SupportParams, SupportFiles } from "../../support-files";
 
 type Params = FilesParams & SupportParams & { fonte?: string };
@@ -14,7 +15,7 @@ type Params = FilesParams & SupportParams & { fonte?: string };
 export default function FilePage({ params, searchParams }: PageProps<"/progetti/[id]/file">) {
   return (
     // Suspense propria: Graph è lento e un suo errore non deve bloccare l'intestazione.
-    <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento dei file…</p>}>
+    <Suspense fallback={<ContentSkeleton />}>
       <Files params={params} searchParams={searchParams as Promise<Params>} />
     </Suspense>
   );
@@ -31,40 +32,41 @@ async function Files({ params, searchParams }: { params: Promise<{ id: string }>
   const support = gitlab && (!teams || query.fonte === "supporto" || query.supporto !== undefined);
   const base = `/progetti/${id}/file`;
 
-  return (
-    <div className="flex flex-col gap-4">
-      {teams && gitlab && (
-        <div className="flex items-center gap-1">
-          <Link
-            href={base}
-            scroll={false}
-            aria-current={!support ? "page" : undefined}
-            className={buttonVariants({ variant: support ? "ghost" : "secondary", size: "sm" })}
-          >
-            Teams
-          </Link>
-          <Link
-            href={`${base}?fonte=supporto`}
-            scroll={false}
-            aria-current={support ? "page" : undefined}
-            className={buttonVariants({ variant: support ? "secondary" : "ghost", size: "sm" })}
-          >
-            File di supporto
-          </Link>
-        </div>
-      )}
-      {support ? (
-        <SupportFiles
-          projectId={id}
-          docsRoot={project.docs_root}
-          gitlabPath={project.gitlab_project_path!}
-          gitlabBranch={project.gitlab_branch}
-          params={query}
-          base={teams ? `${base}?fonte=supporto` : base}
-        />
-      ) : (
-        <ProjectFiles projectId={id} canManage={canManage} params={query} />
-      )}
+  // Selettore della fonte, solo con entrambe: in Teams sta nella riga dei controlli di ProjectFiles.
+  const sources = teams && gitlab && (
+    <div className="flex items-center gap-1">
+      <Link
+        href={base}
+        scroll={false}
+        aria-current={!support ? "page" : undefined}
+        className={buttonVariants({ variant: support ? "ghost" : "secondary", size: "sm" })}
+      >
+        Teams
+      </Link>
+      <Link
+        href={`${base}?fonte=supporto`}
+        scroll={false}
+        aria-current={support ? "page" : undefined}
+        className={buttonVariants({ variant: support ? "secondary" : "ghost", size: "sm" })}
+      >
+        File di supporto
+      </Link>
     </div>
+  );
+
+  return support ? (
+    <div className="flex flex-col gap-4">
+      {sources}
+      <SupportFiles
+        projectId={id}
+        docsRoot={project.docs_root}
+        gitlabPath={project.gitlab_project_path!}
+        gitlabBranch={project.gitlab_branch}
+        params={query}
+        base={teams ? `${base}?fonte=supporto` : base}
+      />
+    </div>
+  ) : (
+    <ProjectFiles projectId={id} canManage={canManage} params={query} sources={sources} />
   );
 }

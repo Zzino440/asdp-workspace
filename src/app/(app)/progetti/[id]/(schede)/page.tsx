@@ -14,6 +14,7 @@ import { loadSetupState } from "@/lib/workspace";
 import { DocumentList, loadProjectSteps } from "../document-list";
 import { InterventionBar } from "../intervention-bar";
 import { RememberIntervention } from "../remember-intervention";
+import { ContentSkeleton } from "../skeletons";
 import { gitlabHref, loadProject } from "../project-data";
 import { WorkspaceSetup } from "../workspace-setup";
 
@@ -21,7 +22,7 @@ import { WorkspaceSetup } from "../workspace-setup";
 // team e collegamenti.
 export default function PercorsoPage({ params, searchParams }: PageProps<"/progetti/[id]">) {
   return (
-    <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+    <Suspense fallback={<ContentSkeleton card />}>
       <Percorso params={params} searchParams={searchParams as Promise<{ avviso?: string; intervento?: string }>} />
     </Suspense>
   );
@@ -73,6 +74,7 @@ async function Percorso({
           <Suspense fallback={null}>
             <InterventionBar
               projectId={project.id}
+              interventions={interventions}
               selected={intervention}
               canManage={canManageInterventions}
               canDelete={canManage}
@@ -80,7 +82,7 @@ async function Percorso({
             />
           </Suspense>
         )}
-        <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>
+        <Suspense fallback={<ContentSkeleton card />}>
           <DocumentList
             projectId={project.id}
             project={{ code: project.code, teams: Boolean(folders?.length), many: interventions.length > 1 }}
@@ -91,7 +93,9 @@ async function Percorso({
         </Suspense>
       </div>
 
-      <aside className="grid gap-6 sm:grid-cols-3 xl:sticky xl:top-[calc(var(--project-header-h)+1.5rem)] xl:flex xl:flex-col">
+      {/* Sotto xl la colonna sta sopra la mappa come striscia (senza l'attività), così team e
+          collegamenti non finiscono in fondo alla pagina. */}
+      <aside className="grid gap-6 max-xl:order-first sm:grid-cols-3 xl:sticky xl:top-[calc(var(--project-header-h)+1.5rem)] xl:flex xl:flex-col">
         {setup && (
           <WorkspaceSetup
             projectId={id}
@@ -107,6 +111,24 @@ async function Percorso({
             }}
           />
         )}
+
+        <section className="flex flex-col gap-2">
+          <h2 className="text-xs text-muted-foreground">Collegamenti</h2>
+          <ul className="flex flex-col gap-1.5 text-sm">
+            <RailLink href={gitlabHref(project.gitlab_project_path)} external label="Documenti su GitLab" />
+            {repositories.map((r) => (
+              <RailLink key={r.id} href={gitlabHref(r.gitlab_path)} external label={`Codice ${r.role.toUpperCase()} su GitLab`} />
+            ))}
+            {folders?.map((f) => <RailLink key={f.id} href={`${base}/file?file=${f.id}`} label={`File · ${f.label}`} />)}
+            <RailLink href={guidaHref("collegare-claude")} label="Collegare Claude" />
+          </ul>
+          {clone.length > 0 && (
+            <details className="text-xs text-muted-foreground">
+              <summary className="cursor-pointer">Cartella di lavoro locale (TL)</summary>
+              <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-2 font-mono">{clone.join("\n")}</pre>
+            </details>
+          )}
+        </section>
 
         <section className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
@@ -142,50 +164,42 @@ async function Percorso({
         <Suspense fallback={null}>
           <RecentActivity projectId={id} intervention={intervention?.code} />
         </Suspense>
-
-        <section className="flex flex-col gap-2">
-          <h2 className="text-xs text-muted-foreground">Collegamenti</h2>
-          <ul className="flex flex-col gap-1.5 text-sm">
-            <RailLink href={gitlabHref(project.gitlab_project_path)} external label="Documenti su GitLab" />
-            {repositories.map((r) => (
-              <RailLink key={r.id} href={gitlabHref(r.gitlab_path)} external label={`Codice ${r.role.toUpperCase()} su GitLab`} />
-            ))}
-            {folders?.map((f) => <RailLink key={f.id} href={`${base}/file?file=${f.id}`} label={`File · ${f.label}`} />)}
-            <RailLink href={guidaHref("collegare-claude")} label="Collegare Claude" />
-          </ul>
-          {clone.length > 0 && (
-            <details className="text-xs text-muted-foreground">
-              <summary className="cursor-pointer">Cartella di lavoro locale (TL)</summary>
-              <pre className="mt-2 overflow-x-auto rounded-md bg-muted p-2 font-mono">{clone.join("\n")}</pre>
-            </details>
-          )}
-        </section>
       </aside>
     </div>
   );
 }
 
-// Ultimi salvataggi dei documenti (app, Claude via MCP, push diretti su GitLab).
+// Ultimi salvataggi dei documenti (app, Claude via MCP, push diretti su GitLab): i salvataggi di
+// fila dello stesso documento stanno in una voce sola, con l'ultimo e il numero degli altri.
 async function RecentActivity({ projectId, intervention }: { projectId: string; intervention?: string }) {
   const { activity, mapTypes } = await loadProjectSteps(projectId, intervention);
   if (activity.length === 0) return null;
   const names = new Map(mapTypes.map((t) => [t.code, t.name]));
+  const label = (e: (typeof activity)[number]) => names.get(e.document_type ?? "") ?? e.path.split("/").pop()!;
+  const groups: { event: (typeof activity)[number]; more: number }[] = [];
+  for (const event of activity) {
+    const last = groups.at(-1);
+    // Stessa etichetta: anche i file scritti insieme al documento (es. il CSV del backlog).
+    if (last && label(last.event) === label(event)) last.more++;
+    else groups.push({ event, more: 0 });
+  }
   return (
-    <section className="flex flex-col gap-2">
+    <section className="flex flex-col gap-2 max-xl:hidden">
       <h2 className="text-xs text-muted-foreground">Attività recente</h2>
       <ul className="flex flex-col gap-2.5">
-        {activity.slice(0, 8).map((e) => (
+        {groups.slice(0, 5).map(({ event: e, more }) => (
           <li key={`${e.created_at}-${e.path}`} className="flex flex-col text-sm">
             <Link
               href={`/progetti/${projectId}/documenti/${e.path.split("/").map(encodeURIComponent).join("/")}`}
               className="truncate hover:underline"
               title={e.title}
             >
-              {names.get(e.document_type ?? "") ?? e.path.split("/").pop()}
+              {label(e)}
             </Link>
             <span className="truncate text-xs text-muted-foreground" title={e.title}>
               {e.author_name}
-              {e.via === "mcp" ? " con Claude" : ""} · {timeAgo(e.created_at)} · {e.title}
+              {e.via === "mcp" ? " con Claude" : ""} · {timeAgo(e.created_at)}
+              {more > 0 && ` · ${more === 1 ? "e 1 altro salvataggio" : `e altri ${more} salvataggi`}`} · {e.title}
             </span>
           </li>
         ))}

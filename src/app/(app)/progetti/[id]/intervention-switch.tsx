@@ -1,47 +1,47 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { cn } from "cn";
-import { buttonVariants } from "@/components/ui/button";
+import { Check, ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { PHASES } from "@/lib/labels";
 
 type Item = { id: string; code: string; name: string; status: string; current_phase: number };
 
-// Interventi nell'intestazione fissa: quello che si sta guardando resta evidenziato anche scorrendo
-// la mappa. L'attivo è quello dell'URL (?intervento=), altrimenti il fallback del server (ultimo
-// guardato o default, stessa regola del Percorso). Ogni chip porta al Percorso di quell'intervento.
+// Selettore dell'intervento nella riga in cima al Percorso (progetti con più interventi): il
+// pulsante mostra quello che si sta guardando, ogni voce porta al Percorso di quell'intervento.
 export function InterventionSwitch({
   projectId,
   interventions,
-  fallback,
+  selected,
 }: {
   projectId: string;
   interventions: Item[];
-  fallback: string | null;
+  selected: Item;
 }) {
-  const fromUrl = useSearchParams().get("intervento");
-  const selected = interventions.some((i) => i.code === fromUrl) ? fromUrl : fallback;
-
   return (
-    <nav aria-label="Interventi del progetto" className="contents">
-      {interventions.map((i) => {
-        const active = i.code === selected;
-        return (
-          <Link
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button size="sm" variant="outline" title="Cambia intervento" />}>
+        <span className="font-mono">{selected.code}</span>
+        {selected.name}
+        <ChevronDown data-icon="inline-end" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-auto min-w-64">
+        {interventions.map((i) => (
+          <DropdownMenuItem
             key={i.id}
-            href={`/progetti/${projectId}?intervento=${i.code}`}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              buttonVariants({ size: "xs", variant: active ? "secondary" : "ghost" }),
-              !active && "text-muted-foreground",
-            )}
+            render={<Link href={`/progetti/${projectId}?intervento=${i.code}`} />}
+            aria-current={i.code === selected.code ? "page" : undefined}
           >
-            <span className="font-mono">{i.code}</span> {i.name}
-            {i.status === "chiuso" ? " · chiuso" : ` · Fase ${i.current_phase} · ${PHASES[i.current_phase]?.name}`}
-          </Link>
-        );
-      })}
-    </nav>
+            <span className="font-mono">{i.code}</span>
+            <span className="flex-1 truncate">{i.name}</span>
+            <span className="text-xs text-muted-foreground">
+              {i.status === "chiuso" ? "chiuso" : `Fase ${i.current_phase} · ${PHASES[i.current_phase]?.name}`}
+            </span>
+            {i.code === selected.code ? <Check /> : <span className="size-4" aria-hidden />}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

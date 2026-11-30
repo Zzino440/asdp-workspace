@@ -25,6 +25,38 @@
 
 ## Storia
 
+## [0.40.1] 2026-11-30 — Dettaglio progetto più leggibile
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Intestazione del progetto**: tre righe (ritorno a «Progetti», titolo con codice, stato e cliente, schede). Solo dati
+  del progetto: l'intervento esce dall'intestazione. «Reindicizza da GitLab» passa nel menu «⋯» in alto a destra
+  (admin e PM), con l'esito in un toast.
+- **Percorso, riga dell'intervento**: una riga sola con l'intervento (menu a tendina se sono più di uno), natura, fase,
+  date, «Nuovo intervento» e «⋯ Intervento».
+- **Percorso, stepper delle fasi**: le cinque fasi in una riga fissa sotto l'intestazione, con stato e conteggio; un
+  clic apre la fase e la porta in vista.
+- **Percorso, righe**: i link alla Guida («Come si fa», «Cosa si fa», «Perché») sono in grigio sottolineato, il viola
+  resta al Prossimo passo; tolto il nome della skill dalle righe «Da creare»; l'avviso dei documenti rimasti indietro
+  è un riquadro con il pulsante «Mostra».
+- **Percorso, colonna destra**: ordine Area di lavoro, Collegamenti, Team, Attività; i salvataggi di fila dello stesso
+  documento stanno in una voce sola (massimo 5 voci). Sugli schermi stretti la colonna sta sopra la mappa, senza
+  l'attività.
+- **Scheda File**: una riga di controlli (Teams | File di supporto a sinistra, File | Attività a destra); le pillole
+  delle cartelle collegate compaiono solo se sono più di una.
+- **Caricamenti**: segnaposto (Skeleton) al posto del testo «Caricamento…» in intestazione e schede.
+- **Design system**: `DESIGN.md` descrive il link di aiuto, lo stepper delle fasi e lo Skeleton.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test` (147 test), `pnpm build`: tutti passati.
+- Browser in locale come admin: PFS (un intervento) e PSW (tre interventi) a 900 e 1600 px; cambio intervento dal
+  menu, salto di fase dallo stepper, scheda File (Teams e File di supporto).
+- Non provati: «Reindicizza da GitLab» dal menu e la vista di un utente senza permessi di gestione.
+
 ## [0.40.0] 2026-11-30 — Altre repo di codice nel wizard Nuovo progetto
 
 **Autore**: Lorenzo Belli con Claude Code
