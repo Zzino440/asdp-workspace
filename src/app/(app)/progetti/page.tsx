@@ -9,6 +9,7 @@ import { NATURE_LABELS, PHASES, ROLE_LABELS, type AsdpRole } from "@/lib/labels"
 import { microsoftEnabled } from "@/lib/microsoft";
 import { isDone, phaseProgress } from "@/lib/phase-progress";
 import { createClient } from "@/lib/supabase/server";
+import { uncoveredRoles } from "@/lib/turn";
 import { missingSteps } from "@/lib/workspace";
 import { ProjectsTable, type ProjectRow } from "./projects-table";
 
@@ -101,7 +102,7 @@ async function Projects() {
   const supabase = await createClient();
   const teams = microsoftEnabled();
   // Nessun filtro per utente: la RLS restituisce solo ciò che chi è loggato può vedere.
-  const [{ data: projects, error }, members, documents, { data: types }, { data: repos }, { data: folders }, { data: isAdmin }, { data: claims }, { data: interventions }, { data: skippedRows }] =
+  const [{ data: projects, error }, members, documents, { data: types }, { data: repos }, { data: folders }, { data: isAdmin }, { data: claims }, { data: interventions }, { data: skippedRows }, { data: permissions }] =
     await Promise.all([
       supabase
         .from("projects")
@@ -118,13 +119,14 @@ async function Projects() {
           .order("path")
           .range(from, to),
       ),
-      supabase.from("document_types").select("code, phase, per_feature, optional_for").not("skill_name", "is", null),
+      supabase.from("document_types").select("code, name, phase, per_feature, optional_for").not("skill_name", "is", null),
       supabase.from("project_repositories").select("project_id"),
       teams ? supabase.from("project_file_locations").select("project_id") : { data: null },
       supabase.rpc("is_admin"),
       supabase.auth.getClaims(),
       supabase.from("interventions").select("id, project_id, code, name, nature, current_phase, status"),
       supabase.from("intervention_skipped_types").select("intervention_id, type_code"),
+      supabase.from("role_permissions").select("role, document_type, level").in("level", ["edit", "approve"]),
     ]);
   // Tipi saltati dal PM: valgono come facoltativi nel loro intervento, come in projectSteps.
   const skipped = new Set((skippedRows ?? []).map((s) => `${s.intervention_id}:${s.type_code}`));
@@ -163,6 +165,8 @@ async function Projects() {
     // Avanzamento della fase attuale dell'intervento, come nella mappa del progetto (senza il
     // controllo delle revisioni dei documenti di prodotto, che resta nel Percorso).
     const mapTypes = (types ?? []).map((t) => ({
+      code: t.code as string,
+      name: t.name as string,
       phase: t.phase as number,
       perFeature: t.per_feature as boolean,
       optional: ((t.optional_for ?? []) as string[]).includes(nature) || skipped.has(`${intervention?.id}:${t.code}`),
@@ -172,6 +176,13 @@ async function Projects() {
     }));
     const features = [...new Set(mapTypes.filter((t) => t.perFeature).flatMap((t) => t.docs.map((d) => d.feature ?? "")))].sort();
     const progress = phaseProgress(mapTypes, features, phase);
+
+    // Ruoli mancanti: PM e TL sempre; gli altri se serve chi lavora un documento ancora da fare
+    // (stessa regola del riquadro Team nel Percorso).
+    const pmTl = (["pm", "tl"] as const).filter((r) => !roles.includes(r)).map((r) => ROLE_LABELS[r]);
+    const toDo = mapTypes.filter((t) => (t.docs.length === 0 ? !t.optional : t.docs.some((d) => !isDone(d))));
+    const uncovered = intervention?.status === "aperto" ? uncoveredRoles(team, permissions ?? [], toDo) : [];
+    const others = uncovered.map((u) => u.role).filter((role) => !role.split(" o ").some((r) => pmTl.includes(r)));
 
     // Il setup lo vede solo chi può sistemarlo (admin o PM del progetto).
     const setup =
@@ -202,7 +213,7 @@ async function Projects() {
         const deadline = isoDate(d.scadenza);
         return deadline !== null && deadline < today && !isDone({ state: d.stato });
       }).length,
-      missingRoles: (["pm", "tl"] as const).filter((r) => !roles.includes(r)).map((r) => r.toUpperCase()),
+      missingRoles: [...pmTl, ...others],
       setup,
       pm: namesWith(team, "pm"),
       tl: namesWith(team, "tl"),

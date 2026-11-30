@@ -35,7 +35,9 @@ export async function DocumentList({
   const currentPhase = intervention?.current_phase ?? 0;
   // Un intervento chiuso non ha prossimo passo, arretrati né passi da anticipare: la mappa resta in consultazione.
   const closed = intervention?.status === "chiuso";
-  const { next, behind, parallel } = closed ? { next: null, behind: [], parallel: [] } : nextStep(open, currentPhase);
+  const { next, goal, behind, parallel } = closed
+    ? { next: null, goal: null, behind: [], parallel: [] }
+    : nextStep(open, currentPhase);
   // "Passa alla Fase N+1" nel Prossimo passo quando la fase corrente è completa (admin, PM o TL).
   const advance = canManage && Boolean(intervention) && !closed && currentPhase < 4 && phaseComplete(mapTypes, features, currentPhase);
 
@@ -58,6 +60,7 @@ export async function DocumentList({
       features={features}
       otherFiles={otherFiles}
       next={next}
+      goal={goal}
       parallel={parallel}
       turn={next ? await stepTurn(projectId, next.code, next.review) : null}
       behind={behind.length}

@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PHASES } from "@/lib/labels";
-import { myWork, type WorkDoc } from "@/lib/my-work";
+import { myWork, type WorkDoc, type WorkStep } from "@/lib/my-work";
+import { type QuestionStatus, statusOf } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 import type { StepTurn } from "@/lib/turn";
 import { WelcomeCard } from "./welcome-card";
@@ -44,7 +45,8 @@ async function Content() {
   const userId = claims?.claims.sub;
   if (!userId) redirect("/login");
 
-  const { overview, changesRequested, waiting, deadlines, toApprove, projects } = await myWork(supabase, userId);
+  const work = await myWork(supabase, userId);
+  const { overview, changesRequested, waiting, deadlines, toApprove, projects } = work;
   if (overview.length === 0 && projects > 0) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -65,7 +67,13 @@ async function Content() {
       </p>
     );
   }
-  const myNext = overview.filter((o) => o.next && o.turn?.mine);
+  // Un documento con modifiche richieste ha già la sua scheda; le domande di un documento che è
+  // anche un passo stanno nella scheda del passo.
+  const mine = work.mine.filter((m) => !m.step.doc?.changesRequested);
+  const questions = work.questions.filter(
+    (q) => !q.doc.changesRequested && !mine.some((m) => m.project.id === q.project.id && m.step.doc?.path === q.doc.path),
+  );
+  const mineCount = mine.length + changesRequested.length + questions.length;
 
   return (
     <>
@@ -81,9 +89,9 @@ async function Content() {
         </div>
       )}
 
-      <Section title="Tocca a te" count={myNext.length + changesRequested.length}>
-        {myNext.length + changesRequested.length === 0 ? (
-          <Empty>Nessun passo tocca a te in questo momento.</Empty>
+      <Section title="Tocca a te" count={mineCount}>
+        {mineCount === 0 ? (
+          <Empty>Nessun passo tocca a te in questo momento: in «I tuoi progetti» vedi a chi tocca il prossimo.</Empty>
         ) : (
           <div className="flex flex-col gap-3">
             {changesRequested.map((item) => (
@@ -99,33 +107,45 @@ async function Content() {
                 </span>
               </div>
             ))}
-            {myNext.map(({ project, next }) => (
+            {mine.map(({ project, step, kind }) => (
               <div
-                key={`${project.id}/${project.intervention}`}
+                key={`${project.id}/${project.intervention}/${step.code}/${step.feature}`}
                 className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center"
               >
                 <div className="flex flex-1 flex-col gap-1">
-                  <span className="text-xs text-muted-foreground">
+                  <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     {project.name} · {project.code}
-                    {project.intervention ? ` · ${project.intervention}` : ""} · Fase {next!.phase} · {PHASES[next!.phase].name}
-                    {next!.feature ? ` · Feature ${next!.feature}` : ""}
+                    {project.intervention ? ` · ${project.intervention}` : ""} · Fase {step.phase} · {PHASES[step.phase].name}
+                    {step.feature ? ` · Feature ${step.feature}` : ""}
+                    {KIND_LABELS[kind] && <Badge variant="outline">{KIND_LABELS[kind]}</Badge>}
                   </span>
                   <span className="font-medium">
-                    {next!.review ? `Rivedi ${next!.name}` : next!.doc ? `Completa ${next!.name}` : `Crea ${next!.name}`}
-                    {next!.perFeature && !next!.feature ? " della prima Feature" : ""}
+                    {step.review ? `Rivedi ${step.name}` : step.doc ? `Completa ${step.name}` : `Crea ${step.name}`}
+                    {step.perFeature && !step.feature ? " della prima Feature" : ""}
                   </span>
-                  {next!.doc && (
-                    <span className="flex items-center gap-2 text-sm text-muted-foreground">
-                      Stato attuale <DocumentStateBadge state={next!.doc.state} />
+                  {step.doc && (
+                    <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                      Stato attuale <DocumentStateBadge state={step.doc.state} />
+                      {step.code !== "T1.4" && questionsText(step.doc)}
                     </span>
                   )}
                 </div>
                 <Link
-                  href={next!.doc?.href ?? percorsoHref(project)}
-                  className={buttonVariants({ variant: next!.doc ? "default" : "outline", size: "sm" })}
+                  href={step.doc?.href ?? percorsoHref(project)}
+                  className={buttonVariants({ variant: step.doc ? "default" : "outline", size: "sm" })}
                 >
-                  {next!.doc ? "Apri documento" : "Apri il Percorso"}
+                  {step.doc ? "Apri documento" : "Apri il Percorso"}
                 </Link>
+              </div>
+            ))}
+            {questions.map((item) => (
+              <div key={`${item.project.id}/${item.doc.path}`} className="flex flex-col gap-1 rounded-lg border p-4">
+                <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <ProjectLabel item={item} />
+                  <Badge variant="outline">Domande</Badge>
+                </span>
+                <DocLink item={item} />
+                <span className="text-sm text-muted-foreground">{questionsText(item.doc)}</span>
               </div>
             ))}
           </div>
@@ -247,6 +267,27 @@ function Section({ title, count, children }: { title: string; count: number; chi
       {children}
     </section>
   );
+}
+
+// Etichetta dei passi che non sono il Prossimo passo del Percorso.
+const KIND_LABELS: Record<WorkStep["kind"], string | null> = {
+  next: null,
+  behind: "Arretrato",
+  current: null,
+  ahead: "Puoi anticipare",
+};
+
+// "2 domande aperte · 1 risposta da applicare": le D[N] del documento che aspettano qualcosa.
+function questionsText(doc: WorkDoc["doc"]) {
+  const count = (status: QuestionStatus) => doc.questions.filter((q) => statusOf(q) === status).length;
+  const [open, wrong, toApply] = [count("aperta"), count("da_correggere"), count("da_applicare")];
+  return [
+    open > 0 && (open === 1 ? "1 domanda aperta" : `${open} domande aperte`),
+    wrong > 0 && `${wrong} da correggere`,
+    toApply > 0 && (toApply === 1 ? "1 risposta da applicare" : `${toApply} risposte da applicare`),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 const Empty = ({ children }: { children: React.ReactNode }) => (

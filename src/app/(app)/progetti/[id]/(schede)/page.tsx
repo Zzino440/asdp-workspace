@@ -10,6 +10,7 @@ import { cookies } from "next/headers";
 import { interventionCookie, pickIntervention } from "@/lib/interventions";
 import { createClient } from "@/lib/supabase/server";
 import { timeAgo } from "@/lib/time";
+import { uncoveredRoles } from "@/lib/turn";
 import { loadSetupState } from "@/lib/workspace";
 import { DocumentList, loadProjectSteps } from "../document-list";
 import { InterventionBar } from "../intervention-bar";
@@ -40,23 +41,28 @@ async function Percorso({
   const remembered = (await cookies()).get(interventionCookie(id))?.value;
   const intervention = pickIntervention(interventions, intervento, remembered);
   const supabase = await createClient();
-  const [setup, { data: folders }, steps] = await Promise.all([
+  const [setup, { data: folders }, steps, { data: permissions }] = await Promise.all([
     canManage ? loadSetupState(supabase, id) : null,
     microsoftEnabled()
       ? supabase.from("project_file_locations").select("id, label").eq("project_id", id).order("created_at")
       : { data: null },
-    canManage ? loadProjectSteps(id, intervention?.code) : null,
+    loadProjectSteps(id, intervention?.code),
+    supabase.from("role_permissions").select("role, document_type, level").in("level", ["edit", "approve"]),
   ]);
   // Ultimo passo dell'area di lavoro: il Kickoff, o il primo documento se per la natura
   // dell'intervento la Fase 0 è tutta facoltativa (evolutiva).
-  const phaseZero = steps?.mapTypes.filter((t) => t.phase === 0) ?? [];
-  const firstStep = steps?.open[0] ?? null;
+  const phaseZero = steps.mapTypes.filter((t) => t.phase === 0);
+  const firstStep = steps.open[0] ?? null;
   const start =
     phaseZero.length > 0 && phaseZero.every((t) => t.optional) && firstStep
       ? { label: `Crea ${firstStep.name} con Claude`, href: guidaHrefForType(firstStep.code) ?? `/progetti/${id}` }
       : null;
   const base = `/progetti/${id}`;
-  const missingRoles = (["pm", "tl"] as const).filter((r) => !members.some((m) => m.roles.includes(r)));
+  // Ruoli che servono ai passi aperti dell'intervento e che nessuno nel team ha (es. manca l'AF).
+  const uncovered = intervention?.status === "aperto" ? uncoveredRoles(members, permissions ?? [], steps.open) : [];
+  const missingRoles = (["pm", "tl"] as const).filter(
+    (r) => !members.some((m) => m.roles.includes(r)) && !uncovered.some((u) => u.role === ROLE_LABELS[r]),
+  );
   const clone = [project.gitlab_project_path, ...repositories.map((r) => r.gitlab_path)]
     .filter((p): p is string => Boolean(p) && Boolean(process.env.GITLAB_URL))
     .map((p) => `git clone ${process.env.GITLAB_URL}/${p}.git`);
@@ -164,6 +170,11 @@ async function Percorso({
           {missingRoles.length > 0 && (
             <p className="text-xs text-destructive">Manca {missingRoles.map((r) => ROLE_LABELS[r]).join(" e ")}.</p>
           )}
+          {uncovered.map((u) => (
+            <p key={u.role} className="text-xs text-destructive">
+              Manca {u.role}: serve per {u.types.join(", ")}.
+            </p>
+          ))}
         </section>
 
         <Suspense fallback={null}>

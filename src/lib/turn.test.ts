@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approverRoles, type Permission, type TeamMember, turnOf, workerRoles } from "./turn";
+import { approverRoles, type Permission, type TeamMember, turnOf, uncoveredRoles, workerRoles } from "./turn";
 
 const permissions: Permission[] = [
   { role: "af", document_type: "T1.4", level: "edit" },
@@ -32,5 +32,22 @@ describe("turnOf", () => {
   });
   it("non tocca a chi non ha il ruolo", () => {
     expect(turnOf(team, approverRoles(permissions, "T1.4"), "u-dev").mine).toBe(false);
+  });
+});
+
+describe("uncoveredRoles", () => {
+  const types = [
+    { code: "T0.1", name: "Verbale Kickoff" },
+    { code: "T1.4", name: "Analisi Funzionale" },
+    { code: "T1.4", name: "Analisi Funzionale" },
+  ];
+  it("team con chi lavora ogni tipo: nessun ruolo scoperto", () => {
+    expect(uncoveredRoles(team, permissions, types)).toEqual([]);
+  });
+  it("elenca i ruoli che mancano con i loro documenti, una volta per tipo", () => {
+    expect(uncoveredRoles([team[2]], permissions, types)).toEqual([
+      { role: "PM", types: ["Verbale Kickoff"] },
+      { role: "TL o AF", types: ["Analisi Funzionale"] },
+    ]);
   });
 });

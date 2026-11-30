@@ -8,11 +8,28 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (aiuto nelle pagine 0.52.0 sul ramo
-`feat/aiuto-contestuale`, committato; analisi dei Managed Agents, solo documenti, non committata;
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (miglioramenti UX per i colleghi nuovi sul
+ramo `feat/aiuto-contestuale`, passo 1 di 4 fatto, 0.53.0; aiuto nelle pagine 0.52.0 sullo stesso ramo;
 collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
+
+- **Miglioramenti UX per i colleghi nuovi** (ramo `feat/aiuto-contestuale`, un commit per passo). Analisi del
+  2026-11-30 con Lorenzo su navigabilità, chiarezza e framework; piano in quattro passi:
+  1. **Fatto (0.53.0)**: Prossimo passo che risale al primo prerequisito fattibile (`nextStep`, anche Dashboard e
+     MCP con `leads_to`); «Tocca a te» con arretrati, passi da anticipare e D[N]; ruoli mancanti nel Team e in
+     Progetti (`uncoveredRoles`). Provato nel browser su PFS come `pm@` e `tl@`, e `get_project` sull'MCP locale
+     via curl. **Non provati**: schede «Domande» e «Modifiche richieste» in Dashboard (in locale non ci sono
+     documenti).
+  2. Da fare (0.53.1): sezioni vecchie di `come-usare-app.md` riallineate all'app (soprattutto «Pagina del
+     documento»).
+  3. Da fare (0.54.0): titolo della scheda del browser per pagina, i miei progetti nella barra laterale, ricerca
+     nella Guida, titolo cliccabile in Approvazioni.
+  4. Da fare (0.54.1): «Non serve in questo intervento» in un menu ⋯ con toast e Annulla, «Setup» → «Area di
+     lavoro», stepper delle fasi non troncato, spiegazione di «Versione framework».
+  Decisioni di Lorenzo: si ottimizza per chi entra per la prima volta; un passo bloccato propone il primo
+  prerequisito; la pagina del documento si riguarda con documenti veri (PSW in locale). Nota: il connettore
+  «ASDP Workspace (sviluppo)» di Claude Code risponde con i progetti del cloud (`1234`, `TMC`), non con il locale.
 
 - **Aiuto nelle pagine, benvenuto e Preferenze** (0.52.0, ramo `feat/aiuto-contestuale`, committato, da unire a `master`): «?»
   accanto ai titoli che apre la sezione della Guida (`PageHelp`, mappa `GUIDA_AIUTO` in `src/lib/guida.ts`), scheda

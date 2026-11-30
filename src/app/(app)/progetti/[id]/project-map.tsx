@@ -57,6 +57,7 @@ export function ProjectMap({
   features,
   otherFiles,
   next,
+  goal,
   parallel,
   turn,
   behind,
@@ -70,6 +71,8 @@ export function ProjectMap({
   features: string[];
   otherFiles: MapDoc[];
   next: NextStep | null;
+  // Passo della fase attuale a cui porta il Prossimo passo, quando questo è un suo prerequisito.
+  goal: NextStep | null;
   parallel: NextStep[];
   turn: StepTurn | null;
   behind: number;
@@ -114,7 +117,7 @@ export function ProjectMap({
 
   return (
     <div className="flex flex-col gap-5">
-      {next ? <NextStepCard project={project} next={next} turn={turn} ready={ready} /> : ready}
+      {next ? <NextStepCard project={project} next={next} goal={goal} turn={turn} ready={ready} /> : ready}
       {parallel.length > 0 && <ParallelSteps project={project} types={types} steps={parallel} />}
       {behind > 0 && (
         <Alert>
@@ -307,11 +310,13 @@ function PhaseReady({ interventionId, phase }: { interventionId: string; phase: 
 function NextStepCard({
   project,
   next,
+  goal,
   turn,
   ready,
 }: {
   project: ProjectInfo;
   next: NextStep;
+  goal: NextStep | null;
   turn: StepTurn | null;
   ready: ReactNode;
 }) {
@@ -354,6 +359,12 @@ function NextStepCard({
           )}{" "}
           <GuideLink code={next.code} />
         </span>
+        {goal && (
+          <span className="text-sm text-muted-foreground">
+            Serve prima di <span className="text-foreground">{goal.name}</span> (Fase {goal.phase} ·{" "}
+            {PHASES[goal.phase].name}).
+          </span>
+        )}
         {turn && !turn.mine && (
           <span className="text-sm text-muted-foreground">
             {turn.people.length > 0

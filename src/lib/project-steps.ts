@@ -227,8 +227,21 @@ export async function projectSteps(supabase: SupabaseClient, projectId: string, 
 // Prossimo passo (consigliato): il primo aperto dalla fase attuale in poi (se non ce ne sono, il
 // primo arretrato). Gli aperti delle fasi precedenti contano come arretrati: restano da fare.
 // In parallelo: passi delle fasi successive con i prerequisiti già pronti (es. il Backlog).
+// Se al passo consigliato mancano dei prerequisiti, il prossimo passo è il primo aperto che lo
+// sblocca (risalendo la catena) e goal è il passo consigliato a cui porta.
 export function nextStep(open: NextStep[], currentPhase: number) {
-  const next = open.find((s) => s.phase >= currentPhase) ?? open[0] ?? null;
-  const behind = open.filter((s) => s.phase < currentPhase && s !== next);
-  return { next, behind, parallel: parallelSteps(open, next) };
+  const target = open.find((s) => s.phase >= currentPhase) ?? open[0] ?? null;
+  let next = target;
+  const seen = new Set<NextStep>();
+  while (next && next.missing.length > 0 && !seen.has(next)) {
+    seen.add(next);
+    const { missing, feature } = next;
+    const before = open.find(
+      (s) => missing.some((m) => m.code === s.code) && (!s.perFeature || feature === null || s.feature === feature),
+    );
+    if (!before) break;
+    next = before;
+  }
+  const behind = open.filter((s) => s.phase < currentPhase && s !== next && s !== target);
+  return { next, goal: next === target ? null : target, behind, parallel: parallelSteps(open, target) };
 }

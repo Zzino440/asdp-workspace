@@ -4,6 +4,7 @@ import { listToApprove } from "@/lib/documents";
 import type { AsdpRole } from "@/lib/labels";
 import { isDone, phaseProgress } from "@/lib/phase-progress";
 import { type MapDoc, nextStep, type NextStep, projectSteps } from "@/lib/project-steps";
+import { statusOf } from "@/lib/questions";
 import { approverRoles, type StepTurn, type TeamMember, turnOf, workerRoles } from "@/lib/turn";
 
 // Dashboard «Tocca a me»: panoramica personale sugli interventi aperti dei progetti aperti di cui
@@ -14,6 +15,8 @@ import { approverRoles, type StepTurn, type TeamMember, turnOf, workerRoles } fr
 // intervention: codice dell'intervento (null per i progetti senza interventi, prima della migrazione).
 export type WorkProject = { id: string; code: string; name: string; intervention: string | null };
 export type WorkDoc = { project: WorkProject; typeName: string; doc: MapDoc };
+// Passo che l'utente può fare subito: il prossimo, un arretrato, un altro della fase attuale o uno da anticipare.
+export type WorkStep = { project: WorkProject; step: NextStep; kind: "next" | "behind" | "current" | "ahead" };
 
 const DEADLINE_DAYS = 7;
 
@@ -61,7 +64,10 @@ export async function myWork(supabase: SupabaseClient, userId: string) {
   const soon = new Date(Date.now() + DEADLINE_DAYS * 86_400_000).toISOString().slice(0, 10);
 
   const overview: { project: WorkProject; phase: number; ready: number; expected: number; next: NextStep | null; turn: StepTurn | null }[] = [];
+  const mine: WorkStep[] = [];
   const changesRequested: WorkDoc[] = [];
+  // Miei documenti con domande D[N] da chiudere (aperte, da correggere o con risposta da applicare).
+  const questions: WorkDoc[] = [];
   const waiting: (WorkDoc & { approvers: StepTurn })[] = [];
   const deadlines: (WorkDoc & { overdue: boolean })[] = [];
 
@@ -84,6 +90,14 @@ export async function myWork(supabase: SupabaseClient, userId: string) {
         : null,
     });
 
+    // «Tocca a te»: i passi aperti che l'utente può fare subito (senza prerequisiti mancanti), il prossimo per primo.
+    for (const step of [...open].sort((a, b) => Number(b === next) - Number(a === next))) {
+      const roles = (step.review ? approverRoles : workerRoles)(permissions ?? [], step.code);
+      if (step.missing.length > 0 || !turnOf(members, roles, userId).mine) continue;
+      const kind = step === next ? "next" : step.phase < phase ? "behind" : step.phase > phase ? "ahead" : "current";
+      mine.push({ project, step, kind });
+    }
+
     for (const type of mapTypes) {
       if (!turnOf(members, workerRoles(permissions ?? [], type.code), userId).mine) continue;
       for (const doc of type.docs) {
@@ -91,6 +105,8 @@ export async function myWork(supabase: SupabaseClient, userId: string) {
         seen.add(`${project.id}/${doc.path}`);
         const item = { project, typeName: type.name, doc };
         if (doc.changesRequested) changesRequested.push(item);
+        // Le D[N] della T1.4 sono copie di quelle dei Requisiti Consolidati: si rispondono lì.
+        if (type.code !== "T1.4" && doc.questions.some((q) => statusOf(q) !== "rimandata")) questions.push(item);
         if (doc.state === "Completo")
           waiting.push({ ...item, approvers: turnOf(members, approverRoles(permissions ?? [], type.code), userId) });
         if (!isDone(doc) && doc.deadline && doc.deadline <= soon) deadlines.push({ ...item, overdue: doc.deadline < today });
@@ -100,5 +116,5 @@ export async function myWork(supabase: SupabaseClient, userId: string) {
   deadlines.sort((a, b) => a.doc.deadline!.localeCompare(b.doc.deadline!));
 
   // projects: progetti aperti dell'utente, anche se hanno tutti gli interventi chiusi.
-  return { overview, changesRequested, waiting, deadlines, toApprove: toApprove.length, projects: projects.length };
+  return { overview, mine, changesRequested, questions, waiting, deadlines, toApprove: toApprove.length, projects: projects.length };
 }

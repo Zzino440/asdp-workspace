@@ -20,6 +20,25 @@ export function workerRoles(permissions: Permission[], documentType: string) {
 export const approverRoles = (permissions: Permission[], documentType: string) =>
   rolesWith(permissions, documentType, "approve");
 
+// Ruoli che lavorano i tipi indicati (di solito quelli con un passo aperto) e che nessuno nel team
+// ha, con i documenti che restano senza nessuno: "AF" → Requisiti Consolidati, Analisi Funzionale.
+export function uncoveredRoles(
+  members: { roles: AsdpRole[] }[],
+  permissions: Permission[],
+  types: { code: string; name: string }[],
+) {
+  const uncovered = new Map<string, string[]>();
+  for (const type of new Map(types.map((t) => [t.code, t])).values()) {
+    const roles = workerRoles(permissions, type.code);
+    if (roles.size === 0 || members.some((m) => m.roles.some((r) => roles.has(r)))) continue;
+    const role = ASDP_ROLES.filter((r) => roles.has(r))
+      .map((r) => ROLE_LABELS[r])
+      .join(" o ");
+    uncovered.set(role, [...(uncovered.get(role) ?? []), type.name]);
+  }
+  return [...uncovered].map(([role, names]) => ({ role, types: names }));
+}
+
 export function turnOf(members: TeamMember[], roles: Set<AsdpRole>, userId: string | undefined): StepTurn {
   const people = members.filter((m) => m.roles.some((r) => roles.has(r)));
   return {

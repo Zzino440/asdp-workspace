@@ -95,7 +95,8 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
         "ruoli dell'utente e interventions (tutti gli interventi, con next_step per quelli aperti). intervention è " +
         "l'intervento descritto nel resto della risposta (quello indicato, di default l'aperto più recente), con la " +
         "sua natura e fase: next_step (il prossimo passo consigliato del percorso, come nella mappa dell'app, con la skill da " +
-        "usare; action create, complete o review = documento di prodotto da rivedere per l'intervento), parallel_steps " +
+        "usare; action create, complete o review = documento di prodotto da rivedere per l'intervento; leads_to = tipo del " +
+        "passo della fase attuale che aspetta questo documento, quando next_step è un suo prerequisito), parallel_steps " +
         "(passi di fasi successive che si possono anticipare, senza cambiare la fase dell'intervento) e behind " +
         "(passi aperti delle fasi precedenti, restano da fare); ogni passo ha requires_missing (tipi da preparare prima). " +
         "Per ogni tipo di documento del framework: fase, " +
@@ -151,9 +152,9 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
         (d) => [d, ...d.attachments],
       );
       // Un intervento chiuso non ha prossimo passo, arretrati né passi da anticipare, come nel Percorso dell'app.
-      const { next, behind, parallel } =
+      const { next, goal, behind, parallel } =
         selected?.status === "chiuso"
-          ? { next: null, behind: [], parallel: [] }
+          ? { next: null, goal: null, behind: [], parallel: [] }
           : nextStep(steps.open, selected?.current_phase ?? 0);
       const step = (s: NonNullable<typeof next>) => ({
         type: s.code,
@@ -168,14 +169,14 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
       const nextOf = (i: Intervention) => {
         if (i.status !== "aperto") return undefined;
         const open = i.code === selected?.code ? steps.open : otherSteps[openOthers.findIndex((o) => o.code === i.code)]?.open;
-        const n = open ? nextStep(open, i.current_phase).next : null;
-        return n ? step(n) : null;
+        const n = open ? nextStep(open, i.current_phase) : null;
+        return n?.next ? { ...step(n.next), leads_to: n.goal?.code ?? null } : null;
       };
       return text({
         ...info,
         intervention: selected ? interventionInfo(selected) : null,
         interventions: interventions.map((i) => ({ ...interventionInfo(i), next_step: nextOf(i) })),
-        next_step: next ? step(next) : null,
+        next_step: next ? { ...step(next), leads_to: goal?.code ?? null } : null,
         parallel_steps: parallel.map(step),
         behind: behind.map(step),
         team,

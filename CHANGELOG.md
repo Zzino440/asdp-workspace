@@ -25,6 +25,32 @@
 
 ## Storia
 
+## [0.53.0] 2026-11-30 — Prossimo passo che si può fare, «Tocca a te» completo, ruoli mancanti
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Percorso: se al passo della fase attuale manca un prerequisito, il **Prossimo passo** è il primo documento che si
+  può fare davvero, con «Serve prima di …» (prima proponeva il passo bloccato con il prompt da copiare). Regola in
+  `nextStep` (`src/lib/project-steps.ts`), usata anche da Dashboard e MCP.
+- Dashboard, «Tocca a te»: oltre al prossimo passo, i passi rimasti indietro («Arretrato») e quelli da anticipare
+  («Puoi anticipare») che un ruolo dell'utente può fare subito, e i suoi documenti con domande D[N] aperte, da
+  correggere o con risposta da applicare.
+- Ruoli mancanti: nel riquadro Team del Percorso e nella colonna Attenzione dell'elenco progetti, oltre a PM e TL,
+  i ruoli che servono a un documento ancora da fare e che nessuno ha (es. «Manca AF: serve per Requisiti Consolidati,
+  Analisi Funzionale»). `uncoveredRoles` in `src/lib/turn.ts`.
+- MCP: `get_project` → `next_step` segue la stessa regola e ha il campo nuovo `leads_to` (tipo del passo della fase
+  attuale a cui porta); riga nelle istruzioni del server.
+- Guida: «Come si usa questa app» (Dashboard, Pagina del progetto, Prossimo passo).
+
+### Migrazioni e configurazione
+- Nessuna. Dopo l'aggiornamento ricollegare il connettore MCP (`serverInfo` 0.53.0).
+
+### Test eseguiti
+- Typecheck, lint, test unitari (casi nuovi in `project-steps.test.ts` e `turn.test.ts`), build.
+- Browser in locale su PFS (Fase 2, nessun documento): come PM il riquadro propone «Crea Requisiti Consolidati ·
+  Serve prima di Architettura», «Manca AF» nel Team e nell'elenco progetti.
+
 ## [0.52.0] 2026-11-30 — Aiuto nelle pagine, benvenuto e Preferenze
 
 **Autore**: Lorenzo Belli con Claude Code

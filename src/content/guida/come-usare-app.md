@@ -10,7 +10,7 @@ In fondo al menu, sotto il tuo nome, **Preferenze** raccoglie le scelte che valg
 
 È la prima pagina dopo l'accesso e risponde a una domanda: cosa tocca a me? Raccoglie gli interventi aperti dei progetti di cui fai parte, una riga per intervento:
 
-- **Tocca a te**: i documenti per cui ti hanno chiesto modifiche, con chi l'ha chiesto e il motivo, e i progetti in cui il prossimo passo spetta a un tuo ruolo.
+- **Tocca a te**: i documenti per cui ti hanno chiesto modifiche, con chi l'ha chiesto e il motivo; i passi che un tuo ruolo può fare subito, cioè il prossimo passo, quelli rimasti indietro (etichetta **Arretrato**) e quelli di fasi successive (**Puoi anticipare**), esclusi i passi che aspettano un altro documento; i tuoi documenti con domande D[N] aperte, da correggere o con una risposta da applicare.
 - **In attesa di altri**: i tuoi documenti Completo che aspettano l'approvazione, con chi li approva.
 - **Scadenze**: i tuoi documenti non ancora pronti con la scadenza passata o nei prossimi 7 giorni.
 - **I tuoi progetti**: fase attuale, documenti pronti nella fase, prossimo passo e a chi tocca.
@@ -65,6 +65,8 @@ Sotto il nome del progetto ci sono tre schede:
 
 Il **Percorso** è la mappa dei documenti dell'intervento scelto.
 
+Sotto il team un avviso rosso segnala i ruoli che mancano: PM e TL sempre, gli altri quando nessuno nel team può scrivere un documento ancora da fare (per esempio «Manca AF: serve per Requisiti Consolidati, Analisi Funzionale»). Lo stesso avviso è nella colonna **Attenzione** dell'elenco progetti.
+
 ### Progetto e interventi
 
 Un progetto è il prodotto del cliente e dura nel tempo: repo, team, cartelle Teams e file di supporto sono del progetto. Il lavoro si fa per **interventi**, cicli ASDP completi dentro il progetto: **I01** è lo sviluppo iniziale (o la prima evolutiva, se il progetto nasce così), poi **I02**, **I03**… per le evolutive successive. Ogni intervento ha nome, natura (Greenfield o Evolutiva), fase, date e documenti suoi; più interventi possono essere aperti insieme.
@@ -85,6 +87,8 @@ In alto c'è il riquadro **Prossimo passo**: il primo documento non ancora pront
 - **Crea** un documento che non esiste ancora: **Copia prompt per Claude** copia una richiesta pronta (progetto, skill, documenti da leggere dal connettore) da incollare in Claude con il plugin `asdp`.
 - **Completa** un documento che esiste ma non è ancora Completo: **Apri documento**, oppure **Copia prompt** per farlo completare a Claude.
 - **Rivedi** un documento di prodotto per l'intervento: aggiornalo o conferma che non cambia (vedi sopra).
+
+Se al primo documento della fase attuale serve un documento non ancora pronto, il riquadro propone quello, e sotto scrive **Serve prima di** con il documento a cui porta. Per esempio, in Fase 2 senza Analisi Funzionale propone i Requisiti Consolidati, che servono prima dell'Analisi Funzionale e quindi dell'Architettura. La fase dell'intervento non cambia.
 
 Il Prossimo passo segue l'ordine consigliato del percorso. Se un passo di una fase successiva ha già tutto quello che gli serve, sotto compare **Puoi anticipare**: per esempio il Backlog, appena l'Analisi Funzionale è pronta. Anticiparlo non cambia la fase, che avanza solo con **Passa alla Fase N**; i documenti delle fasi intermedie restano da fare (vedi [Cosa si può anticipare](/guida/percorso)).
 
