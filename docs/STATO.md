@@ -9,12 +9,13 @@
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
 **Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (miglioramenti UX per i colleghi nuovi sul
-ramo `feat/aiuto-contestuale`, quattro passi fatti e committati, 0.54.1; aiuto nelle pagine 0.52.0 sullo stesso ramo;
+ramo `feat/ux-colleghi-nuovi`, quattro passi fatti e committati, 0.54.1; aiuto nelle pagine 0.52.0 su `feat/aiuto-contestuale`;
 collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
 
-- **Miglioramenti UX per i colleghi nuovi** (ramo `feat/aiuto-contestuale`, un commit per passo). Analisi del
+- **Miglioramenti UX per i colleghi nuovi** (ramo `feat/ux-colleghi-nuovi`, staccato da `feat/aiuto-contestuale`
+  a 0.52.0: va unito dopo quello, o insieme; un commit per passo). Analisi del
   2026-11-30 con Lorenzo su navigabilità, chiarezza e framework; piano in quattro passi:
   1. **Fatto (0.53.0)**: Prossimo passo che risale al primo prerequisito fattibile (`nextStep`, anche Dashboard e
      MCP con `leads_to`); «Tocca a te» con arretrati, passi da anticipare e D[N]; ruoli mancanti nel Team e in
