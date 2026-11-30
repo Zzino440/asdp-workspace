@@ -209,6 +209,8 @@ Punti in cui si esce dall'app, visti con Lorenzo. Scelti: riunioni (ROADMAP voce
   L'app oggi non scrive nei repo di codice: valutare una copia a comando (merge request) o la sola
   lettura dal connettore.
 - [ ] **Membri su GitLab**: oggi si aggiungono a mano ai gruppi; l'app conosce già team e ruoli.
+- **Tarko** (commesse, fasi e ore): spostato in `docs/ROADMAP.md`, voci 25 (skill con l'MCP Tarko) e 26 (Web API
+  ufficiale, da chiedere ad Akeron).
 - [ ] **Avanzamento dello sviluppo**: dopo la Fase 4 l'app non vede più nulla. Il team usa strumenti
   diversi: prima va scelto dove si tracciano i task (vedi anche «issue da T4.1/T4.3» sopra).
 

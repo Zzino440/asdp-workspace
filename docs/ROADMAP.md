@@ -153,6 +153,43 @@ niente ponte con il Claude Code locale.*
   con componenti chat standard.
 - **Fatto quando**: su PSW la proposta preseleziona un'opzione sensata e la conferma salva come oggi.
 
+### 25. [ ] Tarko da Claude: stato della commessa accanto al progetto
+
+*Dall'analisi delle integrazioni del 2026-11-30 con Lorenzo. Primo passo di Tarko (commesse, fasi e ore DST); il
+secondo è la voce 26. Solo lettura.*
+
+- **Perché**: il PM tiene il progetto ASDP nell'app e la commessa in Tarko; per sapere se una fase sta sforando
+  confronta a mano ore previste ed effettive, e il controllo effort/budget di Fase 5 è un foglio a parte.
+- **Cosa**: una skill nel plugin `asdp` (`dst-claude-skills`) che usa insieme l'MCP dell'app (`get_project`) e l'MCP
+  Tarko di Lorenzo (repo `tarko-mcp`, Desktop Extension `.mcpb`, credenziali di ciascuno) e risponde a «come sta la
+  commessa?»: ore previste, effettive e programmate per fase, accanto allo stato dei documenti. Il legame
+  progetto ↔ commessa per ora lo dà l'utente (codice tipo `COM_DST_26/0039`). Base anche per il SAL settimanale
+  preparato da Claude.
+- **Regole**: solo i tool di lettura di Tarko (`fasi`, `registro_ore`, `voci_agenda`, `giornate`); la skill non usa mai
+  `crea_voci_agenda`, `modifica_voce_agenda`, `elimina_voci_agenda`, `pianifica_fasi`. Nessun codice nell'app e nessun
+  segreto sul server.
+- **Fuori**: pianificazione delle fasi dopo G2 (scrittura sulle agende dei colleghi), campo «Commessa» nel progetto.
+- **Fatto quando**: un PM con il plugin e l'MCP Tarko chiede lo stato di un progetto e riceve documenti e ore per fase
+  in una risposta.
+
+### 26. [ ] Tarko nell'app con la Web API ufficiale
+
+*Secondo passo dopo la voce 25. Bloccata finché Akeron non risponde.*
+
+- **Perché**: la voce 25 vale solo per chi ha l'MCP Tarko in Claude; nell'app le ore servirebbero a tutti (PM,
+  direzione) senza Claude.
+- **Stato al 2026-11-30** (verifiche in sola lettura): l'istanza DST (`dstech-me.akeroncloud.com/BTOWEBNET`) ha una
+  Web API ASP.NET (`/BTOWEBNET/api/`) e uno Swagger UI (`/BTOWEBNET/swagger`, chiave `api_key` in query), ma le
+  definizioni `swagger/docs/v1` e `v2` danno 500 (manca `BtowebNet.xml` sul server di Akeron). Il sito di Tarko cita
+  API, server MCP e connettori senza documentazione pubblica. L'MCP di Lorenzo non usa questa API: fa il login sul form
+  e chiama le API interne delle pagine (`nubFormApi`), cosa da non portare sul server.
+- **Primo passo (non codice)**: chiedere ad Akeron, tramite chi amministra Tarko in DST, la documentazione della Web
+  API (Swagger sistemato), una chiave o un utente di servizio in sola lettura su commesse, fasi e ore, e se il loro
+  server MCP è disponibile per l'istanza DST.
+- **Poi**: campo «Commessa Tarko» nel progetto e riquadro «Ore» per fase, letto dal server con la chiave in env.
+- **Fatto quando**: nel dettaglio progetto si vedono ore previste ed effettive per fase senza Claude e senza password
+  personali sul server.
+
 ## Rimandate di proposito
 
 - Restyling generale, app desktop (Electron), PWA: dopo le priorità funzionali.
