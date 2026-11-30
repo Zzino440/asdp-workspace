@@ -25,6 +25,26 @@
 
 ## Storia
 
+## [0.57.4] 2026-11-30 — Prestazioni: funzioni Vercel in Europa, meno attese nella pagina progetto
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Cloud: le funzioni Vercel giravano a Washington (`iad1`) e il database Supabase è a Zurigo
+  (`eu-central-2`): ogni query attraversava l'Atlantico (~100 ms). Ora `vercel.json` le mette a Francoforte (`fra1`).
+- Pagina progetto: le letture che dipendono solo dall'id partono insieme (`loadProject` in un solo
+  stadio; Percorso e cartelle File insieme al progetto). Da 5 stadi sequenziali a 3. Nessun cambio a query, RLS o permessi.
+- Locale: nessuna correzione. La lentezza è di `next dev`: la stessa pagina progetto va da 440–1000 ms
+  in sviluppo a 85–115 ms con `pnpm build` + `next start`.
+
+### Migrazioni e configurazione
+- Nuovo `vercel.json` (`regions: ["fra1"]`): vale dal prossimo deploy.
+
+### Test eseguiti
+- Typecheck, lint, test unitari, build: verdi.
+- Tempi misurati dal browser in build di produzione locale, prima e dopo.
+- Cloud: da verificare dopo il deploy (regione del deployment e tempi delle pagine).
+
 ## [0.57.3] 2026-11-30 — Percorso: una fase alla volta dallo stepper
 
 **Autore**: Lorenzo Belli con Claude Code

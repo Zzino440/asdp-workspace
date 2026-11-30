@@ -36,15 +36,18 @@ async function Percorso({
   searchParams: Promise<{ avviso?: string; nota?: string; intervento?: string }>;
 }) {
   const [{ id }, { avviso, nota, intervento }] = await Promise.all([params, searchParams]);
-  const { project, canManage, canManageInterventions, isAdmin, members, repositories, interventions } = await loadProject(id);
   const supabase = await createClient();
-  const [setup, { data: folders }, steps] = await Promise.all([
-    canManage ? loadSetupState(supabase, id) : null,
+  // Percorso e cartelle partono insieme al progetto: dipendono solo dall'id.
+  const pending = Promise.all([
     microsoftEnabled()
       ? supabase.from("project_file_locations").select("id, label").eq("project_id", id).order("created_at")
       : { data: null },
     loadPercorso(id, intervento),
   ]);
+  // Se il progetto non c'è, notFound() arriva da loadProject: l'altro esito non serve.
+  pending.catch(() => {});
+  const { project, canManage, canManageInterventions, isAdmin, members, repositories, interventions } = await loadProject(id);
+  const [setup, [{ data: folders }, steps]] = await Promise.all([canManage ? loadSetupState(supabase, id) : null, pending]);
   const { intervention } = steps;
   const actions = percorsoActions({ isAdmin, canManage, canManageInterventions }, steps);
   // Ultimo passo dell'area di lavoro: il Kickoff, o il primo documento se per la natura

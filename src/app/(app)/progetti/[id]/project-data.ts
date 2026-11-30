@@ -8,17 +8,16 @@ import { createClient } from "@/lib/supabase/server";
 // (cache: una sola lettura per richiesta). La RLS decide cosa si vede.
 export const loadProject = cache(async (id: string) => {
   const supabase = await createClient();
-  const { data: project } = await supabase
-    .from("projects")
-    .select(
-      "id, code, name, client, nature, status, current_phase, framework_version, gitlab_project_path, gitlab_branch, docs_root, description, start_date, end_date",
-    )
-    .eq("id", id)
-    .maybeSingle();
-  if (!project) notFound();
-
-  const [{ data: members }, { data: isAdmin }, { data: isPm }, { data: isPmOrTl }, { data: repositories }, { data: interventions }] =
+  // Tutte le letture partono insieme: dipendono solo dall'id.
+  const [{ data: project }, { data: members }, { data: isAdmin }, { data: isPm }, { data: isPmOrTl }, { data: repositories }, { data: interventions }] =
     await Promise.all([
+      supabase
+        .from("projects")
+        .select(
+          "id, code, name, client, nature, status, current_phase, framework_version, gitlab_project_path, gitlab_branch, docs_root, description, start_date, end_date",
+        )
+        .eq("id", id)
+        .maybeSingle(),
       supabase.from("project_members").select("user_id, roles, profiles(full_name, email)").eq("project_id", id),
       supabase.rpc("is_admin"),
       supabase.rpc("has_project_role", { p_project_id: id, p_roles: ["pm"] }),
@@ -26,6 +25,7 @@ export const loadProject = cache(async (id: string) => {
       supabase.from("project_repositories").select("id, gitlab_path, gitlab_project_id, role, branch").eq("project_id", id).order("gitlab_path"),
       supabase.from("interventions").select(INTERVENTION_COLUMNS).eq("project_id", id).order("code"),
     ]);
+  if (!project) notFound();
 
   return {
     project,
