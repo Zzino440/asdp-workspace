@@ -128,8 +128,8 @@ l'analisi GDPR per l'IT.
   riposo; Scollega lo cancella nell'app ma non lo revoca su Microsoft), minimizzazione, registro
   dei trattamenti, informativa, DPIA per l'AI. Deve includere le voci qui sotto e, dalla 0.36.0,
   la copia su richiesta di file del cliente da Teams ai file di supporto su GitLab (via MCP,
-  convertiti in Markdown): dati del cliente che finiscono nella repo documenti. Dal ramo
-  `feat/riunioni-fathom` anche le **trascrizioni Fathom**: nomi e parole delle persone del cliente
+  convertiti in Markdown): dati del cliente che finiscono nella repo documenti. Dalla 0.47.0
+  anche le **trascrizioni Fathom**: nomi e parole delle persone del cliente
   su GitLab e, lette dal connettore, ad Anthropic; chiave API personale cifrata in Supabase;
   Fathom come fornitore. Finché manca, `FATHOM_TOKEN_KEY` solo in locale.
 - [ ] **Avviso nel canale Teams** quando un documento va in approvazione o è approvato

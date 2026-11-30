@@ -8,77 +8,25 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (riunioni da Fathom sul ramo
-`feat/riunioni-fathom`, staccato da `master` 0.46.2, senza cambio di versione: vedi «Dove siamo»; prima 0.41.0–0.46.0 pagina del documento: modifiche richieste in vista,
-Cronologia leggibile, confronto con l'ultima revisione, tabelle, Ctrl+S e link nell'editor, «Chiedi a Claude»,
-ripristino di una versione; su `master`, non pushate né taggate; prima 0.40.1 dettaglio progetto più leggibile, su `master` (`2b3f8d1`),
-pushata e taggata; prima 0.40.0 altre repo di codice nel
-wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0.39.2 Feature richiudibili, su `master`, non pushata né taggata).
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (riunioni da Fathom unite in
+`master` come 0.47.0; tutto `master` provato da Lorenzo, voci aperte chiuse).
 
 ## Dove siamo
 
-- **Riunioni da Fathom** (ROADMAP voce 22, ramo `feat/riunioni-fathom` da `master` 0.46.2, pushato, **non unito**;
-  versione e CHANGELOG al merge: sarà una MINOR). Nei file di supporto «Importa da Fathom»
-  (`fathom-import.tsx`, azioni in `progetti/fathom-actions.ts`): chiave API personale cifrata in `fathom_accounts`
-  (migrazione `20261130011406_fathom_accounts.sql`), elenco delle riunioni degli ultimi 30 giorni
-  (`src/lib/fathom.ts`), trascrizioni scelte salvate in `supporto/riunioni/` con un commit
-  (`importMeetings` in `src/lib/documents/meetings.ts`, testo in `src/lib/meeting-file.ts`); il prompt di T0.1 e
-  P1.3 nomina la cartella quando ha file (`meetingsLine` in `src/lib/prompts.ts`). Nessuna modifica a
-  `src/lib/mcp/`. Spenta senza `FATHOM_TOKEN_KEY`. Passano test unitari, typecheck, lint e build; **non eseguiti**:
-  pgTAP `fathom_accounts.test.sql` e la prova nel browser (in sessione cloud Supabase non era acceso), e
-  **nessuna chiamata vera a Fathom** (client scritto sulla reference pubblica). Prova in «Da provare».
-  Dalla stessa analisi: ROADMAP voce 23 (link per il cliente, rimandata) e `TODO.md` «Integrazioni».
-
-- **Pagina del documento, serie in corso** (ROADMAP voce 20, sette passi, uno per versione). Fatto il passo 1,
-  **0.41.0**: riquadro «Modifiche richieste da … il …» con motivo e «Copia prompt per Claude»
-  (`changesRequested` in `[...path]/page.tsx` → `document-workspace.tsx`, `changesPrompt` in `src/lib/prompts.ts`).
-  Provato nel browser su PSW: `T4.2-F05` è rimasto In corso con una richiesta di modifiche di prova
-  («Prova: chiarire i gruppi Entra ID…»), due commit in più nella repo PSW. Passo 2, **0.42.0**: nella Cronologia
-  la vista «Modifiche» dei Markdown mostra il testo formattato a blocchi (aggiunti, tolti, invariati richiusi) e i campi
-  del frontespizio cambiati (`ChangesView` in `page.tsx`, `diffBlocks` in `src/lib/markdown-splice.ts`, `readVersion`
-  con `previous`). Provato su PSW. Passo 3, **0.43.0**: etichette dei passi di approvazione in Cronologia,
-  «Rispetto a» (`compare-select.tsx`, parametro `da`), link «Cosa è cambiato dall'ultima revisione» per chi approva un
-  Completo e «da allora» nel riquadro delle modifiche richieste. **Da provare**: il link nell'intestazione su un documento
-  Completo con una decisione precedente (visti solo etichette, `da` e selettore). Passo 4, **0.44.0**: comandi di righe e colonne
-  nella barra dell'editor quando il cursore è in una tabella (`TABLE_TOOLS` in `milkdown-editor.tsx`; comandi gfm di
-  Milkdown più `deleteRow`/`deleteColumn` di `@milkdown/kit/prose/tables`). Provati nell'editor senza salvare; **da
-  provare**: salvare una tabella cambiata e guardarla in Cronologia. Passo 5, **0.44.1**: Ctrl+S, nota accanto a Salva,
-  finestra del link (`openLink`/`applyLink` in `milkdown-editor.tsx`). **Da provare**: Ctrl+S con un salvataggio vero,
-  aggiornare e togliere un link esistente. Passo 6, **0.45.0**: menu «Chiedi a Claude»
-  (`ask-claude-menu.tsx`, voci costruite in `page.tsx`; in più rispetto al piano «Prepara la revisione» per chi approva,
-  `reviewPrompt`). **Da provare**: «Prepara la revisione» su un documento Completo. Passo 7, **0.46.0**: «Ripristina questo
-  testo» in Cronologia (`restoreVersion` in `src/lib/documents/`, `restore-version.tsx`), provato su
-  `asdp/supporto/test.md` di PSW (ora ha il testo di una versione vecchia, «Tes»). **Da provare**: ripristino su un
-  documento con frontespizio e su uno Approvato. Serie finita nel codice: restano le prove a mano segnate «Da provare»
-  qui sopra, poi push e tag. **0.46.1**: in lettura il `<br />` che l'editor scrive per una riga vuota non si legge più come
-  testo (`remarkLineBreaks` in `src/components/markdown.tsx`). **0.46.2**: da una versione della Cronologia si torna al testo attuale chiudendo
-  la Cronologia, con Esc, dalla riga «← Testo attuale» in cima o dalla voce «Testo attuale» dell'elenco. **Da provare**:
-  Esc con «Rispetto a» o «Ripristina» aperti (deve chiudere solo quelli). Dopo: ROADMAP voce 21 (commenti sul testo).
-
-- **0.40.1** (`master`, `2b3f8d1`, pushata e taggata `0.40.1`): dettaglio progetto ridisegnato. Intestazione a tre
-  righe con menu «⋯» (`project-menu.tsx`, al posto di `reindex-button.tsx`); riga dell'intervento con selettore a
-  tendina (`intervention-bar.tsx`, `intervention-switch.tsx`); stepper delle fasi e link di aiuto in grigio
-  (`project-map.tsx`); colonna destra riordinata; scheda File con una riga di controlli; Skeleton nei caricamenti
-  (`skeletons.tsx`). Da provare: «Reindicizza da GitLab» dal menu (esito nel toast) e la vista senza permessi (AF).
-  Artifact del design system riallineato (README: link di aiuto; card PhaseStepper; Skeleton tra gli stock).
-
-- **0.40.0** (`master`, `eabc5fb`, non pushata né taggata): nel wizard Nuovo progetto «Aggiungi repo» sotto FE/BE, con ruolo, Nuova vuota o
-  Esistente (`extra_repos` in `createProject`, `provisionGitLab` con lista `{ name, role }`). Provata nel browser e con
-  creazione reale. Il progetto di prova **PREX** nel DB locale e il gruppo GitLab `asdp-sandbox/prex`
-  (adsp, fe, mobile) restano (deciso da Lorenzo).
-
-- **0.39.2** (`master`, non pushata né taggata): nella Fase 4 del Percorso ogni Feature è una riga
-  richiudibile con pallini di stato e conteggio dei passi pronti (`FeatureGroup` in
-  `project-map.tsx`); aperta all'inizio solo la Feature del Prossimo passo. Solo codice Feature,
-  niente nome (deciso con Lorenzo). Da provare: «Voci aperte» punto 3.
-
-- **0.39.1** (`master`, `31ed5db`, non pushata né taggata): la card dell'intervento in cima al Percorso
-  diventa una riga sottile (natura e date) con il menu «⋯ Intervento» (Modifica, Chiudi/Riapri, Torna
-  alla fase per l'admin, Elimina); «Passa alla Fase N+1» nella card del Prossimo passo. Da provare:
-  il pulsante di cambio fase con una fase completa e la vista senza permessi (AF).
-- **Versione**: `0.39.0` su `master`, pushata e taggata (Progetto di dettaglio T2.7, tipo facoltativo;
-  prima 0.38.0, domanda e risposta dei punti risolti). Tutta la pila `feat/*` (0.25.0–0.34.0) e il lavoro della sera
-  (0.35.0–0.37.1) sono in `master`; la storia di ogni versione è nel CHANGELOG.
+- **Versione**: `0.47.0` su `master` (riunioni da Fathom, unite il 2026-11-30), commit e tag in locale, da
+  pushare. Tutto `master` fino a 0.47.0 è provato da Lorenzo (2026-11-29 e 2026-11-30); la storia di ogni
+  versione è nel CHANGELOG.
+- **Riunioni da Fathom** (0.47.0, ROADMAP voce 22 fatta): «Importa da Fathom» nei file di supporto, chiave API
+  personale cifrata in `fathom_accounts` (`FATHOM_TOKEN_KEY`), trascrizioni scelte in `supporto/riunioni/` con un
+  commit (`src/lib/documents/meetings.ts`, `src/lib/meeting-file.ts`), riga nel prompt di T0.1 e P1.3. Spenta senza
+  `FATHOM_TOKEN_KEY`; fuori dal locale solo dopo l'analisi GDPR. Seguiti in `TODO.md` («Integrazioni»).
+- **Pagina del documento** (0.41.0–0.46.2, ROADMAP voce 20 fatta): modifiche richieste in vista con prompt per
+  Claude, Cronologia leggibile a blocchi e confronto con l'ultima revisione, righe e colonne delle tabelle, Ctrl+S e
+  finestra del link, menu «Chiedi a Claude», ripristino di una versione. Prossimo passo: ROADMAP voce 21 (commenti
+  sul testo).
+- **Dettaglio progetto** (0.39.1–0.40.1): riga dell'intervento con menu «⋯», Feature richiudibili in Fase 4,
+  altre repo di codice nel wizard, intestazione compatta con menu del progetto e stepper delle fasi. Il progetto di
+  prova **PREX** nel DB locale e il gruppo GitLab `asdp-sandbox/prex` restano (deciso da Lorenzo).
 - **T2.7** (0.39.0, mergiato in `master`): tipo T2.7 facoltativo in entrambe le nature, gate del TL, guida, MCP. Insieme alla
   skill `asdp:t2-7-detailed-design` (plugin `asdp` 0.22.0, `asdp-project` 0.2.8, `draft`) su `main`
   di `dst-claude-skills`, senza tag della marketplace. Decisioni prese con Lorenzo: uno
@@ -86,13 +34,13 @@ wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0
   scope intervento, gate proprio del TL. Versione snella per scelta: niente passi per riga della
   mappa né prerequisito della T4.2 nel Percorso finché l'uso reale non lo chiede (la prima versione,
   con parser della mappa, è stata scartata prima del commit).
-- **Branch**: `master` (principale) e `develop` (fermo a `0.19.1`, `c62abf0`). I branch `feat/*` e
-  `unificazione` sono eliminati in locale e su origin. Lo sviluppo nuovo parte da `master`, su un ramo
-  `feat/` proprio: oggi `feat/riunioni-fathom`.
-- **Tag**: solo le MINOR da `0.25.0` a `0.37.0` sui commit di `master` che alzano la versione,
-  più `0.37.1`. Le PATCH intermedie non hanno tag (decisione di Lorenzo del 2026-11-29).
+- **Branch**: `master` (principale). `develop`, `feat/riunioni-fathom` e i rami locali `feature/*` sono già
+  tutti in `master`: si possono eliminare. Lo sviluppo nuovo parte da `master`, su un ramo `feat/` proprio.
+- **Tag**: solo le MINOR (da `0.25.0` a `0.47.0`, sui commit che alzano la versione), più `0.37.1` e `0.40.1`.
+  Le PATCH intermedie non hanno tag (decisione di Lorenzo del 2026-11-29). I tag da `0.40.0` a `0.47.0` sono
+  in locale, da pushare con `git push --tags`.
 - **DB locale**: tutte le migrazioni applicate fino a
-  `20261129212913_design_type.sql` (branch T2.7). Cloud: fermo alle prime 5 (sezione «Da fare sul cloud»).
+  `20261130011406_fathom_accounts.sql`. Cloud: fermo alle prime 5 (sezione «Da fare sul cloud»).
 - **pgTAP**: in CI su DB pulito passano tutti (job `rls`, dal run #42 con `security_team_columns`
   corretto). In locale falliscono i file che contano righe, perché ci sono dati oltre il seed
   (PSW, `admin@asdp.test` non più admin): non dipende dalle migrazioni. Per un risultato pulito
@@ -108,10 +56,10 @@ wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0
   scheda Teams (trascinamento, Carica, ricerca, Scarica); MCP `upload_support_files`.
 - **Sicurezza prima del team** (0.33.0): indice scritto solo dal server, repo documenti solo
   dall'admin, refresh token Microsoft cifrato (`MICROSOFT_TOKEN_KEY` in `.env.local`).
-- **Plugin `asdp`** in `dst-claude-skills`: `main` a 0.19.0 (pushato). `feature/asdp-mcp` ha unito
-  `main` (0.20.0, dentro anche `feature/percorso-parallelo`) e ha il registro `Domande risolte`
-  (0.21.0); pushato su origin, **non va portato su `main`** finché `.mcp.json` punta al server di prova.
-  Backup `backup/asdp-mcp-0.17` da eliminare dopo la verifica.
+- **Plugin `asdp`** in `dst-claude-skills`: `main` a 0.22.0, pushato, con le skill che salvano via MCP
+  (`.mcp.json` verso `https://asdp-workspace.vercel.app/api/mcp`). `develop`, `feature/asdp-mcp`,
+  `feature/percorso-parallelo` e `feature/t2-7-detailed-design` sono già in `main` e si possono eliminare;
+  `feature/ai-estimate` ha un commit fuori da `main`.
 - **RACI di T3.1, T4.1 e T1.4** fermi: da decidere col team (ROADMAP voce 3).
 - **Cloud di test**: spento dal 2026-11-20 (vedi «Come riaccendere il cloud di test»).
 - **Integrazione Microsoft/Teams**: attiva solo per Lorenzo in locale (condizione dell'IT).
@@ -121,8 +69,7 @@ wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0
 **Lista ordinata delle priorità: [`docs/ROADMAP.md`](ROADMAP.md).** Qui solo cosa resta aperto
 fuori da quella lista.
 
-1. Plugin `asdp`: prova di t1-4 via MCP su PSW (stesso percorso,
-   `versione` +1, un solo documento in mappa).
+1. Push di `master` e dei tag (`git push origin master --tags`).
 2. Analisi GDPR per l'IT: condizione per aprire Microsoft/Teams ad altri utenti e al cloud
    (`TODO.md`, «File di progetto da Teams»).
 3. Riaccendere il cloud di test per la prova completa (sezione «Da fare sul cloud»), poi
@@ -138,8 +85,7 @@ Setup Workspace), mai su PFS. Quando una voce è provata si toglie da qui.
 1. `git pull` su `master`, `pnpm install`.
 2. Docker acceso, `pnpm exec supabase start`, poi `pnpm exec supabase migration up` (tiene PSW;
    `db reset` dà un DB pulito ma cancella PSW e gli account Microsoft collegati).
-3. `pnpm exec supabase test db` (nuovo `intervention_codes_retired.test.sql`; in locale i
-   fallimenti sui conteggi sono noti, vedi «Dove siamo»).
+3. `pnpm exec supabase test db` (in locale i fallimenti sui conteggi sono noti, vedi «Dove siamo»).
 4. `pnpm exec next typegen && pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test`, `pnpm build`.
 5. `pnpm dev` (127.0.0.1:4100), utenti del seed `admin@`, `pm@`, `tl@`, `af@`, `nessuno@`
    (dominio `asdp.test`). Dopo una migrazione che tocca l'indice: «Reindicizza» sui progetti.
@@ -148,34 +94,11 @@ Setup Workspace), mai su PFS. Quando una voce è provata si toglie da qui.
 
 ### Voci aperte
 
-Tutte le funzioni in `master` fino a 0.38.0 sono state provate da Lorenzo il 2026-11-29. Da
-0.39.0 (T2.7):
-
-1. PSW, I01: in Fase 2 compare «Progetto di dettaglio · Facoltativo». Dopo l'approvazione della T2.2,
-   lanciare `asdp:t2-7-detailed-design` su APP-01 (plugin `asdp` 0.22.0):
-   deve salvare `asdp/design/T2.7-OUTLOOK-SYNC.md`, riconosciuto come T2.7 e approvabile dal TL con
-   il gate «Progetto di dettaglio approvato».
-2. Valutare dopo la prova se servono i passi per riga della mappa e il prerequisito della T4.2 nel
-   Percorso (versione scartata prima del commit).
-3. Da 0.39.2 (Feature richiudibili in Fase 4): provare con più Feature (aperta solo quella del
-   Prossimo passo), una Feature completa (spunta al posto del conteggio) e più Task + Scaffold
-   nella stessa Feature. PSW I01 ha solo F05.
-4. **Riunioni da Fathom** (ramo `feat/riunioni-fathom`). Preparazione: `git switch feat/riunioni-fathom`,
-   `pnpm exec supabase migration up`, in `.env.local` `FATHOM_TOKEN_KEY` (già aggiunta il 2026-11-30, non cambiarla), riavvio di
-   `pnpm dev`; `pnpm exec supabase test db` per `fathom_accounts.test.sql`. Poi su PSW, scheda File → File di supporto:
-   - chiave sbagliata → messaggio d'errore; chiave vera (Fathom → Settings → API Access) → elenco delle riunioni;
-   - guardare se l'elenco è completo e in ordine (la reference non dichiara l'ordine: se mancano le più recenti va
-     stretta la finestra in `listRecentMeetings`);
-   - importare due riunioni → un solo commit a tuo nome in `asdp/supporto/riunioni/`, file leggibili; riaprire →
-     «Già importata»; una riunione appena finita → «la trascrizione non è ancora pronta»;
-   - «Copia prompt» di T0.1 e P1.3 contiene la riga sulle trascrizioni; da Claude `read_document` le legge (se con
-     Microsoft attivo Claude le cerca solo su Teams, va corretta `FILES_INSTRUCTIONS` nel server MCP, con bump);
-   - «Scollega» cancella la riga; con un utente senza permesso sui file di supporto il pulsante non c'è; senza
-     `FATHOM_TOKEN_KEY` il pulsante non c'è.
+Nessuna: tutto `master` fino a 0.47.0 è provato da Lorenzo (2026-11-30).
 
 ## Da fare sul cloud (alla prossima riaccensione)
 
-- **Ordine**: prima Supabase e le migrazioni, poi Vercel. `master` (0.37.1) non funziona con lo
+- **Ordine**: prima Supabase e le migrazioni, poi Vercel. `master` non funziona con lo
   schema del cloud, e Vercel alla ripresa riattiva l'ultimo deploy di produzione.
 - **Migrazioni**: sul cloud ci sono solo le prime 5 (fino a `20261122000000_document_edit.sql`).
   Applicare tutte le successive con `pnpm exec supabase db push --remote`, poi "Reindicizza" su
@@ -202,7 +125,7 @@ Tutte le funzioni in `master` fino a 0.38.0 sono state provate da Lorenzo il 202
     "Sensitive" per Production, poi Redeploy. Senza, con Microsoft attivo, la scheda File dà errore.
     Non va cambiata dopo: con una chiave nuova gli utenti devono ricollegare l'account Microsoft.
     Su Supabase non serve nulla (cifra l'app).
-- **Riunioni da Fathom** (dopo il merge, e solo quando l'analisi GDPR le copre): migrazione
+- **Riunioni da Fathom** (solo quando l'analisi GDPR le copre): migrazione
   `fathom_accounts` con il `db push`; **`FATHOM_TOKEN_KEY`** da generare per ogni ambiente cloud (Vercel o
   qualunque altro hosting), chiave nuova diversa da quella locale
   (`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`), come "Sensitive" per
@@ -311,7 +234,7 @@ Tabella completa in `docs/ARCHITETTURA.md` §7.
 | # | Stato |
 |---|---|
 | 0, 1, 2a, 2b, 2c | Fatte |
-| 2d — server MCP | Quasi fatta: tool di lettura, scrittura, file Teams e Office; skill del plugin che salvano dall'MCP (branch `feature/asdp-mcp`). Manca la verifica da Cowork e chat di Claude Desktop sul cloud |
+| 2d — server MCP | Quasi fatta: tool di lettura, scrittura, file Teams e Office; skill del plugin che salvano dall'MCP (su `main` di `dst-claude-skills`). Manca la verifica da Cowork e chat di Claude Desktop sul cloud |
 | 2e — Guida nell'app | Fatta (0.3.0); manca la rilettura dei testi da parte del team |
 | 2f — ponte passo → Claude | In parte: "Copia prompt", `next_step` in `get_project`. Mancano prompt MCP per passo e pagina "Collega Claude" |
 | 3 — gate e approvazioni | Flusso manuale e coda `/approvazioni` fatti; mancano AI/MCP ed evidenza in Storage |
@@ -319,7 +242,7 @@ Tabella completa in `docs/ARCHITETTURA.md` §7.
 | 5 | D[N] evidenziate e con stati (0.21.0); risposta con un clic (0.27.0) |
 | 6 | Esporta e Pubblica su Teams fatti (0.16.0); login Microsoft fatto in locale |
 | 7 — file Teams | 7a, 7b, 7c fatti (tool MCP dei file e Office), solo per Lorenzo in locale |
-| 8 — riunioni da Fathom | Fatta nel codice sul ramo `feat/riunioni-fathom`; da provare con una chiave vera |
+| 8 — riunioni da Fathom | Fatta (0.47.0), solo in locale fino all'analisi GDPR; dopo: proposta automatica a riunione finita, filtro per cliente |
 
 ## Ambienti
 

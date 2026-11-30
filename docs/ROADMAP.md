@@ -100,24 +100,9 @@
 - **Fatto quando**: Claude risponde a «cosa devo fare?» con una sola chiamata, uguale alla
   dashboard, e dà il link per aprire il documento.
 
-### 20. [ ] Pagina del documento: revisione, editor, ponte con Claude
-
-*In corso dal 2026-11-30, un passo per versione. Decisa con Lorenzo: l'attrito maggiore è rivedere e approvare.*
-
-- [x] Modifiche richieste in vista con prompt per Claude (0.41.0)
-- [x] Diff leggibile: blocchi aggiunti e rimossi sul testo, campi del frontespizio cambiati (0.42.0)
-- [x] Confronto con l'ultima revisione: badge in Cronologia, «Rispetto a», scorciatoia per chi approva (0.43.0)
-- [x] Tabelle nell'editor: righe e colonne (0.44.0)
-- [x] Ctrl+S, nota accanto a Salva, finestra del link (0.44.1)
-- [x] Menu «Chiedi a Claude» nell'intestazione del documento (0.45.0)
-- [x] Ripristina il testo di una versione (0.46.0)
-- Resta da provare a mano quanto elencato in `docs/STATO.md` («Dove siamo»), poi la voce si spunta.
-- **Fuori**: avviso di versione nuova mentre si scrive, stato e scadenza dall'intestazione, commenti per sezione
-  (voce 21).
-
 ### 21. [ ] Commenti sul testo del documento
 
-*Decisa con Lorenzo il 2026-11-30, da fare dopo la voce 20 (riusa il confronto con l'ultima revisione e il riquadro
+*Decisa con Lorenzo il 2026-11-30, dopo la voce 20 (fatta; riusa il confronto con l'ultima revisione e il riquadro
 «Modifiche richieste»). Come i commenti sugli artifact di Claude.*
 
 - **Perché**: «Richiedi modifiche» è un solo campo di testo, chi rivede deve descrivere a parole dove intervenire.
@@ -139,19 +124,6 @@
   dell'esatto intervallo di caratteri.
 - **Da verificare**: aggancio alle notifiche, che oggi nascono dai commit (`document_events`).
 - **Fatto quando**: chi rivede commenta un punto, chi corregge lo trova lì e Claude lo applica e lo segna risolto.
-
-### 22. [ ] Riunioni da Fathom
-
-*Dall'analisi delle integrazioni del 2026-11-30 con Lorenzo. Fatta nel codice sul ramo `feat/riunioni-fathom`: resta
-la prova con una chiave vera, poi il merge.*
-
-- **Perché**: le trascrizioni di kickoff e workshop alimentano T0.1 e P1.3, ma si portavano a mano.
-- **Cosa**: «Importa da Fathom» nei file di supporto (chiave API personale cifrata, riunioni degli ultimi 30 giorni,
-  al massimo 10 per volta); un file per riunione in `supporto/riunioni/`; il prompt di T0.1 e P1.3 nomina la cartella.
-  Attiva solo con `FATHOM_TOKEN_KEY`.
-- **Fuori**: proposta automatica a riunione finita (webhook), riassunti di Fathom, tool MCP nuovi (`TODO.md`).
-- **Fatto quando**: una riunione vera entra nel progetto con due clic e Claude scrive il Verbale Kickoff leggendola
-  dal connettore. Prova in `docs/STATO.md`, «Da provare».
 
 ### 23. [ ] Link per il cliente: approvazione e domande senza account
 
@@ -177,6 +149,13 @@ Posizione in lista da confermare.*
   (`TODO.md`, "File di progetto da Teams").
 
 ## Fatte
+
+- [x] **Riunioni da Fathom** (ex voce 22): «Importa da Fathom» nei file di supporto, trascrizioni in
+  `supporto/riunioni/`, riga nel prompt di T0.1 e P1.3 (0.47.0); provata da Lorenzo e unita il 2026-11-30.
+  Seguiti (webhook, filtro per cliente) in `TODO.md`.
+- [x] **Pagina del documento: revisione, editor, ponte con Claude** (ex voce 20): modifiche richieste in
+  vista, Cronologia leggibile e confronto con l'ultima revisione, tabelle, Ctrl+S e link, «Chiedi a Claude»,
+  ripristino di una versione (0.41.0–0.46.2); provata da Lorenzo il 2026-11-30.
 
 - [x] **Profilo progetto: Nuovo / Evolutiva** (ex voce 1): natura del progetto con passi
   facoltativi nell'evolutiva (0.29.0) e interventi I01, I02… (0.30.0–0.37.2), progettati in

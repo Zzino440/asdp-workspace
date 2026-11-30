@@ -25,6 +25,28 @@
 
 ## Storia
 
+## [0.47.0] 2026-11-30 — Riunioni da Fathom
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- File di supporto: «Importa da Fathom». L'utente collega la sua chiave API di Fathom (provata con una
+  chiamata, poi salvata cifrata), sceglie tra le riunioni degli ultimi 30 giorni e le trascrizioni diventano
+  file Markdown in `supporto/riunioni/` con un solo commit a suo nome; una riunione già importata è segnata
+  come tale.
+- Prompt di T0.1 e P1.3: una riga nomina la cartella delle riunioni quando contiene file.
+- Guida nell'app: come importare le riunioni e usarle con le skill.
+- Nessuna modifica al server MCP: Claude legge le trascrizioni con `read_document`.
+
+### Migrazioni e configurazione
+- Migrazione `20261130011406_fathom_accounts.sql` (chiave per utente, RLS sulla propria riga).
+- Variabile `FATHOM_TOKEN_KEY` (in `.env.example`): senza, la funzione resta nascosta. Sul cloud una chiave
+  diversa per ogni ambiente, solo dopo l'analisi GDPR.
+
+### Test eseguiti
+- Sul ramo: test unitari (`fathom`, `meeting-file`, `prompts`, `token-crypto`), typecheck, lint e build.
+- Prove a mano di Lorenzo il 2026-11-30 con una chiave vera, pgTAP `fathom_accounts.test.sql` compreso.
+
 ## [0.46.2] 2026-11-30 — Cronologia: tornare al testo attuale
 
 **Autore**: Lorenzo Belli con Claude Code
