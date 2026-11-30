@@ -161,7 +161,7 @@ Tutte le funzioni in `master` fino a 0.38.0 sono state provate da Lorenzo il 202
    Prossimo passo), una Feature completa (spunta al posto del conteggio) e più Task + Scaffold
    nella stessa Feature. PSW I01 ha solo F05.
 4. **Riunioni da Fathom** (ramo `feat/riunioni-fathom`). Preparazione: `git switch feat/riunioni-fathom`,
-   `pnpm exec supabase migration up`, in `.env.local` `FATHOM_TOKEN_KEY` (`openssl rand -base64 32`), riavvio di
+   `pnpm exec supabase migration up`, in `.env.local` `FATHOM_TOKEN_KEY` (già aggiunta il 2026-11-30, non cambiarla), riavvio di
    `pnpm dev`; `pnpm exec supabase test db` per `fathom_accounts.test.sql`. Poi su PSW, scheda File → File di supporto:
    - chiave sbagliata → messaggio d'errore; chiave vera (Fathom → Settings → API Access) → elenco delle riunioni;
    - guardare se l'elenco è completo e in ordine (la reference non dichiara l'ordine: se mancano le più recenti va
@@ -203,8 +203,11 @@ Tutte le funzioni in `master` fino a 0.38.0 sono state provate da Lorenzo il 202
     Non va cambiata dopo: con una chiave nuova gli utenti devono ricollegare l'account Microsoft.
     Su Supabase non serve nulla (cifra l'app).
 - **Riunioni da Fathom** (dopo il merge, e solo quando l'analisi GDPR le copre): migrazione
-  `fathom_accounts` con il `db push`; `FATHOM_TOKEN_KEY` su Vercel come "Sensitive", chiave nuova diversa da
-  quella locale. Senza la variabile la funzione resta nascosta.
+  `fathom_accounts` con il `db push`; **`FATHOM_TOKEN_KEY`** da generare per ogni ambiente cloud (Vercel o
+  qualunque altro hosting), chiave nuova diversa da quella locale
+  (`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`), come "Sensitive" per
+  Production, poi Redeploy. Senza la variabile la funzione resta nascosta. Non va cambiata dopo: con una
+  chiave nuova ognuno deve reinserire la sua chiave API Fathom. Su Supabase non serve nulla (cifra l'app).
 - **Altro**: `GITLAB_PROJECTS_GROUP` su Vercel e token di gruppo GitLab; PDF dell'export su Vercel
   (Chromium); regione delle funzioni `fra1` invece di `iad1`.
 
