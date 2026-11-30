@@ -52,7 +52,7 @@ Dopo il gate il documento diventa la base congelata: il backlog dopo il G1, il p
 
 ## Le approvazioni nell'app
 
-L'approvazione si fa dalla pagina del documento, con i pulsanti accanto a **Tutti i dettagli**. **Completo** vuol dire "pronto da approvare": non serve un passaggio in più.
+L'approvazione si fa dalla pagina del documento, con i pulsanti nella barra a destra del titolo. **Completo** vuol dire "pronto da approvare": non serve un passaggio in più.
 
 | Passo | Chi | Cosa succede |
 |---|---|---|
@@ -69,7 +69,7 @@ Ogni passo è una versione nuova a nome di chi lo fa. Chi approva può anche cor
 
 La voce **Approvazioni** del menu mostra accanto il numero di documenti che ti aspettano. La pagina ha due schede:
 
-- **Da approvare**: i documenti Completo che puoi approvare, divisi per progetto, con gate, da quanti giorni aspettano, scadenza (in rosso se passata) e autore. Puoi filtrare per progetto e per gate e ordinare per attesa, scadenza o tipo di documento. **Rivedi** apre il documento: si approva sempre dopo averlo letto. Analisi Tecnica e Piano di lavoro della stessa Feature stanno su una riga sola, perché il G2 si fa in una seduta.
+- **Da approvare**: i documenti Completo che puoi approvare, divisi per progetto, con gate, da quanti giorni aspettano, scadenza (in rosso se passata) e autore. Puoi filtrare per progetto e per gate e ordinare per attesa, scadenza o tipo di documento. **Valuta** apre il documento: si approva sempre dopo averlo letto. Analisi Tecnica e Piano di lavoro della stessa Feature stanno su una riga sola, perché il G2 si fa in una seduta.
 - **Approvati**: i documenti approvati negli ultimi 30 giorni, con chi li ha approvati e quale versione.
 
 Dopo **Approva** o **Richiedi modifiche** la pagina del documento ti propone il prossimo documento da approvare, così smaltisci la coda senza tornare all'elenco.

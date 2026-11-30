@@ -28,7 +28,9 @@ Le tue azioni non ti arrivano come notifica, e nemmeno i salvataggi fatti dirett
 
 ## Elenco progetti
 
-La pagina **Progetti** mostra solo i progetti di cui fai parte, con cliente, natura, stato, fase e versione del framework. Se non vedi un progetto, chiedi al PM di aggiungerti al team.
+La pagina **Progetti** elenca i progetti di cui fai parte (l'amministratore li vede tutti). Per ognuno vedi cliente e natura, stato, fase con i documenti pronti su quelli attesi, PM e TL con il numero di persone del team e la data di fine prevista. La colonna **Attenzione** raccoglie ciò che chiede un intervento: documenti scaduti, documenti in approvazione, ruoli che mancano e, per amministratore e PM, l'area di lavoro ancora da preparare (**Setup**).
+
+In alto cerchi per nome, codice o cliente e filtri per stato: di base si vedono i progetti non chiusi. Chi vede anche progetti di cui non fa parte ha l'interruttore **Solo i miei**. Un clic sull'intestazione di Progetto, Fase, Attenzione o Fine ordina l'elenco. Ricerca, filtri e ordinamento restano quando torni indietro da un progetto. Se non vedi un progetto, chiedi al PM di aggiungerti al team.
 
 Crea un progetto nuovo l'amministratore, oppure chi ha il permesso **Può creare progetti**, che l'amministratore attiva nella pagina dell'utente in Amministrazione → Utenti (di solito ai PM). Chi crea un progetto senza essere amministratore ne diventa PM.
 
@@ -51,7 +53,7 @@ La repo documenti si sceglie alla creazione (o dopo con **Crea su GitLab**, finc
 
 Chi può creare progetti può anche chiedere a Claude, con il connettore, di creare il progetto: è comodo per migrare nell'app un progetto che esiste già. Ad esempio: «crea il progetto ABC per il cliente X, evolutiva, documenti in gruppo/abc/docs, backend in gruppo/abc/be, frontend in gruppo/abc/fe, PM mario@…; poi carica nei file di supporto questi file». Claude riepiloga i dati e crea il progetto dopo la tua conferma. Il canale Teams e la fase dell'intervento si impostano poi dall'app.
 
-Nella pagina del progetto, a destra del percorso, compare poi **Area di lavoro**, visibile all'amministratore e al PM. Elenca solo i passi che mancano, ognuno con il link al posto dove si fa: repo, canale Teams (dove disponibile), PM e TL, primo passo del percorso (il Kickoff). Ogni passo si può rifare senza creare doppioni. Quando è tutto pronto sparisce.
+Nella pagina del progetto, a destra del percorso, compare poi **Area di lavoro**, visibile all'amministratore e al PM. Elenca i passi di preparazione: repo, canale Teams (dove disponibile), PM e TL, primo passo del percorso (il Kickoff). Quelli fatti hanno la spunta e un riepilogo; quelli che mancano sono link al posto dove si fanno. Ogni passo si può rifare senza creare doppioni. Quando è tutto pronto, o dopo la Fase 0 con la repo documenti collegata, si riduce a una riga (**Area di lavoro pronta**) che si riapre con un clic.
 
 Il canale Teams si crea in un Team che esiste già, con le cartelle Input cliente, Verbali e trascrizioni, Governance e Consegne. I documenti ASDP restano su GitLab. Subito dopo l'app propone come team del progetto i membri del Team che hanno un account nell'app. Gli altri li invita l'amministratore da Amministrazione → Utenti.
 
@@ -71,7 +73,7 @@ Sotto il team un avviso rosso segnala i ruoli che mancano: PM e TL sempre, gli a
 
 Un progetto è il prodotto del cliente e dura nel tempo: repo, team, cartelle Teams e file di supporto sono del progetto. Il lavoro si fa per **interventi**, cicli ASDP completi dentro il progetto: **I01** è lo sviluppo iniziale (o la prima evolutiva, se il progetto nasce così), poi **I02**, **I03**… per le evolutive successive. Ogni intervento ha nome, natura (Greenfield o Evolutiva), fase, date e documenti suoi; più interventi possono essere aperti insieme.
 
-- Quando il progetto ha più interventi, l'intestazione in alto li elenca e resta visibile mentre scorri: quello evidenziato è l'intervento che stai guardando, clicca un altro per vederne la mappa. Tornando al progetto si riapre l'ultimo intervento che hai guardato (anche dalla pagina di un suo documento); la prima volta, l'intervento aperto più recente.
+- Quando il progetto ha più interventi, la riga in cima al Percorso ha un selettore: mostra l'intervento che stai guardando e, aperto, li elenca tutti con la loro fase; scegline un altro per vederne la mappa. Tornando al progetto si riapre l'ultimo intervento che hai guardato (anche dalla pagina di un suo documento); la prima volta, l'intervento aperto più recente.
 - In cima al Percorso una riga riporta natura e date dell'intervento; accanto, il menu **⋯ Intervento** raccoglie **Modifica**, **Chiudi intervento**, **Torna alla Fase N** ed **Elimina intervento**, ognuno visibile solo a chi può usarlo. **Passa alla Fase N** compare nel Prossimo passo quando la fase corrente è completa.
 - **Nuovo intervento**, **Modifica**, **Chiudi intervento** e **Passa alla Fase N** li usano l'amministratore, il PM e il TL. Chiudere un intervento con passi aperti è possibile: l'app li elenca prima di confermare. Tornare a una fase precedente lo fa solo l'amministratore.
 - **Elimina intervento** (amministratore e PM, mai I01) serve per un intervento aperto per sbaglio o che non si fa più: toglie dall'app l'intervento, i suoi documenti, l'attività e le notifiche, e su GitLab cancella la cartella `asdp/interventi/<codice>/` (i file restano nello storico). Per confermare si scrive il codice dell'intervento. Le copie già pubblicate su Teams vanno tolte a mano. Il codice non si riusa: dopo aver eliminato I04 il prossimo intervento è I05. Un intervento concluso invece si chiude: resta consultabile.
@@ -108,7 +110,7 @@ Nella [Fase 4](/guida/fase-4) l'Analisi Tecnica, il Piano di lavoro e i Task + S
 
 ### Ricerca e altri file
 
-La casella **Cerca un documento** filtra per nome, codice o titolo; premi **/** per andarci subito. **Reindicizza da GitLab** è il pulsante in alto a destra, accanto al nome del progetto. In fondo, **Altri file nella cartella del progetto** raccoglie i file che non corrispondono a un tipo di documento ASDP (tranne i file di supporto, che stanno nella scheda File).
+La casella **Cerca un documento** filtra per nome, codice o titolo; premi **/** per andarci subito. **Reindicizza da GitLab** è nel menu **⋯** in alto a destra, sulla riga del nome del progetto (amministratore e PM). In fondo, **Altri file nella cartella del progetto** raccoglie i file che non corrispondono a un tipo di documento ASDP (tranne i file di supporto, che stanno nella scheda File).
 
 ### File di supporto
 
@@ -141,7 +143,7 @@ Da quel momento **Copia prompt per Claude** di [Verbale Kickoff](/guida/t0-1) e 
 
 ### Dati del progetto, team e repository
 
-Sotto la mappa trovi i dati del progetto, il **Team** con i ruoli di ogni persona e le **Repository di codice** collegate (backend, frontend, altro). Le repository servono alle skill che leggono il codice. Team e repository li gestiscono il PM e l'amministratore.
+Nella colonna destra del Percorso trovi il **Team** con i ruoli di ogni persona e i **Collegamenti** alle repo su GitLab e alle cartelle Teams. Dati del progetto, team, **repository di codice** (backend, frontend, altro) e cartelle Teams si gestiscono nella scheda **Impostazioni**, che vedono il PM e l'amministratore. Le repository servono alle skill che leggono il codice.
 
 Per collegare una repository incolla il suo indirizzo copiato da GitLab, oppure scrivi il percorso (`gruppo/progetto/be`). Si può collegare anche una repository che l'app non vede su GitLab: nell'elenco compare la scritta «non verificabile dall'app». Non è un errore, il collegamento vale lo stesso; in quel caso l'app non controlla percorso e branch, quindi apri il link per verificare che sia quella giusta. Un avviso rosso compare solo quando l'app vede la repository ma il branch indicato non esiste.
 
@@ -149,11 +151,26 @@ Per collegare una repository incolla il suo indirizzo copiato da GitLab, oppure 
 
 ### Lettura
 
-Sotto il titolo vedi i dati chiave: **Stato**, **Owner**, **Scadenza** (in rosso se scaduta) e **Approvazione**. A destra, **In questa pagina** elenca le sezioni del documento; a sinistra, sugli schermi larghi, c'è l'elenco degli altri documenti del progetto.
+In alto c'è il percorso (progetto, fase, tipo di documento) con **Cos'è questo documento**, che apre la sua pagina nella Guida. Sotto il titolo vedi i dati chiave: **Stato**, **Owner**, **Scadenza** (in rosso se scaduta), **Approvazione** e, se il documento ne ha, le **Domande** con il loro conteggio.
+
+A destra un pannello ha tre gruppi: **Domande** (le D[N] del documento, con un pallino per lo stato), **Risolte** (i punti cambiati da una risposta) e **In questa pagina** (le sezioni). Un clic porta al punto. Con il pulsante in alto nel pannello lo riduci a una colonnina, che si riapre passandoci sopra. A sinistra, sugli schermi larghi, c'è l'elenco degli altri documenti del progetto.
+
+Nel riquadro di una domanda aperta **Rispondi** apre le opzioni: vedi [Rispondere alle domande D[N]](/guida/domande-aperte).
+
+### Barra delle azioni
+
+A destra del titolo, secondo lo stato del documento e i tuoi permessi:
+
+- **Cronologia**: le versioni del documento (vedi sotto).
+- **Chiedi a Claude**: richieste pronte da incollare in Claude, cioè applicare le modifiche richieste, applicare le risposte alle domande, portare il documento a Completo e, per chi approva, preparare la revisione voce per voce. Scegliere una voce copia il prompt.
+- **Esporta**: scarica il documento in PDF, Word o Markdown. Dove Teams è attivo, chi approva può pubblicare su Teams un documento Approvato; un pallino sul pulsante dice se la copia su Teams è aggiornata.
+- I pulsanti dell'approvazione (vedi sotto) e **Modifica testo**.
+
+Se il documento ha un file collegato, per esempio la tabella delle User Story del Backlog, un pulsante lo apre.
 
 ### Modifica del testo
 
-**Modifica testo** apre un editor visuale nella stessa pagina. Scrivi una nota sulla modifica (facoltativa) e premi **Salva**: ogni salvataggio crea una nuova versione.
+**Modifica testo**, o un doppio clic su un paragrafo, apre un editor visuale nella stessa pagina, nel punto in cui stavi leggendo. Scrivi una nota sulla modifica (facoltativa) e premi **Salva** o Ctrl+S: ogni salvataggio crea una nuova versione. Modificare il testo di un documento Approvato lo riporta In corso: va approvato di nuovo.
 
 Le modifiche non salvate restano nel browser come bozza. Se nel frattempo qualcuno ha salvato una versione nuova, l'app non sovrascrive il suo lavoro: ti mostra le tue modifiche accanto alla versione nuova, da riportare dove servono.
 
@@ -163,11 +180,13 @@ Le modifiche non salvate restano nel browser come bozza. Se nel frattempo qualcu
 
 ### Approvazione
 
-Accanto a **Tutti i dettagli** trovi i pulsanti del flusso di approvazione: **Segna come completo** per chi scrive, **Approva** e **Richiedi modifiche** per chi approva un documento Completo, **Revoca approvazione** su un documento Approvato. Come funziona: [Gate](/guida/gate).
+Nella barra delle azioni trovi i pulsanti del flusso di approvazione: **Segna come completo** per chi scrive, **Approva** e **Richiedi modifiche** per chi approva un documento Completo, **Revoca approvazione** su un documento Approvato. Come funziona: [Gate](/guida/gate).
+
+Quando chi approva chiede modifiche, in cima al documento compare un riquadro con chi le ha chieste e il motivo, **Copia prompt per Claude** per farle applicare e **Cosa è cambiato da allora**. Chi approva, su un documento tornato Completo, trova **Cosa è cambiato dall'ultima revisione**.
 
 ### Cronologia
 
-**Cronologia** elenca le versioni del documento con autore, data e canale (app, Claude o Git). Per ogni versione vedi cosa è cambiato rispetto alla precedente.
+**Cronologia** elenca le versioni del documento con autore, data e canale (App, MCP cioè Claude, Git); le versioni che sono un passo dell'approvazione hanno la loro etichetta. Aprendo una versione vedi cosa è cambiato rispetto alla precedente, blocco per blocco: in verde le parti aggiunte, in rosso e barrate quelle tolte. **Testo completo** mostra il testo di allora; **Rispetto a** cambia la versione di confronto. **Ripristina questo testo** riporta il testo a quella versione con una versione nuova a tuo nome: le successive restano in Cronologia. **Testo attuale**, o Esc, torna al documento.
 
 ## Cosa fa l'app e cosa no
 
@@ -180,7 +199,7 @@ La voce **Approvazioni** del menu, con il numero dei documenti che ti aspettano,
 
 ## Permessi per ruolo
 
-Tutti i membri del team vedono tutti i documenti del progetto. Chi può modificare e approvare dipende dal ruolo. Questi sono i permessi predefiniti del framework; l'amministratore può cambiarli.
+Tutti i membri del team vedono tutti i documenti del progetto. Chi può modificare e approvare dipende dal ruolo. Questi sono i permessi predefiniti del framework; l'amministratore può cambiarli da Amministrazione → Ruoli e permessi, e allora valgono quelli impostati lì.
 
 | Documenti | Modifica | Approva |
 |---|---|---|

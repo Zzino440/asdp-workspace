@@ -25,6 +25,26 @@
 
 ## Storia
 
+## [0.53.1] 2026-11-30 — Guida riallineata all'app
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Guida, «Come si usa questa app» (il testo che il «?» mostra nelle pagine): elenco progetti con ricerca, filtri,
+  ordinamento e colonna Attenzione; Area di lavoro che resta come «Area di lavoro pronta»; selettore
+  dell'intervento nella riga del Percorso; «Reindicizza da GitLab» nel menu ⋯; team e repository tra colonna
+  destra e Impostazioni; pagina del documento riscritta (pannello Domande / Risolte, barra delle azioni con
+  «Chiedi a Claude» ed Esporta, doppio clic e Ctrl+S, modifiche richieste, confronto e ripristino in Cronologia).
+- Guida, «Gate» e «Lanciare una skill»: posizione dei pulsanti di approvazione, «Valuta» in Approvazioni,
+  «Reindicizza da GitLab».
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- Typecheck, lint, test unitari (i titoli di `GUIDA_AIUTO` non cambiano), build; «?» aperto su Progetti e sul
+  progetto nel browser in locale.
+
 ## [0.53.0] 2026-11-30 — Prossimo passo che si può fare, «Tocca a te» completo, ruoli mancanti
 
 **Autore**: Lorenzo Belli con Claude Code
