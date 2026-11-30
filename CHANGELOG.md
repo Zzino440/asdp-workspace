@@ -25,6 +25,31 @@
 
 ## Storia
 
+## [0.56.0] 2026-11-30 — Stato del documento in un posto solo, read_document con stato e modifiche richieste
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Codice: le regole sullo stato di un documento stanno solo in `src/lib/document-status.ts` (`documentStatus`,
+  senza I/O, con test): può modificare, può approvare, passi del flusso di approvazione disponibili, modifiche
+  richieste, scadenza superata, D[N] della T1.4 che si rispondono nei Requisiti Consolidati. Le usano la pagina
+  del documento, i pulsanti del flusso, la mappa del Percorso, la Dashboard e la lista Progetti, che prima le
+  riscrivevano ognuna a modo suo. La tabella dei passi del flusso (da quale stato parte Completo, Approva,
+  Richiedi modifiche, Revoca) è la stessa per il server (`changeApproval`) e per i pulsanti.
+- MCP: `read_document` restituisce anche `state` (stato del documento) e `changes_requested` (chi ha chiesto
+  modifiche, perché e quando, se il documento è tornato In corso), come `list_documents` e `get_project`.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- `pnpm test` (215 test, nuovi su `documentStatus`, `approvalSteps`, `changesRequested`, `isOverdue`),
+  typecheck, lint, build ok.
+- Pagina del documento in locale su PSW come amministratore di test: In corso → «Segna come completo»,
+  Approvato → «Revoca approvazione», file di supporto senza flusso, nessuna «Nessuna modifica» con il solo I01.
+  Non provati: `read_document` sull'MCP (da provare dopo l'autorizzazione del connettore) e un documento con
+  modifiche richieste (in locale non ce ne sono).
+
 ## [0.55.1] 2026-11-30 — Percorso calcolato in un posto solo
 
 **Autore**: Lorenzo Belli con Claude Code

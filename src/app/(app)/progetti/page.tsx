@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { PageHelp } from "@/components/page-help";
 import { buttonVariants } from "@/components/ui/button";
-import { isDone } from "@/lib/document-status";
+import { isOverdue } from "@/lib/document-status";
 import { defaultIntervention, type Intervention, type ProductEvent } from "@/lib/interventions";
 import { NATURE_LABELS, PHASES, ROLE_LABELS, type AsdpRole } from "@/lib/labels";
 import { microsoftEnabled } from "@/lib/microsoft";
@@ -217,10 +217,7 @@ async function Projects() {
       ready: progress.ready,
       expected: progress.expected,
       inApproval: active.filter((d) => d.stato === "Completo").length,
-      overdue: active.filter((d) => {
-        const deadline = isoDate(d.scadenza);
-        return deadline !== null && deadline < today && !isDone({ state: d.stato });
-      }).length,
+      overdue: active.filter((d) => isOverdue(isoDate(d.scadenza), d.stato, today)).length,
       missingRoles: [...pmTl, ...others],
       setup,
       pm: namesWith(team, "pm"),

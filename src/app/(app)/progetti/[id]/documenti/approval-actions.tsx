@@ -12,9 +12,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { type ApprovalStep as Step, approvalSteps } from "@/lib/document-status";
 import type { Gate } from "@/lib/gates";
-
-type Step = "complete" | "approve" | "request_changes" | "revoke";
 
 const TITLES: Record<Exclude<Step, "complete">, { title: string; description: string; button: string }> = {
   approve: {
@@ -104,9 +103,10 @@ export function ApprovalActions(props: {
       ? props.gate.checklist.every((item) => checked.includes(item)) && (!props.gate.externalEvidence || evidence.trim() !== "")
       : reason.trim() !== "";
 
-  const canComplete = props.canEdit && (props.state === "Da fare" || props.state === "In corso");
-  const toReview = props.canApprove && props.state === "Completo";
-  const approved = props.canApprove && props.state === "Approvato";
+  const steps = approvalSteps(props.state, props);
+  const canComplete = steps.includes("complete");
+  const toReview = steps.includes("approve");
+  const approved = steps.includes("revoke");
   if (!canComplete && !toReview && !approved) return null;
 
   return (

@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { saveDocumentAction } from "./actions";
 import { AnswerQuestionDialog } from "./answer-question";
 import { ApprovalActions } from "./approval-actions";
+import { isOverdue } from "@/lib/document-status";
 import { CopyPromptButton } from "../copy-prompt-button";
 import { DocumentDetails, toText } from "./document-details";
 import { DocumentOutline } from "./document-outline";
@@ -385,11 +386,7 @@ export function DocumentWorkspace(props: {
   const state = front.stato ? String(front.stato) : null;
   const owner = [toText(front.autore), front.ruolo_owner ? `(${toText(front.ruolo_owner)})` : ""].filter(Boolean).join(" ");
   const deadline = toText(front.scadenza);
-  const overdue =
-    /^\d{4}-\d{2}-\d{2}$/.test(deadline) &&
-    deadline < new Date().toISOString().slice(0, 10) &&
-    state !== "Completo" &&
-    state !== "Approvato";
+  const overdue = isOverdue(deadline, state);
   const approval = front.approvato_da
     ? `${toText(front.approvato_da)}${front.approvato_il ? ` il ${formatDate(front.approvato_il)}` : ""}`
     : null;

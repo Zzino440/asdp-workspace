@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { listToApprove } from "@/lib/documents";
-import { isDone } from "@/lib/document-status";
+import { isDone, isOverdue, questionsInherited } from "@/lib/document-status";
 import { derivePath, type MapDoc, type NextStep, stepTurn } from "@/lib/percorso";
 import { loadPathInput } from "@/lib/project-steps";
 import { statusOf } from "@/lib/questions";
@@ -80,10 +80,10 @@ export async function myWork(supabase: SupabaseClient, userId: string) {
         const item = { project, typeName: type.name, doc };
         if (doc.changesRequested) changesRequested.push(item);
         // Le D[N] della T1.4 sono copie di quelle dei Requisiti Consolidati: si rispondono lì.
-        if (type.code !== "T1.4" && doc.questions.some((q) => statusOf(q) !== "rimandata")) questions.push(item);
+        if (!questionsInherited(type.code) && doc.questions.some((q) => statusOf(q) !== "rimandata")) questions.push(item);
         if (doc.state === "Completo")
           waiting.push({ ...item, approvers: turnOf(members, approverRoles(permissions, type.code), userId) });
-        if (!isDone(doc) && doc.deadline && doc.deadline <= soon) deadlines.push({ ...item, overdue: doc.deadline < today });
+        if (!isDone(doc) && doc.deadline && doc.deadline <= soon) deadlines.push({ ...item, overdue: isOverdue(doc.deadline, doc.state, today) });
       }
     }
   });

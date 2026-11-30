@@ -15,7 +15,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { aiEnabled } from "@/lib/ai";
 import { attachmentParent, parseCsv } from "@/lib/attachments";
-import { documentLevel, listDocuments, listToApprove, listVersions, readDocument, readVersion } from "@/lib/documents";
+import { documentLevel, listDocuments, listReviews, listToApprove, listVersions, readDocument, readVersion } from "@/lib/documents";
 import { phaseFolderName, publicationStatus } from "@/lib/documents/publish";
 import { SUPPORT_FOLDER, SUPPORT_TYPE } from "@/lib/document-type";
 import { gateFor } from "@/lib/gates";
@@ -23,7 +23,7 @@ import { guidaHrefForType } from "@/lib/guida";
 import { PageHelp } from "@/components/page-help";
 import { FRONT_MATTER_LABELS, PHASES } from "@/lib/labels";
 import { type BlockDiff, diffBlocks } from "@/lib/markdown-splice";
-import { isDone } from "@/lib/document-status";
+import { documentStatus, isDone } from "@/lib/document-status";
 import { productReviewDue } from "@/lib/percorso";
 import { loadPathInput } from "@/lib/project-steps";
 import { meetingsIn } from "@/lib/meeting-file";
@@ -106,24 +106,17 @@ async function DocumentView({
     supabase.from("projects").select("name, code, docs_root").eq("id", id).maybeSingle(),
   ]);
   if (!document) notFound();
-  const [level, publication, { data: locations }, { data: reviews }, ai] = await Promise.all([
+  const [level, publication, { data: locations }, reviews, ai] = await Promise.all([
     documentLevel(supabase, id, document.documentType),
     publicationStatus(supabase, id, document.path, document.lastCommitId),
     supabase.from("project_file_locations").select("id, label").eq("project_id", id).order("created_at"),
     // Passi del flusso di approvazione, dal più recente: il primo dice se ci sono modifiche richieste
-    // (stessa regola del Percorso, src/lib/project-steps.ts); tutti, le etichette della Cronologia.
-    supabase
-      .from("document_events")
-      .select("kind, commit_id, author_name, detail, created_at")
-      .eq("project_id", id)
-      .eq("path", document.path)
-      .in("kind", ["complete", "approve", "request_changes", "revoke"])
-      .order("created_at", { ascending: false })
-      .limit(100),
+    // (documentStatus, la stessa regola del Percorso); tutti, le etichette della Cronologia.
+    listReviews(supabase, id, document.path),
     aiEnabled(supabase),
   ]);
-  const lastReview = reviews?.[0];
-  const reviewOf = new Map((reviews ?? []).map((r) => [r.commit_id as string, r.kind as keyof typeof REVIEW_LABELS]));
+  const lastReview = reviews[0];
+  const reviewOf = new Map(reviews.map((r) => [r.commit_id as string, r.kind as keyof typeof REVIEW_LABELS]));
   // Dopo Approva o Richiedi modifiche (?esito=…): il prossimo documento della coda.
   const esito = query.esito === "approvato" || query.esito === "modifiche" ? query.esito : null;
   const next = esito
@@ -138,6 +131,18 @@ async function DocumentView({
     type?.scope === "prodotto" && level === "approve" && isDone({ state: String(document.frontMatter.stato ?? "") })
       ? productReviewDue(await loadPathInput(supabase, id), document.path)
       : [];
+  const docState = String(document.frontMatter.stato ?? "");
+  const status = documentStatus({
+    state: docState,
+    deadline: null,
+    typeCode: document.documentType,
+    hasSkill: Boolean(type?.skill_name),
+    isMarkdown: document.body !== null,
+    frontMatterError: document.frontMatterError,
+    level,
+    lastReview,
+  });
+  const { inFlow, canEdit } = status;
 
   const hrefOf = (p: string) => `/progetti/${id}/documenti/${p.split("/").map(encodeURIComponent).join("/")}`;
   const baseHref = hrefOf(document.path);
@@ -155,13 +160,12 @@ async function DocumentView({
         reviewOf={reviewOf}
         showText={query.vista === "testo"}
         baseHref={baseHref}
-        // Stessa condizione di canEdit, definito più sotto.
-        restore={document.body !== null && !document.frontMatterError && (level === "edit" || level === "approve") ? { lastCommitId: document.lastCommitId, approved: document.frontMatter.stato === "Approvato" } : null}
+        restore={canEdit ? { lastCommitId: document.lastCommitId, approved: document.frontMatter.stato === "Approvato" } : null}
       />
     ) : null;
   // Ultima decisione di chi approva (approvato o modifiche richieste) che è ancora nella Cronologia
   // e non è la versione attuale: da lì si legge «cosa è cambiato dall'ultima revisione».
-  const lastDecision = (reviews ?? []).find((r) => r.kind === "approve" || r.kind === "request_changes");
+  const lastDecision = reviews.find((r) => r.kind === "approve" || r.kind === "request_changes");
   const sinceReviewHref =
     lastDecision && (versions?.findIndex((v) => v.id === lastDecision.commit_id) ?? -1) > 0
       ? `${baseHref}?v=${versions![0].id}&da=${lastDecision.commit_id}`
@@ -184,7 +188,6 @@ async function DocumentView({
   // Pubblica su Teams: documento Approvato, livello approve, funzione Microsoft attiva e cartella collegata.
   // Flusso ASDP (stato, approvazione, gate, D[N]) solo per i tipi con una skill: allegati, file di
   // supporto, file non riconosciuti e file non Markdown (es. il CSV del backlog) si leggono e si modificano e basta.
-  const inFlow = Boolean(type?.skill_name) && document.body !== null;
   const support = document.documentType === SUPPORT_TYPE;
   // Cartella del file dentro supporto/ ("note/riunioni"), per tornare lì dalla scheda File.
   const supportFolder = support
@@ -193,13 +196,10 @@ async function DocumentView({
   const canPublish =
     inFlow && microsoftEnabled() && level === "approve" && document.frontMatter.stato === "Approvato" && (locations ?? []).length > 0;
   const isMarkdown = document.body !== null;
-  const canEdit = document.body !== null && !document.frontMatterError && (level === "edit" || level === "approve");
 
   // «Chiedi a Claude»: le richieste che hanno senso per lo stato del documento e i permessi.
-  const docState = String(document.frontMatter.stato ?? "");
   const gate = gateFor(document.documentType);
-  const changesReason =
-    lastReview?.kind === "request_changes" && docState === "In corso" ? ((lastReview.detail as string | null) ?? "") : null;
+  const changesReason = status.changesRequested?.reason ?? null;
   const promptDoc = { name: type?.name ?? "", skill: type?.skill_name ?? "", docPath: document.path };
   const claudeItems =
     inFlow && project
@@ -210,8 +210,7 @@ async function DocumentView({
               hint: "Parte dal motivo di chi approva",
               prompt: changesPrompt(project, promptDoc, changesReason),
             },
-          canEdit &&
-            document.documentType !== "T1.4" &&
+          status.answerable &&
             questionsOf(document.body ?? "").some((q) => statusOf(q) === "da_applicare") && {
               label: "Applica le risposte alle domande",
               hint: "Le D[N] con una risposta spuntata",
@@ -231,7 +230,7 @@ async function DocumentView({
                 { code: type!.code, name: type!.name, skill: type!.skill_name!, feature: null, docPath: document.path },
               ),
             },
-          level === "approve" &&
+          status.canApprove &&
             docState === "Completo" && {
               label: "Prepara la revisione",
               hint: "Esito voce per voce della checklist del gate",
@@ -268,28 +267,24 @@ async function DocumentView({
       lastCommitId={document.lastCommitId}
       canEdit={canEdit}
       ai={ai}
-      canApprove={inFlow && level === "approve"}
+      canApprove={status.canApprove}
       inFlow={inFlow}
       gate={gateFor(document.documentType)}
       changesRequested={
-        inFlow && lastReview?.kind === "request_changes" && document.frontMatter.stato === "In corso"
+        status.changesRequested
           ? {
-              by: lastReview.author_name as string,
-              reason: (lastReview.detail as string | null) ?? "",
-              at: dateFormat.format(new Date(lastReview.created_at as string)),
+              by: status.changesRequested.by,
+              reason: status.changesRequested.reason,
+              at: dateFormat.format(new Date(status.changesRequested.at)),
               sinceHref: sinceReviewHref,
               prompt:
                 project && type?.skill_name
-                  ? changesPrompt(
-                      project,
-                      { name: type.name, skill: type.skill_name, docPath: document.path },
-                      (lastReview.detail as string | null) ?? "",
-                    )
+                  ? changesPrompt(project, { name: type.name, skill: type.skill_name, docPath: document.path }, status.changesRequested.reason)
                   : null,
             }
           : null
       }
-      sinceReviewHref={inFlow && level === "approve" && document.frontMatter.stato === "Completo" ? sinceReviewHref : null}
+      sinceReviewHref={status.canApprove && docState === "Completo" ? sinceReviewHref : null}
       outcome={
         esito && {
           esito,
@@ -334,12 +329,11 @@ async function DocumentView({
           <Markdown
             answersPrompt={
               // La T1.4 copia le D[N] dei Requisiti Consolidati: si rispondono lì (come in Percorso).
-              project && type?.skill_name && type.code !== "T1.4"
+              project && type?.skill_name && !status.questionsInherited
                 ? answersPrompt(project, { name: type.name, skill: type.skill_name, docPath: document.path })
                 : undefined
             }
-            // Nell'Analisi Funzionale le D[N] sono copiate dal consolidato: si risponde lì.
-            answerable={inFlow && canEdit && document.documentType !== "T1.4"}
+            answerable={status.answerable}
           >
             {document.body}
           </Markdown>

@@ -7,6 +7,7 @@ import { PageHelp } from "@/components/page-help";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { questionsInherited } from "@/lib/document-status";
 import { PHASES } from "@/lib/labels";
 import { myWork, type WorkDoc, type WorkStep } from "@/lib/my-work";
 import { type QuestionStatus, statusOf } from "@/lib/questions";
@@ -128,7 +129,7 @@ async function Content() {
                   {step.doc && (
                     <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                       Stato attuale <DocumentStateBadge state={step.doc.state} />
-                      {step.code !== "T1.4" && questionsText(step.doc)}
+                      {!questionsInherited(step.code) && questionsText(step.doc)}
                     </span>
                   )}
                 </div>

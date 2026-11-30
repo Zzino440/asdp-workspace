@@ -21,9 +21,11 @@ collegamento repo 0.51.0 in `master` con `5f74374`).
      salvataggi e «Nessuna modifica per Ixx» proposto dove il tipo è facoltativo o saltato; lista Progetti con la
      stessa regola (scelta di Lorenzo). Provato nel browser su PFS come PM. **Non provati**: I02 con documenti di
      prodotto (in locale non c'è), tool MCP.
-  2. **Da fare**: `src/lib/document-status.ts` (`documentStatus`, passi di approvazione, scadenza, regola T1.4)
-     usato da pagina del documento, workspace, approval-actions, project-map, Dashboard; `read_document` con
-     `state` e `changes_requested` (0.56.0).
+  2. **Fatto (0.56.0)**: `src/lib/document-status.ts` (`documentStatus`, passi di approvazione condivisi con
+     `changeApproval`, scadenza, regola T1.4) usato da pagina del documento, workspace, approval-actions,
+     project-map, Dashboard, lista Progetti; `read_document` con `state` e `changes_requested`. Provata la
+     pagina del documento su PSW come admin di test. **Non provati**: tool MCP, documento con modifiche richieste.
+  Resta: PR verso `master`, tag `0.55.1` e `0.56.0` dopo il merge.
 
 - **Miglioramenti UX per i colleghi nuovi** (ramo `feat/aiuto-contestuale`, lo stesso dell'aiuto nelle pagine:
   un ramo solo per tutti questi sviluppi, deciso da Lorenzo; un commit per passo). Analisi del

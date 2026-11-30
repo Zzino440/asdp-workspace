@@ -1,7 +1,8 @@
 import "server-only";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { createDocument, DocumentError, listVersions, readDocument, saveDocument } from "@/lib/documents";
+import { createDocument, DocumentError, listReviews, listVersions, readDocument, saveDocument } from "@/lib/documents";
+import { changesRequested } from "@/lib/document-status";
 import { questionsOf } from "@/lib/questions";
 import { derivePath } from "@/lib/percorso";
 import { loadPathInput } from "@/lib/project-steps";
@@ -68,8 +69,10 @@ export function registerDocumentTools(server: McpServer, clientFor: ClientFor) {
         "Legge un documento ASDP. content è il testo esatto del file (frontespizio YAML + Markdown): per " +
         "modificarlo cambia solo le parti necessarie di content e passalo intero a update_document con " +
         "last_commit_id, così il resto del file resta identico. front_matter è il frontespizio già letto, " +
-        "solo per consultazione. questions sono le domande D[N] del testo con il loro status (vedi le istruzioni del " +
-        "server): guardalo prima di toccare un blocco D[N].",
+        "solo per consultazione. state è lo stato del documento (frontespizio) e changes_requested, se c'è, chi ha " +
+        "chiesto modifiche e perché (documento tornato In corso): partire da lì quando lo aggiorni. questions sono " +
+        "le domande D[N] del testo con il loro status (vedi le istruzioni del server): guardalo prima di toccare un " +
+        "blocco D[N].",
       inputSchema: z.object({
         project: z.string().describe("Codice del progetto, es. PFS"),
         path: z.string().describe("Percorso nella repo documenti, come restituito da list_documents"),
@@ -80,11 +83,14 @@ export function registerDocumentTools(server: McpServer, clientFor: ClientFor) {
       const { supabase } = clientFor(ctx);
       const id = await projectId(supabase, project);
       if (!id) return failure(NOT_FOUND);
-      const document = await readDocument(supabase, id, path);
+      const [document, reviews] = await Promise.all([readDocument(supabase, id, path), listReviews(supabase, id, path)]);
       if (!document) return failure("Documento non trovato o non accessibile. Usa list_documents.");
+      const state = document.frontMatter.stato ? String(document.frontMatter.stato) : null;
       return text({
         path: document.path,
         type: document.documentType,
+        state,
+        changes_requested: changesRequested(state, reviews[0]),
         last_commit_id: document.lastCommitId,
         front_matter: document.frontMatter,
         // Solo se il YAML non è valido: va corretto prima di salvare.

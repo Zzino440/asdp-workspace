@@ -33,7 +33,7 @@ import { answerQuestion as withAnswer, optionsOf, questionsOf } from "@/lib/ques
 import { netRenames, type Rename } from "@/lib/renames";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { readAll } from "@/lib/supabase/read-all";
-import { REVIEW_KINDS, type ReviewEvent } from "@/lib/document-status";
+import { APPROVAL_STEP_FROM, type ApprovalStep, isDone, REVIEW_KINDS, type ReviewEvent } from "@/lib/document-status";
 import { expandMoves, type Move, planUploads, supportUploadName } from "@/lib/support-paths";
 
 // Livello di servizio unico per i documenti: lo usano le server action della UI e i tool MCP.
@@ -454,14 +454,7 @@ export async function saveDocument(
   return { lastCommitId: commitId };
 }
 
-// Passi del flusso di approvazione e stato da cui partono. Completo vale come «in approvazione».
-export type ApprovalStep = "complete" | "approve" | "request_changes" | "revoke";
-const STEP_FROM: Record<ApprovalStep, string[]> = {
-  complete: ["Da fare", "In corso"],
-  approve: ["Completo"],
-  request_changes: ["Completo"],
-  revoke: ["Approvato"],
-};
+export type { ApprovalStep } from "@/lib/document-status";
 
 // Esegue un passo del flusso di approvazione: cambia solo il frontespizio e salva con
 // saveDocument (stessi controlli di permesso e conflitto). complete serve "edit", gli altri "approve".
@@ -510,7 +503,7 @@ export async function changeApproval(
     throw error;
   }
   const { frontMatter, frontMatterSource } = splitFrontMatter(previous);
-  if (frontMatterSource === null || !STEP_FROM[input.step].includes(String(frontMatter.stato))) {
+  if (frontMatterSource === null || !APPROVAL_STEP_FROM[input.step].includes(String(frontMatter.stato))) {
     throw new DocumentError("invalid_state");
   }
 
@@ -761,7 +754,7 @@ export async function confirmProductDocument(
   if (scope !== "prodotto" || intervention.code === FIRST_INTERVENTION || intervention.status !== "aperto") {
     throw new DocumentError("not_supported");
   }
-  if (state !== "Completo" && state !== "Approvato") throw new DocumentError("invalid_state");
+  if (!isDone({ state })) throw new DocumentError("invalid_state");
   if ((await documentLevel(supabase, input.projectId, indexed.document_type)) !== "approve") {
     throw new DocumentError("forbidden");
   }

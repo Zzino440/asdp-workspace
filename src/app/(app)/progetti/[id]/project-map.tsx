@@ -14,7 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from "@/components/ui/input";
 import { PHASES } from "@/lib/labels";
 import { guidaHref, guidaHrefForType } from "@/lib/guida";
-import { isDone } from "@/lib/document-status";
+import { isOverdue, questionsInherited } from "@/lib/document-status";
 import { answersPrompt, stepPrompt } from "@/lib/prompts";
 import { QUESTION_STATUS_LABEL, statusOf, type QuestionStatus } from "@/lib/questions";
 import {
@@ -671,7 +671,7 @@ function TypeItems({
 }
 
 function DocRow({ doc, name, product }: { doc: MapDoc; name: string; product?: boolean }) {
-  const overdue = doc.deadline !== null && doc.deadline < today() && !isDone(doc);
+  const overdue = isOverdue(doc.deadline, doc.state);
   const count = (status: QuestionStatus) => doc.questions.filter((q) => statusOf(q) === status).length;
   const open = count("aperta");
   const answered = count("da_applicare");
@@ -746,8 +746,7 @@ function SearchResults({ types, otherFiles, q }: { types: MapType[]; otherFiles:
   );
 }
 
-// La T1.4 copia invariate le D[N] dei Requisiti Consolidati nei punti aperti: si rispondono lì.
-const inherited = (doc: MapDoc) => doc.typeCode === "T1.4";
+const inherited = (doc: MapDoc) => questionsInherited(doc.typeCode);
 
 // Domande D[N] del documento, sotto la sua riga: aperte o con risposta da applicare rilanciando la skill.
 function DocQuestions({ project, type, doc }: { project: ProjectInfo; type: MapType; doc: MapDoc }) {
@@ -801,8 +800,6 @@ function DocQuestions({ project, type, doc }: { project: ProjectInfo; type: MapT
     </details>
   );
 }
-
-const today = () => new Date().toISOString().slice(0, 10);
 
 function formatDate(iso: string) {
   const [y, m, d] = iso.split("-");
