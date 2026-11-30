@@ -13,6 +13,17 @@
 
 ## Dove siamo
 
+- **Cloud di test riacceso e allineato a `master`** (2026-11-30, 0.50.2): Supabase con tutte le 36 migrazioni
+  (`db push --remote`), Vercel con deploy di `2ba27bd`, `GITLAB_PROJECTS_GROUP=asdp-sandbox` su Vercel, `master`
+  e tag pushati. Sul cloud c'è solo il progetto `1234` e un utente. **Manca** (Lorenzo): avviso all'IT; in Entra
+  i redirect `https://uirrkpvkrhuvbobthrna.supabase.co/auth/v1/callback` e
+  `https://asdp-workspace.vercel.app/api/microsoft/callback`; su Vercel `MICROSOFT_CLIENT_ID`,
+  `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_TENANT_ID`, `MICROSOFT_TOKEN_KEY` (nuova), poi Redeploy; conferma che il
+  `GITLAB_TOKEN` del cloud crea gruppi in `asdp-sandbox`. **Poi** (Claude): `supabase config push` per il
+  provider `azure` e l'hook `before_user_created`, «Reindicizza» su `1234`, prove (login Microsoft, scheda File,
+  MCP cloud con `serverInfo` 0.50.2, webhook). PSW sul cloud non esiste: va ricreato per le prove Teams.
+  Advisor di sicurezza: solo avvisi; `public.rls_auto_enable()` è eseguibile da `anon` e non viene dalle
+  migrazioni del repo, da guardare.
 - **MCP riordinato** (0.50.1, su `master`, da committare e taggare): `src/lib/mcp/server.ts` diviso in `tools/` per
   area + `shared.ts`/`instructions.ts`/`errors.ts`; annotazioni READ/WRITE/DELETE su tutti i 27 strumenti (in
   Claude Desktop la UI ha solo «sola lettura» e «scrittura/eliminazione»: le eliminazioni si distinguono con
@@ -74,7 +85,7 @@
   Le PATCH intermedie non hanno tag (decisione di Lorenzo del 2026-11-29). I tag da `0.40.0` a `0.47.0` sono
   in locale, da pushare con `git push --tags`.
 - **DB locale**: resettato il 2026-11-30, solo dati del seed; tutte le migrazioni applicate fino a
-  `20261130101219_intervention_skipped_types.sql`. Cloud: fermo alle prime 5 (sezione «Da fare sul cloud»).
+  `20261130101219_intervention_skipped_types.sql`. Cloud: tutte le 36 applicate il 2026-11-30.
 - **pgTAP**: in CI su DB pulito passano tutti (job `rls`, dal run #42 con `security_team_columns`
   corretto). In locale falliscono i file che contano righe, perché ci sono dati oltre il seed
   (PSW, `admin@asdp.test` non più admin): non dipende dalle migrazioni. Per un risultato pulito
@@ -95,7 +106,7 @@
   `feature/percorso-parallelo` e `feature/t2-7-detailed-design` sono già in `main` e si possono eliminare;
   `feature/ai-estimate` ha un commit fuori da `main`.
 - **RACI di T3.1, T4.1 e T1.4** fermi: da decidere col team (ROADMAP voce 3).
-- **Cloud di test**: spento dal 2026-11-20 (vedi «Come riaccendere il cloud di test»).
+- **Cloud di test**: acceso dal 2026-11-30 (prima voce di questa sezione).
 - **Integrazione Microsoft/Teams**: attiva solo per Lorenzo in locale (condizione dell'IT).
 
 ## Prossimi passi
