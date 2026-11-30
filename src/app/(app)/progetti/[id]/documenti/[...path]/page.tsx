@@ -1,15 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ChevronRight, CircleHelp, Download, Sheet } from "lucide-react";
+import { ArrowLeft, ChevronRight, Download, Sheet } from "lucide-react";
 import { cn } from "cn";
 import { AskClaudeMenu } from "../ask-claude-menu";
-import { FrictionDialog } from "../../frictions";
 import { CompareSelect } from "../compare-select";
 import { DocumentWorkspace } from "../document-workspace";
 import { MarkSeen } from "../mark-seen";
 import { RememberIntervention } from "../../remember-intervention";
-import { ExportMenu } from "../publish-actions";
 import { ContentSkeleton, HeaderSkeleton } from "@/components/skeletons";
 import { Markdown } from "@/components/markdown";
 import { Badge } from "@/components/ui/badge";
@@ -375,15 +373,6 @@ async function DocumentView({
               <span aria-current="page" className="text-foreground">
                 {type.code} {type.name}
               </span>
-              {guidaHrefForType(type.code) && (
-                <Link
-                  href={guidaHrefForType(type.code)!}
-                  className="ml-2 inline-flex items-center gap-1 hover:text-foreground hover:underline"
-                >
-                  <CircleHelp className="size-3.5" aria-hidden />
-                  Cos&apos;è questo documento
-                </Link>
-              )}
             </>
           )}
         </nav>
@@ -450,7 +439,7 @@ async function DocumentView({
         </div>
       }
       productReview={reviewIn.length > 0 ? <ProductReview projectId={id} path={document.path} interventions={reviewIn} /> : null}
-      exportMenu={
+      claudeMenu={
         isMarkdown ? (
           <>
             {attachments.map((a) => (
@@ -465,21 +454,22 @@ async function DocumentView({
               </Link>
             ))}
             {claudeItems.length > 0 && <AskClaudeMenu items={claudeItems} />}
-            <FrictionDialog
-              projectId={id}
-              step={type ? `Fase ${type.phase} · ${type.code} ${type.name}` : document.path}
-              documentPath={document.path}
-              intervention={intervention ?? ""}
-            />
-            <ExportMenu
-              projectId={id}
-              path={document.path}
-              publish={canPublish ? { locations: locations ?? [] } : null}
-              publication={publication}
-              phaseFolder={phaseFolderName(type?.phase)}
-            />
           </>
         ) : null
+      }
+      more={
+        isMarkdown
+          ? {
+              projectId: id,
+              path: document.path,
+              step: type ? `Fase ${type.phase} · ${type.code} ${type.name}` : document.path,
+              intervention: intervention ?? "",
+              guideHref: type && !support ? guidaHrefForType(type.code) : null,
+              publish: canPublish ? { locations: locations ?? [] } : null,
+              publication,
+              phaseFolder: phaseFolderName(type?.phase),
+            }
+          : null
       }
       history={
         <ol className="flex flex-col gap-1">

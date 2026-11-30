@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronRight, GitCompareArrows, History, PanelRightClose, PanelRightOpen, Pencil, SlidersHorizontal, X } from "lucide-react";
+import { ChevronRight, GitCompareArrows, History, PanelRightClose, PanelRightOpen, Pencil, X } from "lucide-react";
 import { cn } from "cn";
 import { parse } from "yaml";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import { ApprovalActions } from "./approval-actions";
 import { isOverdue } from "@/lib/document-status";
 import { CopyPromptButton } from "../copy-prompt-button";
 import { DocumentDetails, toText } from "./document-details";
+import { type DocumentMore, DocumentMoreMenu } from "./document-more-menu";
 import { DocumentOutline } from "./document-outline";
 import { MilkdownEditor } from "./milkdown-editor";
 import { type Anchor, anchorOf, captureAnchor, editorBlocks, readBlocks, restoreAnchor } from "./scroll-anchor";
@@ -139,8 +140,10 @@ export function DocumentWorkspace(props: {
   updated: string | null;
   tree: ReactNode;
   history: ReactNode;
-  // Esporta: scarica il documento e gestisce la sua copia su Teams.
-  exportMenu: ReactNode;
+  // File collegati e «Chiedi a Claude», in vista accanto a Cronologia.
+  claudeMenu: ReactNode;
+  // Menu «⋯»: dettagli, frizione, guida del tipo, esporta e copia su Teams. null per i file non Markdown.
+  more: DocumentMore | null;
   // Documento di prodotto da rivedere negli interventi aperti: «Nessuna modifica per Ixx».
   productReview?: ReactNode;
 }) {
@@ -642,37 +645,21 @@ export function DocumentWorkspace(props: {
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row">
-      <nav aria-label="Documenti del progetto" className="hidden w-56 shrink-0 xl:block">
+      {/* Da 2xl: sotto, con la barra laterale e il pannello di destra, toglierebbe troppa larghezza al testo. */}
+      <nav aria-label="Documenti del progetto" className="hidden w-56 shrink-0 2xl:block">
         <div className="sticky top-8 max-h-[calc(100vh-4rem)] overflow-y-auto">{props.tree}</div>
       </nav>
 
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <header ref={headerRef} className="sticky top-0 z-20 -mx-2 flex flex-col gap-1 border-b bg-background px-2 pt-2 pb-3">
           {props.breadcrumb}
-          <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+          {/* In modifica il titolo è già la prima riga dell'editor: qui non si ripete. */}
+          <div className={cn("flex flex-wrap items-start gap-x-3 gap-y-2", isEditing && props.hideFirstHeading && "sr-only")}>
             <h1 className="min-w-0 flex-1 basis-80 text-2xl font-semibold">{props.title}</h1>
             {props.help}
-            <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">
-              {isEditing ? (
-                <>
-                  {dirty && <span className="text-xs text-muted-foreground">Modifiche non salvate</span>}
-                  <Input
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Nota sulla modifica (facoltativa)"
-                    aria-label="Nota sulla modifica"
-                    maxLength={200}
-                    className="h-8 w-64"
-                  />
-                  <Button variant="ghost" size="sm" onClick={cancel} disabled={pending}>
-                    Annulla
-                  </Button>
-                  <Button size="sm" onClick={save} disabled={pending || !dirty} title="Ctrl+S">
-                    {pending ? "Salvataggio…" : "Salva"}
-                  </Button>
-                </>
-              ) : (
-                <>
+            {/* In modifica nota, Annulla e Salva stanno nella barra dell'editor. */}
+            {!isEditing && (
+              <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">
                   <Button
                     variant={showHistory ? "secondary" : "ghost"}
                     size="sm"
@@ -690,7 +677,13 @@ export function DocumentWorkspace(props: {
                       Cosa è cambiato dall&apos;ultima revisione
                     </Link>
                   )}
-                  {!props.versionView && props.exportMenu}
+                  {!props.versionView && props.claudeMenu}
+                  {!props.versionView && props.more && (
+                    <DocumentMoreMenu
+                      {...props.more}
+                      onDetails={hasFront && props.body !== null ? () => setDetailsOpen(true) : null}
+                    />
+                  )}
                   {!props.versionView && props.productReview}
                   {!props.versionView && props.body !== null && props.inFlow && (
                     <ApprovalActions
@@ -709,40 +702,40 @@ export function DocumentWorkspace(props: {
                       Modifica testo
                     </Button>
                   )}
-                </>
-              )}
-            </div>
+              </div>
+            )}
           </div>
-          {(hasFront || meta.length > 0) && (
+          {(hasFront || meta.length > 0) && !isEditing && (
             <div
               // Su una versione della Cronologia questi restano i dati del testo attuale: attenuati.
               title={viewingVersion ? "Dati del testo attuale" : undefined}
-              className={cn("flex flex-wrap items-center gap-x-6 gap-y-2 pt-1", viewingVersion && "opacity-60")}
+              className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 pt-1", viewingVersion && "opacity-60")}
             >
               {hasFront && props.inFlow && (
-                <dl className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                  <Property label="Stato">
-                    <DocumentStateBadge state={state} />
-                  </Property>
+                <dl className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  {/* Il badge dice già che è lo stato: l'etichetta resta solo per i lettori di schermo. */}
+                  <div>
+                    <dt className="sr-only">Stato</dt>
+                    <dd>
+                      <DocumentStateBadge state={state} />
+                    </dd>
+                  </div>
                   <Property label="Owner">{owner || <span className="text-muted-foreground">—</span>}</Property>
-                  <Property label="Scadenza">
-                    {deadline ? (
+                  {/* Scadenza e approvazione solo quando dicono qualcosa. */}
+                  {deadline && (
+                    <Property label="Scadenza">
                       <span className={cn(overdue && "font-medium text-destructive")}>
                         {formatDate(deadline)}
                         {overdue && " · scaduta"}
                       </span>
-                    ) : (
-                      <span className="text-muted-foreground">—</span>
-                    )}
-                  </Property>
-                  <Property label="Approvazione">
-                    {approval ?? (
-                      <span className="text-muted-foreground">
-                        {state === "Completo" ? `In attesa di ${props.gate.approver}` : "Non ancora in approvazione"}
-                      </span>
-                    )}
-                  </Property>
-                  {questions.length + resolved > 0 && !isEditing && (
+                    </Property>
+                  )}
+                  {(approval || state === "Completo") && (
+                    <Property label="Approvazione">
+                      {approval ?? <span className="text-muted-foreground">In attesa di {props.gate.approver}</span>}
+                    </Property>
+                  )}
+                  {questions.length + resolved > 0 && (
                     <Property label="Domande">
                       <a
                         href={firstQuestion ? `#${firstQuestion}` : "#"}
@@ -756,12 +749,6 @@ export function DocumentWorkspace(props: {
                 </dl>
               )}
               {meta.length > 0 && <p className="text-xs text-muted-foreground">{meta.join(" · ")}</p>}
-              {hasFront && (
-                <Button variant="ghost" size="sm" className="-ml-2" onClick={() => setDetailsOpen(true)}>
-                  <SlidersHorizontal />
-                  Tutti i dettagli
-                </Button>
-              )}
             </div>
           )}
         </header>
@@ -930,6 +917,25 @@ export function DocumentWorkspace(props: {
                   <MilkdownEditor
                     initial={originalBody}
                     draft={resume}
+                    actions={
+                      <>
+                        {dirty && <span className="text-xs text-muted-foreground">Modifiche non salvate</span>}
+                        <Input
+                          value={message}
+                          onChange={(e) => setMessage(e.target.value)}
+                          placeholder="Nota (facoltativa)"
+                          aria-label="Nota sulla modifica"
+                          maxLength={200}
+                          className="h-8 w-48"
+                        />
+                        <Button variant="ghost" size="sm" onClick={cancel} disabled={pending}>
+                          Annulla
+                        </Button>
+                        <Button size="sm" onClick={save} disabled={pending || !dirty} title="Ctrl+S">
+                          {pending ? "Salvataggio…" : "Salva"}
+                        </Button>
+                      </>
+                    }
                     onReady={(baseline, read, focusAt) => {
                       editor.current = { baseline, read };
                       setBodyDirty(read() !== baseline);

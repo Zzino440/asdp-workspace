@@ -57,8 +57,8 @@ Resta vuoto finché il documento non è Approvato.
 
 ## Dove si vedono nell'app
 
-- **Sotto il titolo** del documento: Stato, Owner, Scadenza (in rosso se è passata) e Approvazione ("Da approvare" finché manca, "In attesa di" e l'approvatore quando il documento è Completo). Sotto, la versione e la data dell'ultimo aggiornamento.
-- **Tutti i dettagli**: il pulsante accanto apre il frontespizio completo, diviso per gruppi. Ha un salvataggio suo, che cambia solo i dati e lascia il testo identico.
+- **Sotto il titolo** del documento: stato, Owner, Scadenza se è fissata (in rosso se è passata) e Approvazione da quando il documento è Completo ("In attesa di" e l'approvatore, poi chi ha approvato e quando). Accanto, la versione e la data dell'ultimo aggiornamento.
+- **Tutti i dettagli**: la voce del menu **⋯** accanto al titolo apre il frontespizio completo, diviso per gruppi. Ha un salvataggio suo, che cambia solo i dati e lascia il testo identico.
 - **Nella mappa del progetto**: lo stato di ogni documento.
 
 Versione frontespizio è sempre in sola lettura. Approvato da, Approvato il, Versione approvata, Evidenza approvazione, e lo Stato quando è Approvato, si modificano solo con il permesso Approva. Tutta la finestra è in sola lettura se non hai il permesso Modifica, o mentre stai modificando il testo.

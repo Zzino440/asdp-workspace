@@ -71,6 +71,6 @@ Se preferisci lavorare sui file, chiedi a Claude di salvare in locale. Lo fa da 
 ## 6. Poi, nell'app
 
 1. **Controlla.** Apri il documento e leggilo. In **Cronologia** vedi chi l'ha salvato e cosa è cambiato rispetto alla versione precedente.
-2. **Completa.** Rispondi alle [domande D[N]](/guida/domande-aperte), correggi a mano dove serve con **Modifica testo** e compila i dati in **Tutti i dettagli** (per esempio la scadenza). Se hai risposto a delle domande, rilancia la skill in [aggiornamento](/guida/aggiornare-documento).
+2. **Completa.** Rispondi alle [domande D[N]](/guida/domande-aperte), correggi a mano dove serve con **Modifica testo** e compila i dati in **Tutti i dettagli**, nel menu **⋯** (per esempio la scadenza). Se hai risposto a delle domande, rilancia la skill in [aggiornamento](/guida/aggiornare-documento).
 3. **Segna lo stato.** Quando il documento è finito, portalo a **Completo**.
 4. **Manda in approvazione.** L'invio in approvazione dall'app è in arrivo. Per ora vedi chi approva in [Ruoli e approvazioni](/guida/ruoli) e come funziona lo stato Approvato in [Stati e frontespizio](/guida/stati).

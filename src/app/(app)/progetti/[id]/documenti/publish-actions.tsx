@@ -3,27 +3,19 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { cn } from "cn";
-import { ChevronDown, Download, ExternalLink, FolderOpen, Send } from "lucide-react";
+import { Download, ExternalLink, FolderOpen, Send } from "lucide-react";
 import { publishDocumentAction } from "./actions";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 // Esporta (scarica un file) e Pubblica su Teams (copia condivisa con stato), come in Notion e
-// Google Docs. Il motore è lo stesso: src/lib/documents/export.
+// Google Docs. Il motore è lo stesso: src/lib/documents/export. Le voci stanno nel menu «⋯» del
+// documento (document-more-menu.tsx).
 
 type Format = "pdf" | "docx" | "md";
 const FORMATS: { id: Format; label: string; hint: string }[] = [
@@ -44,105 +36,68 @@ export type PublicationView = {
 
 const dateFormat = new Intl.DateTimeFormat("it-IT", { dateStyle: "short" });
 
-// Un solo menu per scaricare il documento e per la sua copia su Teams: la barra del documento ha
-// gli stessi pulsanti in ogni stato. Il pallino dice se il documento è su Teams (e se va ripubblicato).
-export function ExportMenu(props: {
+export type ExportProps = {
   projectId: string;
   path: string;
   // Pubblica su Teams: solo se il documento è Approvato e c'è una cartella collegata.
   publish: { locations: { id: string; label: string }[] } | null;
   publication: PublicationView | null;
   phaseFolder: string;
-}) {
-  const [publishing, setPublishing] = useState(false);
+};
+
+// Voci del menu «⋯» del documento per scaricarlo e per la sua copia su Teams.
+export function ExportMenuItems(props: ExportProps & { onPublish: () => void }) {
   const { publication } = props;
   const href = (format: Format) =>
     `/api/documents/export?${new URLSearchParams({ project: props.projectId, path: props.path, format })}`;
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={<Button variant="ghost" size="sm" />}
-          title={
-            publication
-              ? publication.outdated
-                ? "Su Teams c'è una versione vecchia: da ripubblicare"
-                : "Pubblicato su Teams"
-              : undefined
-          }
-        >
-          <Download />
-          Esporta
-          {publication && (
-            <span
-              aria-hidden
-              className={cn(
-                "size-2 rounded-full",
-                publication.outdated ? "bg-(--state-progress-border)" : "bg-(--state-approved-border)",
-              )}
-            />
-          )}
-          <ChevronDown />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-auto min-w-56">
+      <DropdownMenuGroup>
+        <DropdownMenuLabel>Esporta</DropdownMenuLabel>
+        {FORMATS.map((f) => (
+          <DropdownMenuItem key={f.id} render={<a href={href(f.id)} download />}>
+            <Download />
+            <span>{f.label}</span>
+            <span className="ml-auto pl-4 text-xs whitespace-nowrap text-muted-foreground">{f.hint}</span>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuGroup>
+      {(publication || props.publish) && (
+        <>
+          <DropdownMenuSeparator />
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Scarica</DropdownMenuLabel>
-            {FORMATS.map((f) => (
-              <DropdownMenuItem key={f.id} render={<a href={href(f.id)} download />}>
-                <span>{f.label}</span>
-                <span className="ml-auto pl-4 text-xs whitespace-nowrap text-muted-foreground">{f.hint}</span>
+            <DropdownMenuLabel>
+              Su Teams
+              {publication &&
+                (publication.outdated
+                  ? " · da ripubblicare"
+                  : ` · pubblicato il ${dateFormat.format(new Date(publication.published_at))}`)}
+            </DropdownMenuLabel>
+            {publication?.formats.map((f) => {
+              const url = publication.items[f]?.web_url;
+              return url ? (
+                <DropdownMenuItem key={f} render={<a href={url} target="_blank" rel="noreferrer" />}>
+                  <ExternalLink />
+                  Apri il {label(f)}
+                </DropdownMenuItem>
+              ) : null;
+            })}
+            {publication && (
+              <DropdownMenuItem
+                render={<Link href={filesHref(props.projectId, publication.location_id, props.phaseFolder)} />}
+              >
+                <FolderOpen />
+                Vedi nei File
               </DropdownMenuItem>
-            ))}
+            )}
+            {props.publish && (
+              <DropdownMenuItem onClick={props.onPublish}>
+                <Send />
+                {publication ? "Ripubblica su Teams…" : "Pubblica su Teams…"}
+              </DropdownMenuItem>
+            )}
           </DropdownMenuGroup>
-          {(publication || props.publish) && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>
-                  Su Teams
-                  {publication &&
-                    (publication.outdated
-                      ? " · da ripubblicare"
-                      : ` · pubblicato il ${dateFormat.format(new Date(publication.published_at))}`)}
-                </DropdownMenuLabel>
-                {publication?.formats.map((f) => {
-                  const url = publication.items[f]?.web_url;
-                  return url ? (
-                    <DropdownMenuItem key={f} render={<a href={url} target="_blank" rel="noreferrer" />}>
-                      <ExternalLink />
-                      Apri il {label(f)}
-                    </DropdownMenuItem>
-                  ) : null;
-                })}
-                {publication && (
-                  <DropdownMenuItem
-                    render={<Link href={filesHref(props.projectId, publication.location_id, props.phaseFolder)} />}
-                  >
-                    <FolderOpen />
-                    Vedi nei File
-                  </DropdownMenuItem>
-                )}
-                {props.publish && (
-                  <DropdownMenuItem onClick={() => setPublishing(true)}>
-                    <Send />
-                    {publication ? "Ripubblica su Teams…" : "Pubblica su Teams…"}
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuGroup>
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
-      {props.publish && (
-        <PublishDialog
-          open={publishing}
-          onOpenChange={setPublishing}
-          projectId={props.projectId}
-          path={props.path}
-          locations={props.publish.locations}
-          phaseFolder={props.phaseFolder}
-          publication={publication}
-        />
+        </>
       )}
     </>
   );
@@ -152,7 +107,7 @@ export function ExportMenu(props: {
 const filesHref = (projectId: string, locationId: string, phaseFolder: string) =>
   `/progetti/${projectId}/file?${new URLSearchParams({ file: locationId, cartella: `ASDP/${phaseFolder}` })}`;
 
-function PublishDialog(props: {
+export function PublishDialog(props: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   projectId: string;

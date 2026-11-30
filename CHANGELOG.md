@@ -25,6 +25,33 @@
 
 ## Storia
 
+## [0.57.6] 2026-11-30 — Pagina del documento: intestazione più leggera
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- UI, pagina del documento in lettura: accanto al titolo restano Cronologia, Chiedi a Claude, i pulsanti di
+  approvazione e Modifica testo; Tutti i dettagli, Segnala frizione, Cos'è questo documento ed Esporta passano
+  nel menu «⋯». Dati su una riga: Scadenza e Approvazione solo quando hanno un valore.
+- UI, modifica: una barra sola con formato, nota, Annulla e Salva; dati e azioni nascosti mentre si scrive;
+  il titolo non si ripete sopra l'editor. Lo strumento «Annulla» dell'editor si chiama «Annulla l'ultima modifica».
+- Intestazione fissa su T4.2 di PSW a 1440×900: da 277 a 153 px in lettura, da 283 a 91 px in modifica.
+- Corretto: con un documento dal contenuto largo la pagina usciva dallo schermo e il pannello di destra restava
+  tagliato (`min-w-0` sul contenuto del layout). L'elenco dei documenti a sinistra compare da 1536 px invece
+  che da 1280, così sotto il testo tiene la larghezza di prima.
+- Guida: «Come si usa questa app» (pagina del documento), Stati, Frizioni, Lanciare una skill.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, test, build.
+- Browser su PSW come admin, 1440×900 e 1024×768: T4.2-F05 in lettura e modifica (menu «⋯», dettagli, frizione,
+  salvataggio con il pulsante e con Ctrl+S, testo riportato com'era), Architettura approvata senza scorrimento
+  orizzontale, Backlog con file collegato, CSV, una versione dalla Cronologia.
+- Non provati: PM e TL, documento con modifiche richieste, bozza superata, pubblicazione su Teams dal menu,
+  file di supporto, schermi da 1536 px in su.
+
 ## [0.57.5] 2026-11-30 — Skeleton al posto di «Caricamento…»
 
 **Autore**: Lorenzo Belli con Claude Code

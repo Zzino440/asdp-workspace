@@ -8,11 +8,27 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (skeleton al posto di «Caricamento…» in tutte le pagine, 0.57.5, ramo `feat/skeleton-ovunque`, committato; prima: prestazioni: funzioni Vercel a `fra1` e meno stadi nella pagina progetto, 0.57.4, ramo `feature/config`, committato in `a089329`; prima: Percorso: una fase alla volta dallo stepper, 0.57.3, ramo `feature/project-ux-ui`, committato; prima: Percorso: gerarchia più chiara, 0.57.2, committato in `27306c7`; prima: frizioni del framework v1, 0.57.0, ramo `feature/frictions`, committato; prima: letture del Percorso più leggere, 0.56.2, committato in `10743ff`, vista anche sul cloud; prima: Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, committato in `183c2a2`; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (pagina del documento: intestazione più leggera, 0.57.6, su `master`, committato; prima: skeleton al posto di «Caricamento…» in tutte le pagine, 0.57.5, ramo `feat/skeleton-ovunque`, committato; prima: prestazioni: funzioni Vercel a `fra1` e meno stadi nella pagina progetto, 0.57.4, ramo `feature/config`, committato in `a089329`; prima: Percorso: una fase alla volta dallo stepper, 0.57.3, ramo `feature/project-ux-ui`, committato; prima: Percorso: gerarchia più chiara, 0.57.2, committato in `27306c7`; prima: frizioni del framework v1, 0.57.0, ramo `feature/frictions`, committato; prima: letture del Percorso più leggere, 0.56.2, committato in `10743ff`, vista anche sul cloud; prima: Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, committato in `183c2a2`; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
 ramo `feat/aiuto-contestuale`, quattro passi fatti e committati, 0.54.1; poi 0.54.2: pannello del «?» che si apre dall'inizio; 0.55.0: menu moderno, percorso e Ctrl+K; aiuto nelle pagine 0.52.0 sullo stesso ramo;
 collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
+
+- **Pagina del documento: intestazione più leggera** (0.57.6, su `master`, committato).
+  Analisi UX con Lorenzo sulla pagina vera (PSW): intestazione fissa di 277 px, 10 controlli, comandi di modifica
+  su due barre. Scelte di Lorenzo dopo il prototipo: «Chiedi a Claude» resta in vista, le azioni rare nel menu
+  «⋯» (`document-more-menu.tsx`: Tutti i dettagli, Segnala frizione, Cos'è questo documento, Esporta e Teams);
+  in modifica una barra sola (nota, Annulla, Salva dentro la barra di `MilkdownEditor`, prop `actions`), dati
+  nascosti; albero dei documenti da `2xl` (1536 px) invece che da `xl`. Corretto il bug di larghezza: `min-w-0`
+  su `SidebarInset` in `(app)/layout.tsx` (prima il contenuto largo allargava la pagina e il pannello di destra
+  usciva dallo schermo). Misure su T4.2-F05 a 1440×900: 153 px in lettura, 91 in modifica. Diverso dal piano:
+  Esporta è un gruppo del menu «⋯» e non un sottomenu; in modifica il titolo si toglie dall'intestazione (resta
+  la prima riga dell'editor) invece di nasconderlo nell'editor, dove il tasto Backspace lo avrebbe unito al
+  paragrafo. Guida aggiornata (come-usare-app, stati, frizioni, lanciare-skill); DESIGN.md e artefatto del
+  design system: nessuna modifica (nessun token né regola di componente). Provato: typecheck, lint, test, build,
+  browser su PSW come admin a 1440×900 e 1024×768. **Non provati**: PM e TL, modifiche richieste, bozza superata,
+  Pubblica su Teams dal menu, file di supporto, schermi da 1536 px. Visto e non toccato: Ctrl+S premuto subito
+  dopo l'ultimo tasto a volte non salva (`TODO.md`, «Interfaccia»).
 
 - **Skeleton ovunque** (0.57.5, ramo `feat/skeleton-ovunque` da `master`, committato). I fallback
   `<Suspense>` con «Caricamento…» sostituiti dai modelli di `src/components/skeletons.tsx` (`HeaderSkeleton`,

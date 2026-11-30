@@ -34,7 +34,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         <SidebarResizeRail />
       </Sidebar>
-      <SidebarInset>
+      {/* min-w-0: senza, il contenuto largo (tabelle di un documento) allarga la pagina oltre lo schermo. */}
+      <SidebarInset className="min-w-0">
         <Suspense fallback={<div className="h-12 border-b" />}>
           <TopbarForUser />
         </Suspense>

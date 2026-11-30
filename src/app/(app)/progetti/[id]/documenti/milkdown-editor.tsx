@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Editor, defaultValueCtx, editorViewCtx, remarkStringifyOptionsCtx, rootCtx } from "@milkdown/kit/core";
 import type { Ctx } from "@milkdown/kit/ctx";
 import { history, redoCommand, undoCommand } from "@milkdown/kit/plugin/history";
@@ -71,6 +71,8 @@ export function MilkdownEditor(props: {
   draft: string | null;
   onReady: (baseline: string, read: () => string, focusAt: (x: number, y: number) => void) => void;
   onChange: (markdown: string) => void;
+  // Nota, Annulla e Salva: in coda alla barra, così in modifica c'è una barra sola.
+  actions?: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const editor = useRef<Editor | null>(null);
@@ -285,13 +287,13 @@ export function MilkdownEditor(props: {
     { label: "Elenco puntato", icon: List, run: () => callCommand(wrapInBulletListCommand.key) },
     { label: "Elenco numerato", icon: ListOrdered, run: () => callCommand(wrapInOrderedListCommand.key) },
     { label: "Tabella", icon: Table, run: () => callCommand(insertTableCommand.key) },
-    { label: "Annulla", icon: Undo2, run: () => callCommand(undoCommand.key) },
+    { label: "Annulla l'ultima modifica", icon: Undo2, run: () => callCommand(undoCommand.key) },
     { label: "Ripeti", icon: Redo2, run: () => callCommand(redoCommand.key) },
   ];
 
   return (
     <div className="flex flex-col gap-3">
-      <div data-editor-toolbar className="sticky top-(--doc-header-h) z-10 flex flex-wrap gap-1 rounded-lg border bg-card p-1">
+      <div data-editor-toolbar className="sticky top-(--doc-header-h) z-10 flex flex-wrap items-center gap-1 rounded-lg border bg-card p-1">
         {tools.map(({ label, icon: Icon, run }) => (
           <Button
             key={label}
@@ -343,6 +345,7 @@ export function MilkdownEditor(props: {
             ))}
           </div>
         )}
+        {props.actions && <div className="ml-auto flex flex-wrap items-center gap-2">{props.actions}</div>}
       </div>
       <div ref={wrapper} className="relative">
         <div ref={root} className={EDITOR_STYLES} />

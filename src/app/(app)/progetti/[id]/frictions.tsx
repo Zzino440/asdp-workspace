@@ -67,14 +67,19 @@ export function FrictionDialog({
   documentPath = "",
   intervention = "",
   size = "sm",
+  control,
 }: {
   projectId: string;
   step?: string;
   documentPath?: string;
   intervention?: string;
   size?: "sm" | "xs";
+  // Aperto da fuori (voce del menu «⋯» del documento): senza il suo pulsante.
+  control?: { open: boolean; onOpenChange: (open: boolean) => void };
 }) {
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = control?.open ?? ownOpen;
+  const setOpen = control?.onOpenChange ?? setOwnOpen;
   const [state, formAction, pending] = useActionState(async (prev: FormState, formData: FormData) => {
     const result = await reportFrictionAction(projectId, prev, formData);
     if (result.ok) {
@@ -87,10 +92,12 @@ export function FrictionDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size={size} variant="ghost" />}>
-        <MessageSquareWarning data-icon="inline-start" />
-        Segnala frizione
-      </DialogTrigger>
+      {!control && (
+        <DialogTrigger render={<Button size={size} variant="ghost" />}>
+          <MessageSquareWarning data-icon="inline-start" />
+          Segnala frizione
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Segnala frizione</DialogTitle>

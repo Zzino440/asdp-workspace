@@ -13,7 +13,7 @@ Se non è chiaro, si lascia il tipo vuoto: lo decide il PM nella revisione.
 
 Le frizioni le segnala chiunque sia nel team del progetto, in tre modi:
 
-- dalla **pagina del documento**, con **Segnala frizione** nella barra delle azioni: il passo e il documento sono già compilati;
+- dalla **pagina del documento**, con **Segnala frizione** nel menu **⋯** accanto al titolo: il passo e il documento sono già compilati;
 - dalla scheda **Frizioni** del progetto, con **Segnala frizione**, per un passo senza documento (per esempio un gate o una riunione);
 - da **Claude**: ai gate e ai punti di arresto delle skill Claude chiede «Frizione in questo passo?». Se rispondi, o se Claude ha dovuto fare un'assunzione per un input mancante, ti mostra la riga e la registra solo dopo la tua conferma.
 

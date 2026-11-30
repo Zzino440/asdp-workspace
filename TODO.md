@@ -240,6 +240,10 @@ Punti in cui si esce dall'app, visti con Lorenzo. Scelti: riunioni (ROADMAP voce
 - **Guscio dell'app responsive**: spostato in `docs/ROADMAP.md` (voce 6).
 - **Riquadri D[N] e "Da chiarire" anche nell'editor**: spostati in `docs/ROADMAP.md` (voce 11).
 - **Descrizione e date del progetto nell'intestazione**: spostate in `docs/ROADMAP.md` (voce 9).
+- [ ] **Ctrl+S subito dopo l'ultimo tasto** (visto il 2026-11-30 provando la 0.57.6, su PSW): premuto appena
+  finito di scrivere a volte non salva e resta «Modifiche non salvate»; ripremuto dopo un attimo salva. Non
+  indagato: l'ipotesi è che il tasto arrivi prima che l'editor segnali la modifica (`dirty` ancora falso in
+  `document-workspace.tsx`).
 - [ ] **Rimasti dall'analisi UX del 2026-11-30** (i primi quattro passi sono fatti, 0.53.0–0.54.1):
   - pagina del documento, da guardare con documenti veri (PSW in locale): a 1366 px barra laterale, albero dei
     documenti e pannello di destra lasciano circa 500 px al testo e l'albero non si può chiudere; l'intestazione

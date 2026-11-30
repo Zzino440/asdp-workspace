@@ -168,37 +168,40 @@ Per collegare una repository incolla il suo indirizzo copiato da GitLab, oppure 
 
 ### Lettura
 
-In alto c'è il percorso (progetto, fase, tipo di documento) con **Cos'è questo documento**, che apre la sua pagina nella Guida. Sotto il titolo vedi i dati chiave: **Stato**, **Owner**, **Scadenza** (in rosso se scaduta), **Approvazione** e, se il documento ne ha, le **Domande** con il loro conteggio.
+In alto c'è il percorso (progetto, fase, tipo di documento). Sotto il titolo vedi i dati chiave: lo **stato**, l'**Owner** e, se il documento ne ha, le **Domande** con il loro conteggio. **Scadenza** (in rosso se scaduta) e **Approvazione** compaiono solo quando hanno un valore: la scadenza se è stata fissata, l'approvazione da quando il documento è Completo.
 
-A destra un pannello ha tre gruppi: **Domande** (le D[N] del documento, con un pallino per lo stato), **Risolte** (i punti cambiati da una risposta) e **In questa pagina** (le sezioni). Un clic porta al punto. Con il pulsante in alto nel pannello lo riduci a una colonnina, che si riapre passandoci sopra. A sinistra, sugli schermi larghi, c'è l'elenco degli altri documenti del progetto.
+A destra un pannello ha tre gruppi: **Domande** (le D[N] del documento, con un pallino per lo stato), **Risolte** (i punti cambiati da una risposta) e **In questa pagina** (le sezioni). Un clic porta al punto. Con il pulsante in alto nel pannello lo riduci a una colonnina, che si riapre passandoci sopra. A sinistra, sugli schermi molto larghi (da 1536 px), c'è l'elenco degli altri documenti del progetto.
 
 Nel riquadro di una domanda aperta **Rispondi** apre le opzioni: vedi [Rispondere alle domande D[N]](/guida/domande-aperte).
 
 ### Barra delle azioni
 
-A destra del titolo, secondo lo stato del documento e i tuoi permessi:
+Accanto al titolo, secondo lo stato del documento e i tuoi permessi:
 
 - **Cronologia**: le versioni del documento (vedi sotto).
 - **Chiedi a Claude**: richieste pronte da incollare in Claude, cioè applicare le modifiche richieste, applicare le risposte alle domande, portare il documento a Completo e, per chi approva, preparare la revisione voce per voce. Scegliere una voce copia il prompt.
-- **Esporta**: scarica il documento in PDF, Word o Markdown. Dove Teams è attivo, chi approva può pubblicare su Teams un documento Approvato; un pallino sul pulsante dice se la copia su Teams è aggiornata.
-- **Segnala frizione**: registra un punto in cui il metodo, il template o la skill di questo documento non ha retto (vedi [Frizioni del framework](/guida/frizioni)).
 - I pulsanti dell'approvazione (vedi sotto) e **Modifica testo**.
+- **⋯** (Altre azioni), con le azioni che servono più di rado:
+  - **Tutti i dettagli**: i dati del frontespizio (vedi sotto).
+  - **Segnala frizione**: registra un punto in cui il metodo, il template o la skill di questo documento non ha retto (vedi [Frizioni del framework](/guida/frizioni)).
+  - **Cos'è questo documento**: apre la pagina della Guida sul tipo di documento.
+  - **Esporta**: scarica il documento in PDF, Word o Markdown. Dove Teams è attivo, chi approva può pubblicare su Teams un documento Approvato; un pallino sul pulsante **⋯** dice che la copia su Teams è da ripubblicare.
 
 Se il documento ha un file collegato, per esempio la tabella delle User Story del Backlog, un pulsante lo apre.
 
 ### Modifica del testo
 
-**Modifica testo**, o un doppio clic su un paragrafo, apre un editor visuale nella stessa pagina, nel punto in cui stavi leggendo. Scrivi una nota sulla modifica (facoltativa) e premi **Salva** o Ctrl+S: ogni salvataggio crea una nuova versione. Modificare il testo di un documento Approvato lo riporta In corso: va approvato di nuovo.
+**Modifica testo**, o un doppio clic su un paragrafo, apre un editor visuale nella stessa pagina, nel punto in cui stavi leggendo. Mentre scrivi resta in vista una barra sola: a sinistra gli strumenti di formato, a destra la nota sulla modifica (facoltativa), **Annulla** per uscire senza salvare e **Salva** (o Ctrl+S). I dati sotto il titolo e le altre azioni tornano quando esci dalla modifica. Ogni salvataggio crea una nuova versione. Modificare il testo di un documento Approvato lo riporta In corso: va approvato di nuovo.
 
 Le modifiche non salvate restano nel browser come bozza. Se nel frattempo qualcuno ha salvato una versione nuova, l'app non sovrascrive il suo lavoro: ti mostra le tue modifiche accanto alla versione nuova, da riportare dove servono.
 
 ### Tutti i dettagli
 
-**Tutti i dettagli** apre i dati del frontespizio, divisi per tema: stato e date, responsabilità, approvazione, identità. Da qui cambi lo stato tra **Da fare**, **In corso** e **Completo**; chi ha il permesso Approva sceglie anche **Approvato** e compila i dati di approvazione. Il salvataggio crea una versione nuova senza toccare il testo.
+**Tutti i dettagli**, nel menu **⋯** accanto al titolo, apre i dati del frontespizio, divisi per tema: stato e date, responsabilità, approvazione, identità. Da qui cambi lo stato tra **Da fare**, **In corso** e **Completo**; chi ha il permesso Approva sceglie anche **Approvato** e compila i dati di approvazione. Il salvataggio crea una versione nuova senza toccare il testo.
 
 ### Approvazione
 
-Nella barra delle azioni trovi i pulsanti del flusso di approvazione: **Segna come completo** per chi scrive, **Approva** e **Richiedi modifiche** per chi approva un documento Completo, **Revoca approvazione** su un documento Approvato. Come funziona: [Gate](/guida/gate).
+Accanto al titolo trovi i pulsanti del flusso di approvazione: **Segna come completo** per chi scrive, **Approva** e **Richiedi modifiche** per chi approva un documento Completo, **Revoca approvazione** su un documento Approvato. Come funziona: [Gate](/guida/gate).
 
 Quando chi approva chiede modifiche, in cima al documento compare un riquadro con chi le ha chieste e il motivo, **Copia prompt per Claude** per farle applicare e **Cosa è cambiato da allora**. Chi approva, su un documento tornato Completo, trova **Cosa è cambiato dall'ultima revisione**.
 
