@@ -21,7 +21,16 @@ import {
   wrapInHeadingCommand,
   wrapInOrderedListCommand,
 } from "@milkdown/kit/preset/commonmark";
-import { gfm, insertTableCommand, toggleStrikethroughCommand } from "@milkdown/kit/preset/gfm";
+import {
+  addColAfterCommand,
+  addColBeforeCommand,
+  addRowAfterCommand,
+  addRowBeforeCommand,
+  gfm,
+  insertTableCommand,
+  toggleStrikethroughCommand,
+} from "@milkdown/kit/preset/gfm";
+import { deleteColumn, deleteRow } from "@milkdown/kit/prose/tables";
 import { DOMSerializer, type Node } from "@milkdown/kit/prose/model";
 import { TextSelection } from "@milkdown/kit/prose/state";
 import type { EditorView } from "@milkdown/kit/prose/view";
@@ -38,10 +47,12 @@ import {
   ListOrdered,
   ListTodo,
   Minus,
+  Plus,
   Quote,
   Redo2,
   Strikethrough,
   Table,
+  Trash2,
   Type,
   Undo2,
 } from "lucide-react";
@@ -128,10 +139,24 @@ export function MilkdownEditor(props: {
     setBubble({ left: start.left - box.left, top: start.top - box.top - 6 });
   };
 
+  // Cursore in una tabella: la barra mostra i comandi di righe e colonne. header: riga dei titoli;
+  // rows: righe sotto i titoli (una tabella Markdown ne ha almeno una).
+  const [table, setTable] = useState<{ header: boolean; rows: number } | null>(null);
+  const updateTable = (view: EditorView) => {
+    const { $from } = view.state.selection;
+    let next: typeof table = null;
+    for (let depth = $from.depth; depth > 0; depth--) {
+      if ($from.node(depth).type.name !== "table") continue;
+      next = { header: $from.node(depth + 1)?.type.name === "table_header_row", rows: $from.node(depth).childCount - 1 };
+      break;
+    }
+    if (next?.header !== table?.header || next?.rows !== table?.rows) setTable(next);
+  };
+
   // Il plugin è creato una volta sola: legge le funzioni dell'ultimo render da qui.
-  const slashHandlers = useRef({ updateSlash, slashKeyDown, updateBubble });
+  const slashHandlers = useRef({ updateSlash, slashKeyDown, updateBubble, updateTable });
   useEffect(() => {
-    slashHandlers.current = { updateSlash, slashKeyDown, updateBubble };
+    slashHandlers.current = { updateSlash, slashKeyDown, updateBubble, updateTable };
   });
 
   useEffect(() => {
@@ -169,6 +194,7 @@ export function MilkdownEditor(props: {
             update: (view) => {
               slashHandlers.current.updateSlash(view);
               slashHandlers.current.updateBubble(view);
+              slashHandlers.current.updateTable(view);
             },
           }),
           props: {
@@ -223,6 +249,7 @@ export function MilkdownEditor(props: {
     { label: "Sottotitolo", icon: Heading3, run: () => callCommand(wrapInHeadingCommand.key, 3) },
     { label: "Elenco puntato", icon: List, run: () => callCommand(wrapInBulletListCommand.key) },
     { label: "Elenco numerato", icon: ListOrdered, run: () => callCommand(wrapInOrderedListCommand.key) },
+    { label: "Tabella", icon: Table, run: () => callCommand(insertTableCommand.key) },
     { label: "Annulla", icon: Undo2, run: () => callCommand(undoCommand.key) },
     { label: "Ripeti", icon: Redo2, run: () => callCommand(redoCommand.key) },
   ];
@@ -247,6 +274,27 @@ export function MilkdownEditor(props: {
             <Icon />
           </Button>
         ))}
+        {table && (
+          <div className="flex flex-wrap gap-1 border-l pl-1">
+            {TABLE_TOOLS.map(({ label, icon: Icon, run, disabled }) => (
+              <Button
+                key={label}
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={disabled?.(table)}
+                // mousedown: il clic non toglie il cursore dalla tabella.
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  editor.current?.action(run);
+                }}
+              >
+                <Icon />
+                {label}
+              </Button>
+            ))}
+          </div>
+        )}
       </div>
       <div ref={wrapper} className="relative">
         <div ref={root} className={EDITOR_STYLES} />
@@ -346,6 +394,37 @@ const SLASH_ITEMS: SlashItem[] = [
   { label: "Blocco di codice", hint: "```", search: "blocco di codice code", icon: Code, run: (ctx) => callCommand(createCodeBlockCommand.key)(ctx) },
   { label: "Tabella", hint: "", search: "tabella table", icon: Table, run: (ctx) => callCommand(insertTableCommand.key)(ctx) },
   { label: "Separatore", hint: "---", search: "separatore linea divider hr", icon: Minus, run: (ctx) => callCommand(insertHrCommand.key)(ctx) },
+];
+
+// Comandi della tabella in cui sta il cursore. Una tabella Markdown ha sempre la riga dei titoli
+// in testa e almeno una riga sotto: i comandi che lo romperebbero sono spenti.
+const TABLE_TOOLS: {
+  label: string;
+  icon: typeof List;
+  run: (ctx: Ctx) => unknown;
+  disabled?: (table: { header: boolean; rows: number }) => boolean;
+}[] = [
+  { label: "Riga sopra", icon: Plus, run: (ctx) => callCommand(addRowBeforeCommand.key)(ctx), disabled: (t) => t.header },
+  { label: "Riga sotto", icon: Plus, run: (ctx) => callCommand(addRowAfterCommand.key)(ctx) },
+  { label: "Colonna a sinistra", icon: Plus, run: (ctx) => callCommand(addColBeforeCommand.key)(ctx) },
+  { label: "Colonna a destra", icon: Plus, run: (ctx) => callCommand(addColAfterCommand.key)(ctx) },
+  {
+    label: "Elimina riga",
+    icon: Trash2,
+    run: (ctx) => {
+      const view = ctx.get(editorViewCtx);
+      deleteRow(view.state, view.dispatch);
+    },
+    disabled: (t) => t.header || t.rows <= 1,
+  },
+  {
+    label: "Elimina colonna",
+    icon: Trash2,
+    run: (ctx) => {
+      const view = ctx.get(editorViewCtx);
+      deleteColumn(view.state, view.dispatch);
+    },
+  },
 ];
 
 // Menu sulla selezione: a sinistra trasforma il blocco, a destra il formato del testo.

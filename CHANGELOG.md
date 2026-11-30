@@ -25,6 +25,24 @@
 
 ## Storia
 
+## [0.44.0] 2026-11-30 — Editor: righe e colonne delle tabelle
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Editor del documento**: con il cursore in una tabella la barra mostra «Riga sopra», «Riga sotto», «Colonna a
+  sinistra», «Colonna a destra», «Elimina riga», «Elimina colonna». Sono spenti i comandi che romperebbero la tabella
+  Markdown (riga sopra i titoli, eliminare la riga dei titoli o l'unica riga sotto).
+- **Barra dell'editor**: aggiunto «Tabella» (prima solo dal menu «/»).
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- Typecheck, lint, unit test e build.
+- Browser, PSW, `T4.2-F05`, senza salvare: riga sotto (6 → 7 righe), colonna a destra (2 → 3), elimina riga (7 → 6),
+  elimina colonna (3 → 2). Non provato: il salvataggio di una tabella cambiata e il suo aspetto nella Cronologia.
+
 ## [0.43.0] 2026-11-30 — Confronto con l'ultima revisione
 
 **Autore**: Lorenzo Belli con Claude Code
