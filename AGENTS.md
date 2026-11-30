@@ -24,6 +24,7 @@ items go to `TODO.md`.
 | Task | Command |
 |---|---|
 | Dev server | `pnpm dev` |
+| Local production build, real speed (port 4101, can run next to the dev server) | `pnpm prod` |
 | Typecheck | `pnpm exec tsc --noEmit` |
 | Lint | `pnpm lint` |
 | Build | `pnpm build` |

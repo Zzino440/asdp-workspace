@@ -6,6 +6,7 @@
     "dev": "next dev -p 4100 -H 127.0.0.1",
     "build": "next build",
     "start": "next start",
+    "prod": "next build && next start -p 4101 -H 127.0.0.1",
     "lint": "eslint",
     "test": "vitest run"
   },

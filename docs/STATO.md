@@ -8,13 +8,13 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (prestazioni: funzioni Vercel a `fra1` e meno stadi nella pagina progetto, 0.57.4, ramo `feature/project-ux-ui`, NON committato; prima: Percorso: una fase alla volta dallo stepper, 0.57.3, ramo `feature/project-ux-ui`, committato; prima: Percorso: gerarchia più chiara, 0.57.2, committato in `27306c7`; prima: frizioni del framework v1, 0.57.0, ramo `feature/frictions`, committato; prima: letture del Percorso più leggere, 0.56.2, committato in `10743ff`, vista anche sul cloud; prima: Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, committato in `183c2a2`; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (prestazioni: funzioni Vercel a `fra1` e meno stadi nella pagina progetto, 0.57.4, ramo `feature/config`, committato in `a089329`; prima: Percorso: una fase alla volta dallo stepper, 0.57.3, ramo `feature/project-ux-ui`, committato; prima: Percorso: gerarchia più chiara, 0.57.2, committato in `27306c7`; prima: frizioni del framework v1, 0.57.0, ramo `feature/frictions`, committato; prima: letture del Percorso più leggere, 0.56.2, committato in `10743ff`, vista anche sul cloud; prima: Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, committato in `183c2a2`; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
 ramo `feat/aiuto-contestuale`, quattro passi fatti e committati, 0.54.1; poi 0.54.2: pannello del «?» che si apre dall'inizio; 0.55.0: menu moderno, percorso e Ctrl+K; aiuto nelle pagine 0.52.0 sullo stesso ramo;
 collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
 
-- **Prestazioni** (0.57.4, ramo `feature/project-ux-ui`, NON committato). Diagnosi: sul cloud le funzioni
+- **Prestazioni** (0.57.4, ramo `feature/config`, committato in `a089329`). Diagnosi: sul cloud le funzioni
   Vercel erano a `iad1` (USA) e Supabase è a `eu-central-2` (Zurigo), ~100 ms a query e ~28 query in 5 stadi
   per la pagina progetto; in locale la lentezza è solo di `next dev` (in build di produzione la pagina progetto
   sta in ~100 ms). Fatto: `vercel.json` con `regions: ["fra1"]`, letture della pagina progetto in parallelo
