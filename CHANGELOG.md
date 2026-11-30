@@ -25,6 +25,22 @@
 
 ## Storia
 
+## [0.54.2] 2026-11-30 — Aiuto della pagina che si apre dall'inizio
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- UI: il pannello del «?» si apriva scorso a metà quando la sezione della Guida aveva un link più in basso
+  (il Dialog di Base UI dava il focus al primo link, nella Pagina del progetto a ~35 righe). Ora il focus
+  iniziale va sull'area del testo, che parte dall'inizio e si scorre anche con le frecce.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Browser: «?» nella pagina del progetto PFS, pannello aperto dall'inizio (scrollTop 0, focus sul testo).
+- Typecheck, lint, unit test (196) e build: ok.
+
 ## [0.54.1] 2026-11-30 — Percorso più leggibile
 
 **Autore**: Lorenzo Belli con Claude Code

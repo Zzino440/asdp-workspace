@@ -9,7 +9,7 @@
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
 **Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (miglioramenti UX per i colleghi nuovi sul
-ramo `feat/aiuto-contestuale`, quattro passi fatti e committati, 0.54.1; aiuto nelle pagine 0.52.0 sullo stesso ramo;
+ramo `feat/aiuto-contestuale`, quattro passi fatti e committati, 0.54.1; poi 0.54.2: pannello del «?» che si apre dall'inizio; aiuto nelle pagine 0.52.0 sullo stesso ramo;
 collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
@@ -30,6 +30,8 @@ collegamento repo 0.51.0 in `master` con `5f74374`).
      pagina del documento e link in Approvazioni (servono documenti).
   4. **Fatto (0.54.1)**: «Non serve in questo intervento» in un menu ⋯ con toast e Annulla, «Setup» → «Area di
      lavoro», stepper delle fasi con il nome a capo, spiegazione di «Versione framework». Provato nel browser.
+  5. **Fatto (0.54.2)**: il pannello del «?» si apriva scorso a metà (focus sul primo link della sezione);
+     ora il focus va sul testo (`initialFocus` in `page-help-sheet.tsx`). Provato nel browser su PFS.
   Artefatto del design system riallineato (versione 8: schede NavItem e PhaseStepper, `bundle.css`). Resta:
   unire il ramo in `master` con tag `0.53.0` e `0.54.0`. Il resto dell'analisi è in `TODO.md` («Interfaccia»).
   Decisioni di Lorenzo: si ottimizza per chi entra per la prima volta; un passo bloccato propone il primo
