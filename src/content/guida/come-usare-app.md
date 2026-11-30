@@ -103,7 +103,7 @@ Se al primo documento della fase attuale serve un documento non ancora pronto, i
 
 Il Prossimo passo segue l'ordine consigliato del percorso. Se un passo di una fase successiva ha già tutto quello che gli serve, sotto compare **Puoi anticipare**: per esempio il Backlog, appena l'Analisi Funzionale è pronta. Anticiparlo non cambia la fase, che avanza solo con **Passa alla Fase N**; i documenti delle fasi intermedie restano da fare (vedi [Cosa si può anticipare](/guida/percorso)).
 
-Se documenti di fasi precedenti non sono pronti, sotto il riquadro compare un avviso: restano nel percorso, cliccalo per aprire la prima fase con documenti da finire.
+Se documenti di fasi precedenti non sono pronti, sotto il riquadro compare un avviso: restano nel percorso; **Mostra** fa vedere solo la prima fase con documenti da finire.
 
 ### Le fasi
 
@@ -113,13 +113,13 @@ Sopra la lista, una riga fissa riassume le cinque fasi. Per ogni fase una barra 
 - **anticipabile**: la fase ha un passo che puoi già fare (vedi **Puoi anticipare**).
 - **fase intervento**: la fase in cui si trova formalmente l'intervento. Con **può avanzare** la fase è completa: passa alla successiva con **Passa alla Fase N** nel Prossimo passo.
 
-Clicca una fase per aprirla nella lista e portarla in vista: per un attimo il suo riquadro si illumina, così vedi dove sei arrivato.
+Clicca una fase per vedere solo quella: nella lista sotto restano i suoi documenti e le altre fasi spariscono. Per tornare a tutte, clicca di nuovo la stessa fase oppure **Mostra tutte le fasi**. La fase del Prossimo passo resta riconoscibile dal cerchio colorato e dall'etichetta.
 
 Sotto ci sono tutte e cinque le fasi, una sotto l'altra. Ogni fase mostra quanti documenti sono pronti su quelli attesi, per esempio "2/3". Un documento è pronto quando è **Completo** o **Approvato** (vedi [Stati e frontespizio](/guida/stati)). **fase intervento** indica dove si trova l'intervento; un segno di spunta indica una fase completa.
 
-All'ingresso sono aperte solo le fasi dove c'è lavoro adesso: quella del Prossimo passo, quelle con un passo che puoi anticipare e quelle con documenti già creati ma non ancora pronti. Le altre sono chiuse, con un pallino colorato per lo stato di ogni documento. Clicca il nome di una fase, o la fase nella riga in alto, per aprirla o chiuderla.
+All'ingresso sono aperte solo le fasi dove c'è lavoro adesso: quella del Prossimo passo, quelle con un passo che puoi anticipare e quelle con documenti già creati ma non ancora pronti. Le altre sono chiuse, con un pallino colorato per lo stato di ogni documento. Clicca il nome di una fase per aprirla o chiuderla.
 
-Per ogni tipo di documento della fase vedi il documento, con versione e stato, se esiste; se manca, la skill da usare e **Copia prompt**. Se per crearlo serve prima un altro documento, compare **Serve prima** con il documento mancante: cliccalo per aprire la sua fase. Finché manca, il prompt non c'è.
+Per ogni tipo di documento della fase vedi il documento, con versione e stato, se esiste; se manca, la skill da usare e **Copia prompt**. Se per crearlo serve prima un altro documento, compare **Serve prima** con il documento mancante: cliccalo per vedere solo la sua fase. Finché manca, il prompt non c'è.
 
 Se un documento non ancora creato non serve in questo intervento, o non serve per ora (per esempio il Contesto Tecnico o il Risk Register), l'amministratore o il PM apre il menu **⋯** sulla sua riga e sceglie **Non serve in questo intervento**: un messaggio conferma e lascia annullare subito. Il documento diventa **Saltato**: esce dal prossimo passo e dagli arretrati, non conta tra i documenti attesi della fase e non blocca più i passi che lo richiedono. Si può crearlo lo stesso con **Copia prompt**, e da quel momento conta come gli altri, oppure annullare con **Ripristina nel percorso**, nello stesso menu. Requisiti Consolidati, Analisi Funzionale, Backlog e Analisi Tecnica non si saltano.
 

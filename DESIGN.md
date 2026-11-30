@@ -350,10 +350,11 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
   - riga `text-xs` `muted-foreground`: «N/M pronti» e al più un'etichetta: «Prossimo passo» (`primary`),
     «anticipabile» (fase con un passo che si può anticipare), «fase intervento» (con «· può avanzare»
     quando la fase è completa e si può passare alla successiva).
-- Fase del Prossimo passo (senza, la fase dell'intervento) su `muted` in `foreground` peso 500, le altre
-  `muted-foreground`; hover su `muted`.
-- Un clic apre la fase nella lista e la porta in vista; il suo riquadro passa per 1,6s a bordo `primary`
-  su `primary/10`, poi torna normale con una transizione di 500ms.
+- Un solo passo su `muted` in `foreground` peso 500: la fase isolata se c'è, altrimenti la fase del Prossimo
+  passo (senza, la fase dell'intervento). Le altre `muted-foreground`; hover su `muted`. La fase del Prossimo
+  passo tiene sempre cerchio e barra `primary` e l'etichetta.
+- Un clic isola la fase: nella lista resta solo lei, aperta (`aria-pressed`). Un secondo clic sulla stessa
+  fase, o il pulsante ghost `sm` «Mostra tutte le fasi» sotto lo stepper, torna a tutte le fasi.
 
 ### Menu (DropdownMenu, ContextMenu, Select)
 - `popover`, `rounded-lg`, padding 4px, `shadow-md` più anello `foreground` al 10%.

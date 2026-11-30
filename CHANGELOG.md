@@ -25,6 +25,33 @@
 
 ## Storia
 
+## [0.57.3] 2026-11-30 — Percorso: una fase alla volta dallo stepper
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- UI, scheda Percorso: un clic su una fase dello stepper mostra solo quella fase, aperta; un secondo clic o
+  «Mostra tutte le fasi» torna alla lista completa. Prima il clic apriva la fase, scorreva la pagina e illuminava
+  il riquadro per un attimo. «Serve prima» e «Mostra» (documenti rimasti indietro) fanno lo stesso.
+- All'ingresso non cambia nulla: le fasi con lavoro restano aperte insieme, perché il lavoro sta spesso su più
+  fasi (Puoi anticipare). Le schede pure, con una fase sola sempre, sono state valutate e scartate per questo.
+- Sullo stepper il fondo evidenziato va alla fase isolata; la fase del Prossimo passo tiene cerchio, barra ed
+  etichetta.
+- PATCH e non MINOR: cambia un'interazione che c'era, nessuna funzione nuova.
+- Guida («Come usare l'app») e `DESIGN.md` (stepper) allineati.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, test unitari (225), build: ok.
+- Browser in locale come admin, PSW a 1440 px: ingresso con le fasi 2, 3 e 4 aperte; clic sullo stepper su Fase 0
+  e Fase 1 (resta solo quella, intestazione non richiudibile, la pagina non scorre, fondo evidenziato sulla fase
+  isolata e Fase 2 ancora «Prossimo passo»); secondo clic e «Mostra tutte le fasi» riportano la lista com'era;
+  «Serve prima: Contesto Tecnico» isola la Fase 2; ricerca con «/» da una fase isolata; console senza errori.
+  APA: «Mostra» nell'avviso degli arretrati isola la Fase 0.
+- Non provati: vista da PM e TL, larghezze sotto 1024 px, Fase 4 isolata con molte Feature.
+
 ## [0.57.2] 2026-11-30 — Percorso: gerarchia più chiara
 
 **Autore**: Lorenzo Belli con Claude Code

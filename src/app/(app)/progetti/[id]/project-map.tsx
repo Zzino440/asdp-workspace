@@ -113,15 +113,15 @@ export function ProjectMap({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Apre una fase, la porta in vista e la evidenzia per un attimo, così si vede dove si è arrivati.
-  const [flash, setFlash] = useState<number | null>(null);
-  const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Fase isolata: nella lista resta solo lei, aperta. La scelgono lo stepper, «Mostra» e «Serve prima»;
+  // null = tutte le fasi.
+  const [only, setOnly] = useState<number | null>(null);
   const showPhase = (n: number) => {
-    setOpen((current) => new Set(current).add(n));
-    setFlash(n);
-    clearTimeout(flashTimer.current);
-    flashTimer.current = setTimeout(() => setFlash(null), 1600);
-    requestAnimationFrame(() => document.getElementById(`fase-${n}`)?.scrollIntoView({ behavior: "smooth" }));
+    setOnly(n);
+    // Scorre solo se la fase è fuori vista (es. «Serve prima» cliccato più in basso).
+    requestAnimationFrame(() =>
+      document.getElementById(`fase-${n}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+    );
   };
   const ready =
     advance && project.intervention ? <PhaseReady interventionId={project.intervention.id} phase={currentPhase} /> : null;
@@ -175,7 +175,7 @@ export function ProjectMap({
       ) : (
         <>
           {/* Stepper: avanzamento di ogni fase e dove si agisce (Prossimo passo); fisso sotto l'intestazione,
-              un clic apre la fase e la porta in vista. */}
+              un clic isola la fase nella lista, un secondo clic torna a tutte. */}
           <nav aria-label="Fasi del percorso" className="sticky top-(--project-header-h) z-10 border-b border-border bg-background py-2">
             <ol className="flex items-center gap-1">
               {project.many && project.intervention && (
@@ -204,12 +204,14 @@ export function ProjectMap({
                   <li key={phase.n} className="flex min-w-0 flex-1">
                     <button
                       type="button"
-                      onClick={() => showPhase(phase.n)}
+                      onClick={() => (only === phase.n ? setOnly(null) : showPhase(phase.n))}
                       aria-current={active ? "step" : undefined}
+                      aria-pressed={only === phase.n}
                       title={`Fase ${phase.n} · ${phase.name}`}
                       className={cn(
                         "flex min-w-0 flex-1 flex-col gap-1.5 rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-muted",
-                        active ? "bg-muted font-medium" : "text-muted-foreground",
+                        // Un solo fondo evidenziato: la fase isolata, altrimenti quella dove si agisce.
+                        (only === null ? active : only === phase.n) ? "bg-muted font-medium" : "text-muted-foreground",
                       )}
                     >
                       <span className="flex min-w-0 items-center gap-2">
@@ -241,27 +243,32 @@ export function ProjectMap({
             </ol>
           </nav>
 
+          {only !== null && (
+            <Button variant="ghost" size="sm" className="self-start" onClick={() => setOnly(null)}>
+              Mostra tutte le fasi
+            </Button>
+          )}
+
           <ol className="flex flex-col gap-3">
-            {PHASES.map((phase) => {
+            {PHASES.filter((phase) => only === null || phase.n === only).map((phase) => {
               const p = phases[phase.n];
               const done = p.done;
               const phaseTypes = p.types;
-              const isOpen = open.has(phase.n);
+              // La fase isolata è sempre aperta: non c'è nulla da chiudere.
+              const isOpen = only !== null || open.has(phase.n);
               return (
                 <li
                   key={phase.n}
                   id={`fase-${phase.n}`}
                   // Margine di scorrimento: intestazione del progetto più stepper, entrambi fissi.
-                  className={cn(
-                    "scroll-mt-[calc(var(--project-header-h)+7rem)] rounded-lg border transition-[border-color,background-color] duration-500",
-                    flash === phase.n ? "border-primary bg-primary/10" : "border-border",
-                  )}
+                  className="scroll-mt-[calc(var(--project-header-h)+7rem)] rounded-lg border border-border"
                 >
                   <div className="flex items-center gap-3 px-4 py-3">
                     <button
                       type="button"
                       onClick={() => toggle(phase.n)}
                       aria-expanded={isOpen}
+                      disabled={only !== null}
                       className="flex min-w-0 flex-1 items-center gap-3 text-left"
                     >
                       <PhaseBadge n={phase.n} done={done} started={p.started} />
@@ -283,7 +290,7 @@ export function ProjectMap({
                           </span>
                         )}
                         {p.expected > 0 && `${p.ready}/${p.expected}`}
-                        {isOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+                        {only === null && (isOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />)}
                       </span>
                     </button>
                     <Link
@@ -306,7 +313,7 @@ export function ProjectMap({
             })}
           </ol>
 
-          {otherFiles.length > 0 && (
+          {only === null && otherFiles.length > 0 && (
             <details className="rounded-lg border border-border">
               <summary className="cursor-pointer px-4 py-3 text-sm text-muted-foreground">
                 Altri file nella cartella del progetto ({otherFiles.length})

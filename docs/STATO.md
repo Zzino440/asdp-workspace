@@ -8,11 +8,21 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (Percorso: gerarchia più chiara, 0.57.2, ramo `feature/project-ux-ui`, committato in `27306c7`; prima: frizioni del framework v1, 0.57.0, ramo `feature/frictions`, committato; prima: letture del Percorso più leggere, 0.56.2, committato in `10743ff`, vista anche sul cloud; prima: Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, committato in `183c2a2`; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (Percorso: una fase alla volta dallo stepper, 0.57.3, ramo `feature/project-ux-ui`, committato; prima: Percorso: gerarchia più chiara, 0.57.2, committato in `27306c7`; prima: frizioni del framework v1, 0.57.0, ramo `feature/frictions`, committato; prima: letture del Percorso più leggere, 0.56.2, committato in `10743ff`, vista anche sul cloud; prima: Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, committato in `183c2a2`; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
 ramo `feat/aiuto-contestuale`, quattro passi fatti e committati, 0.54.1; poi 0.54.2: pannello del «?» che si apre dall'inizio; 0.55.0: menu moderno, percorso e Ctrl+K; aiuto nelle pagine 0.52.0 sullo stesso ramo;
 collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
+
+- **Percorso: una fase alla volta dallo stepper** (0.57.3, ramo `feature/project-ux-ui`, committato). Idea
+  di Lorenzo: stepper come schede. Valutata con un prototipo sui dati di PSW; le schede pure (sempre una fase
+  sola) scartate perché il lavoro sta spesso su più fasi insieme e si perde la mappa dei documenti. Scelta di
+  Lorenzo: fuoco su richiesta. Fatto: un clic sullo stepper, su «Serve prima» o su «Mostra» isola la fase nella
+  lista (stato `only` in `project-map.tsx`), secondo clic o «Mostra tutte le fasi» torna a tutte; via
+  l'evidenza temporanea, lo scorrimento resta solo se la fase è fuori vista. Il fuoco non sta nell'URL: tornando
+  da un documento si rivede la lista completa. Guida, DESIGN.md e artefatto del design system (scheda
+  PhaseStepper) allineati. Provato: typecheck, lint, test, build, browser su PSW e APA come admin. **Non
+  provati**: PM e TL, sotto 1024 px, Fase 4 isolata con molte Feature.
 
 - **Percorso: gerarchia più chiara** (0.57.2, ramo `feature/project-ux-ui` da `feature/stepper`, committato in `27306c7`). Analisi UX del dettaglio
   progetto con Lorenzo (2026-11-30): problema «non si capisce dove guardare». Scelte: solo ritocchi al Percorso,
