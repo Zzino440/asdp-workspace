@@ -12,7 +12,9 @@ import {
   type PathInput,
   phaseComplete,
   phaseProgress,
+  percorsoActions,
   productReviewDue,
+  stepTitle,
 } from "./percorso";
 
 const doc = (state: string, feature: string | null = null): MapDoc => ({
@@ -51,6 +53,8 @@ const type = (
   pendingReview: false,
   requires,
   docs,
+  missing: [],
+  skipToggle: false,
 });
 
 const step = (code: string, phase: number, missing: string[] = [], review = false): NextStep => ({
@@ -62,6 +66,7 @@ const step = (code: string, phase: number, missing: string[] = [], review = fals
   feature: null,
   doc: null,
   review,
+  action: review ? "review" : "create",
   missing: missing.map((c) => ({ code: c, name: c, phase: 0 })),
 });
 
@@ -177,6 +182,7 @@ const featureStep = (code: string, phase: number, missing: string[] = [], featur
   feature,
   doc: null,
   review: false,
+  action: "create",
   missing: missing.map((m) => ({ code: m, name: m, phase: 0 })),
 });
 
@@ -360,6 +366,97 @@ describe("derivePath", () => {
     expect(t22?.review).toBe(true);
     expect(p.mapTypes.find((t) => t.code === "T2.2")?.pendingReview).toBe(true);
   });
+
+  it("azione e titolo dei passi: crea, completa, rivedi", () => {
+    const p = derivePath(input({ documents: [file("asdp/p13.md", "P1.3", "In corso")] }));
+    expect(p.open.map((s) => [s.code, s.action])).toEqual([
+      ["P1.3", "complete"],
+      ["T1.4", "create"],
+      ["T2.2", "create"],
+    ]);
+    expect(stepTitle(p.open[0])).toBe("Completa P1.3");
+    const reviewStep = derivePath(
+      input({
+        interventions: [intervention("I01", { status: "chiuso" }), intervention("I02", { current_phase: 2 })],
+        documents: [file("asdp/t22.md", "T2.2", "Approvato", null)],
+      }),
+      { intervention: "I02" },
+    ).open.find((s) => s.code === "T2.2")!;
+    expect(reviewStep.action).toBe("review");
+    expect(stepTitle(reviewStep)).toBe("Rivedi T2.2");
+    expect(stepTitle({ action: "create", name: "T4.2", perFeature: true, feature: null })).toBe("Crea T4.2 della prima Feature");
+    expect(stepTitle({ action: "create", name: "T4.2", perFeature: true, feature: "F01" })).toBe("Crea T4.2");
+  });
+
+  it("fasi: avanzamento, completa e prima fase rimasta indietro", () => {
+    const p = derivePath(
+      input({
+        interventions: [intervention("I01", { current_phase: 2 })],
+        documents: [file("asdp/p13.md", "P1.3", "Approvato"), file("asdp/t14.md", "T1.4", "In corso")],
+      }),
+    );
+    expect(p.phases.map((f) => f.n)).toEqual([0, 1, 2, 3, 4]);
+    expect(p.phases[1]).toMatchObject({ expected: 2, ready: 1, started: true, done: false });
+    expect(p.phases[0]).toMatchObject({ expected: 0, done: true });
+    expect(p.phases[1].types.map((t) => t.code)).toEqual(["P1.3", "T1.4"]);
+    expect(p.behindPhase).toBe(1);
+    expect(derivePath(input()).behindPhase).toBeNull();
+  });
+
+  it("gruppi Feature della fase con avanzamento e prerequisiti per Feature", () => {
+    const p = derivePath(
+      input({
+        types: [
+          row("T4.1", 4),
+          row("T4.2", 4, { per_feature: true, requires: ["T4.1"] }),
+          row("T4.3", 4, { per_feature: true, requires: ["T4.2"] }),
+        ],
+        documents: [
+          file("asdp/t41.md", "T4.1", "Approvato"),
+          file("asdp/features/F01/T4.2.md", "T4.2", "Approvato"),
+          file("asdp/features/F02/T4.2.md", "T4.2", "In corso"),
+        ],
+      }),
+    );
+    const groups = p.phases[4].features;
+    expect(groups.map((g) => [g.feature, g.ready, g.expected])).toEqual([
+      ["F01", 1, 2],
+      ["F02", 0, 2],
+    ]);
+    expect(groups[1].rows.find((r) => r.type.code === "T4.3")?.missing.map((m) => m.code)).toEqual(["T4.2"]);
+    expect(groups[0].rows.find((r) => r.type.code === "T4.3")?.missing).toEqual([]);
+    expect(p.phases[1].features).toEqual([]);
+  });
+
+  it("prerequisiti del tipo e menu «Non serve»", () => {
+    const p = derivePath(
+      input({
+        types: [row("P1.3", 1), row("T1.4", 1, { requires: ["P1.3"] }), row("T3.1", 3, { skippable: false })],
+        skipped: [{ intervention_id: "id-I01", type_code: "P1.3", by: "Paolo", at: "2026-02-02" }],
+      }),
+    );
+    const [p13, t14, t31] = p.mapTypes;
+    expect(t14.missing).toEqual([]);
+    expect(p13.skipToggle).toBe(true);
+    expect(t14.skipToggle).toBe(true);
+    expect(t31.skipToggle).toBe(false);
+    const withDoc = derivePath(input({ documents: [file("asdp/t14.md", "T1.4", "In corso")] }));
+    expect(withDoc.mapTypes[1].missing.map((m) => m.code)).toEqual(["P1.3"]);
+    expect(withDoc.mapTypes[1].skipToggle).toBe(false);
+  });
+
+  it("primo passo quando la Fase 0 è tutta facoltativa", () => {
+    const types = [row("T0.1", 0, { optional_for: ["evolutiva"] }), row("P1.3", 1)];
+    const evolutiva = derivePath(input({ types, interventions: [intervention("I01", { nature: "evolutiva" })] }));
+    expect(evolutiva.start?.code).toBe("P1.3");
+    expect(derivePath(input({ types })).start).toBeNull();
+  });
+
+  it("ruoli che mancano per i passi aperti, solo con l'intervento aperto", () => {
+    const team = { members: [{ user_id: "u-pm", name: "Paolo", roles: ["pm" as const] }] };
+    expect(derivePath(input(team)).uncovered).toEqual([{ role: "AF", types: ["P1.3", "T1.4"] }, { role: "TL", types: ["T2.2"] }]);
+    expect(derivePath(input({ ...team, interventions: [intervention("I01", { status: "chiuso" })] })).uncovered).toEqual([]);
+  });
 });
 
 describe("productReviewDue", () => {
@@ -400,5 +497,38 @@ describe("productReviewDue", () => {
       product.path,
     );
     expect(due).toEqual([]);
+  });
+});
+
+describe("percorsoActions", () => {
+  const admin = { isAdmin: true, canManage: true, canManageInterventions: true };
+  const pm = { isAdmin: false, canManage: true, canManageInterventions: true };
+  const tl = { isAdmin: false, canManage: false, canManageInterventions: true };
+  const dev = { isAdmin: false, canManage: false, canManageInterventions: false };
+  const path = (over: Partial<Parameters<typeof percorsoActions>[1]> = {}) => ({
+    intervention: intervention("I02", { current_phase: 2 }),
+    closed: false,
+    phase: 2,
+    phaseDone: true,
+    ...over,
+  });
+
+  it("admin vede tutto, PM tutto tranne tornare indietro", () => {
+    expect(percorsoActions(admin, path())).toEqual({ advance: true, skip: true, edit: true, back: true, delete: true });
+    expect(percorsoActions(pm, path())).toEqual({ advance: true, skip: true, edit: true, back: false, delete: true });
+  });
+
+  it("TL avanza e modifica, non salta né elimina; gli altri ruoli niente", () => {
+    expect(percorsoActions(tl, path())).toEqual({ advance: true, skip: false, edit: true, back: false, delete: false });
+    expect(percorsoActions(dev, path())).toEqual({ advance: false, skip: false, edit: false, back: false, delete: false });
+  });
+
+  it("I01 non si elimina, un intervento chiuso non si salta né torna indietro, la Fase 0 non torna indietro", () => {
+    expect(percorsoActions(admin, path({ intervention: intervention("I01") })).delete).toBe(false);
+    const closed = percorsoActions(admin, path({ intervention: intervention("I02", { status: "chiuso" }), closed: true }));
+    expect(closed).toMatchObject({ skip: false, back: false });
+    expect(percorsoActions(admin, path({ phase: 0 })).back).toBe(false);
+    expect(percorsoActions(admin, path({ phaseDone: false })).advance).toBe(false);
+    expect(percorsoActions(admin, path({ intervention: undefined }))).toMatchObject({ skip: false, delete: false, back: false });
   });
 });

@@ -17,15 +17,7 @@ import { guidaHref, guidaHrefForType } from "@/lib/guida";
 import { isOverdue, questionsInherited } from "@/lib/document-status";
 import { answersPrompt, stepPrompt } from "@/lib/prompts";
 import { QUESTION_STATUS_LABEL, statusOf, type QuestionStatus } from "@/lib/questions";
-import {
-  type MapDoc,
-  type MapType,
-  missingRequires,
-  type MissingType,
-  type NextStep,
-  phaseComplete,
-  phaseProgress,
-} from "@/lib/percorso";
+import { type MapDoc, type MapType, type MissingType, type NextStep, type Percorso, stepTitle } from "@/lib/percorso";
 import type { StepTurn } from "@/lib/turn";
 import { PhaseChangeButton } from "./advance-phase";
 import { CopyPromptButton } from "./copy-prompt-button";
@@ -62,7 +54,8 @@ export function ProjectMap({
   project,
   currentPhase,
   types,
-  features,
+  phases,
+  behindPhase,
   otherFiles,
   next,
   goal,
@@ -76,7 +69,9 @@ export function ProjectMap({
   project: ProjectInfo;
   currentPhase: number;
   types: MapType[];
-  features: string[];
+  phases: Percorso["phases"];
+  // Prima fase precedente con documenti non pronti.
+  behindPhase: number | null;
   otherFiles: MapDoc[];
   next: NextStep | null;
   // Passo della fase attuale a cui porta il Prossimo passo, quando questo è un suo prerequisito.
@@ -89,10 +84,7 @@ export function ProjectMap({
   const q = query.trim().toLowerCase();
   const search = useRef<HTMLInputElement>(null);
 
-  const progress = (phase: number) => phaseProgress(types, features, phase);
-  const complete = (phase: number) => phaseComplete(types, features, phase);
-
-  const [open, setOpen] = useState(() => new Set(PHASES.map((p) => p.n).filter((n) => !complete(n))));
+  const [open, setOpen] = useState(() => new Set(phases.filter((p) => !p.done).map((p) => p.n)));
   const toggle = (n: number) =>
     setOpen((current) => {
       const updated = new Set(current);
@@ -118,8 +110,6 @@ export function ProjectMap({
     setOpen((current) => new Set(current).add(n));
     requestAnimationFrame(() => document.getElementById(`fase-${n}`)?.scrollIntoView({ behavior: "smooth" }));
   };
-  // Prima fase precedente con documenti non pronti.
-  const behindPhase = PHASES.find((p) => p.n < currentPhase && !complete(p.n));
   const ready =
     advance && project.intervention ? <PhaseReady interventionId={project.intervention.id} phase={currentPhase} /> : null;
 
@@ -136,11 +126,11 @@ export function ProjectMap({
                 : `${behind} documenti delle fasi precedenti sono ancora da fare: restano nel percorso.`}
             </span>
             {/* Solo admin: riportare l'intervento alla fase rimasta indietro (es. approvazione revocata). */}
-            {isAdmin && behindPhase && project.intervention && (
-              <PhaseChangeButton interventionId={project.intervention.id} from={currentPhase} to={behindPhase.n} look="link" />
+            {isAdmin && behindPhase !== null && project.intervention && (
+              <PhaseChangeButton interventionId={project.intervention.id} from={currentPhase} to={behindPhase} look="link" />
             )}
-            {behindPhase && (
-              <Button variant="outline" size="sm" onClick={() => showPhase(behindPhase.n)}>
+            {behindPhase !== null && (
+              <Button variant="outline" size="sm" onClick={() => showPhase(behindPhase)}>
                 Mostra
               </Button>
             )}
@@ -174,7 +164,7 @@ export function ProjectMap({
                 <li className="shrink-0 pr-1 font-mono text-xs text-muted-foreground">{project.intervention.code}</li>
               )}
               {PHASES.map((phase, i) => {
-                const p = progress(phase.n);
+                const p = phases[phase.n];
                 const current = phase.n === currentPhase;
                 return (
                   <li key={phase.n} className="flex min-w-0 flex-1 items-center gap-1">
@@ -189,7 +179,7 @@ export function ProjectMap({
                         current ? "bg-muted font-medium" : "text-muted-foreground",
                       )}
                     >
-                      <PhaseBadge n={phase.n} done={complete(phase.n)} started={p.started} />
+                      <PhaseBadge n={phase.n} done={p.done} started={p.started} />
                       {/* Nome su più righe invece che troncato, con il conteggio sotto. */}
                       <span className="flex min-w-0 flex-col">
                         <span className="hidden leading-tight lg:inline">{phase.name}</span>
@@ -208,9 +198,9 @@ export function ProjectMap({
 
           <ol className="flex flex-col gap-3">
             {PHASES.map((phase) => {
-              const p = progress(phase.n);
-              const done = complete(phase.n);
-              const phaseTypes = types.filter((t) => t.phase === phase.n);
+              const p = phases[phase.n];
+              const done = p.done;
+              const phaseTypes = p.types;
               const isOpen = open.has(phase.n);
               return (
                 <li
@@ -258,9 +248,7 @@ export function ProjectMap({
                   {isOpen && (
                     <PhaseDocs
                       project={project}
-                      allTypes={types}
-                      types={phaseTypes}
-                      features={features}
+                      phase={p}
                       openFeature={next?.feature ?? null}
                       showPhase={showPhase}
                     />
@@ -349,8 +337,8 @@ function NextStepCard({
           {turn?.mine && <Badge>Tocca a te</Badge>}
         </span>
         <span className="text-lg font-medium">
-          {next.review ? `Rivedi ${next.name} per ${code}` : next.doc ? `Completa ${next.name}` : `Crea ${next.name}`}
-          {next.perFeature && !next.feature ? " della prima Feature" : ""}
+          {stepTitle(next)}
+          {next.review ? ` per ${code}` : ""}
         </span>
         <span className="text-sm text-muted-foreground">
           {next.review ? (
@@ -428,7 +416,8 @@ function ParallelSteps({ project, types, steps }: { project: ProjectInfo; types:
             <li key={`${s.code}-${s.feature ?? ""}`} className="flex flex-wrap items-center gap-3">
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="font-medium">
-                  {s.doc ? `Completa ${s.name}` : `Crea ${s.name}`}
+                  {/* La Feature va dopo, come « · Feature F01». */}
+                  {stepTitle({ ...s, perFeature: false })}
                   {s.feature ? ` · Feature ${s.feature}` : ""}
                 </span>
                 <span className="text-sm text-muted-foreground">
@@ -468,20 +457,17 @@ function ParallelSteps({ project, types, steps }: { project: ProjectInfo; types:
 
 function PhaseDocs({
   project,
-  allTypes,
-  types,
-  features,
+  phase,
   openFeature,
   showPhase,
 }: {
   project: ProjectInfo;
-  allTypes: MapType[];
-  types: MapType[];
-  features: string[];
+  phase: Percorso["phases"][number];
   // Feature del Prossimo passo: l'unica aperta all'inizio.
   openFeature: string | null;
   showPhase: (n: number) => void;
 }) {
+  const { types, features } = phase;
   const single = types.filter((t) => !t.perFeature);
   const perFeature = types.filter((t) => t.perFeature);
   if (types.length === 0) {
@@ -492,15 +478,7 @@ function PhaseDocs({
       {single.length > 0 && (
         <ul className="divide-y divide-border">
           {single.map((t) => (
-            <TypeItems
-              key={t.code}
-              project={project}
-              allTypes={allTypes}
-              type={t}
-              docs={t.docs}
-              feature={null}
-              showPhase={showPhase}
-            />
+            <TypeItems key={t.code} project={project} type={t} docs={t.docs} missing={t.missing} feature={null} showPhase={showPhase} />
           ))}
         </ul>
       )}
@@ -508,21 +486,18 @@ function PhaseDocs({
         <p className="px-4 py-3 text-sm text-muted-foreground">
           Per ogni Feature del backlog si preparano: {perFeature.map((t) => t.name).join(", ")}. Nessuna Feature è ancora
           avviata: si parte con <Skill skill={perFeature[0].skill} />. <GuideLink code={perFeature[0].code} />
-          <MissingNote missing={missingRequires(allTypes, perFeature[0].requires, null)} showPhase={showPhase} />
+          <MissingNote missing={perFeature[0].missing} showPhase={showPhase} />
         </p>
       )}
-      {perFeature.length > 0 &&
-        features.map((f) => (
-          <FeatureGroup
-            key={f}
-            project={project}
-            allTypes={allTypes}
-            types={perFeature}
-            feature={f}
-            initialOpen={f === (openFeature ?? "") || features.length === 1}
-            showPhase={showPhase}
-          />
-        ))}
+      {features.map((group) => (
+        <FeatureGroup
+          key={group.feature}
+          project={project}
+          group={group}
+          initialOpen={group.feature === (openFeature ?? "") || features.length === 1}
+          showPhase={showPhase}
+        />
+      ))}
     </div>
   );
 }
@@ -530,22 +505,17 @@ function PhaseDocs({
 // Una Feature della fase: riga richiudibile con lo stato dei suoi passi, come l'intestazione di fase.
 function FeatureGroup({
   project,
-  allTypes,
-  types,
-  feature,
+  group,
   initialOpen,
   showPhase,
 }: {
   project: ProjectInfo;
-  allTypes: MapType[];
-  types: MapType[];
-  feature: string;
+  group: Percorso["phases"][number]["features"][number];
   initialOpen: boolean;
   showPhase: (n: number) => void;
 }) {
   const [isOpen, setIsOpen] = useState(initialOpen);
-  const docsOf = (t: MapType) => t.docs.filter((d) => (d.feature ?? "") === feature);
-  const p = phaseProgress(types, [feature], types[0].phase);
+  const { feature, rows } = group;
   return (
     <div>
       <button
@@ -561,39 +531,36 @@ function FeatureGroup({
         )}
         <span className="shrink-0 font-medium">{feature ? `Feature ${feature}` : "Senza Feature"}</span>
         <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          {types.map((t) => {
-            const docs = docsOf(t);
-            return (
-              <span key={t.code} className="flex items-center gap-1" title={t.name}>
-                <span className="hidden sm:inline">{t.name}</span>
-                {docs.length === 0 ? (
-                  <span className="size-2 rounded-full border border-border" />
-                ) : (
-                  docs.map((d) => (
-                    <span key={d.path} className={cn("size-2 rounded-full", DOT[d.state ?? ""] ?? "bg-muted-foreground")} />
-                  ))
-                )}
-              </span>
-            );
-          })}
+          {rows.map(({ type: t, docs }) => (
+            <span key={t.code} className="flex items-center gap-1" title={t.name}>
+              <span className="hidden sm:inline">{t.name}</span>
+              {docs.length === 0 ? (
+                <span className="size-2 rounded-full border border-border" />
+              ) : (
+                docs.map((d) => (
+                  <span key={d.path} className={cn("size-2 rounded-full", DOT[d.state ?? ""] ?? "bg-muted-foreground")} />
+                ))
+              )}
+            </span>
+          ))}
           <span className="flex w-10 items-center justify-end gap-1">
-            {p.ready === p.expected && p.expected > 0 ? (
+            {group.ready === group.expected && group.expected > 0 ? (
               <Check className="size-3.5 text-(--state-approved-foreground)" />
             ) : (
-              `${p.ready}/${p.expected}`
+              `${group.ready}/${group.expected}`
             )}
           </span>
         </span>
       </button>
       {isOpen && (
         <ul className="divide-y divide-border border-t border-border pl-6">
-          {types.map((t) => (
+          {rows.map(({ type: t, docs, missing }) => (
             <TypeItems
               key={t.code}
               project={project}
-              allTypes={allTypes}
               type={t}
-              docs={docsOf(t)}
+              docs={docs}
+              missing={missing}
               feature={feature || null}
               showPhase={showPhase}
             />
@@ -606,21 +573,21 @@ function FeatureGroup({
 
 function TypeItems({
   project,
-  allTypes,
   type,
   docs,
+  missing,
   feature,
   showPhase,
 }: {
   project: ProjectInfo;
-  allTypes: MapType[];
   type: MapType;
   docs: MapDoc[];
+  // Prerequisiti non ancora pronti per questa riga (il tipo, o il tipo nella Feature).
+  missing: MissingType[];
   feature: string | null;
   showPhase: (n: number) => void;
 }) {
   if (docs.length === 0) {
-    const missing = missingRequires(allTypes, type.requires, feature);
     return (
       <li className="flex flex-wrap items-center gap-3 px-4 py-2.5">
         <div className="flex min-w-0 flex-1 flex-col">
@@ -651,7 +618,7 @@ function TypeItems({
             prompt={stepPrompt(project, { code: type.code, name: type.name, skill: type.skill, feature, docPath: null })}
           />
         )}
-        {project.canSkip && project.intervention && (type.skipped || (type.skippable && !type.optional && type.docs.length === 0)) && (
+        {project.canSkip && project.intervention && type.skipToggle && (
           <SkipMenu interventionId={project.intervention.id} code={type.code} name={type.name} skipped={Boolean(type.skipped)} />
         )}
       </li>

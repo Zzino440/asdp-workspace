@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { questionsInherited } from "@/lib/document-status";
 import { PHASES } from "@/lib/labels";
+import { stepTitle } from "@/lib/percorso";
 import { myWork, type WorkDoc, type WorkStep } from "@/lib/my-work";
 import { type QuestionStatus, statusOf } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
@@ -123,8 +124,7 @@ async function Content() {
                     {KIND_LABELS[kind] && <Badge variant="outline">{KIND_LABELS[kind]}</Badge>}
                   </span>
                   <span className="font-medium">
-                    {step.review ? `Rivedi ${step.name}` : step.doc ? `Completa ${step.name}` : `Crea ${step.name}`}
-                    {step.perFeature && !step.feature ? " della prima Feature" : ""}
+                    {stepTitle(step)}
                   </span>
                   {step.doc && (
                     <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">

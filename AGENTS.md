@@ -149,7 +149,7 @@ src/content/guida/        Guida pages (Italian Markdown), shown in /guida, in th
 src/lib/guida.ts          Guida index, page → section map of the «?» help (GUIDA_AIUTO)
 src/components/page-help.tsx  the «?» next to a page title: opens its Guida section in a Sheet
 src/lib/labels.ts         Italian labels of the schema enums
-src/lib/percorso.ts       Percorso rules (open steps, next step, turn, product review, phase progress): derivePath, pure and client-safe; data loaded by loadPathInput in project-steps.ts
+src/lib/percorso.ts       Percorso rules (open steps, next step and its action, turn, product review, map phases, tab affordances): derivePath and percorsoActions, pure and client-safe; data loaded by loadPathInput in project-steps.ts, the tab picks its intervention in loadPercorso (progetti/[id]/document-list.tsx)
 src/lib/document-status.ts  document state rules (edit/approve, approval steps, changes requested, overdue, T1.4 questions), pure and client-safe
 src/lib/gitlab.ts         GitLab REST client (server-only, GITLAB_URL / GITLAB_TOKEN)
 src/lib/documents/        document service layer shared by UI and MCP

@@ -10,8 +10,17 @@ import {
   type ProductEvent,
   productReviewed,
 } from "./interventions";
+import { PHASES } from "./labels";
 import type { Question } from "./questions";
-import { approverRoles, type Permission, type StepTurn, type TeamMember, turnOf, workerRoles } from "./turn";
+import {
+  approverRoles,
+  type Permission,
+  type StepTurn,
+  type TeamMember,
+  turnOf,
+  uncoveredRoles,
+  workerRoles,
+} from "./turn";
 
 // Percorso di un intervento: catalogo dei tipi con skill incrociato con i documenti, passi aperti,
 // prossimo passo, avanzamento della fase e a chi tocca. È l'unico posto con queste regole: mappa del
@@ -54,8 +63,15 @@ export type MapType = {
   // Tipi che devono essere pronti prima (document_types.requires).
   requires: string[];
   docs: MapDoc[];
+  // Prerequisiti non ancora pronti, senza Feature (riga del tipo, o prima Feature).
+  missing: MissingType[];
+  // Si può segnare «Non serve in questo intervento» o ripristinarlo (il permesso è a parte).
+  skipToggle: boolean;
 };
+// Tipo con i dati che servono alle regole dei prerequisiti e dell'avanzamento.
+type RuleType = Omit<MapType, "missing" | "skipToggle">;
 export type MissingType = { code: string; name: string; phase: number };
+export type StepAction = "create" | "complete" | "review";
 export type NextStep = {
   code: string;
   name: string;
@@ -66,9 +82,20 @@ export type NextStep = {
   doc: MapDoc | null;
   // Documento di prodotto da rivedere (nuova versione) o confermare in questo intervento.
   review: boolean;
+  // Cosa si fa: crea il documento, completa quello che c'è o rivedi quello di prodotto.
+  action: StepAction;
   // Prerequisiti non ancora pronti.
   missing: MissingType[];
 };
+
+const STEP_VERB: Record<StepAction, string> = { create: "Crea", complete: "Completa", review: "Rivedi" };
+
+// Titolo di un passo, lo stesso in Percorso e Dashboard: «Crea Analisi Tecnica della prima Feature».
+export const stepTitle = (step: Pick<NextStep, "action" | "name" | "perFeature" | "feature">) =>
+  `${STEP_VERB[step.action]} ${step.name}${step.perFeature && !step.feature ? " della prima Feature" : ""}`;
+
+// Un tipo della fase per una Feature: documenti della Feature e prerequisiti che le mancano.
+export type FeatureRow = { type: MapType; docs: MapDoc[]; missing: MissingType[] };
 
 // Righe che servono a derivePath, come le legge loadPathInput (o la lista Progetti in blocco).
 export type PathTypeRow = {
@@ -159,7 +186,7 @@ export function derivePath(input: PathInput, options: { intervention?: string; u
     attachments: documents.filter((a) => parents.get(a.path) === d.path).map(toDoc),
   });
   const nature = intervention?.nature ?? input.nature;
-  const mapTypes: MapType[] = input.types.map((t) => {
+  const ruleTypes: RuleType[] = input.types.map((t) => {
     const docs = documents.filter((d) => d.document_type === t.code && d.path.endsWith(".md")).map(withAttachments);
     const skipped = skippedTypes.get(t.code) ?? null;
     const optional = (t.optional_for ?? []).includes(nature) || skipped !== null;
@@ -187,6 +214,11 @@ export function derivePath(input: PathInput, options: { intervention?: string; u
       docs,
     };
   });
+  const mapTypes: MapType[] = ruleTypes.map((t) => ({
+    ...t,
+    missing: missingRequires(ruleTypes, t.requires, null),
+    skipToggle: t.skipped !== null || (t.skippable && !t.optional && t.docs.length === 0),
+  }));
   const catalog = new Set(mapTypes.map((t) => t.code));
   // I file di supporto hanno il loro navigatore nella scheda File: nel Percorso restano fuori.
   const supportFiles = documents.filter((d) => d.document_type === SUPPORT_TYPE && !parents.get(d.path)).map(withAttachments);
@@ -212,9 +244,10 @@ export function derivePath(input: PathInput, options: { intervention?: string; u
       const docs = type.perFeature && feature !== null ? type.docs.filter((d) => (d.feature ?? "") === feature) : type.docs;
       const step = { code: type.code, name: type.name, phase: type.phase, skill: type.skill, perFeature: type.perFeature, feature };
       const missing = missingRequires(mapTypes, type.requires, feature);
-      if (docs.length === 0 || docs.some((d) => !isDone(d)))
-        open.push({ ...step, doc: docs.find((d) => !isDone(d)) ?? null, review: false, missing });
-      else if (type.pendingReview) open.push({ ...step, doc: docs[0], review: true, missing });
+      if (docs.length === 0 || docs.some((d) => !isDone(d))) {
+        const doc = docs.find((d) => !isDone(d)) ?? null;
+        open.push({ ...step, doc, review: false, action: doc ? "complete" : "create", missing });
+      } else if (type.pendingReview) open.push({ ...step, doc: docs[0], review: true, action: "review", missing });
     }
   }
 
@@ -223,6 +256,35 @@ export function derivePath(input: PathInput, options: { intervention?: string; u
   const closed = intervention?.status === "chiuso";
   const { next, goal, behind, parallel } = closed ? { next: null, goal: null, behind: [], parallel: [] } : nextStep(open, phase);
   const progress = phaseProgress(mapTypes, features, phase);
+
+  // Fasi della mappa: avanzamento, completa o no, e i gruppi Feature dei tipi per-feature.
+  const phases = PHASES.map(({ n }) => {
+    const types = mapTypes.filter((t) => t.phase === n);
+    const perFeature = types.filter((t) => t.perFeature);
+    const { expected, ready, started } = phaseProgress(mapTypes, features, n);
+    return {
+      n,
+      expected,
+      ready,
+      started,
+      done: ready === expected,
+      types,
+      features:
+        perFeature.length === 0
+          ? []
+          : features.map((feature) => {
+              const p = phaseProgress(perFeature, [feature], n);
+              const rows: FeatureRow[] = perFeature.map((type) => ({
+                type,
+                docs: type.docs.filter((d) => (d.feature ?? "") === feature),
+                missing: missingRequires(mapTypes, type.requires, feature || null),
+              }));
+              return { feature, expected: p.expected, ready: p.ready, rows };
+            }),
+    };
+  });
+  const phaseZero = mapTypes.filter((t) => t.phase === 0);
+
   return {
     intervention,
     closed,
@@ -237,13 +299,42 @@ export function derivePath(input: PathInput, options: { intervention?: string; u
     behind,
     parallel,
     progress,
+    phases,
+    // Prima fase precedente con documenti non pronti (gli arretrati).
+    behindPhase: phases.find((p) => p.n < phase && !p.done)?.n ?? null,
     // La fase corrente è completa e si può passare alla successiva (chi può farlo lo decide la RLS).
     phaseDone: Boolean(intervention) && !closed && phase < 4 && phaseComplete(mapTypes, features, phase),
     turn: next ? stepTurn(input, next, options.userId) : null,
+    // Primo passo dell'intervento quando la Fase 0 è tutta facoltativa (evolutiva): si parte da lì.
+    start: phaseZero.length > 0 && phaseZero.every((t) => t.optional) ? (open[0] ?? null) : null,
+    // Ruoli che servono ai passi aperti e che nessuno nel team ha (es. manca l'AF).
+    uncovered: intervention?.status === "aperto" ? uncoveredRoles(input.members, input.permissions, open) : [],
   };
 }
 
 export type Percorso = ReturnType<typeof derivePath>;
+
+// Cosa mostrare nella scheda Percorso a chi la guarda. Solo affordance: chi può farlo davvero lo
+// decide la RLS (interventions_*, intervention_skipped_types, trigger interventions_phase_back).
+// canManage = admin o PM, canManageInterventions = admin, PM o TL (loadProject).
+export function percorsoActions(
+  access: { isAdmin: boolean; canManage: boolean; canManageInterventions: boolean },
+  path: Pick<Percorso, "intervention" | "closed" | "phase" | "phaseDone">,
+) {
+  const { intervention } = path;
+  return {
+    // «Passa alla Fase N+1» nel Prossimo passo, quando la fase corrente è completa.
+    advance: access.canManageInterventions && path.phaseDone,
+    // «Non serve in questo intervento» e «Ripristina», su un intervento aperto.
+    skip: access.canManage && Boolean(intervention) && !path.closed,
+    // Nuovo intervento, Modifica, Chiudi e Riapri.
+    edit: access.canManageInterventions,
+    // Torna alla fase precedente.
+    back: access.isAdmin && intervention?.status === "aperto" && path.phase > 0,
+    // Elimina l'intervento: mai I01.
+    delete: access.canManage && Boolean(intervention) && intervention?.code !== FIRST_INTERVENTION,
+  };
+}
 
 // A chi tocca un passo: la revisione di un documento di prodotto («Nessuna modifica» o nuova
 // approvazione) a chi lo approva, gli altri passi a chi ci lavora (regola in turn.ts).
@@ -289,10 +380,10 @@ export function nextStep(open: NextStep[], currentPhase: number) {
 // Un tipo facoltativo per la natura dell'intervento che manca non è un prerequisito (in un'evolutiva
 // l'Analisi Tecnica non aspetta un'Architettura che non si fa). Un documento di prodotto da rivedere
 // nell'intervento conta come pronto: la revisione è un passo a sé (decisione del 2026-11-29).
-export function missingRequires(types: MapType[], requires: string[], feature: string | null): MissingType[] {
+export function missingRequires(types: RuleType[], requires: string[], feature: string | null): MissingType[] {
   return requires
     .map((code) => types.find((t) => t.code === code))
-    .filter((t): t is MapType => {
+    .filter((t): t is RuleType => {
       if (!t || (t.optional && t.docs.length === 0)) return false;
       const docs = t.perFeature && feature !== null ? t.docs.filter((d) => (d.feature ?? "") === feature) : t.docs;
       return docs.length === 0 || docs.some((d) => !isDone(d));

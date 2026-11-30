@@ -6,14 +6,12 @@ import { Badge } from "@/components/ui/badge";
 import { guidaHref, guidaHrefForType } from "@/lib/guida";
 import { ASDP_ROLES, ROLE_LABELS } from "@/lib/labels";
 import { microsoftEnabled } from "@/lib/microsoft";
-import { cookies } from "next/headers";
 import { listActivity } from "@/lib/documents";
-import { interventionCookie, pickIntervention } from "@/lib/interventions";
+import { percorsoActions } from "@/lib/percorso";
 import { createClient } from "@/lib/supabase/server";
 import { timeAgo } from "@/lib/time";
-import { uncoveredRoles } from "@/lib/turn";
 import { loadSetupState } from "@/lib/workspace";
-import { DocumentList, loadProjectSteps } from "../document-list";
+import { DocumentList, loadPercorso } from "../document-list";
 import { InterventionBar } from "../intervention-bar";
 import { RememberIntervention } from "../remember-intervention";
 import { ContentSkeleton } from "../skeletons";
@@ -39,28 +37,24 @@ async function Percorso({
 }) {
   const [{ id }, { avviso, nota, intervento }] = await Promise.all([params, searchParams]);
   const { project, canManage, canManageInterventions, isAdmin, members, repositories, interventions } = await loadProject(id);
-  const remembered = (await cookies()).get(interventionCookie(id))?.value;
-  const intervention = pickIntervention(interventions, intervento, remembered);
   const supabase = await createClient();
-  const [setup, { data: folders }, steps, { data: permissions }] = await Promise.all([
+  const [setup, { data: folders }, steps] = await Promise.all([
     canManage ? loadSetupState(supabase, id) : null,
     microsoftEnabled()
       ? supabase.from("project_file_locations").select("id, label").eq("project_id", id).order("created_at")
       : { data: null },
-    loadProjectSteps(id, intervention?.code),
-    supabase.from("role_permissions").select("role, document_type, level").in("level", ["edit", "approve"]),
+    loadPercorso(id, intervento),
   ]);
+  const { intervention } = steps;
+  const actions = percorsoActions({ isAdmin, canManage, canManageInterventions }, steps);
   // Ultimo passo dell'area di lavoro: il Kickoff, o il primo documento se per la natura
   // dell'intervento la Fase 0 è tutta facoltativa (evolutiva).
-  const phaseZero = steps.mapTypes.filter((t) => t.phase === 0);
-  const firstStep = steps.open[0] ?? null;
-  const start =
-    phaseZero.length > 0 && phaseZero.every((t) => t.optional) && firstStep
-      ? { label: `Crea ${firstStep.name} con Claude`, href: guidaHrefForType(firstStep.code) ?? `/progetti/${id}` }
-      : null;
+  const start = steps.start
+    ? { label: `Crea ${steps.start.name} con Claude`, href: guidaHrefForType(steps.start.code) ?? `/progetti/${id}` }
+    : null;
   const base = `/progetti/${id}`;
   // Ruoli che servono ai passi aperti dell'intervento e che nessuno nel team ha (es. manca l'AF).
-  const uncovered = intervention?.status === "aperto" ? uncoveredRoles(members, permissions ?? [], steps.open) : [];
+  const uncovered = steps.uncovered;
   const missingRoles = (["pm", "tl"] as const).filter(
     (r) => !members.some((m) => m.roles.includes(r)) && !uncovered.some((u) => u.role === ROLE_LABELS[r]),
   );
@@ -88,21 +82,17 @@ async function Percorso({
               projectId={project.id}
               interventions={interventions}
               selected={intervention}
-              canManage={canManageInterventions}
-              canDelete={canManage}
-              isAdmin={isAdmin}
+              actions={actions}
+              openSteps={steps.open.map((s) => (s.feature ? `${s.code} ${s.feature}` : s.code))}
             />
           </Suspense>
         )}
-        <Suspense fallback={<ContentSkeleton card />}>
-          <DocumentList
-            projectId={project.id}
-            project={{ code: project.code, teams: Boolean(folders?.length), many: interventions.length > 1 }}
-            intervention={intervention}
-            isAdmin={isAdmin}
-            canManage={canManageInterventions}
-          />
-        </Suspense>
+        <DocumentList
+          project={{ code: project.code, teams: Boolean(folders?.length), many: interventions.length > 1, docsRoot: project.docs_root }}
+          steps={steps}
+          actions={actions}
+          isAdmin={isAdmin}
+        />
       </div>
 
       {/* Sotto xl la colonna sta sopra la mappa come striscia (senza l'attività), così team e
@@ -112,7 +102,7 @@ async function Percorso({
           <WorkspaceSetup
             projectId={id}
             state={setup}
-            currentPhase={intervention?.current_phase ?? 0}
+            currentPhase={steps.phase}
             start={start}
             summary={{
               docsPath: project.gitlab_project_path,

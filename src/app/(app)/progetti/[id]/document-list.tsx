@@ -1,62 +1,60 @@
 import { cache } from "react";
-import type { Intervention } from "@/lib/interventions";
+import { cookies } from "next/headers";
+import { interventionCookie, pickIntervention } from "@/lib/interventions";
 import { meetingsIn } from "@/lib/meeting-file";
-import { derivePath } from "@/lib/percorso";
+import { derivePath, type Percorso, type percorsoActions } from "@/lib/percorso";
 import { loadPathInput } from "@/lib/project-steps";
 import { createClient } from "@/lib/supabase/server";
-import { loadProject } from "./project-data";
 import { ProjectMap } from "./project-map";
 
-// Dati del Percorso del progetto (cache: una sola lettura per richiesta, per tutti gli interventi).
-const loadPath = cache(async (projectId: string) => {
+// Percorso della scheda (cache: una sola lettura per richiesta, per tutti gli interventi). È l'unico
+// posto che sceglie l'intervento: quello dell'URL, poi l'ultimo guardato (cookie), poi il default.
+// Intervento e fase della scheda sono quelli del risultato (intervention, phase).
+export const loadPercorso = cache(async (projectId: string, fromUrl?: string) => {
   const supabase = await createClient();
-  const [input, { data: claims }] = await Promise.all([loadPathInput(supabase, projectId), supabase.auth.getClaims()]);
-  return { input, userId: claims?.claims.sub };
+  const [input, { data: claims }, jar] = await Promise.all([
+    loadPathInput(supabase, projectId),
+    supabase.auth.getClaims(),
+    cookies(),
+  ]);
+  const picked = pickIntervention(input.interventions, fromUrl, jar.get(interventionCookie(projectId))?.value);
+  return derivePath(input, { intervention: picked?.code, userId: claims?.claims.sub });
 });
 
-// Percorso di un intervento per la mappa, la riga dell'intervento e la colonna del Percorso.
-export async function loadProjectSteps(projectId: string, intervention?: string) {
-  const { input, userId } = await loadPath(projectId);
-  return derivePath(input, { intervention, userId });
-}
-
 // Mappa del percorso ASDP dell'intervento scelto.
-export async function DocumentList({
-  projectId,
+export function DocumentList({
   project,
-  intervention,
+  steps,
+  actions,
   isAdmin,
-  canManage,
 }: {
-  projectId: string;
-  project: { code: string; teams: boolean; many: boolean };
-  intervention: Intervention | null;
+  project: { code: string; teams: boolean; many: boolean; docsRoot: string };
+  steps: Percorso;
+  actions: ReturnType<typeof percorsoActions>;
   isAdmin: boolean;
-  canManage: boolean;
 }) {
-  const [{ mapTypes, otherFiles, supportFiles, features, next, goal, behind, parallel, turn, closed, phaseDone }, { project: data, canManage: adminOrPm }] =
-    await Promise.all([loadProjectSteps(projectId, intervention?.code), loadProject(projectId)]);
-  const currentPhase = intervention?.current_phase ?? 0;
-  // "Passa alla Fase N+1" nel Prossimo passo quando la fase corrente è completa (admin, PM o TL).
-  const advance = canManage && phaseDone;
+  const { intervention, phase, mapTypes, phases, behindPhase, otherFiles, supportFiles, next, goal, behind, parallel, turn } = steps;
 
   return (
     <ProjectMap
       isAdmin={isAdmin}
-      advance={advance}
+      advance={actions.advance}
       project={{
         code: project.code,
         nature: intervention?.nature ?? "",
         teams: project.teams,
-        meetings: meetingsIn(supportFiles.map((d) => d.path), data.docs_root),
+        meetings: meetingsIn(
+          supportFiles.map((d) => d.path),
+          project.docsRoot,
+        ),
         many: project.many,
         intervention: intervention ? { id: intervention.id, code: intervention.code, name: intervention.name } : null,
-        // «Non serve in questo intervento»: admin o PM, su un intervento aperto (RLS intervention_skipped_types).
-        canSkip: adminOrPm && Boolean(intervention) && !closed,
+        canSkip: actions.skip,
       }}
-      currentPhase={currentPhase}
+      currentPhase={phase}
       types={mapTypes}
-      features={features}
+      phases={phases}
+      behindPhase={behindPhase}
       otherFiles={otherFiles}
       next={next}
       goal={goal}

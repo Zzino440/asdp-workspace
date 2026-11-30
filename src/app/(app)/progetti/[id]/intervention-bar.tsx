@@ -1,36 +1,32 @@
 import { Badge } from "@/components/ui/badge";
-import { FIRST_INTERVENTION, type Intervention } from "@/lib/interventions";
+import type { Intervention } from "@/lib/interventions";
 import { NATURE_LABELS, PHASES } from "@/lib/labels";
+import type { percorsoActions } from "@/lib/percorso";
 import { createClient } from "@/lib/supabase/server";
-import { loadProjectSteps } from "./document-list";
 import { InterventionDialog, InterventionMenu } from "./intervention-actions";
 import { InterventionSwitch } from "./intervention-switch";
 
 // Riga in cima al Percorso: l'intervento scelto (selettore se il progetto ne ha più di uno), natura,
-// fase e date, e a destra le sue azioni. Admin, PM e TL aprono un intervento nuovo, modificano e
-// chiudono; l'admin riporta alla fase precedente; admin e PM (canDelete) eliminano un intervento
-// che non è I01. «Passa alla Fase N+1» sta nel Prossimo passo.
+// fase e date, e a destra le sue azioni (chi le vede lo dice percorsoActions). «Passa alla Fase N+1»
+// sta nel Prossimo passo.
 export async function InterventionBar({
   projectId,
   interventions,
   selected,
-  canManage,
-  canDelete,
-  isAdmin,
+  actions,
+  openSteps,
 }: {
   projectId: string;
   interventions: Intervention[];
   selected: Intervention;
-  canManage: boolean;
-  canDelete: boolean;
-  isAdmin: boolean;
+  actions: ReturnType<typeof percorsoActions>;
+  // Passi aperti dell'intervento, per l'avviso di Chiudi intervento.
+  openSteps: string[];
 }) {
-  const { open } = await loadProjectSteps(projectId, selected.code);
   const phase = selected.current_phase;
   const isOpen = selected.status === "aperto";
   const dates = [selected.start_date, selected.end_date].filter(Boolean).map((d) => formatDate(d!));
-  const deletable = canDelete && selected.code !== FIRST_INTERVENTION;
-  const { count: documents } = deletable
+  const { count: documents } = actions.delete
     ? await (await createClient())
         .from("documents")
         .select("path", { count: "exact", head: true })
@@ -66,14 +62,14 @@ export async function InterventionBar({
         )}
       </div>
       <div className="flex items-center gap-1">
-        {canManage && <InterventionDialog projectId={projectId} />}
+        {actions.edit && <InterventionDialog projectId={projectId} />}
         <InterventionMenu
           projectId={projectId}
           intervention={selected}
-          canEdit={canManage}
-          canBack={isAdmin && isOpen && phase > 0}
-          canDelete={deletable}
-          openSteps={open.map((s) => (s.feature ? `${s.code} ${s.feature}` : s.code))}
+          canEdit={actions.edit}
+          canBack={actions.back}
+          canDelete={actions.delete}
+          openSteps={openSteps}
           documents={documents ?? 0}
         />
       </div>

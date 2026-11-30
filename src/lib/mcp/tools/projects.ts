@@ -158,7 +158,7 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
         phase: s.phase,
         skill: s.skill,
         feature: s.feature,
-        action: s.review ? "review" : s.doc ? "complete" : "create",
+        action: s.action,
         document: s.doc ? docInfo(s.doc) : null,
         requires_missing: s.missing.map((m) => m.code),
       });

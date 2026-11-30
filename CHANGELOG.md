@@ -25,6 +25,35 @@
 
 ## Storia
 
+## [0.56.1] 2026-11-30 — Percorso: la mappa legge le regole invece di ricalcolarle
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Codice: `derivePath` (`src/lib/percorso.ts`) restituisce anche le fasi della mappa (avanzamento, completa,
+  gruppi Feature con i prerequisiti per Feature), la prima fase rimasta indietro, i prerequisiti e il «Non serve»
+  di ogni tipo, il primo passo quando la Fase 0 è tutta facoltativa e i ruoli che mancano nel team. La mappa del
+  Percorso e la colonna destra li disegnano e basta: prima ricalcolavano le stesse regole sul client.
+- Codice: l'azione di un passo (`action`: crea, completa, rivedi) e il suo titolo (`stepTitle`) stanno in un posto
+  solo; li usano mappa, Dashboard e `get_project`, che prima la decidevano ognuno per conto suo.
+- Codice: la scheda Percorso sceglie l'intervento in un posto solo (`loadPercorso`: URL, cookie, default) e ne
+  prende la fase dal Percorso; cosa mostrare a chi guarda (avanza, salta, modifica, torna indietro, elimina) lo
+  dice `percorsoActions`, con test. Una lettura di `role_permissions` in meno per pagina.
+- Nessun cambiamento visibile; Guida invariata (etichette e passi non cambiano).
+- MCP: `get_project` invariato, cambia solo da dove viene `action` (stessa regola, ora con test).
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- `tsc`, lint, `pnpm test` (224, nuovi casi su fasi, gruppi Feature, azione e titolo dei passi, `start`,
+  `uncovered`, `percorsoActions`), `pnpm build`: ok.
+- Browser in locale come admin di test: testo di Dashboard e Percorso di APA, CRM-EN, PFS, PSW identico a
+  `master`; menu dell'intervento e «Mostra» degli arretrati su CRM-EN.
+- `get_project` su CRM-EN e PFS via curl (utente `tl@`): risposta valida con `action` e `next_step`.
+- Scelta dell'intervento su PSW in locale con un I02 di prova: dall'URL, dal cookie, di default, con un codice
+  inesistente e dal selettore; menu dell'intervento con Elimina solo su I02.
+
 ## [0.56.0] 2026-11-30 — Stato del documento in un posto solo, read_document con stato e modifiche richieste
 
 **Autore**: Lorenzo Belli con Claude Code
