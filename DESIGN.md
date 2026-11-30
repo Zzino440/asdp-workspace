@@ -321,8 +321,9 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
 ### Stepper delle fasi
 - Riga con le cinque fasi in cima al Percorso, fissa sotto l'intestazione del progetto su `background`.
   Ogni passo è un pulsante `rounded-lg` `px-2 py-1.5` `text-sm`: cerchio 24px col numero (bordo `border`;
-  avviata: token `state-progress`; completa: token `state-approved` con la spunta), nome della fase e
-  conteggio `text-xs` in `muted-foreground`; tra i passi una linea `border` di 12px. Fase attuale su
+  avviata: token `state-progress`; completa: token `state-approved` con la spunta) e, a fianco, il nome
+  della fase (va a capo, mai troncato) con sotto il conteggio `text-xs` in `muted-foreground`; tra i
+  passi una linea `border` di 12px. Fase attuale su
   `muted` in `foreground` peso 500, le altre `muted-foreground`; hover su `muted`.
 
 ### Menu (DropdownMenu, ContextMenu, Select)

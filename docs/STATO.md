@@ -9,7 +9,7 @@
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
 **Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (miglioramenti UX per i colleghi nuovi sul
-ramo `feat/aiuto-contestuale`, passi 1–3 di 4 fatti, 0.54.0; aiuto nelle pagine 0.52.0 sullo stesso ramo;
+ramo `feat/aiuto-contestuale`, quattro passi fatti e committati, 0.54.1; aiuto nelle pagine 0.52.0 sullo stesso ramo;
 collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
@@ -27,8 +27,11 @@ collegamento repo 0.51.0 in `master` con `5f74374`).
   3. **Fatto (0.54.0)**: titolo della scheda del browser per pagina, i miei progetti nella barra laterale, ricerca
      nella Guida (`/guida/cerca`), titolo cliccabile in Approvazioni. **Non provati**: titolo della scheda sulla
      pagina del documento e link in Approvazioni (servono documenti).
-  4. Da fare (0.54.1): «Non serve in questo intervento» in un menu ⋯ con toast e Annulla, «Setup» → «Area di
-     lavoro», stepper delle fasi non troncato, spiegazione di «Versione framework».
+  4. **Fatto (0.54.1)**: «Non serve in questo intervento» in un menu ⋯ con toast e Annulla, «Setup» → «Area di
+     lavoro», stepper delle fasi con il nome a capo, spiegazione di «Versione framework». Provato nel browser.
+  Resta: unire il ramo in `master` con tag `0.53.0` e `0.54.0`; riportare nell'artefatto del design system la
+  voce annidata della barra laterale e lo stepper (già in `DESIGN.md`). Il resto dell'analisi è in `TODO.md`
+  («Interfaccia»).
   Decisioni di Lorenzo: si ottimizza per chi entra per la prima volta; un passo bloccato propone il primo
   prerequisito; la pagina del documento si riguarda con documenti veri (PSW in locale). Nota: il connettore
   «ASDP Workspace (sviluppo)» di Claude Code risponde con i progetti del cloud (`1234`, `TMC`), non con il locale.

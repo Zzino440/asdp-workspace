@@ -230,6 +230,14 @@ Punti in cui si esce dall'app, visti con Lorenzo. Scelti: riunioni (ROADMAP voce
 - **Guscio dell'app responsive**: spostato in `docs/ROADMAP.md` (voce 6).
 - **Riquadri D[N] e "Da chiarire" anche nell'editor**: spostati in `docs/ROADMAP.md` (voce 11).
 - **Descrizione e date del progetto nell'intestazione**: spostate in `docs/ROADMAP.md` (voce 9).
+- [ ] **Rimasti dall'analisi UX del 2026-11-30** (i primi quattro passi sono fatti, 0.53.0–0.54.1):
+  - pagina del documento, da guardare con documenti veri (PSW in locale): a 1366 px barra laterale, albero dei
+    documenti e pannello di destra lasciano circa 500 px al testo e l'albero non si può chiudere; l'intestazione
+    fissa arriva a 8 azioni in riga e va a capo; «Segna come completo» parte con un clic e avvisa chi approva;
+  - skeleton al posto del testo «Caricamento…» in Dashboard, Progetti, Approvazioni e documento;
+  - finestre native del browser (`confirm` / `prompt`, 16 punti in 11 file) al posto dei Dialog dell'app;
+  - informazioni solo nei tooltip `title` (dettaglio di «Area di lavoro» nell'elenco progetti, team, stato delle
+    D[N]): invisibili da tastiera e touch.
 - [ ] **Piccoli «?» sui concetti non ovvi** (seguito di 0.52.0): D[N], Prodotto, Saltato, Puoi anticipare, Serve
   prima, con la definizione del glossario. Serve il Popover di shadcn, che `DESIGN.md` non descrive (va aggiunto
   anche all'artefatto del design system), e voci nuove nel glossario. Li spegne lo stesso interruttore di

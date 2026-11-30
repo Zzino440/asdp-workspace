@@ -212,7 +212,7 @@ export function ProjectsTable({ header, rows, today }: { header: React.ReactNode
                         {r.missingRoles.length > 0 && <Badge variant="outline">Manca {r.missingRoles.join(" e ")}</Badge>}
                         {r.setup.length > 0 && (
                           <Badge variant="outline" title={`Da preparare: ${r.setup.join(", ")}`}>
-                            Setup
+                            Area di lavoro
                           </Badge>
                         )}
                       </div>

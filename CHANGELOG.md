@@ -25,6 +25,26 @@
 
 ## Storia
 
+## [0.54.1] 2026-11-30 — Percorso più leggibile
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Percorso, riga di un documento che manca: «Non serve in questo intervento» e «Ripristina nel percorso» passano dal
+  link accanto a «Come si fa» a un menu ⋯ a destra della riga; un toast conferma e ha «Annulla».
+- Stepper delle fasi: il nome va a capo invece di essere troncato, con il conteggio sotto (`DESIGN.md` aggiornato).
+- Elenco progetti: il badge «Setup» si chiama «Area di lavoro», come il riquadro nel progetto.
+- Impostazioni del progetto: sotto «Versione framework» una riga dice a cosa serve.
+- Guida: «Come si usa questa app» (elenco progetti, documento saltato).
+
+### Migrazioni e configurazione
+- Nessuna. Da riportare nell'artefatto del design system lo stepper delle fasi.
+
+### Test eseguiti
+- Typecheck, lint, test unitari, build.
+- Browser in locale su PFS a 1366 e 1280 px: stepper leggibile; dal menu ⋯ di Kickoff Pack «Non serve in questo
+  intervento» → «Saltato» e toast, «Annulla» lo riporta nel percorso, e così «Ripristina nel percorso».
+
 ## [0.54.0] 2026-11-30 — Navigazione: titoli delle schede, progetti nel menu, ricerca nella Guida
 
 **Autore**: Lorenzo Belli con Claude Code

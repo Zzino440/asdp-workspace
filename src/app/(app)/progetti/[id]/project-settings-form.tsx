@@ -46,7 +46,13 @@ export function ProjectSettingsForm({ project, isAdmin }: { project: Project; is
         defaultValue={project.status}
         hint="Chiuso vale per tutto il progetto: esce da Dashboard, Approvazioni e Notifiche. Per finire un ciclo di lavoro chiudi l'intervento dal Percorso."
       />
-      <Field id="framework_version" label="Versione framework" defaultValue={project.framework_version} required />
+      <Field
+        id="framework_version"
+        label="Versione framework"
+        defaultValue={project.framework_version}
+        required
+        hint="Versione del framework ASDP (plugin asdp) che il progetto segue. È un'annotazione: non cambia il percorso né i permessi."
+      />
       <Field id="start_date" label="Inizio previsto" type="date" defaultValue={project.start_date ?? ""} />
       <Field id="end_date" label="Fine prevista" type="date" defaultValue={project.end_date ?? ""} />
       <div className="flex flex-col gap-2 sm:col-span-2 xl:col-span-3">
@@ -80,11 +86,12 @@ export function ProjectSettingsForm({ project, isAdmin }: { project: Project; is
   );
 }
 
-function Field({ id, label, ...props }: { id: string; label: string } & React.ComponentProps<"input">) {
+function Field({ id, label, hint, ...props }: { id: string; label: string; hint?: string } & React.ComponentProps<"input">) {
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
       <Input id={id} name={id} {...props} />
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }

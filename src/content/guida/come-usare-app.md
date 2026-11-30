@@ -28,7 +28,7 @@ Le tue azioni non ti arrivano come notifica, e nemmeno i salvataggi fatti dirett
 
 ## Elenco progetti
 
-La pagina **Progetti** elenca i progetti di cui fai parte (l'amministratore li vede tutti). Per ognuno vedi cliente e natura, stato, fase con i documenti pronti su quelli attesi, PM e TL con il numero di persone del team e la data di fine prevista. La colonna **Attenzione** raccoglie ciò che chiede un intervento: documenti scaduti, documenti in approvazione, ruoli che mancano e, per amministratore e PM, l'area di lavoro ancora da preparare (**Setup**).
+La pagina **Progetti** elenca i progetti di cui fai parte (l'amministratore li vede tutti). Per ognuno vedi cliente e natura, stato, fase con i documenti pronti su quelli attesi, PM e TL con il numero di persone del team e la data di fine prevista. La colonna **Attenzione** raccoglie ciò che chiede un intervento: documenti scaduti, documenti in approvazione, ruoli che mancano e, per amministratore e PM, l'**Area di lavoro** ancora da preparare.
 
 In alto cerchi per nome, codice o cliente e filtri per stato: di base si vedono i progetti non chiusi. Chi vede anche progetti di cui non fa parte ha l'interruttore **Solo i miei**. Un clic sull'intestazione di Progetto, Fase, Attenzione o Fine ordina l'elenco. Ricerca, filtri e ordinamento restano quando torni indietro da un progetto. Se non vedi un progetto, chiedi al PM di aggiungerti al team.
 
@@ -106,7 +106,7 @@ Le fasi complete sono chiuse, con un pallino colorato per lo stato di ogni docum
 
 Per ogni tipo di documento della fase vedi il documento, con versione e stato, se esiste; se manca, la skill da usare e **Copia prompt**. Se per crearlo serve prima un altro documento, compare **Serve prima** con il documento mancante: cliccalo per aprire la sua fase. Finché manca, il prompt non c'è.
 
-Se un documento non ancora creato non serve in questo intervento, o non serve per ora (per esempio il Contesto Tecnico o il Risk Register), l'amministratore o il PM può cliccare **Non serve in questo intervento** sulla sua riga. Il documento diventa **Saltato**: esce dal prossimo passo e dagli arretrati, non conta tra i documenti attesi della fase e non blocca più i passi che lo richiedono. Si può crearlo lo stesso con **Copia prompt**, e da quel momento conta come gli altri, oppure annullare con **Ripristina**. Requisiti Consolidati, Analisi Funzionale, Backlog e Analisi Tecnica non si saltano.
+Se un documento non ancora creato non serve in questo intervento, o non serve per ora (per esempio il Contesto Tecnico o il Risk Register), l'amministratore o il PM apre il menu **⋯** sulla sua riga e sceglie **Non serve in questo intervento**: un messaggio conferma e lascia annullare subito. Il documento diventa **Saltato**: esce dal prossimo passo e dagli arretrati, non conta tra i documenti attesi della fase e non blocca più i passi che lo richiedono. Si può crearlo lo stesso con **Copia prompt**, e da quel momento conta come gli altri, oppure annullare con **Ripristina nel percorso**, nello stesso menu. Requisiti Consolidati, Analisi Funzionale, Backlog e Analisi Tecnica non si saltano.
 
 Nella [Fase 4](/guida/fase-4) l'Analisi Tecnica, il Piano di lavoro e i Task + Scaffold sono raggruppati per Feature: ogni Feature è una riga che si apre, con un pallino di stato per documento e il conteggio dei passi pronti.
 

@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { Check, ChevronDown, ChevronRight, Search } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, MoreHorizontal, Search } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "cn";
 import { setDocumentTypeSkipped } from "../actions";
@@ -10,6 +10,7 @@ import { DocumentStateBadge } from "@/components/document-state-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { PHASES } from "@/lib/labels";
 import { guidaHref, guidaHrefForType } from "@/lib/guida";
@@ -182,12 +183,15 @@ export function ProjectMap({
                       )}
                     >
                       <PhaseBadge n={phase.n} done={complete(phase.n)} started={p.started} />
-                      <span className="hidden truncate lg:inline">{phase.name}</span>
-                      {p.expected > 0 && (
-                        <span className="hidden shrink-0 text-xs font-normal text-muted-foreground sm:inline">
-                          {p.ready}/{p.expected}
-                        </span>
-                      )}
+                      {/* Nome su più righe invece che troncato, con il conteggio sotto. */}
+                      <span className="flex min-w-0 flex-col">
+                        <span className="hidden leading-tight lg:inline">{phase.name}</span>
+                        {p.expected > 0 && (
+                          <span className="hidden text-xs font-normal text-muted-foreground sm:inline">
+                            {p.ready}/{p.expected}
+                          </span>
+                        )}
+                      </span>
                     </button>
                   </li>
                 );
@@ -206,7 +210,7 @@ export function ProjectMap({
                   key={phase.n}
                   id={`fase-${phase.n}`}
                   // Margine di scorrimento: intestazione del progetto più stepper, entrambi fissi.
-                  className="scroll-mt-[calc(var(--project-header-h)+4rem)] rounded-lg border border-border"
+                  className="scroll-mt-[calc(var(--project-header-h)+5.5rem)] rounded-lg border border-border"
                 >
                   <div className="flex items-center gap-3 px-4 py-3">
                     <button
@@ -629,12 +633,6 @@ function TypeItems({
                 ? "Si crea se serve"
                 : "Da creare"}{" "}
             · <GuideLink code={type.code} />
-            {project.canSkip && project.intervention && (type.skipped || (type.skippable && !type.optional && type.docs.length === 0)) && (
-              <>
-                {" · "}
-                <SkipToggle interventionId={project.intervention.id} code={type.code} skipped={Boolean(type.skipped)} />
-              </>
-            )}
             <MissingNote missing={missing} showPhase={showPhase} />
           </span>
         </div>
@@ -645,6 +643,9 @@ function TypeItems({
             label="Copia prompt"
             prompt={stepPrompt(project, { code: type.code, name: type.name, skill: type.skill, feature, docPath: null })}
           />
+        )}
+        {project.canSkip && project.intervention && (type.skipped || (type.skippable && !type.optional && type.docs.length === 0)) && (
+          <SkipMenu interventionId={project.intervention.id} code={type.code} name={type.name} skipped={Boolean(type.skipped)} />
         )}
       </li>
     );
@@ -829,18 +830,33 @@ function GuideLink({ code }: { code: string }) {
   );
 }
 
-// «Non serve in questo intervento» / «Ripristina»: il tipo vale come facoltativo nell'intervento.
-function SkipToggle({ interventionId, code, skipped }: { interventionId: string; code: string; skipped: boolean }) {
+// Menu «⋯» della riga di un documento che manca: «Non serve in questo intervento» (il tipo vale come
+// facoltativo nell'intervento) o «Ripristina nel percorso». Il toast conferma e lascia annullare.
+function SkipMenu({ interventionId, code, name, skipped }: { interventionId: string; code: string; name: string; skipped: boolean }) {
   const [pending, startTransition] = useTransition();
-  const toggle = () =>
+  const set = (value: boolean, undo: boolean) =>
     startTransition(async () => {
-      const response = await setDocumentTypeSkipped(interventionId, code, !skipped);
-      if (response.error) toast.error(response.error);
+      const response = await setDocumentTypeSkipped(interventionId, code, value);
+      if (response.error) {
+        toast.error(response.error);
+        return;
+      }
+      toast.success(
+        value ? `${name}: non serve in questo intervento.` : `${name} è di nuovo nel percorso.`,
+        undo ? { action: { label: "Annulla", onClick: () => set(!value, false) } } : undefined,
+      );
     });
   return (
-    <button type="button" onClick={toggle} disabled={pending} className={HELP_LINK}>
-      {skipped ? "Ripristina" : "Non serve in questo intervento"}
-    </button>
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button size="icon-sm" variant="ghost" aria-label={`Azioni per ${name}`} disabled={pending} />}>
+        <MoreHorizontal />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto min-w-48">
+        <DropdownMenuItem onClick={() => set(!skipped, true)}>
+          {skipped ? "Ripristina nel percorso" : "Non serve in questo intervento"}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
