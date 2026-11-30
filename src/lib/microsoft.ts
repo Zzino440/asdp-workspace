@@ -13,8 +13,10 @@ export const microsoftEnabled = () => Boolean(process.env.MICROSOFT_CLIENT_ID);
 
 // Deve essere identico all'URI registrato su Entra. In locale l'app gira su 127.0.0.1: src/proxy.ts rimanda
 // questo ritorno da localhost a 127.0.0.1, dove stanno il cookie ms_oauth e la sessione.
-// Per ora solo sviluppo locale; sul cloud servirà l'URI di produzione.
-const REDIRECT_URI = "http://localhost:4100/api/microsoft/callback";
+// Su Vercel è l'URL di produzione del progetto.
+const REDIRECT_URI = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}/api/microsoft/callback`
+  : "http://localhost:4100/api/microsoft/callback";
 // .default = tutti i permessi delegati approvati dall'IT sull'app ASDP (elenco in ARCHITETTURA).
 const SCOPES = "https://graph.microsoft.com/.default offline_access";
 const authority = () => `https://login.microsoftonline.com/${process.env.MICROSOFT_TENANT_ID}/oauth2/v2.0`;

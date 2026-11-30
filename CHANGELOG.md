@@ -25,6 +25,22 @@
 
 ## Storia
 
+## [0.50.2] 2026-11-30 — File Teams anche sul cloud
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Microsoft: l'URI di ritorno di «Collega account» (`src/lib/microsoft.ts`) non è più fisso su `localhost:4100`:
+  su Vercel usa l'URL di produzione del progetto (`VERCEL_PROJECT_PRODUCTION_URL`). In locale non cambia nulla.
+
+### Migrazioni e configurazione
+- Entra, app `ASDP`: redirect URI `https://asdp-workspace.vercel.app/api/microsoft/callback`.
+- Vercel: `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_TENANT_ID`, `MICROSOFT_TOKEN_KEY` (chiave
+  nuova, diversa dalla locale).
+
+### Test eseguiti
+- Typecheck, lint, test unitari e build. Da provare sul cloud: «Collega account» e scheda File.
+
 ## [0.50.1] 2026-11-30 — Strumenti MCP nelle sezioni giuste
 
 **Autore**: Lorenzo Belli con Claude Code
