@@ -60,7 +60,7 @@ collegamento repo 0.51.0 in `master` con `5f74374`).
 - **Aiuto nelle pagine, benvenuto e Preferenze** (0.52.0, ramo `feat/aiuto-contestuale`, committato, da unire a `master`): «?»
   accanto ai titoli che apre la sezione della Guida (`PageHelp`, mappa `GUIDA_AIUTO` in `src/lib/guida.ts`), scheda
   di benvenuto in Dashboard, pagina `/preferenze` con «Mostra aiuti e suggerimenti» (tabella `user_preferences`,
-  migrazione `20261130162031` applicata SOLO in locale con `migration up`, non sul cloud). Regola nuova in
+  migrazione `20261130162031` applicata in locale e, il 2026-11-30, sul cloud con `db push`). Regola nuova in
   `AGENTS.md`: la Guida si aggiorna insieme a ogni modifica di app o framework. Decisioni con Lorenzo: niente tour
   a passi né etichette on/off; testi solo dalla Guida; preferenza nel database; l'interruttore spegne tutto (la
   voce Guida resta). Typecheck, lint, test, build, pgTAP del file nuovo ok. Provato nel browser in locale come
