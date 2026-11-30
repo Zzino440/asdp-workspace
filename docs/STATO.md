@@ -15,13 +15,14 @@
 
 - **Cloud di test riacceso e allineato a `master`** (2026-11-30, 0.50.2): Supabase con tutte le 36 migrazioni
   (`db push --remote`), Vercel con deploy di `2ba27bd`, `GITLAB_PROJECTS_GROUP=asdp-sandbox` su Vercel, `master`
-  e tag pushati. Sul cloud c'è solo il progetto `1234` e un utente. **Manca** (Lorenzo): avviso all'IT; in Entra
-  i redirect `https://uirrkpvkrhuvbobthrna.supabase.co/auth/v1/callback` e
-  `https://asdp-workspace.vercel.app/api/microsoft/callback`; su Vercel `MICROSOFT_CLIENT_ID`,
-  `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_TENANT_ID`, `MICROSOFT_TOKEN_KEY` (nuova), poi Redeploy; conferma che il
-  `GITLAB_TOKEN` del cloud crea gruppi in `asdp-sandbox`. **Poi** (Claude): `supabase config push` per il
-  provider `azure` e l'hook `before_user_created`, «Reindicizza» su `1234`, prove (login Microsoft, scheda File,
-  MCP cloud con `serverInfo` 0.50.2, webhook). PSW sul cloud non esiste: va ricreato per le prove Teams.
+  e tag pushati. Sul cloud c'è solo il progetto `1234` e un utente. Microsoft: redirect in Entra e variabili
+  `MICROSOFT_*` su Vercel messi da Lorenzo, `supabase config push` fatto (provider `azure`, hook
+  `before_user_created`, `enable_signup`, `site_url` = `https://asdp-workspace.vercel.app`); `/authorize` di
+  Supabase rimanda a Microsoft. Usare solo `asdp-workspace.vercel.app`: da
+  `asdp-workspace-git-master-ds-tech4.vercel.app` il ritorno dal login non è tra i redirect ammessi.
+  **Da provare** (Lorenzo): login Microsoft, «Collega account» e scheda File, «Reindicizza» su `1234`, MCP cloud
+  con `serverInfo` 0.50.2, webhook, «Nuovo progetto» (il `GITLAB_TOKEN` del cloud deve poter creare gruppi in
+  `asdp-sandbox`). PSW sul cloud non esiste: va ricreato per le prove Teams.
   Advisor di sicurezza: solo avvisi; `public.rls_auto_enable()` è eseguibile da `anon` e non viene dalle
   migrazioni del repo, da guardare.
 - **MCP riordinato** (0.50.1, su `master`, da committare e taggare): `src/lib/mcp/server.ts` diviso in `tools/` per
