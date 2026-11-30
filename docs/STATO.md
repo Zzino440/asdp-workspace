@@ -8,13 +8,13 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (0.40.1 dettaglio progetto più leggibile, su `master`,
-non pushata né taggata; prima 0.40.0 altre repo di codice nel
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (0.40.1 dettaglio progetto più leggibile, su `master` (`2b3f8d1`),
+pushata e taggata; prima 0.40.0 altre repo di codice nel
 wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0.39.2 Feature richiudibili, su `master`, non pushata né taggata).
 
 ## Dove siamo
 
-- **0.40.1** (`master`, non pushata né taggata): dettaglio progetto ridisegnato. Intestazione a tre
+- **0.40.1** (`master`, `2b3f8d1`, pushata e taggata `0.40.1`): dettaglio progetto ridisegnato. Intestazione a tre
   righe con menu «⋯» (`project-menu.tsx`, al posto di `reindex-button.tsx`); riga dell'intervento con selettore a
   tendina (`intervention-bar.tsx`, `intervention-switch.tsx`); stepper delle fasi e link di aiuto in grigio
   (`project-map.tsx`); colonna destra riordinata; scheda File con una riga di controlli; Skeleton nei caricamenti
