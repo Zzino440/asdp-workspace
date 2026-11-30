@@ -110,8 +110,35 @@
 - [x] Tabelle nell'editor: righe e colonne (0.44.0)
 - [x] Ctrl+S, nota accanto a Salva, finestra del link (0.44.1)
 - [x] Menu «Chiedi a Claude» nell'intestazione del documento (0.45.0)
-- [ ] Ripristina il testo di una versione
-- **Fuori**: avviso di versione nuova mentre si scrive, stato e scadenza dall'intestazione, commenti per sezione.
+- [x] Ripristina il testo di una versione (0.46.0)
+- Resta da provare a mano quanto elencato in `docs/STATO.md` («Dove siamo»), poi la voce si spunta.
+- **Fuori**: avviso di versione nuova mentre si scrive, stato e scadenza dall'intestazione, commenti per sezione
+  (voce 21).
+
+### 21. [ ] Commenti sul testo del documento
+
+*Decisa con Lorenzo il 2026-11-30, da fare dopo la voce 20 (riusa il confronto con l'ultima revisione e il riquadro
+«Modifiche richieste»). Come i commenti sugli artifact di Claude.*
+
+- **Perché**: «Richiedi modifiche» è un solo campo di testo, chi rivede deve descrivere a parole dove intervenire.
+  Serve anche da soli: si annota mentre si rilegge un documento scritto da Claude, poi Claude applica i commenti.
+- **Cosa**:
+  - tabella Supabase con RLS e pgTAP (dati dell'app: nessun commit su GitLab, nessun effetto su approvazione ed
+    export); ogni commento ricorda il commit su cui è nato;
+  - ancoraggio al blocco (paragrafo, riga di tabella, titolo) con la frase selezionata e la sezione; se il blocco è
+    cambiato il commento resta nel pannello come «il testo è cambiato dopo il commento», con citazione e link alla
+    versione;
+  - in lettura: selezione → «Commenta», gruppo «Commenti» nel pannello di destra (aperti / risolti); niente
+    commenti dentro l'editor;
+  - «Richiedi modifiche» elenca i commenti aperti e il motivo diventa facoltativo; «Approva» avvisa se ne restano;
+  - MCP: `read_document` restituisce i commenti aperti, tool nuovo per segnarli risolti (bump MINOR), una riga
+    nelle skill del plugin `asdp`.
+- **Regola**: le D[N] sono decisioni con opzioni e stanno nel documento; i commenti sono note di revisione e stanno
+  fuori.
+- **Fuori**: risposte annidate, menzioni, tempo reale, suggerimenti da accettare o rifiutare, evidenziazione
+  dell'esatto intervallo di caratteri.
+- **Da verificare**: aggancio alle notifiche, che oggi nascono dai commit (`document_events`).
+- **Fatto quando**: chi rivede commenta un punto, chi corregge lo trova lì e Claude lo applica e lo segna risolto.
 
 ## Rimandate di proposito
 

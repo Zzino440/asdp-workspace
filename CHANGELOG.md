@@ -25,6 +25,26 @@
 
 ## Storia
 
+## [0.46.0] 2026-11-30 — Ripristina il testo di una versione
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Cronologia**: nella barra di una versione precedente «Ripristina questo testo», con conferma. Il testo di allora
+  diventa una versione nuova a nome di chi ripristina; le versioni successive restano. Il frontespizio resta quello
+  attuale (stato, scadenza, dettagli); un documento Approvato torna In corso come per ogni modifica al testo. Solo con
+  il permesso di modifica.
+- Codice: `restoreVersion` in `src/lib/documents/` (passa da `saveDocument`: stessi permessi e conflitti),
+  `restoreVersionAction`, `restore-version.tsx`.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- Typecheck, lint, unit test e build.
+- Browser, PSW, file di supporto `supporto/test.md`: ripristinata una versione precedente, il testo torna quello di
+  allora con una versione nuova in cima. Non provato: un documento con frontespizio e uno Approvato.
+
 ## [0.45.0] 2026-11-30 — «Chiedi a Claude» nel documento
 
 **Autore**: Lorenzo Belli con Claude Code

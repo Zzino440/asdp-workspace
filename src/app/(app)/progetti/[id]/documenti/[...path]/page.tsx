@@ -27,6 +27,7 @@ import { microsoftEnabled } from "@/lib/microsoft";
 import { answersPrompt, changesPrompt, reviewPrompt, stepPrompt } from "@/lib/prompts";
 import { questionsOf, statusOf } from "@/lib/questions";
 import { ProductReview } from "../product-review";
+import { RestoreVersion } from "../restore-version";
 import { createClient } from "@/lib/supabase/server";
 
 export default function DocumentoPage({ params, searchParams }: PageProps<"/progetti/[id]/documenti/[...path]">) {
@@ -135,6 +136,8 @@ async function DocumentView({
         reviewOf={reviewOf}
         showText={query.vista === "testo"}
         baseHref={baseHref}
+        // Stessa condizione di canEdit, definito più sotto.
+        restore={document.body !== null && !document.frontMatterError && (level === "edit" || level === "approve") ? { lastCommitId: document.lastCommitId, approved: document.frontMatter.stato === "Approvato" } : null}
       />
     ) : null;
   // Ultima decisione di chi approva (approvato o modifiche richieste) che è ancora nella Cronologia
@@ -491,6 +494,8 @@ async function VersionView(props: {
   reviewOf: Map<string, keyof typeof REVIEW_LABELS>;
   showText: boolean;
   baseHref: string;
+  // «Ripristina questo testo»: solo con il permesso di modifica.
+  restore: { lastCommitId: string; approved: boolean } | null;
 }) {
   const selected = props.versions[props.index];
   const previous = props.versions[props.compareIndex] ?? null;
@@ -534,6 +539,18 @@ async function VersionView(props: {
           <Link href={hrefFor(true)} className={buttonVariants({ variant: props.showText ? "secondary" : "ghost", size: "sm" })}>
             Testo completo
           </Link>
+          {props.restore && props.index > 0 && version.body !== null && (
+            <RestoreVersion
+              projectId={props.projectId}
+              path={props.filePath}
+              commitId={selected.id}
+              lastCommitId={props.restore.lastCommitId}
+              title={selected.title}
+              date={dateFormat.format(new Date(selected.authoredDate))}
+              approved={props.restore.approved}
+              href={props.baseHref}
+            />
+          )}
           <Link href={props.baseHref} className={buttonVariants({ variant: "outline", size: "sm" })}>
             Torna al testo attuale
           </Link>

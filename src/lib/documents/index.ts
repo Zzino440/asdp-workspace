@@ -1193,6 +1193,30 @@ export async function readVersion(
   };
 }
 
+// Ripristina il testo di una versione precedente: il frontespizio resta quello attuale (stato,
+// date e approvazione seguono le regole di saveDocument), il testo torna quello di allora. È un
+// salvataggio come gli altri: versione nuova, stessi permessi e conflitti.
+export async function restoreVersion(
+  supabase: SupabaseClient,
+  input: { projectId: string; path: string; commitId: string; lastCommitId: string; title: string; via: "app" | "mcp"; userId: string },
+) {
+  const [current, old] = await Promise.all([
+    readDocument(supabase, input.projectId, input.path),
+    readVersion(supabase, input.projectId, input.path, input.commitId, null),
+  ]);
+  if (!current || !old || current.body === null || old.body === null) throw new DocumentError("not_found");
+  if (!current.content.endsWith(current.body)) throw new DocumentError("invalid_front_matter");
+  return saveDocument(supabase, {
+    projectId: input.projectId,
+    path: input.path,
+    content: current.content.slice(0, current.content.length - current.body.length) + old.body,
+    lastCommitId: input.lastCommitId,
+    message: `Ripristina il testo di «${input.title}»`,
+    via: input.via,
+    userId: input.userId,
+  });
+}
+
 // Webhook della repo documenti verso l'URL di produzione dell'app su Vercel. In locale
 // (nessun URL pubblico) non fa nulla. Se non riesce torna un avviso: il progetto funziona
 // lo stesso, ma dopo i push diretti su GitLab serve "Reindicizza".

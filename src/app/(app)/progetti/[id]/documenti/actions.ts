@@ -11,6 +11,7 @@ import {
   DocumentError,
   listVersions,
   moveSupportFiles,
+  restoreVersion,
   saveDocument,
   uploadSupportFiles,
 } from "@/lib/documents";
@@ -140,6 +141,34 @@ export async function saveDocumentAction(input: z.input<typeof saveSchema>): Pro
     if (e instanceof DocumentError) return { error: MESSAGES[e.code as keyof typeof MESSAGES] };
     console.error(e);
     return { error: "Salvataggio non riuscito." };
+  }
+}
+
+const restoreSchema = z.object({
+  projectId: z.guid(),
+  path: z.string().min(1),
+  commitId: z.string().min(1),
+  lastCommitId: z.string().min(1),
+  title: z.string().max(150),
+});
+
+// «Ripristina questo testo» da una versione della Cronologia.
+export async function restoreVersionAction(input: z.input<typeof restoreSchema>): Promise<SaveResult> {
+  const parsed = restoreSchema.safeParse(input);
+  if (!parsed.success) return { error: "Dati non validi." };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims) return { error: "Sessione scaduta: rifai il login." };
+  try {
+    const { lastCommitId } = await restoreVersion(supabase, { ...parsed.data, via: "app", userId: claims.claims.sub });
+    return { error: null, lastCommitId };
+  } catch (e) {
+    if (e instanceof DocumentError && e.code === "conflict")
+      return { error: await conflictError(supabase, parsed.data.projectId, parsed.data.path), conflict: true };
+    if (e instanceof DocumentError) return { error: MESSAGES[e.code as keyof typeof MESSAGES] ?? "Ripristino non riuscito." };
+    console.error(e);
+    return { error: "Ripristino non riuscito." };
   }
 }
 
