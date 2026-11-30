@@ -13,7 +13,7 @@
 
 ## Dove siamo
 
-- **Creare progetti: anche i PM abilitati, e da Claude** (0.50.0, su `feature/miglioramenti-dettaglio-progetto`, non in master; migrazione
+- **Creare progetti: anche i PM abilitati, e da Claude** (0.50.0, in master con la PR #1, tag non ancora fatto; migrazioni NON applicate al cloud (disattivato); migrazione
   `20261130104407_project_creators` applicata SOLO in locale con `migration up`):
   - Permesso «Può creare progetti» (`profiles.can_create_projects`), attivato dall'admin nella pagina utente.
     Il creatore non admin diventa PM (trigger) e collega/crea la repo documenti finché il progetto non ne ha
@@ -24,11 +24,11 @@
     interruttore e wizard nel browser. PSW ricreato in locale con `create_project` dal connettore di Lorenzo
     (collega `asdp-sandbox/psw/adsp`, be e fe, Lorenzo PM e TL): 12 documenti indicizzati subito. Da fare
     nell'app: canale Teams di PSW e I01 a Fase 2. Non provato: «crea» (gruppo GitLab nuovo).
-- **Token MCP** (0.49.1, stesso ramo): `verifyToken` in `src/app/api/mcp/route.ts` chiede ad Auth se utente e
+- **Token MCP** (0.49.1, in master): `verifyToken` in `src/app/api/mcp/route.ts` chiede ad Auth se utente e
   sessione esistono (`getUser`), così un token di un utente eliminato o di un DB resettato riceve 401. Da
   provare al prossimo reset: se `mcp-remote` rifà l'accesso da solo o serve ancora cancellare
   `~/.mcp-auth/mcp-remote-v1/`.
-- **Documenti saltati** (0.49.0, stesso ramo): «Non serve in questo intervento»
+- **Documenti saltati** (0.49.0, in master): «Non serve in questo intervento»
   nel Percorso (admin/PM), tabella `intervention_skipped_types`, tipo saltato = facoltativo nel calcolo dei passi.
   Decisioni con Lorenzo: solo admin e PM; portanti P1.3/T1.4/T4.1/T4.2 non saltabili; nessun motivo, solo chi e quando;
   si salta il tipo intero, non la singola Feature. Typecheck, lint, test, build, pgTAP ok; prova nel browser da fare.
