@@ -25,6 +25,32 @@
 
 ## Storia
 
+## [0.57.7] 2026-11-30 — Lettura e modifica: il testo resta fermo
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- UI, pagina del documento: passando da lettura a modifica e ritorno il testo resta nello stesso punto dello
+  schermo. Prima, per circa un secondo si vedeva un altro punto del documento e poi il testo si spostava.
+- L'editor si prepara nascosto e prende il posto della lettura in un colpo solo, insieme all'intestazione.
+- Il punto di riferimento è la posizione sullo schermo, non più il bordo dell'intestazione (che in modifica è
+  più bassa); è il primo blocco di testo che comincia nello schermo, non uno tagliato in alto né una riga di
+  separazione. In cima alla pagina lo spazio che manca si aggiunge sopra l'editor.
+- Nell'editor celle di tabella ed elenchi hanno la stessa interlinea della lettura (le tabelle erano più alte
+  dell'11% circa).
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, test, build.
+- Browser su PSW come admin a 1440×900, T4.2-F05: posizione di tre blocchi misurata prima, in modifica e dopo
+  Annulla a sette altezze di scorrimento (0, 10, 60, 300, 1500, 4200, 8600 px): spostamento 0 px; doppio clic su
+  un paragrafo: blocco fermo e cursore nel punto.
+- Resta: un blocco sotto una domanda D[N] in vista si sposta (45 px misurati), perché in modifica il riquadro
+  della domanda è più basso (ROADMAP voce 11).
+- Non provati: ritorno in lettura dopo Salva, bozza ripresa, 1024 px, altri documenti.
+
 ## [0.57.6] 2026-11-30 — Pagina del documento: intestazione più leggera
 
 **Autore**: Lorenzo Belli con Claude Code

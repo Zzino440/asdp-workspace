@@ -4,8 +4,8 @@
 // .ProseMirror nell'editor); il testo d'inizio conferma il blocco quando l'ordine non basta.
 
 export type Block = { element: HTMLElement; index: number };
-// top: posizione sullo schermo; hidden: quanto del blocco era sotto la linea (intestazione e barra).
-export type Anchor = { index: number; text: string; top: number; hidden: number };
+// top: posizione sullo schermo.
+export type Anchor = { index: number; text: string; top: number };
 
 const textOf = (element: HTMLElement) => (element.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 60);
 const sameText = (a: string, b: string) => a !== "" && b !== "" && (a.startsWith(b) || b.startsWith(a));
@@ -23,27 +23,34 @@ export const editorBlocks = (root: HTMLElement | null): Block[] =>
     index,
   }));
 
-export function anchorOf(block: Block, line: number): Anchor {
-  const top = block.element.getBoundingClientRect().top;
-  return { index: block.index, text: textOf(block.element), top, hidden: Math.max(line - top, 0) };
+export function anchorOf(block: Block): Anchor {
+  return { index: block.index, text: textOf(block.element), top: block.element.getBoundingClientRect().top };
 }
 
-// Il primo blocco che si vede sotto la linea (bordo inferiore di intestazione e barra dell'editor).
-export function captureAnchor(blocks: Block[], line: number): Anchor | null {
-  const first = blocks.find((b) => b.element.getBoundingClientRect().bottom > line);
-  return first ? anchorOf(first, line) : null;
+// Il primo blocco che comincia sotto la linea (bordo inferiore di intestazione e barra dell'editor):
+// uno tagliato dalla linea può essere alto diverso tra lettura e modifica (tabelle, domande) e
+// sposterebbe tutto quello che segue. Si usa solo se nessun altro blocco comincia nello schermo.
+// I blocchi senza testo (righe di separazione) non contano: in lettura non si ritrovano.
+export function captureAnchor(all: Block[], line: number): Anchor | null {
+  const blocks = all.filter((b) => textOf(b.element) !== "");
+  const top = (b: Block) => b.element.getBoundingClientRect().top;
+  const first =
+    blocks.find((b) => top(b) >= line && top(b) < window.innerHeight) ??
+    blocks.find((b) => b.element.getBoundingClientRect().bottom > line);
+  return first ? anchorOf(first) : null;
 }
 
-// Scorre finché il blocco torna dov'era. Se era tagliato dalla linea resta tagliato della stessa
-// parte; se ora finirebbe sotto la barra dell'editor, va appena sotto.
-export function restoreAnchor(blocks: Block[], anchor: Anchor, line: number) {
+// Scorre finché il blocco torna nello stesso punto dello schermo: il testo resta fermo anche se
+// intestazione e barra sopra cambiano altezza tra lettura e modifica. Restituisce quanto il blocco
+// resta più in alto di prima quando la pagina è già in cima e non può scorrere oltre.
+export function restoreAnchor(blocks: Block[], anchor: Anchor): number {
   const block =
     blocks.find((b) => b.index === anchor.index && sameText(textOf(b.element), anchor.text)) ??
     blocks
       .filter((b) => sameText(textOf(b.element), anchor.text))
       .sort((a, b) => Math.abs(a.index - anchor.index) - Math.abs(b.index - anchor.index))[0] ??
     blocks.find((b) => b.index === anchor.index);
-  if (!block) return;
-  const top = anchor.hidden > 0 ? line - anchor.hidden : Math.max(anchor.top, line);
-  window.scrollBy(0, block.element.getBoundingClientRect().top - top);
+  if (!block) return 0;
+  window.scrollBy(0, block.element.getBoundingClientRect().top - anchor.top);
+  return Math.max(anchor.top - block.element.getBoundingClientRect().top, 0);
 }

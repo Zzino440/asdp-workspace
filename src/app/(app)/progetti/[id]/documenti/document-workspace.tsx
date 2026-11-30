@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { flushSync } from "react-dom";
 import { ChevronRight, GitCompareArrows, History, PanelRightClose, PanelRightOpen, Pencil, X } from "lucide-react";
 import { cn } from "cn";
 import { parse } from "yaml";
@@ -176,15 +177,18 @@ export function DocumentWorkspace(props: {
   // visitate prima e un getElementById potrebbe trovare il testo di un altro documento.
   const contentRef = useRef<HTMLDivElement>(null);
   const editorRootRef = useRef<HTMLDivElement>(null);
-  // Entrando in modifica: il punto di lettura da ritrovare nell'editor e, col doppio clic, dove
-  // mettere il cursore.
-  const enterAnchor = useRef<Anchor | null>(null);
+  // Entrando in modifica col doppio clic: il blocco da tenere fermo e dove mettere il cursore.
+  const enterBlock = useRef<HTMLElement | null>(null);
   const caret = useRef<{ x: number; y: number } | null>(null);
+  // L'editor si prepara nascosto: finché non è pronto resta in vista la lettura, poi i due si
+  // scambiano in un colpo solo e il testo non salta.
+  const [editorReady, setEditorReady] = useState(false);
   // Pannello di destra ridotto a una colonnina di trattini, aperto al passaggio del mouse.
   const [collapsed, setCollapsed] = useState(false);
 
   // Aprendo una versione dalla cronologia l'editor si chiude.
-  const isEditing = editing && !props.versionView;
+  const mountEditor = editing && !props.versionView && props.body !== null;
+  const isEditing = editing && !props.versionView && (editorReady || props.body === null);
   const dirty = isEditing && bodyDirty;
 
   // L'esito di Approva / Richiedi modifiche (?esito=…) si mostra una volta: tolto dall'indirizzo,
@@ -280,12 +284,16 @@ export function DocumentWorkspace(props: {
     return header + (editingNow ? toolbar + 12 : 0);
   }
 
+  // Blocchi dell'editor tra cui scegliere il punto da ritrovare in lettura: non il titolo, che in
+  // lettura è nascosto quando ripete quello della pagina.
+  const leavingBlocks = () => editorBlocks(editorRootRef.current).slice(props.hideFirstHeading ? 1 : 0);
+
   // at: doppio clic su un blocco del testo (punto del cursore e blocco da tenere fermo).
   function startEditing(fromDraft: Draft | null, at?: { x: number; y: number; block: HTMLElement }) {
-    enterAnchor.current = at
-      ? anchorOf({ element: at.block, index: Number(at.block.dataset.block) }, visibleLine(false))
-      : captureAnchor(readBlocks(contentRef.current), visibleLine(false));
+    if (editing) return;
+    enterBlock.current = at?.block ?? null;
     caret.current = at ? { x: at.x, y: at.y } : null;
+    setEditorReady(false);
     setResume(fromDraft?.body ?? null);
     setBodyDirty(false);
     setResult(null);
@@ -301,12 +309,13 @@ export function DocumentWorkspace(props: {
 
   function cancel() {
     if (dirty && !confirm("Annullare le modifiche non salvate?")) return;
-    const anchor = captureAnchor(editorBlocks(editorRootRef.current), visibleLine(true));
+    const anchor = captureAnchor(leavingBlocks(), visibleLine(true));
     rememberAnchor(props.path, anchor);
     clearDraft();
     editor.current = null;
     setMine(null);
     setEditing(false);
+    setEditorReady(false);
   }
 
   // null: l'utente non conferma il salvataggio del testo riscritto per intero dall'editor.
@@ -328,7 +337,7 @@ export function DocumentWorkspace(props: {
   }
 
   function save() {
-    const anchor = captureAnchor(editorBlocks(editorRootRef.current), visibleLine(true));
+    const anchor = captureAnchor(leavingBlocks(), visibleLine(true));
     const body = bodyText();
     if (body === null) return;
     const yamlText = props.frontMatterSource;
@@ -511,7 +520,7 @@ export function DocumentWorkspace(props: {
   // Tornando in lettura (Annulla, o pagina rimontata dopo Salva): stesso blocco nello stesso punto.
   useLayoutEffect(() => {
     const anchor = isEditing ? null : takeAnchor(props.path);
-    if (anchor) restoreAnchor(readBlocks(contentRef.current), anchor, visibleLine(false));
+    if (anchor) restoreAnchor(readBlocks(contentRef.current), anchor);
   }, [isEditing, props.path]);
 
   // Altezza dell'intestazione fissa in --doc-header-h: la barra dell'editor si ancora subito sotto.
@@ -911,9 +920,10 @@ export function DocumentWorkspace(props: {
         {/* overflow-visible: con overflow-hidden la barra dell'editor non resterebbe ancorata */}
         <Card className="overflow-visible">
           <CardContent>
-            {props.versionView ??
-              (isEditing && props.body !== null ? (
-                <div ref={editorRootRef}>
+            {props.versionView ?? (
+              <>
+              {mountEditor && (
+                <div ref={editorRootRef} className={cn(!editorReady && "hidden")}>
                   <MilkdownEditor
                     initial={originalBody}
                     draft={resume}
@@ -938,14 +948,24 @@ export function DocumentWorkspace(props: {
                     }
                     onReady={(baseline, read, focusAt) => {
                       editor.current = { baseline, read };
-                      setBodyDirty(read() !== baseline);
-                      // Dopo il primo disegno dell'editor: stesso blocco nello stesso punto, poi il cursore.
-                      requestAnimationFrame(() => {
-                        if (enterAnchor.current) restoreAnchor(editorBlocks(editorRootRef.current), enterAnchor.current, visibleLine(true));
-                        if (caret.current) focusAt(caret.current.x, caret.current.y);
-                        enterAnchor.current = null;
-                        caret.current = null;
+                      // La lettura è ancora in vista: il punto si prende adesso, poi lettura ed editor si
+                      // scambiano e il blocco torna dov'era prima che lo schermo si ridisegni.
+                      const block = enterBlock.current;
+                      const anchor = block?.isConnected
+                        ? anchorOf({ element: block, index: Number(block.dataset.block) })
+                        : captureAnchor(readBlocks(contentRef.current), visibleLine(false));
+                      flushSync(() => {
+                        setBodyDirty(read() !== baseline);
+                        setEditorReady(true);
                       });
+                      // In cima alla pagina non si può scorrere più su: lo spazio che manca va sopra l'editor.
+                      const missing = anchor ? restoreAnchor(editorBlocks(editorRootRef.current), anchor) : 0;
+                      if (missing > 0 && editorRootRef.current) editorRootRef.current.style.paddingTop = `${missing}px`;
+                      // Il cursore dopo il primo disegno: prima l'editor non sa ancora dove sono i caratteri.
+                      const point = caret.current;
+                      if (point) requestAnimationFrame(() => focusAt(point.x, point.y));
+                      enterBlock.current = null;
+                      caret.current = null;
                     }}
                     onChange={(markdown) => {
                       if (!editor.current) return;
@@ -954,7 +974,8 @@ export function DocumentWorkspace(props: {
                     }}
                   />
                 </div>
-              ) : (
+              )}
+              {!(mountEditor && editorReady) && (
                 <div
                   ref={contentRef}
                   className={cn(props.hideFirstHeading && "[&>h1:first-child]:hidden")}
@@ -969,7 +990,9 @@ export function DocumentWorkspace(props: {
                 >
                   {props.readView}
                 </div>
-              ))}
+              )}
+              </>
+            )}
           </CardContent>
         </Card>
 
