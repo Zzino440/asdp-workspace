@@ -38,7 +38,7 @@
 - Guida: «Come si usa questa app» (elenco progetti, documento saltato).
 
 ### Migrazioni e configurazione
-- Nessuna. Da riportare nell'artefatto del design system lo stepper delle fasi.
+- Nessuna. Artefatto del design system riallineato (schede PhaseStepper e NavItem, versione 8).
 
 ### Test eseguiti
 - Typecheck, lint, test unitari, build.
@@ -60,7 +60,7 @@
 - Guida: «Come si usa questa app» e «Gate».
 
 ### Migrazioni e configurazione
-- Nessuna. Da riportare nell'artefatto del design system la voce annidata della barra laterale.
+- Nessuna. La voce annidata della barra laterale è riportata nell'artefatto del design system con la 0.54.1.
 
 ### Test eseguiti
 - Typecheck, lint, test unitari (`searchGuida`), build.

@@ -29,9 +29,8 @@ collegamento repo 0.51.0 in `master` con `5f74374`).
      pagina del documento e link in Approvazioni (servono documenti).
   4. **Fatto (0.54.1)**: «Non serve in questo intervento» in un menu ⋯ con toast e Annulla, «Setup» → «Area di
      lavoro», stepper delle fasi con il nome a capo, spiegazione di «Versione framework». Provato nel browser.
-  Resta: unire il ramo in `master` con tag `0.53.0` e `0.54.0`; riportare nell'artefatto del design system la
-  voce annidata della barra laterale e lo stepper (già in `DESIGN.md`). Il resto dell'analisi è in `TODO.md`
-  («Interfaccia»).
+  Artefatto del design system riallineato (versione 8: schede NavItem e PhaseStepper, `bundle.css`). Resta:
+  unire il ramo in `master` con tag `0.53.0` e `0.54.0`. Il resto dell'analisi è in `TODO.md` («Interfaccia»).
   Decisioni di Lorenzo: si ottimizza per chi entra per la prima volta; un passo bloccato propone il primo
   prerequisito; la pagina del documento si riguarda con documenti veri (PSW in locale). Nota: il connettore
   «ASDP Workspace (sviluppo)» di Claude Code risponde con i progetti del cloud (`1234`, `TMC`), non con il locale.
