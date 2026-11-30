@@ -130,7 +130,9 @@ permessi, stessi commit.
    dell'evidenza.
 6. **Modifica con AI.** Una chiamata Messages API sulla selezione → testo proposto → diff in UI →
    Accetta = salvataggio normale (flusso 1).
-7. **Preparazione del progetto.** "Nuovo progetto" (solo admin) crea la riga e, con "Crea su
+7. **Preparazione del progetto.** "Nuovo progetto" (admin o `profiles.can_create_projects`, che
+   l'admin attiva per utente; il creatore non admin entra nel team come PM e collega o crea la
+   repo documenti finché il progetto non ne ha una) crea la riga e, con "Crea su
    GitLab", il gruppo del progetto sotto `GITLAB_PROJECTS_GROUP` con `adsp` (solo README) e le
    repo di codice scelte, come §18.4.3 della Guida; poi webhook. La scheda "Prepara l'area di
    lavoro" (admin e PM) mostra i passi mancanti, ricavati dai dati esistenti (nessuna tabella):
@@ -142,7 +144,8 @@ permessi, stessi commit.
    OAuth → JWT Supabase → RLS e `document_level()`. Tool: `list_projects`, `get_project` (team,
    repo, e per ogni tipo di documento livello dell'utente e documenti presenti), `list_documents`,
    `read_document` (testo esatto in `content`), `list_versions`, `update_document`,
-   `create_document` (tipo ricavato come nell'indice, serve "edit"); con `MICROSOFT_CLIENT_ID`
+   `create_document` (tipo ricavato come nell'indice, serve "edit"), `create_project` (chi può creare progetti,
+   stessa funzione del wizard `createProjectWithSetup`, senza canale Teams); con `MICROSOFT_CLIENT_ID`
    anche i tool dei file Teams del progetto (`*_project_file(s)`, `create_project_folder`,
    servizio `src/lib/project-files.ts`), con l'account Microsoft dell'utente e solo dentro le
    cartelle in `project_file_locations`; con le milestone successive domande aperte, invio in approvazione, avvio
@@ -171,13 +174,13 @@ Già nello schema (`supabase/migrations/`):
 
 | Tabella | Contenuto |
 |---|---|
-| `profiles` | Utente (1:1 con `auth.users`), `is_admin`, stato (invitato → attivo al primo accesso; sospeso = ban in Auth), ultimo accesso |
+| `profiles` | Utente (1:1 con `auth.users`), `is_admin`, `can_create_projects`, stato (invitato → attivo al primo accesso; sospeso = ban in Auth), ultimo accesso |
 | `projects` | Codice, nome, cliente, stato progetto, versione framework, repo documenti e `docs_root` (`nature` e `current_phase` restano solo per compatibilità: dalla 0.30.0 stanno sugli interventi) |
 | `interventions` | Interventi del progetto (I01, I02…): cicli ASDP con nome, natura, fase, stato aperto/chiuso e date; I01 nasce con il progetto. Documenti d'intervento in `<docs_root>interventi/<codice>/` (quelli di I01 alla radice); design in `docs/ANALISI-INTERVENTI.md` |
 | `project_repositories` | Repo di codice del progetto: percorso GitLab, ruolo (be, fe, altro), branch |
 | `documents` | Indice derivato da GitLab: path, tipo, intervento (null per i documenti di prodotto e di supporto), frontespizio, ultimo commit |
 | `project_members` | Ruoli ASDP della persona nel progetto (`asdp_role[]`: pm, tl, af, designer, developer, qa) |
-| `document_types` | Catalogo dei documenti ASDP con cartella, skill che li produce, ordine consigliato (`sort_order`), prerequisiti (`requires`: tipi che devono essere pronti prima; dicono cosa si può avviare in parallelo e cosa serve prima, calcolati in `src/lib/step-requires.ts`; un tipo facoltativo per la natura che manca non è un prerequisito) e `scope` (prodotto: T2.2, T2.4, uno per progetto e rivisto a ogni intervento; intervento: uno per intervento). La T2.7 Progetto di dettaglio è facoltativa in entrambe le nature (una per riga della mappa degli approfondimenti della T2.2); che sia approvata prima della T4.2 delle Feature citate lo controlla la skill `t4-2` |
+| `document_types` | Catalogo dei documenti ASDP con cartella, skill che li produce, ordine consigliato (`sort_order`), prerequisiti (`requires`: tipi che devono essere pronti prima; dicono cosa si può avviare in parallelo e cosa serve prima, calcolati in `src/lib/step-requires.ts`; un tipo facoltativo per la natura che manca non è un prerequisito; lo stesso vale per un tipo saltato dal PM in un intervento, `intervention_skipped_types`, «Non serve in questo intervento», mai per i portanti con `skippable = false`) e `scope` (prodotto: T2.2, T2.4, uno per progetto e rivisto a ogni intervento; intervento: uno per intervento). La T2.7 Progetto di dettaglio è facoltativa in entrambe le nature (una per riga della mappa degli approfondimenti della T2.2); che sia approvata prima della T4.2 delle Feature citate lo controlla la skill `t4-2` |
 | `role_permissions` | Livello `none/view/edit/approve` per ruolo e tipo documento; `default_level` dal RACI per "Ripristina default framework" |
 | `document_events` | Attività dei documenti: un salvataggio (commit) per riga, con autore (`author_id`, vuoto per i push diretti su GitLab), canale e tipo di notifica (`kind`, solo per i passi del flusso e le risposte alle D[N] fatti da app o MCP); da qui la scheda Attività e le notifiche |
 | `notification_reads` | Notifiche lette: una data "letto fino a" per utente. Le notifiche si calcolano in lettura da `document_events` (`src/lib/notifications.ts`) |
@@ -188,7 +191,7 @@ Nelle milestone: `open_questions`, `gates`, `skill_runs`, `comments`,
 ## 6. Sicurezza
 
 - **RLS è l'unico punto dei permessi.** Il codice usa il client con il JWT dell'utente; funzioni
-  `is_admin()`, `is_project_member()`, `has_project_role()`, `shares_project_with()`. Un utente con
+  `is_admin()`, `can_create_projects()`, `is_project_member()`, `has_project_role()`, `shares_project_with()`. Un utente con
   più ruoli ottiene l'unione dei permessi.
 - **Segreti solo lato server** (token GitLab, chiave Anthropic, service role Supabase): mai con
   prefisso `NEXT_PUBLIC_`.

@@ -25,6 +25,79 @@
 
 ## Storia
 
+## [0.50.0] 2026-11-30 — Creare un progetto da Claude
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Permessi: oltre all'admin crea progetti chi ha il permesso «Può creare progetti», che l'admin attiva nella
+  pagina dell'utente (Amministrazione › Utenti). Chi crea senza essere admin entra nel team come PM, vede tutti
+  gli utenti per scegliere PM e TL, ha i suggerimenti delle repo GitLab e collega o crea la repo documenti
+  finché il progetto non ne ha una (anche dopo, con «Crea su GitLab»); cambiarla resta dell'admin. Il
+  controllo del codice libero nel wizard vale anche per i progetti che non vede.
+- MCP: nuovo tool `create_project` (stessi permessi del wizard): progetto con I01, repo documenti nuova o
+  esistente, repo di codice esistenti o nuove nel gruppo, PM e TL per email. Pensato anche per migrare
+  nell'app un progetto che esiste già; poi il materiale esterno va nei file di supporto con `upload_support_files`.
+  Canale Teams e fase dell'intervento restano nell'app. Istruzioni del server aggiornate.
+- Wizard: la creazione è ora una funzione condivisa con l'MCP (`createProjectWithSetup` in `src/lib/workspace.ts`).
+- Correzione: con «Collega una repo esistente» i documenti vengono indicizzati subito; prima l'indice restava
+  vuoto fino a «Reindicizza» o al primo push.
+
+### Migrazioni e configurazione
+- `20261130104407_project_creators.sql`: `profiles.can_create_projects`, funzioni `can_create_projects()` e
+  `project_code_taken()`, policy `projects_insert` (al posto di `projects_admin_insert`) e
+  `profiles_select_creator`, trigger `projects_add_creator`, `check_project_repository` aggiornata.
+
+### Test eseguiti
+- Typecheck, lint, 172 test unitari, build.
+- pgTAP: nuovo `project_creators.test.sql` (11 test) e tutti gli altri, 204 test ok. `admin.test.sql` ora
+  confronta i profili visti dal PM con il totale reale invece che con i 5 del seed (falliva con utenti in più).
+- MCP sul server locale: errori (codice doppio, senza permesso, email sconosciuta, new_repositories con
+  collega); con il permesso il PM del seed crea un progetto, ne diventa PM con il TL scelto e lo vede in
+  `list_projects` (progetto di prova poi eliminato).
+- MCP dal connettore di Claude Desktop: PSW ricreato collegando `asdp-sandbox/psw/adsp` e le repo be/fe;
+  12 documenti indicizzati subito, team e repo corretti in `get_project`.
+- Browser: interruttore «Può creare progetti» salvato dalla pagina utente; il PM con il permesso vede
+  «Nuovo progetto» e il wizard. `project_code_taken` riconosce un codice di un progetto che il PM non vede.
+
+## [0.49.1] 2026-11-30 — Token MCP di sessioni non più valide
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Server MCP: oltre a firma e scadenza del JWT, `verifyToken` controlla con Supabase Auth che utente e sessione
+  esistano ancora. Il token di un utente eliminato, di una sessione revocata o di un DB locale resettato riceve
+  401 e il client MCP rifà l'accesso; prima riceveva 200 con risultati vuoti.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- Chiamata `tools/list` con il token di `pm@asdp.test`: 200; dopo aver eliminato la sua sessione in
+  `auth.sessions`: 401.
+
+## [0.49.0] 2026-11-30 — Documenti saltati in un intervento
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Percorso: «Non serve in questo intervento» sulla riga di un tipo di documento non ancora creato (admin o PM,
+  intervento aperto). Il tipo diventa «Saltato» e vale come facoltativo: niente prossimo passo né arretrato, non
+  conta tra gli attesi della fase e non blocca i passi che lo richiedono (es. Task + Scaffold senza Contesto
+  Tecnico). «Ripristina» lo annulla; se lo si crea conta come gli altri. P1.3, T1.4, T4.1 e T4.2 non si saltano.
+- Lista Progetti: l'avanzamento della fase tiene conto dei tipi saltati.
+- MCP `get_project`: campo `skipped` (by, at) nei tipi di documento; un tipo saltato ha `optional = true`.
+- Guida «Come usare l'app»: paragrafo sui documenti saltati.
+
+### Migrazioni e configurazione
+- Migrazione `intervention_skipped_types`: colonna `document_types.skippable` e tabella dei tipi saltati per
+  intervento (vede il team; aggiungono e tolgono admin e PM su un intervento aperto).
+
+### Test eseguiti
+- `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test` (172), `pnpm build`: ok.
+- pgTAP: tutti i 28 file su DB appena resettato, con il nuovo `intervention_skipped_types.test.sql` (7): ok.
+- Browser: non ancora provato.
+
 ## [0.48.0] 2026-11-30 — AI integrata: proposta di risposta alle D[N]
 
 **Autore**: Lorenzo Belli con Claude Code

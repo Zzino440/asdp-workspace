@@ -24,7 +24,7 @@ Le tue azioni non ti arrivano come notifica, e nemmeno i salvataggi fatti dirett
 
 La pagina **Progetti** mostra solo i progetti di cui fai parte, con cliente, natura, stato, fase e versione del framework. Se non vedi un progetto, chiedi al PM di aggiungerti al team.
 
-Solo l'amministratore crea un progetto nuovo.
+Crea un progetto nuovo l'amministratore, oppure chi ha il permesso **Può creare progetti**, che l'amministratore attiva nella pagina dell'utente in Amministrazione → Utenti (di solito ai PM). Chi crea un progetto senza essere amministratore ne diventa PM.
 
 ## Creare e preparare un progetto
 
@@ -39,7 +39,11 @@ Solo l'amministratore crea un progetto nuovo.
 3. **Persone e Teams**: il PM e il TL del progetto e, dove disponibile, il Team in cui creare il canale del progetto. Puoi anche lasciare tutto per dopo.
 4. **Riepilogo**: controlli le scelte, le correggi con **Modifica** e crei il progetto.
 
-Se un passo non riesce, ad esempio GitLab o Teams non rispondono, il progetto viene creato lo stesso e un avviso dice cosa manca.
+Se un passo non riesce, ad esempio GitLab o Teams non rispondono, il progetto viene creato lo stesso e un avviso dice cosa manca. Con una repo documenti esistente i documenti compaiono subito.
+
+La repo documenti si sceglie alla creazione (o dopo con **Crea su GitLab**, finché il progetto non ne ha una); cambiarla in seguito spetta all'amministratore.
+
+Chi può creare progetti può anche chiedere a Claude, con il connettore, di creare il progetto: è comodo per migrare nell'app un progetto che esiste già. Ad esempio: «crea il progetto ABC per il cliente X, evolutiva, documenti in gruppo/abc/docs, backend in gruppo/abc/be, frontend in gruppo/abc/fe, PM mario@…; poi carica nei file di supporto questi file». Claude riepiloga i dati e crea il progetto dopo la tua conferma. Il canale Teams e la fase dell'intervento si impostano poi dall'app.
 
 Nella pagina del progetto, a destra del percorso, compare poi **Area di lavoro**, visibile all'amministratore e al PM. Elenca solo i passi che mancano, ognuno con il link al posto dove si fa: repo, canale Teams (dove disponibile), PM e TL, primo passo del percorso (il Kickoff). Ogni passo si può rifare senza creare doppioni. Quando è tutto pronto sparisce.
 
@@ -87,6 +91,8 @@ Sotto ci sono tutte e cinque le fasi, una sotto l'altra. Ogni fase mostra quanti
 Le fasi complete sono chiuse, con un pallino colorato per lo stato di ogni documento; le altre sono aperte. Clicca il nome di una fase per aprirla o chiuderla.
 
 Per ogni tipo di documento della fase vedi il documento, con versione e stato, se esiste; se manca, la skill da usare e **Copia prompt**. Se per crearlo serve prima un altro documento, compare **Serve prima** con il documento mancante: cliccalo per aprire la sua fase. Finché manca, il prompt non c'è.
+
+Se un documento non ancora creato non serve in questo intervento, o non serve per ora (per esempio il Contesto Tecnico o il Risk Register), l'amministratore o il PM può cliccare **Non serve in questo intervento** sulla sua riga. Il documento diventa **Saltato**: esce dal prossimo passo e dagli arretrati, non conta tra i documenti attesi della fase e non blocca più i passi che lo richiedono. Si può crearlo lo stesso con **Copia prompt**, e da quel momento conta come gli altri, oppure annullare con **Ripristina**. Requisiti Consolidati, Analisi Funzionale, Backlog e Analisi Tecnica non si saltano.
 
 Nella [Fase 4](/guida/fase-4) l'Analisi Tecnica, il Piano di lavoro e i Task + Scaffold sono raggruppati per Feature: ogni Feature è una riga che si apre, con un pallino di stato per documento e il conteggio dei passi pronti.
 

@@ -15,11 +15,16 @@ const handler = createMcpHandler(
   { serverInfo: { name: "asdp-workspace", version: APP_VERSION }, instructions: INSTRUCTIONS },
 );
 
-// Verifica firma e scadenza del JWT con le chiavi pubbliche di Supabase Auth.
+// Verifica firma e scadenza del JWT con le chiavi pubbliche di Supabase Auth, poi che utente e
+// sessione esistano ancora (getUser chiede ad Auth): un token di un utente eliminato o di una
+// sessione revocata riceve 401, così il client MCP rifà l'accesso invece di lavorare a vuoto.
 async function verifyToken(_req: Request, token?: string) {
   if (!token) return undefined;
-  const { data } = await createTokenClient(token).auth.getClaims(token);
+  const client = createTokenClient(token);
+  const { data } = await client.auth.getClaims(token);
   if (!data?.claims) return undefined;
+  const { error } = await client.auth.getUser(token);
+  if (error) return undefined;
   return {
     token,
     clientId: String(data.claims.client_id ?? "supabase"),

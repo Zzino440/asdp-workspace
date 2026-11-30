@@ -94,6 +94,18 @@ export async function setAdmin(userId: string, isAdmin: boolean): Promise<Action
   return { error: null };
 }
 
+export async function setCanCreateProjects(userId: string, value: boolean): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("profiles")
+    .update({ can_create_projects: value })
+    .eq("id", userId)
+    .select("id");
+  if (!data?.length) return { error: NO_PERMISSION };
+  refresh();
+  return { error: null };
+}
+
 export async function setStatus(userId: string, status: "attivo" | "sospeso"): Promise<ActionResult> {
   const supabase = await createClient();
   const { data } = await supabase

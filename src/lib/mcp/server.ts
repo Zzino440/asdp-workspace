@@ -26,7 +26,7 @@ import type { ExcelOperation } from "@/lib/office/excel";
 import type { PowerPointOperation } from "@/lib/office/powerpoint";
 import type { WordOperation } from "@/lib/office/word";
 import { FilesError, projectFiles, type FilesErrorCode, type OfficeContent } from "@/lib/project-files";
-import { loadSetupState, missingSteps, TEAMS_FOLDERS } from "@/lib/workspace";
+import { createProjectWithSetup, loadSetupState, missingSteps, TEAMS_FOLDERS } from "@/lib/workspace";
 
 // Tool MCP dell'app: adattatori sottili sopra src/lib/documents/, sempre col client dell'utente.
 // Progetti identificati dal codice (es. "PFS"), documenti dal percorso nella repo.
@@ -102,7 +102,8 @@ const BASE_INSTRUCTIONS = `Server MCP di ASDP Workspace: progetti e documenti de
 - Quando una skill ASDP legge o scrive un file asdp/..., di norma usa questo server: read_document per gli input, create_document per un file nuovo, update_document per uno esistente, con lo stesso percorso. Quando una skill aggiorna un documento esistente lo salva sullo stesso file con update_document e porta versione da vX.Y a vX.Y+1 nel frontespizio, senza chiedere la modalità di salvataggio. I nomi dei file non contengono la versione. Salva su file locale solo se l'utente lo chiede o se la cartella di lavoro è un clone della repo documenti (il push lo porta nell'app). Il server non cancella documenti ASDP.
 - File di supporto: Markdown liberi in <docs_root>supporto/ (es. asdp/supporto/note/riunione-kickoff.md), tipo SUPPORTO in list_documents. Note, checklist, appunti: fuori dal flusso ASDP, senza frontespizio obbligatorio, stato o approvazione; li modifica ogni membro del progetto. Si creano con create_document (uno) o upload_support_files (più file in un solo commit, anche con sottocartelle), si salvano con update_document, si rinominano o spostano con move_document e si eliminano con delete_document (solo questi; elimina solo se l'utente lo chiede); move_document e delete_document valgono anche per una cartella intera. Per portare nei file di supporto una cartella del computer dell'utente: leggi i file locali (.md e .txt così come sono; gli altri formati solo se l'utente lo chiede, convertiti in Markdown) e caricali con upload_support_files mantenendo le sottocartelle.
 - Ogni salvataggio è un commit a nome dell'utente: scrivi messaggi di commit brevi e chiari in italiano.
-- Se get_project.setup.missing contiene docs_repository il progetto non ha una repo documenti e non si può salvare: dillo all'utente e rimandalo alla scheda "Prepara l'area di lavoro" del progetto nell'app. Gli altri passi di setup.missing citali solo se servono a ciò che l'utente chiede. Il server non crea repo, canali o team.`;
+- Se get_project.setup.missing contiene docs_repository il progetto non ha una repo documenti e non si può salvare: dillo all'utente e rimandalo alla scheda "Prepara l'area di lavoro" del progetto nell'app. Gli altri passi di setup.missing citali solo se servono a ciò che l'utente chiede. Il server non crea canali Teams né modifica il team di un progetto esistente.
+- Per creare un progetto o migrare nell'app uno esistente (amministratore o chi ha il permesso «Può creare progetti») usa create_project, dopo aver riepilogato i dati all'utente e avuto la sua conferma; poi carica il materiale esterno con upload_support_files.`;
 
 // Aggiunte quando i file Teams sono attivi (MICROSOFT_CLIENT_ID).
 const FILES_INSTRUCTIONS = `
@@ -190,7 +191,8 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
         "Per ogni tipo di documento del framework: fase, " +
         "cartella, skill, scope (prodotto = un file per progetto, rivisto a ogni intervento; intervento = uno per " +
         "intervento), per_feature (un documento per Feature), requires (tipi che devono essere pronti prima), optional (facoltativo per la natura dell'intervento: " +
-        "in un'evolutiva kickoff, architettura e rischi; sempre il progetto di dettaglio T2.7, che si crea per le righe della mappa della T2.2; finché manca non è mai next_step né behind), livello dell'utente (none/view/edit/approve) e " +
+        "in un'evolutiva kickoff, architettura e rischi; sempre il progetto di dettaglio T2.7, che si crea per le righe della mappa della T2.2; finché manca non è mai next_step né behind né requires_missing), " +
+        "skipped (by, at: il PM ha segnato il tipo «Non serve in questo intervento», che allora vale come optional), livello dell'utente (none/view/edit/approve) e " +
         "documenti dell'intervento (e di prodotto) con stato, versione, owner, scadenza, domande D[N] (status, answer: vedi " +
         "le istruzioni del server) e changes_requested (motivo di chi ha chiesto modifiche). setup.missing elenca i passi di preparazione mancanti " +
         "(docs_repository, code_repositories, teams_folder, team, kickoff); setup.teams_folders, se presente, elenca le " +
@@ -279,6 +281,7 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
           ...t,
           skill: skill_name,
           optional: steps.mapTypes.find((m) => m.code === t.code)?.optional ?? false,
+          skipped: steps.mapTypes.find((m) => m.code === t.code)?.skipped ?? null,
           my_level: levels[i],
           documents: documents.filter((d) => d.typeCode === t.code).map(docInfo),
         })),
@@ -456,6 +459,104 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
       } catch (e) {
         if (!(e instanceof DocumentError)) throw e;
         return failure(SAVE_ERRORS[e.code]);
+      }
+    },
+  );
+
+  server.registerTool(
+    "create_project",
+    {
+      title: "Crea progetto",
+      description:
+        "Crea un progetto ASDP, come il wizard dell'app: progetto con intervento I01, repo documenti, repo di codice, " +
+        "PM e TL. Lo può fare l'amministratore o chi ha il permesso «Può creare progetti»; chi non è admin diventa " +
+        "anche PM del progetto. Usalo anche per migrare nell'app un progetto che esiste già su GitLab. " +
+        "Prima di chiamarlo riepiloga all'utente i dati e aspetta la sua conferma. docs_repo crea = nuovo gruppo " +
+        "GitLab del progetto con la repo documenti adsp (e le new_repositories nel gruppo); collega = repo documenti " +
+        "esistente, i cui documenti vengono indicizzati subito. existing_repositories collega repo di codice che " +
+        "esistono già. Il canale Teams e la fase dell'intervento si impostano dall'app. Dopo la creazione, il " +
+        "materiale esterno da conservare va nei file di supporto con upload_support_files.",
+      inputSchema: z.object({
+        code: z.string().trim().toUpperCase().min(3).max(20).describe("Codice univoco, es. PFS"),
+        name: z.string().trim().min(1).describe("Nome del progetto"),
+        client: z.string().trim().min(1).describe("Cliente"),
+        nature: z.enum(["greenfield", "evolutiva"]).describe("greenfield = sviluppo da zero; evolutiva = su un sistema esistente"),
+        description: z.string().trim().optional(),
+        start_date: z.iso.date().optional().describe("Inizio, YYYY-MM-DD"),
+        end_date: z.iso.date().optional().describe("Fine prevista, YYYY-MM-DD"),
+        docs_repo: z.discriminatedUnion("mode", [
+          z.object({ mode: z.literal("crea") }),
+          z.object({
+            mode: z.literal("collega"),
+            path: z.string().trim().min(1).describe("Percorso GitLab della repo documenti, es. gruppo/progetto/adsp"),
+            branch: z.string().trim().min(1).default("main"),
+          }),
+        ]),
+        existing_repositories: z
+          .array(z.object({ path: z.string().trim().min(1).describe("Percorso GitLab, es. gruppo/progetto/be"), role: z.enum(["be", "fe", "altro"]) }))
+          .default([]),
+        new_repositories: z
+          .array(
+            z.object({
+              name: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9._-]*$/).describe("Nome nel gruppo, es. be"),
+              role: z.enum(["be", "fe", "altro"]),
+            }),
+          )
+          .default([])
+          .describe("Repo di codice da creare nel gruppo del progetto (solo con docs_repo crea)"),
+        pm: z.email().optional().describe("Email del PM (utente dell'app)"),
+        tl: z.email().optional().describe("Email del Tech Lead (utente dell'app)"),
+      }),
+    },
+    async (args, ctx) => {
+      const { supabase } = clientFor(ctx);
+      if (args.docs_repo.mode === "collega" && args.new_repositories.length > 0) {
+        return failure("new_repositories vale solo con docs_repo crea: le repo esistenti vanno in existing_repositories.");
+      }
+      const names = ["adsp", ...args.new_repositories.map((r) => r.name)];
+      if (new Set(names).size !== names.length) return failure("Nomi delle repo nuove ripetuti (adsp è la repo documenti).");
+
+      // PM e TL per email, tra gli utenti dell'app.
+      const people: Record<"pm" | "tl", string | null> = { pm: null, tl: null };
+      for (const role of ["pm", "tl"] as const) {
+        const email = args[role];
+        if (!email) continue;
+        const { data } = await supabase.from("profiles").select("id").ilike("email", email.replace(/[\\%_]/g, (c) => `\\${c}`)).maybeSingle();
+        if (!data) return failure(`${email} non è un utente dell'app: invitalo da Amministrazione › Utenti o ometti ${role}.`);
+        people[role] = data.id as string;
+      }
+
+      try {
+        const created = await createProjectWithSetup(supabase, {
+          project: {
+            code: args.code,
+            name: args.name,
+            client: args.client,
+            nature: args.nature,
+            description: args.description || null,
+            start_date: args.start_date ?? null,
+            end_date: args.end_date ?? null,
+            framework_version: "0.8.0",
+            gitlab_project_path: args.docs_repo.mode === "collega" ? args.docs_repo.path : null,
+            gitlab_branch: args.docs_repo.mode === "collega" ? args.docs_repo.branch : "main",
+            docs_root: "asdp/",
+          },
+          docsRepo: args.docs_repo.mode,
+          newRepos: args.new_repositories,
+          existingRepos: args.existing_repositories,
+          pm: people.pm,
+          tl: people.tl,
+          teamsTeam: null,
+        });
+        return text({
+          created: true,
+          code: args.code,
+          indexed_documents: created.indexed,
+          warnings: created.warnings,
+          setup_missing: missingSteps(await loadSetupState(supabase, created.id)),
+        });
+      } catch (e) {
+        return failure(e instanceof Error ? e.message : "Impossibile creare il progetto.");
       }
     },
   );

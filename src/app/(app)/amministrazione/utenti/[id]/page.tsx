@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/table";
 import { ASDP_ROLES, ROLE_LABELS, USER_STATUS_LABELS, type AsdpRole } from "@/lib/labels";
 import { createClient } from "@/lib/supabase/server";
-import { AddToProject, AdminSwitch, ProjectRolesRow, SuspendButton } from "../user-controls";
+import { AddToProject, AdminSwitch, CreateProjectsSwitch, ProjectRolesRow, SuspendButton } from "../user-controls";
 
 export default function UtentePage({ params }: PageProps<"/amministrazione/utenti/[id]">) {
   return (
@@ -29,7 +29,7 @@ async function UserDetail({ params }: { params: Promise<{ id: string }> }) {
   if (!isAdmin) notFound();
 
   const [{ data: user }, { data: memberships }, { data: projects }, { data: claims }] = await Promise.all([
-    supabase.from("profiles").select("id, full_name, email, is_admin, status").eq("id", id).maybeSingle(),
+    supabase.from("profiles").select("id, full_name, email, is_admin, can_create_projects, status").eq("id", id).maybeSingle(),
     supabase.from("project_members").select("project_id, roles").eq("user_id", id),
     supabase.from("projects").select("id, name, code").order("name"),
     supabase.auth.getClaims(),
@@ -61,6 +61,13 @@ async function UserDetail({ params }: { params: Promise<{ id: string }> }) {
             Admin piattaforma
             <AdminSwitch userId={user.id} checked={user.is_admin} disabled={isMe} />
           </label>
+          {/* L'admin crea già progetti: il permesso conta solo per gli altri. */}
+          {!user.is_admin && (
+            <label className="flex items-center gap-2">
+              Può creare progetti
+              <CreateProjectsSwitch userId={user.id} checked={user.can_create_projects} />
+            </label>
+          )}
           <SuspendButton userId={user.id} status={user.status} disabled={isMe} />
         </CardContent>
       </Card>

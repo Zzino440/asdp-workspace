@@ -1,12 +1,13 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ensureProjectWebhook, reindexProject } from "@/lib/documents";
+import { checkRepository, ensureProjectWebhook, reindexProject } from "@/lib/documents";
 import { branchExists, commitFiles, searchProjects, createGroup, createProject, getGroup, getProject, GitLabError } from "@/lib/gitlab";
 import {
   channelFolder,
   createChannel,
   createFolder,
   type Graph,
+  graphClient,
   listChannels,
   listTeamMembers,
   MicrosoftError,
@@ -72,6 +73,127 @@ Il codice sta nelle repo \`fe\` e \`be\` dello stesso gruppo, se ci sono.
 
 export type SetupResult = { warnings: string[] };
 
+export const CREATE_FORBIDDEN = "Crea progetti l'amministratore o chi ha il permesso «Può creare progetti».";
+
+// Gruppo GitLab e repo documenti: l'admin, o il PM che può creare progetti finché il progetto non
+// ha una repo documenti (stessa regola del trigger check_project_repository).
+async function docsRepoManager(supabase: SupabaseClient, projectId: string, message: string) {
+  const project = await manageableProject(supabase, projectId);
+  const [{ data: isAdmin }, { data: canCreate }, { data: linked }] = await Promise.all([
+    supabase.rpc("is_admin"),
+    supabase.rpc("can_create_projects"),
+    supabase.from("projects").select("gitlab_project_id").eq("id", projectId).single(),
+  ]);
+  if (!isAdmin && !(canCreate && !linked?.gitlab_project_id)) throw new Error(message);
+  return project;
+}
+
+type RepoRole = "be" | "fe" | "altro";
+
+export type NewProject = {
+  project: {
+    code: string;
+    name: string;
+    client: string;
+    nature: "greenfield" | "evolutiva";
+    description: string | null;
+    start_date: string | null;
+    end_date: string | null;
+    framework_version: string;
+    gitlab_project_path: string | null;
+    gitlab_branch: string;
+    docs_root: string;
+  };
+  // crea = gruppo GitLab nuovo con adsp; collega = repo documenti esistente (gitlab_project_path).
+  docsRepo: "crea" | "collega";
+  newRepos: { name: string; role: RepoRole }[];
+  existingRepos: { path: string; role: RepoRole }[];
+  pm: string | null;
+  tl: string | null;
+  teamsTeam: string | null;
+};
+
+// Creazione di un progetto con la sua area di lavoro (wizard e tool MCP create_project). Solo
+// l'insert blocca (errore col messaggio per l'utente); i passi dopo finiscono in warnings, perché
+// la card "Area di lavoro" del progetto permette di rifare ciò che manca.
+export async function createProjectWithSetup(
+  supabase: SupabaseClient,
+  input: NewProject,
+): Promise<SetupResult & { id: string; indexed: number | null }> {
+  const create = input.docsRepo === "crea" && gitlabCreationEnabled();
+  // Id scelto qui e insert senza select: chi crea senza essere admin vede il progetto solo dopo
+  // che il trigger projects_add_creator l'ha messo nel team come PM.
+  const id = crypto.randomUUID();
+  const { error } = await supabase
+    .from("projects")
+    .insert({ id, ...input.project, ...(create && { gitlab_project_path: null }) });
+  if (error?.code === "23505") throw new Error("Esiste già un progetto con questo codice.");
+  if (error?.code === "23514") throw new Error("La fine prevista non può venire prima dell'inizio.");
+  if (error?.code === "42501") throw new Error(CREATE_FORBIDDEN);
+  if (error) throw new Error("Impossibile creare il progetto.");
+  const [{ data: isAdmin }, { data: claims }] = await Promise.all([supabase.rpc("is_admin"), supabase.auth.getClaims()]);
+
+  const warnings: string[] = [];
+  let indexed: number | null = null;
+  if (create) {
+    try {
+      warnings.push(...(await provisionGitLab(supabase, id, input.newRepos)).warnings);
+    } catch (e) {
+      warnings.push(e instanceof Error ? e.message : "Preparazione GitLab non riuscita.");
+    }
+  } else {
+    const webhook = await ensureProjectWebhook(supabase, id);
+    if (webhook) warnings.push(webhook);
+    // Repo documenti esistente: primo indice subito, senza aspettare un push o «Reindicizza».
+    if (input.project.gitlab_project_path) {
+      try {
+        indexed = (await reindexProject(supabase, id)).count;
+      } catch (e) {
+        warnings.push(`Documenti non indicizzati (${e instanceof Error ? e.message : "errore"}): usa Reindicizza.`);
+      }
+    }
+  }
+
+  for (const { path, role } of input.existingRepos) {
+    const { error } = await supabase
+      .from("project_repositories")
+      .insert({ project_id: id, gitlab_path: path, role, branch: "main" });
+    if (error && error.code !== "23505") warnings.push(`Repo ${path} non collegata.`);
+    else {
+      const warning = await checkRepository(path, "main");
+      if (warning) warnings.push(warning);
+    }
+  }
+  if (input.existingRepos.length > 0) await syncCodeRepositories(supabase, id);
+
+  // PM e TL sulla stessa persona: una riga con i due ruoli (accorpamento). Chi crea senza essere
+  // admin resta PM anche se ne sceglie un altro.
+  const members = new Map<string, ("pm" | "tl")[]>();
+  const creator = !isAdmin && claims?.claims.sub ? claims.claims.sub : null;
+  if (creator) members.set(creator, ["pm"]);
+  if (input.pm) members.set(input.pm, [...new Set([...(members.get(input.pm) ?? []), "pm" as const])]);
+  if (input.tl) members.set(input.tl, [...(members.get(input.tl) ?? []), "tl"]);
+  if (input.pm || input.tl) {
+    const { error } = await supabase
+      .from("project_members")
+      .upsert([...members].map(([user_id, roles]) => ({ project_id: id, user_id, roles })));
+    if (error) warnings.push("PM e TL non salvati: assegnali da Impostazioni › Team.");
+  }
+
+  if (input.teamsTeam) {
+    try {
+      const graph = await graphClient(supabase);
+      if (!graph) throw new Error();
+      await createProjectChannel(supabase, graph, id, input.teamsTeam);
+    } catch (e) {
+      console.error("Creazione del canale Teams non riuscita", e);
+      warnings.push(`Canale Teams non creato (${e instanceof Error && e.message ? e.message : "account Microsoft non collegato"}): riprova dalla scheda File.`);
+    }
+  }
+
+  return { id, warnings, indexed };
+}
+
 // Gruppo del progetto sotto GITLAB_PROJECTS_GROUP con la repo documenti "adsp" (README che
 // spiega le cartelle) e le repo di codice richieste (nome nel gruppo e ruolo), registrate nel progetto.
 export async function provisionGitLab(
@@ -79,7 +201,7 @@ export async function provisionGitLab(
   projectId: string,
   code: { name: string; role: "be" | "fe" | "altro" }[],
 ): Promise<SetupResult> {
-  const project = await manageableProject(supabase, projectId, "Solo l'amministratore crea le repo su GitLab.");
+  const project = await docsRepoManager(supabase, projectId, "Solo l'amministratore crea le repo su GitLab di un progetto che ha già una repo documenti.");
   const parentPath = process.env.GITLAB_PROJECTS_GROUP;
   if (!parentPath) throw new Error("Creazione delle repo non configurata (GITLAB_PROJECTS_GROUP).");
   const warnings: string[] = [];
@@ -307,12 +429,12 @@ export async function relinkDocsRepository(supabase: SupabaseClient, projectId: 
   return { warnings };
 }
 
-// Suggerimenti per i campi "repo GitLab" (solo admin: elencano tutte le repo che vede il token
-// dell'app). Un errore di GitLab non blocca: niente suggerimenti, il percorso si scrive a mano.
+// Suggerimenti per i campi "repo GitLab" (admin e chi crea progetti: elencano tutte le repo che
+// vede il token dell'app). Un errore di GitLab non blocca: niente suggerimenti, il percorso si scrive a mano.
 export async function suggestRepositories(supabase: SupabaseClient, text: string) {
   if (text.trim().length < 2) return [];
-  const { data: isAdmin } = await supabase.rpc("is_admin");
-  if (!isAdmin) return [];
+  const { data: canCreate } = await supabase.rpc("can_create_projects");
+  if (!canCreate) return [];
   try {
     return await searchProjects(text.trim());
   } catch {
