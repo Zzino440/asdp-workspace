@@ -210,6 +210,21 @@ function remarkTraces(resolved: Map<string, ResolvedQuestion>) {
   return (tree: Root) => walk(tree, []);
 }
 
+// L'HTML nel Markdown non si interpreta, quindi un "<br />" si leggerebbe come testo. L'editor lo
+// scrive per una riga vuota (blocco a sé: qui diventa un paragrafo vuoto, stesso numero di blocchi
+// dell'editor); dentro un testo o una cella di tabella è un a capo.
+function remarkLineBreaks() {
+  const walk = (node: Nodes, top: boolean) => {
+    if (!("children" in node)) return;
+    for (const child of node.children as Nodes[]) {
+      if (child.type === "html" && /^<br\s*\/?>$/i.test(child.value.trim()))
+        Object.assign(child, top ? { type: "paragraph", children: [] } : { type: "break" });
+      else walk(child, false);
+    }
+  };
+  return (tree: Root) => walk(tree, true);
+}
+
 // Stili del Markdown con i token del tema (niente plugin typography).
 const components: Components = {
   h1: (props) => <h1 className="mt-6 mb-3 text-2xl font-semibold first:mt-0" {...props} />,
@@ -245,7 +260,7 @@ export function Markdown({
 }) {
   const statuses = new Map(questionsOf(children).map((q) => [q.id, q.status ?? "aperta"]));
   return (
-    <ReactMarkdown remarkPlugins={[remarkGfm, remarkOpenPoints(statuses, answersPrompt, answerable), [remarkTraces, resolvedOf(children)]]} components={components}>
+    <ReactMarkdown remarkPlugins={[remarkGfm, remarkLineBreaks, remarkOpenPoints(statuses, answersPrompt, answerable), [remarkTraces, resolvedOf(children)]]} components={components}>
       {children}
     </ReactMarkdown>
   );

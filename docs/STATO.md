@@ -37,7 +37,8 @@ wizard Nuovo progetto, su `master` (`eabc5fb`), non pushata né taggata; prima 0
   testo» in Cronologia (`restoreVersion` in `src/lib/documents/`, `restore-version.tsx`), provato su
   `asdp/supporto/test.md` di PSW (ora ha il testo di una versione vecchia, «Tes»). **Da provare**: ripristino su un
   documento con frontespizio e su uno Approvato. Serie finita nel codice: restano le prove a mano segnate «Da provare»
-  qui sopra, poi push e tag. Dopo: ROADMAP voce 21 (commenti sul testo).
+  qui sopra, poi push e tag. **0.46.1**: in lettura il `<br />` che l'editor scrive per una riga vuota non si legge più come
+  testo (`remarkLineBreaks` in `src/components/markdown.tsx`). Dopo: ROADMAP voce 21 (commenti sul testo).
 
 - **0.40.1** (`master`, `2b3f8d1`, pushata e taggata `0.40.1`): dettaglio progetto ridisegnato. Intestazione a tre
   righe con menu «⋯» (`project-menu.tsx`, al posto di `reindex-button.tsx`); riga dell'intervento con selettore a

@@ -25,6 +25,22 @@
 
 ## Storia
 
+## [0.46.1] 2026-11-30 — Lettura: niente «<br />» scritto nel testo
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- **Documento in lettura**: la riga vuota lasciata nell'editor (salvata nel Markdown come `<br />`) si leggeva come
+  testo «<br />». Ora è uno spazio vuoto; un `<br>` dentro un testo o una cella di tabella è un a capo
+  (`remarkLineBreaks` in `src/components/markdown.tsx`). Il file salvato non cambia.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- Typecheck, lint, unit test e build.
+- Browser, PSW, `T4.2-F05`: tra «Note TL» e «Test» c'è un paragrafo vuoto, nessun «<br» nel testo.
+
 ## [0.46.0] 2026-11-30 — Ripristina il testo di una versione
 
 **Autore**: Lorenzo Belli con Claude Code
