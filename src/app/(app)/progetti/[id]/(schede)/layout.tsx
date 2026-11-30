@@ -13,6 +13,12 @@ import { ProjectTabs } from "../project-tabs";
 import { HeaderSkeleton } from "../skeletons";
 import { StickyHeader } from "../sticky-header";
 
+// Titolo della scheda del browser: «Portale Fornitori · PFS».
+export async function generateMetadata({ params }: LayoutProps<"/progetti/[id]">) {
+  const { project } = await loadProject((await params).id);
+  return { title: `${project.name} · ${project.code}` };
+}
+
 // Intestazione compatta del progetto e schede Percorso · File · Impostazioni; le pagine
 // documento stanno fuori da questo gruppo e hanno la loro intestazione.
 export default function ProjectLayout({ children, params }: LayoutProps<"/progetti/[id]">) {

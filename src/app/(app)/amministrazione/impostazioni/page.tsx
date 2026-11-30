@@ -5,6 +5,8 @@ import { aiConfigured } from "@/lib/ai";
 import { createClient } from "@/lib/supabase/server";
 import { AiSwitch } from "./ai-switch";
 
+export const metadata = { title: "Impostazioni" };
+
 export default function ImpostazioniPage() {
   return (
     <div className="flex flex-col gap-6">

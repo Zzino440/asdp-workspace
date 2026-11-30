@@ -118,7 +118,9 @@ export function ApprovalQueue({ rows }: { rows: QueueRow[] }) {
                   <TableCell>
                     {row.docs.map((doc) => (
                       <div key={doc.href}>
-                        <span className="font-medium">{doc.title}</span>
+                        <Link href={doc.href} className="font-medium hover:underline">
+                          {doc.title}
+                        </Link>
                         <span className="text-xs text-muted-foreground"> · {doc.type}</span>
                       </div>
                     ))}

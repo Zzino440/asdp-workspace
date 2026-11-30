@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import Form from "next/form";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { cn } from "cn";
 import { Markdown } from "@/components/markdown";
+import { Input } from "@/components/ui/input";
 import { DocumentOutline } from "@/app/(app)/progetti/[id]/documenti/document-outline";
 import { PHASES } from "@/lib/labels";
 import { GUIDA, GUIDA_SEZIONI, guidaHref, type GuidaDocumento } from "@/lib/guida";
@@ -69,9 +71,22 @@ function readGuidaPage(slug: string) {
   return { page, body, prev: GUIDA[index - 1] ?? null, next: GUIDA[index + 1] ?? null };
 }
 
-function GuidaNav({ current }: { current: string }) {
+// current: slug della pagina aperta (null nella ricerca); query: testo cercato, nella pagina dei risultati.
+export function GuidaNav({ current, query }: { current: string | null; query?: string }) {
   return (
     <div className="flex flex-col gap-4">
+      <Form action="/guida/cerca" className="relative">
+        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          name="q"
+          type="search"
+          required
+          defaultValue={query}
+          placeholder="Cerca nella Guida"
+          aria-label="Cerca nella Guida"
+          className="pl-8"
+        />
+      </Form>
       {GUIDA_SEZIONI.map((sezione) => (
         <div key={sezione}>
           <p className="px-2 pb-1 text-xs font-medium text-muted-foreground uppercase">{sezione}</p>

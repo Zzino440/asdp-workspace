@@ -38,17 +38,26 @@ async function SidebarForUser() {
   const userId = claimsData?.claims.sub;
   if (!userId) redirect("/login");
 
-  const [{ data: profile }, toApprove, notifications] = await Promise.all([
+  const [{ data: profile }, toApprove, notifications, { data: memberships }] = await Promise.all([
     supabase.from("profiles").select("full_name, email, is_admin").eq("id", userId).single(),
     listToApprove(supabase),
     myNotifications(supabase, userId),
+    supabase.from("project_members").select("projects(id, code, name, status)").eq("user_id", userId),
   ]);
+  // Progetti aperti di cui l'utente fa parte, sotto la voce «Progetti».
+  // Relazione molti-a-uno: PostgREST restituisce un oggetto, i tipi non generati un array.
+  type Project = { id: string; code: string; name: string; status: string };
+  const projects = (memberships ?? [])
+    .map((m) => m.projects as unknown as Project | null)
+    .filter((p): p is Project => p !== null && p.status !== "chiuso")
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <>
       <AppSidebar
         isAdmin={profile?.is_admin ?? false}
         counts={{ "/notifiche": notifications.unread, "/approvazioni": toApprove.length }}
+        projects={projects.map(({ id, code, name }) => ({ id, code, name }))}
       />
       <div className="mt-auto flex flex-col gap-2 px-3 text-sm">
         <span className="truncate font-medium">{profile?.full_name || profile?.email}</span>

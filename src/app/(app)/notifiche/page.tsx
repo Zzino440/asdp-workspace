@@ -5,6 +5,8 @@ import { myNotifications } from "@/lib/my-notifications";
 import { createClient } from "@/lib/supabase/server";
 import { NotificationList } from "./notification-list";
 
+export const metadata = { title: "Notifiche" };
+
 // Notifiche: eventi dei documenti che interessano all'utente negli ultimi 30 giorni (chi approva
 // sa dei documenti Completi, chi lavora sul tipo di approvazioni, modifiche richieste e risposte).
 export default function NotifichePage() {

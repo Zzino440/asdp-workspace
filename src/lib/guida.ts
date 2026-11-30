@@ -397,6 +397,49 @@ export function guidaSection(body: string, heading: string) {
   return (end === -1 ? rest : rest.slice(0, end)).join("\n").trim();
 }
 
+// Ricerca nella Guida. Una pagina si trova dal titolo e dal sottotitolo (sezione null), una sezione
+// (testo sotto un titolo ## o ###, o l'introduzione) dal suo titolo e dal suo testo: tutte le
+// parole cercate devono comparire. riga è la prima riga che ne contiene una, senza Markdown.
+export type GuidaHit = { slug: string; titolo: string; sezione: string | null; riga: string };
+
+export function searchGuida(pages: { page: GuidaPagina; body: string }[], query: string): GuidaHit[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  const matches = (text: string) => words.every((w) => text.toLowerCase().includes(w));
+  const plain = (line: string) =>
+    line
+      // Link [testo](indirizzo): resta il testo, anche se contiene parentesi quadre ("domande D[N]").
+      .replace(/\[((?:[^[\]]|\[[^\]]*\])+)\]\([^)]*\)/g, "$1")
+      .replace(/[*`|>#]/g, "")
+      .replace(/^\s*-\s+/, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  const inTitle: GuidaHit[] = [];
+  const inText: GuidaHit[] = [];
+  for (const { page, body } of pages) {
+    if (matches(`${page.titolo} ${page.sottotitolo}`))
+      inTitle.push({ slug: page.slug, titolo: page.titolo, sezione: null, riga: page.sottotitolo });
+    let heading: string | null = null;
+    let lines: string[] = [];
+    const flush = () => {
+      if (!matches(`${heading ?? ""} ${lines.join(" ")}`)) return;
+      const line = lines.find((l) => words.some((w) => l.toLowerCase().includes(w))) ?? lines.find((l) => l.trim()) ?? "";
+      inText.push({ slug: page.slug, titolo: page.titolo, sezione: heading, riga: plain(line) });
+    };
+    for (const line of body.split(/\r?\n/)) {
+      if (!/^#{2,3} /.test(line)) {
+        lines.push(line);
+        continue;
+      }
+      flush();
+      heading = line.replace(/^#+ /, "").trim();
+      lines = [];
+    }
+    flush();
+  }
+  return [...inTitle, ...inText];
+}
+
 export function guidaHref(slug: string) {
   return slug ? `/guida/${slug}` : "/guida";
 }

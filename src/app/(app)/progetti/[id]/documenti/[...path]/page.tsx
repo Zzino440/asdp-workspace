@@ -33,6 +33,20 @@ import { ProductReview } from "../product-review";
 import { RestoreVersion } from "../restore-version";
 import { createClient } from "@/lib/supabase/server";
 
+// Titolo della scheda del browser: titolo del documento (dall'indice) e codice del progetto.
+export async function generateMetadata({ params }: PageProps<"/progetti/[id]/documenti/[...path]">) {
+  const { id, path } = await params;
+  const filePath = path.map(decodeURIComponent).join("/");
+  const { data } = await (await createClient())
+    .from("documents")
+    .select("titolo:front_matter->>titolo, projects(code)")
+    .eq("project_id", id)
+    .eq("path", filePath)
+    .maybeSingle();
+  const code = (data?.projects as unknown as { code: string } | null)?.code;
+  return { title: [data?.titolo || filePath.split("/").pop(), code].filter(Boolean).join(" · ") };
+}
+
 export default function DocumentoPage({ params, searchParams }: PageProps<"/progetti/[id]/documenti/[...path]">) {
   return (
     <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>

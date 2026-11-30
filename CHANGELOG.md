@@ -25,6 +25,28 @@
 
 ## Storia
 
+## [0.54.0] 2026-11-30 — Navigazione: titoli delle schede, progetti nel menu, ricerca nella Guida
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Titolo della scheda del browser per pagina («Portale Fornitori · PFS · ASDP Workspace», «Gate · Guida · …»,
+  titolo del documento con il codice del progetto): prima era sempre «ASDP Workspace».
+- Menu a sinistra: sotto «Progetti» i progetti aperti di cui l'utente fa parte (al massimo 6, poi «e altri N»),
+  con un clic al loro Percorso (`src/components/app-sidebar.tsx`, voce descritta in `DESIGN.md`).
+- Guida: casella «Cerca nella Guida» in cima all'indice e pagina dei risultati `/guida/cerca?q=…`, che trova pagine
+  (titolo e sottotitolo) e sezioni (titolo e testo) con tutte le parole cercate (`searchGuida` in `src/lib/guida.ts`).
+- Approvazioni: il titolo del documento è un link, come in Dashboard.
+- Guida: «Come si usa questa app» e «Gate».
+
+### Migrazioni e configurazione
+- Nessuna. Da riportare nell'artefatto del design system la voce annidata della barra laterale.
+
+### Test eseguiti
+- Typecheck, lint, test unitari (`searchGuida`), build.
+- Browser in locale: titolo della scheda su progetto, Guida e ricerca; voce «Portale Fornitori» nel menu, attiva
+  dentro il progetto; `/guida/cerca?q=gate+G2`.
+
 ## [0.53.1] 2026-11-30 — Guida riallineata all'app
 
 **Autore**: Lorenzo Belli con Claude Code

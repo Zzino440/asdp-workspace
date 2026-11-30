@@ -314,6 +314,9 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
 - `px-3 py-2`, `rounded-md`, `text-sm`, icona 16px, gap 8px. Inattiva `muted-foreground`; hover e
   attiva su `muted` in `foreground`, l'attiva anche peso 500. Contatore come Badge `default`
   allineato a destra.
+- Sotto «Progetti», i progetti aperti dell'utente (al massimo 6, poi «e altri N» in `text-xs`): stessa
+  voce senza icona, rientrata sotto l'etichetta (`pl-9`, `py-1.5`), nome troncato e codice in mono
+  `text-xs` `muted-foreground` a destra. Dentro un progetto è attiva la sua voce, non «Progetti».
 
 ### Stepper delle fasi
 - Riga con le cinque fasi in cima al Percorso, fissa sotto l'intestazione del progetto su `background`.

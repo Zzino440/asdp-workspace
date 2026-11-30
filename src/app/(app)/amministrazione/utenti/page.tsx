@@ -14,6 +14,8 @@ import { USER_STATUS_LABELS } from "@/lib/labels";
 import { createClient } from "@/lib/supabase/server";
 import { AdminSwitch, DeleteUserButton, InviteDialog, ResendAccessButton, SuspendButton } from "./user-controls";
 
+export const metadata = { title: "Utenti" };
+
 export default function UtentiPage() {
   return (
     <div className="flex flex-col gap-6">

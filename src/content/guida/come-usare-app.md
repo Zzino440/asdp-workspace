@@ -2,7 +2,7 @@ ASDP Workspace è il posto dove vivono i documenti ASDP dei tuoi progetti. Qui l
 
 ## Aiuto nelle pagine e Preferenze
 
-Al primo accesso la Dashboard mostra una scheda di **benvenuto** con i primi passi: resta finché non premi **Ho capito**. Accanto al titolo delle pagine principali c'è un **?**: apre a lato la parte di questa guida che spiega la pagina in cui sei, senza lasciarla.
+Al primo accesso la Dashboard mostra una scheda di **benvenuto** con i primi passi: resta finché non premi **Ho capito**. Accanto al titolo delle pagine principali c'è un **?**: apre a lato la parte di questa guida che spiega la pagina in cui sei, senza lasciarla. Nella Guida, la casella **Cerca nella Guida** in cima all'indice trova pagine e sezioni: scrivi una o più parole e premi Invio.
 
 In fondo al menu, sotto il tuo nome, **Preferenze** raccoglie le scelte che valgono solo per te, su ogni dispositivo. Con **Mostra aiuti e suggerimenti** spento spariscono i ? e la scheda di benvenuto; la voce Guida del menu resta sempre. Da lì puoi anche rimettere la scheda di benvenuto dopo averla chiusa.
 
@@ -31,6 +31,8 @@ Le tue azioni non ti arrivano come notifica, e nemmeno i salvataggi fatti dirett
 La pagina **Progetti** elenca i progetti di cui fai parte (l'amministratore li vede tutti). Per ognuno vedi cliente e natura, stato, fase con i documenti pronti su quelli attesi, PM e TL con il numero di persone del team e la data di fine prevista. La colonna **Attenzione** raccoglie ciò che chiede un intervento: documenti scaduti, documenti in approvazione, ruoli che mancano e, per amministratore e PM, l'area di lavoro ancora da preparare (**Setup**).
 
 In alto cerchi per nome, codice o cliente e filtri per stato: di base si vedono i progetti non chiusi. Chi vede anche progetti di cui non fa parte ha l'interruttore **Solo i miei**. Un clic sull'intestazione di Progetto, Fase, Attenzione o Fine ordina l'elenco. Ricerca, filtri e ordinamento restano quando torni indietro da un progetto. Se non vedi un progetto, chiedi al PM di aggiungerti al team.
+
+I progetti aperti di cui fai parte sono anche nel menu a sinistra, sotto **Progetti**: un clic apre il loro Percorso.
 
 Crea un progetto nuovo l'amministratore, oppure chi ha il permesso **Può creare progetti**, che l'amministratore attiva nella pagina dell'utente in Amministrazione → Utenti (di solito ai PM). Chi crea un progetto senza essere amministratore ne diventa PM.
 

@@ -10,6 +10,8 @@ import { gateFor } from "@/lib/gates";
 import { createClient } from "@/lib/supabase/server";
 import { ApprovalQueue, type QueueRow } from "./approval-queue";
 
+export const metadata = { title: "Approvazioni" };
+
 // Approvazioni: solo le decisioni di gate (cosa approvare, cosa è stato approvato). La panoramica
 // personale (miei documenti in attesa, scadenze, avanzamento) è compito della Dashboard.
 export default function ApprovazioniPage({ searchParams }: PageProps<"/approvazioni">) {

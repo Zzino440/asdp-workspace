@@ -14,7 +14,8 @@ const fontMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ASDP Workspace",
+  // Ogni pagina dà il suo titolo: nella scheda del browser «Progetti · ASDP Workspace».
+  title: { template: "%s · ASDP Workspace", default: "ASDP Workspace" },
   description: "Gestione dei progetti DST con il framework ASDP",
 };
 

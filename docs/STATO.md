@@ -9,7 +9,7 @@
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
 **Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (miglioramenti UX per i colleghi nuovi sul
-ramo `feat/aiuto-contestuale`, passi 1 e 2 di 4 fatti, 0.53.1; aiuto nelle pagine 0.52.0 sullo stesso ramo;
+ramo `feat/aiuto-contestuale`, passi 1–3 di 4 fatti, 0.54.0; aiuto nelle pagine 0.52.0 sullo stesso ramo;
 collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
@@ -24,8 +24,9 @@ collegamento repo 0.51.0 in `master` con `5f74374`).
   2. **Fatto (0.53.1)**: sezioni vecchie di `come-usare-app.md`, `gate.md` e `lanciare-skill.md` riallineate
      all'app (soprattutto «Pagina del documento»). Il testo della pagina del documento è scritto dal codice:
      da rileggere con un documento vero davanti.
-  3. Da fare (0.54.0): titolo della scheda del browser per pagina, i miei progetti nella barra laterale, ricerca
-     nella Guida, titolo cliccabile in Approvazioni.
+  3. **Fatto (0.54.0)**: titolo della scheda del browser per pagina, i miei progetti nella barra laterale, ricerca
+     nella Guida (`/guida/cerca`), titolo cliccabile in Approvazioni. **Non provati**: titolo della scheda sulla
+     pagina del documento e link in Approvazioni (servono documenti).
   4. Da fare (0.54.1): «Non serve in questo intervento» in un menu ⋯ con toast e Annulla, «Setup» → «Area di
      lavoro», stepper delle fasi non troncato, spiegazione di «Versione framework».
   Decisioni di Lorenzo: si ottimizza per chi entra per la prima volta; un passo bloccato propone il primo

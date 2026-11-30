@@ -14,6 +14,8 @@ const SECTIONS = [
   { href: "/amministrazione/impostazioni", title: "Impostazioni", description: "Funzioni AI integrate nell'app." },
 ];
 
+export const metadata = { title: "Amministrazione" };
+
 export default function AmministrazionePage() {
   return (
     <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>

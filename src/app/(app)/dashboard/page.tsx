@@ -14,6 +14,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { StepTurn } from "@/lib/turn";
 import { WelcomeCard } from "./welcome-card";
 
+export const metadata = { title: "Dashboard" };
+
 // Dashboard «Tocca a me»: cosa tocca all'utente nei suoi progetti, cosa aspetta altri, scadenze e
 // avanzamento. Le decisioni di gate restano in Approvazioni (qui solo il contatore).
 export default function DashboardPage() {

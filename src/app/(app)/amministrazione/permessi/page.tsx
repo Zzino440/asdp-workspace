@@ -4,6 +4,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { createClient } from "@/lib/supabase/server";
 import { PermissionMatrix } from "./permission-matrix";
 
+export const metadata = { title: "Ruoli e permessi" };
+
 export default function PermessiPage() {
   return (
     <div className="flex flex-col gap-6">

@@ -14,6 +14,8 @@ import { ASDP_ROLES, ROLE_LABELS, USER_STATUS_LABELS, type AsdpRole } from "@/li
 import { createClient } from "@/lib/supabase/server";
 import { AddToProject, AdminSwitch, CreateProjectsSwitch, ProjectRolesRow, SuspendButton } from "../user-controls";
 
+export const metadata = { title: "Utenti" };
+
 export default function UtentePage({ params }: PageProps<"/amministrazione/utenti/[id]">) {
   return (
     <Suspense fallback={<p className="text-sm text-muted-foreground">Caricamento…</p>}>

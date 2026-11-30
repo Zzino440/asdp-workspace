@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { gitlabCreationEnabled } from "@/lib/workspace";
 import { ProjectForm } from "./project-form";
 
+export const metadata = { title: "Nuovo progetto" };
+
 export default function NuovoProgettoPage() {
   return (
     <div className="flex flex-col gap-6">

@@ -3,6 +3,8 @@ import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/comp
 import { getPreferences } from "@/lib/preferences";
 import { HelpSwitch, ShowWelcomeButton } from "./help-controls";
 
+export const metadata = { title: "Preferenze" };
+
 // Preferenze personali dell'utente: valgono solo per lui, su ogni dispositivo.
 export default function PreferenzePage() {
   return (

@@ -13,6 +13,8 @@ import { uncoveredRoles } from "@/lib/turn";
 import { missingSteps } from "@/lib/workspace";
 import { ProjectsTable, type ProjectRow } from "./projects-table";
 
+export const metadata = { title: "Progetti" };
+
 export default function ProgettiPage() {
   return (
     <Suspense
