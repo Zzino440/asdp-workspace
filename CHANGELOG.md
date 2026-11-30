@@ -25,6 +25,30 @@
 
 ## Storia
 
+## [0.56.2] 2026-11-30 — Percorso e lista Progetti: letture più leggere
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Database: vista `document_last_reviews`, l'ultimo passo del flusso di approvazione di ogni documento (con la RLS
+  di `document_events`). Percorso, Dashboard e tool MCP leggono da lì solo i documenti con modifiche richieste
+  (`listChangeRequests`), invece di tutta la storia delle approvazioni del progetto a ogni caricamento.
+- Lista Progetti: legge approvazioni e «Nessuna modifica» dei soli documenti di prodotto, non di tutti i documenti
+  di tutti i progetti.
+- Codice: la lista Progetti passa a `derivePath` team, permessi, modifiche richieste e tipi saltati veri, e usa i
+  ruoli mancanti del risultato invece di ricalcolarli. Dei documenti legge ancora solo stato e scadenza.
+- Nessun cambio di comportamento né di testi. Guida: niente da aggiornare.
+
+### Migrazioni e configurazione
+- `20261130191547_document_last_reviews.sql` (solo una vista). Applicata in locale con `migration up`; sul cloud
+  va applicata con `db push --remote` prima del deploy, altrimenti le modifiche richieste non compaiono nel Percorso.
+
+### Test eseguiti
+- Typecheck, lint, unit test (224), build: ok. pgTAP `document_events.test.sql` con due casi nuovi sulla vista: ok.
+- Browser in locale: lista Progetti invariata; Percorso di PSW (I01) con una richiesta di modifiche di prova
+  mostra motivo e «Richiede modifiche» (eventi di prova poi rimossi). Non provati: Dashboard con modifiche
+  richieste (l'utente della sessione non è nel team di PSW), tool MCP.
+
 ## [0.56.1] 2026-11-30 — Percorso: la mappa legge le regole invece di ricalcolarle
 
 **Autore**: Lorenzo Belli con Claude Code

@@ -8,11 +8,22 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, committato in `183c2a2`; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
+**Ultimo aggiornamento**: 2026-11-30 — Lorenzo Belli con Claude Code (letture del Percorso più leggere, 0.56.2, non committato; prima: Percorso più profondo sul ramo `feat/percorso-profondo`, 0.56.1, committato in `183c2a2`; prima: Percorso e stato del documento in un posto solo sul ramo `feat/percorso-unico`, 0.55.1 e 0.56.0; prima: miglioramenti UX per i colleghi nuovi sul
 ramo `feat/aiuto-contestuale`, quattro passi fatti e committati, 0.54.1; poi 0.54.2: pannello del «?» che si apre dall'inizio; 0.55.0: menu moderno, percorso e Ctrl+K; aiuto nelle pagine 0.52.0 sullo stesso ramo;
 collegamento repo 0.51.0 in `master` con `5f74374`).
 
 ## Dove siamo
+
+- **Letture del Percorso più leggere** (0.56.2, ramo `feat/percorso-profondo`, **non committato**; dopo l'analisi
+  critica dei due refactor del Percorso, 2026-11-30). Vista `document_last_reviews` (migrazione
+  `20261130191547`, applicata **solo in locale** con `migration up`): il Percorso legge i soli documenti con
+  modifiche richieste (`listChangeRequests`) invece di tutta la storia delle approvazioni; la lista Progetti legge
+  gli eventi dei soli documenti di prodotto e passa a `derivePath` un input vero (team, permessi, modifiche
+  richieste, saltati). Provato: typecheck, lint, test, build, pgTAP di `document_events`, lista Progetti e
+  Percorso di PSW nel browser. **Non provati**: Dashboard con modifiche richieste, tool MCP. **Sul cloud**: la
+  migrazione va applicata prima del deploy. Rimasti dall'analisi, non fatti: Dashboard che rilegge
+  `role_permissions` per ogni progetto, `get_project` che legge due volte interventi e membri, pagina del
+  documento di prodotto che carica tutto il Percorso per «Nessuna modifica».
 
 - **Percorso più profondo** (0.56.1, ramo `feat/percorso-profondo` da `master`, committato in `183c2a2`; seconda review
   dell'architettura del 2026-11-30, solo la scheda Percorso, piano in due passi deciso con Lorenzo).

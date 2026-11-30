@@ -124,7 +124,7 @@ export type PathInput = {
   // Tipi con skill in sort_order.
   types: PathTypeRow[];
   documents: PathDocRow[];
-  // Passi del flusso di approvazione dal più recente (listReviews): il primo per documento conta.
+  // Ultimo passo del flusso di approvazione dei documenti con modifiche richieste (listChangeRequests).
   reviews: ReviewEvent[];
   // approve e confirm sui documenti di prodotto.
   productEvents: ProductEvent[];

@@ -4,13 +4,13 @@ import { Plus } from "lucide-react";
 import { PageHelp } from "@/components/page-help";
 import { buttonVariants } from "@/components/ui/button";
 import { isOverdue } from "@/lib/document-status";
+import { listChangeRequests } from "@/lib/documents";
 import { defaultIntervention, type Intervention, type ProductEvent } from "@/lib/interventions";
 import { NATURE_LABELS, PHASES, ROLE_LABELS, type AsdpRole } from "@/lib/labels";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { derivePath, type PathTypeRow } from "@/lib/percorso";
 import { readAll } from "@/lib/supabase/read-all";
 import { createClient } from "@/lib/supabase/server";
-import { uncoveredRoles } from "@/lib/turn";
 import { missingSteps } from "@/lib/workspace";
 import { ProjectsTable, type ProjectRow } from "./projects-table";
 
@@ -94,7 +94,14 @@ async function Projects() {
   const supabase = await createClient();
   const teams = microsoftEnabled();
   // Nessun filtro per utente: la RLS restituisce solo ciò che chi è loggato può vedere.
-  const [{ data: projects, error }, members, documents, { data: types }, { data: repos }, { data: folders }, { data: isAdmin }, { data: claims }, { data: interventions }, { data: skippedRows }, { data: permissions }, productEvents] =
+  // Una richiesta sola per i tipi: la usano la tabella e la lettura degli eventi di prodotto.
+  const typesResult = supabase
+    .from("document_types")
+    .select("code, name, phase, skill_name, per_feature, requires, optional_for, scope, skippable")
+    .not("skill_name", "is", null)
+    .order("sort_order")
+    .then((result) => result);
+  const [{ data: projects, error }, members, documents, { data: types }, { data: repos }, { data: folders }, { data: isAdmin }, { data: claims }, { data: interventions }, { data: skippedRows }, { data: permissions }, productEvents, changeRequests] =
     await Promise.all([
       supabase
         .from("projects")
@@ -111,29 +118,32 @@ async function Projects() {
           .order("path")
           .range(from, to),
       ),
-      supabase
-        .from("document_types")
-        .select("code, name, phase, skill_name, per_feature, requires, optional_for, scope, skippable")
-        .not("skill_name", "is", null)
-        .order("sort_order"),
+      typesResult,
       supabase.from("project_repositories").select("project_id"),
       teams ? supabase.from("project_file_locations").select("project_id") : { data: null },
       supabase.rpc("is_admin"),
       supabase.auth.getClaims(),
       supabase.from("interventions").select("id, project_id, code, name, nature, current_phase, status, start_date, end_date, created_at"),
-      supabase.from("intervention_skipped_types").select("intervention_id, type_code, skipped_at"),
+      supabase.from("intervention_skipped_types").select("intervention_id, type_code, skipped_at, profiles(full_name)"),
       supabase.from("role_permissions").select("role, document_type, level").in("level", ["edit", "approve"]),
       // Approvazioni e «Nessuna modifica» dei documenti di prodotto: dicono se vanno rivisti nell'intervento.
-      readAll<ProductEvent & { project_id: string }>((from, to) =>
-        supabase
-          .from("document_events")
-          .select("project_id, path, kind, intervention, created_at")
-          .in("kind", ["approve", "confirm"])
-          .order("project_id")
-          .order("created_at")
-          .order("path")
-          .range(from, to),
+      typesResult.then(({ data }) =>
+        readAll<ProductEvent & { project_id: string }>((from, to) =>
+          supabase
+            .from("document_events")
+            .select("project_id, path, kind, intervention, created_at")
+            .in("kind", ["approve", "confirm"])
+            .in(
+              "document_type",
+              (data ?? []).filter((t) => t.scope === "prodotto").map((t) => t.code),
+            )
+            .order("project_id")
+            .order("created_at")
+            .order("path")
+            .range(from, to),
+        ),
       ),
+      listChangeRequests(supabase),
     ]);
 
   if (error || !projects || projects.length === 0)
@@ -167,7 +177,8 @@ async function Projects() {
     const active = docs.filter((d) => !d.intervention || !closedCodes.has(d.intervention));
 
     // Percorso dell'intervento mostrato, con le stesse regole della mappa del progetto (dalle righe
-    // già lette in blocco: nessuna lettura per progetto).
+    // già lette in blocco: nessuna lettura per progetto). Dei documenti ci sono solo stato e
+    // scadenza: titolo, versione, owner e domande del risultato qui non valgono.
     const path = derivePath(
       {
         projectId: p.id,
@@ -175,22 +186,21 @@ async function Projects() {
         phase: p.current_phase,
         types: (types ?? []) as PathTypeRow[],
         documents: docs.map((d) => ({ ...d, front_matter: { stato: d.stato, scadenza: d.scadenza } })),
-        reviews: [],
+        reviews: changeRequests.filter((e) => e.project_id === p.id),
         productEvents: productEvents.filter((e) => e.project_id === p.id),
-        skipped: (skippedRows ?? []).map((s) => ({ intervention_id: s.intervention_id, type_code: s.type_code, by: "", at: s.skipped_at })),
+        skipped: (skippedRows ?? []).map((s) => ({ intervention_id: s.intervention_id, type_code: s.type_code, by: (s.profiles as unknown as { full_name: string } | null)?.full_name ?? "", at: s.skipped_at })),
         interventions: projectInterventions,
-        members: [],
-        permissions: [],
+        members: team.map((m) => ({ user_id: m.user_id, roles: m.roles, name: nameOf(m) })),
+        permissions: permissions ?? [],
       },
-      { intervention: intervention?.code },
+      { intervention: intervention?.code, userId: me },
     );
     const progress = path.progress;
 
     // Ruoli mancanti: PM e TL sempre; gli altri se serve chi lavora un passo aperto (stessa regola
     // del riquadro Team nel Percorso).
     const pmTl = (["pm", "tl"] as const).filter((r) => !roles.includes(r)).map((r) => ROLE_LABELS[r]);
-    const uncovered = intervention?.status === "aperto" ? uncoveredRoles(team, permissions ?? [], path.open) : [];
-    const others = uncovered.map((u) => u.role).filter((role) => !role.split(" o ").some((r) => pmTl.includes(r)));
+    const others = path.uncovered.map((u) => u.role).filter((role) => !role.split(" o ").some((r) => pmTl.includes(r)));
 
     // Il setup lo vede solo chi può sistemarlo (admin o PM del progetto).
     const setup =

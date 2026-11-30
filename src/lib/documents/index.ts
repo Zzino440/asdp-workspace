@@ -1149,18 +1149,32 @@ export async function listActivity(supabase: SupabaseClient, projectId: string, 
   return data ?? [];
 }
 
-// Passi del flusso di approvazione (Completo, Approvato, Richiede modifiche, Revoca) dal più recente,
-// di un documento o di tutto il progetto: il primo di ogni documento dice se ci sono modifiche
-// richieste. Tutti, senza la finestra degli ultimi salvataggi.
-export async function listReviews(supabase: SupabaseClient, projectId: string, path?: string) {
-  return readAll<ReviewEvent>((from, to) => {
-    let query = supabase
+// Passi del flusso di approvazione (Completo, Approvato, Richiede modifiche, Revoca) di un documento,
+// dal più recente: il primo dice se ci sono modifiche richieste, tutti le etichette della Cronologia.
+export async function listReviews(supabase: SupabaseClient, projectId: string, path: string) {
+  return readAll<ReviewEvent>((from, to) =>
+    supabase
       .from("document_events")
       .select("path, kind, commit_id, author_name, detail, created_at")
       .eq("project_id", projectId)
-      .in("kind", [...REVIEW_KINDS]);
-    if (path) query = query.eq("path", path);
-    return query.order("created_at", { ascending: false }).order("commit_id").range(from, to);
+      .in("kind", [...REVIEW_KINDS])
+      .eq("path", path)
+      .order("created_at", { ascending: false })
+      .order("commit_id")
+      .range(from, to),
+  );
+}
+
+// Documenti il cui ultimo passo del flusso è «Richiede modifiche» (vista document_last_reviews, una
+// riga per documento): di un progetto, o di tutti quelli visibili all'utente.
+export async function listChangeRequests(supabase: SupabaseClient, projectId?: string) {
+  return readAll<ReviewEvent & { project_id: string }>((from, to) => {
+    let query = supabase
+      .from("document_last_reviews")
+      .select("project_id, path, kind, commit_id, author_name, detail, created_at")
+      .eq("kind", "request_changes");
+    if (projectId) query = query.eq("project_id", projectId);
+    return query.order("project_id").order("path").range(from, to);
   });
 }
 

@@ -187,6 +187,7 @@ Già nello schema (`supabase/migrations/`):
 | `role_permissions` | Livello `none/view/edit/approve` per ruolo e tipo documento; `default_level` dal RACI per "Ripristina default framework" |
 | `document_events` | Attività dei documenti: un salvataggio (commit) per riga, con autore (`author_id`, vuoto per i push diretti su GitLab), canale e tipo di notifica (`kind`, solo per i passi del flusso e le risposte alle D[N] fatti da app o MCP); da qui la scheda Attività e le notifiche |
 | `notification_reads` | Notifiche lette: una data "letto fino a" per utente. Le notifiche si calcolano in lettura da `document_events` (`src/lib/notifications.ts`) |
+| `document_last_reviews` (vista) | Ultimo passo del flusso di approvazione di ogni documento, con la RLS di `document_events`: il Percorso ci legge i documenti con modifiche richieste (`listChangeRequests`) |
 
 Nelle milestone: `open_questions`, `gates`, `skill_runs`, `comments`,
 `framework_versions`, `reserved_files`, `audit_log`.

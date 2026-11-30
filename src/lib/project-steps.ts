@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { listDocuments, listReviews } from "@/lib/documents";
+import { listChangeRequests, listDocuments } from "@/lib/documents";
 import { type Intervention, INTERVENTION_COLUMNS } from "@/lib/interventions";
 import type { AsdpRole } from "@/lib/labels";
 import type { PathInput, PathTypeRow } from "@/lib/percorso";
@@ -16,7 +16,7 @@ export async function loadPathInput(supabase: SupabaseClient, projectId: string)
         .select("code, name, phase, skill_name, per_feature, requires, optional_for, scope, skippable")
         .not("skill_name", "is", null)
         .order("sort_order"),
-      listReviews(supabase, projectId),
+      listChangeRequests(supabase, projectId),
       supabase.from("projects").select("nature, current_phase").eq("id", projectId).maybeSingle(),
       supabase.from("interventions").select(INTERVENTION_COLUMNS).eq("project_id", projectId).order("code"),
       supabase.from("project_members").select("user_id, roles, profiles(full_name, email)").eq("project_id", projectId),
