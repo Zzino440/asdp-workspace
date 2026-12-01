@@ -16,7 +16,7 @@ import { PHASES } from "@/lib/labels";
 import { guidaHref, guidaHrefForType } from "@/lib/guida";
 import { isOverdue } from "@/lib/document-status";
 import { answersPrompt, stepPrompt } from "@/lib/prompts";
-import { QUESTION_STATUS_LABEL, statusOf, type QuestionStatus } from "@/lib/questions";
+import { QUESTION_DOT, QUESTION_STATUS_LABEL, statusOf, type QuestionStatus } from "@/lib/questions";
 import { type MapDoc, type MapType, type MissingType, type NextStep, type Percorso, stepTitle } from "@/lib/percorso";
 import type { StepTurn } from "@/lib/turn";
 import { PhaseChangeButton } from "./advance-phase";
@@ -774,23 +774,34 @@ function DocQuestions({ project, type, doc }: { project: ProjectInfo; type: MapT
         Vedi le domande
       </summary>
       <div className="mt-2 flex flex-col gap-2 rounded-md border border-border p-3">
-        <ul className="flex flex-col gap-1">
+        <ul className="-mx-2 flex flex-col">
           {doc.questions.map((q) => (
-            <li key={q.id} className="flex gap-2">
-              <span className="w-8 shrink-0 font-mono text-xs leading-5 text-muted-foreground">{q.id}</span>
-              <span className="min-w-0 flex-1">{q.title}</span>
-              <span
-                className={cn(
-                  "shrink-0 text-xs",
-                  statusOf(q) === "da_applicare"
-                    ? "text-primary"
-                    : statusOf(q) === "da_correggere"
-                      ? "text-destructive"
-                      : "text-muted-foreground",
-                )}
+            <li key={q.id}>
+              <Link
+                href={`${doc.href}#${q.id.toLowerCase()}`}
+                className="flex items-center gap-2 rounded-md px-2 py-0.5 transition-colors hover:bg-accent"
               >
-                {QUESTION_STATUS_LABEL[statusOf(q)]}
-              </span>
+                <span
+                  className={cn("size-2 shrink-0 rounded-full", QUESTION_DOT[statusOf(q)])}
+                  title={QUESTION_STATUS_LABEL[statusOf(q)]}
+                />
+                <span className="w-8 shrink-0 font-mono text-xs leading-5 text-muted-foreground">{q.id}</span>
+                <span className="min-w-0 flex-1">{q.title}</span>
+                {statusOf(q) !== "aperta" && (
+                  <span
+                    className={cn(
+                      "shrink-0 text-xs",
+                      statusOf(q) === "da_applicare"
+                        ? "text-primary"
+                        : statusOf(q) === "da_correggere"
+                          ? "text-destructive"
+                          : "text-muted-foreground",
+                    )}
+                  >
+                    {QUESTION_STATUS_LABEL[statusOf(q)]}
+                  </span>
+                )}
+              </Link>
             </li>
           ))}
         </ul>

@@ -14,6 +14,8 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 ## Dove siamo
 
 - **Versione**: `0.61.0` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
+- **Ramo in corso**: `feat/domande-percorso-link` (0.61.1, domande del Percorso come link al punto del
+  documento): fatto e provato in locale, da unire in `master`.
 - **Password più forti, solo locale**: `[auth]` di `supabase/config.toml` (10 caratteri, minuscole, maiuscole,
   cifre) vale dal prossimo `supabase start`; il cloud non è stato toccato, ma un `supabase config push` ci
   porterebbe le stesse regole (blocco ereditato da `[remotes.test]`). Il controllo nella pagina «Imposta la password» è
