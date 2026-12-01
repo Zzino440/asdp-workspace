@@ -8,23 +8,20 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (Dashboard a righe piatte con attese e
-attività recente, 0.59.0, sul ramo `feat/dashboard-per-progetto`: il primo giro, 0.58.1, è committato e pushato, il
-secondo non è committato; prima: pulizia di questo file e attività dei file di supporto, 0.58.0, in `master`,
-pushate, tag `0.58.0`, migrazione sul cloud).
+**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (Dashboard per progetto con attese e attività
+recente, 0.59.0, unita in `master` e pushata, tag `0.59.0`; prima: attività dei file di supporto, 0.58.0).
 
 ## Dove siamo
 
-- **Versione**: `0.58.0` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
-- **In corso** (0.59.0, ramo `feat/dashboard-per-progetto`): Dashboard per progetto. Primo giro (commit
-  `454617e`, pushato, allora 0.58.1): gruppi per intervento e passo che apre il Percorso con la fase isolata
-  (`?fase=N`). Secondo giro (non committato): righe piatte con icona di stato, fino a tre righe in vista, colonna
-  destra con «In attesa di altri» e «Attività recente», tre riquadri numerici in cima al posto dell'avviso delle
-  approvazioni; la 0.58.1 non è mai uscita dal
-  ramo e diventa 0.59.0. Controlli e prove nel CHANGELOG. Resta: commit e push, unione in `master` con tag
-  `0.59.0`, riallineare l'artifact del design system a `DESIGN.md` («Gruppo progetto della Dashboard» e stato a
-  icona in «Stati dei documenti»), con l'ok di Lorenzo.
-- **Ultimo lavoro** (0.58.0): vista File | Attività anche nei file di supporto; finestra Rivedi/Dettagli delle
+- **Versione**: `0.59.0` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
+- **Ultimo lavoro** (0.59.0): Dashboard per progetto: tre riquadri numerici in cima, gruppi a righe piatte con
+  icona di stato, colonna destra con «In attesa di altri» e «Attività recente», passo che apre il Percorso con la
+  fase isolata (`?fase=N`). Resta: riallineare l'artifact del design system a `DESIGN.md` («Gruppo progetto della
+  Dashboard» e stato a icona in «Stati dei documenti»), con l'ok di Lorenzo. Proposti e non fatti (2026-12-01):
+  segnare come bloccata l'attesa di un ruolo che nel team non ha nessuno, con il link per il PM; una seconda riga
+  di contenuto nei tre riquadri; meta della riga più corta; anello di focus sulle righe. Il ramo
+  `feat/dashboard-per-progetto` è in `master` e si può eliminare.
+- **Lavoro precedente** (0.58.0): vista File | Attività anche nei file di supporto; finestra Rivedi/Dettagli delle
   frizioni più larga. Lasciati fuori di proposito: pallino delle novità sulle cartelle, `action` in
   `list_activity` (MCP invariato). Visto e non toccato: la vista Attività di Teams non è descritta nella Guida;
   nella vista dei file di supporto la radice si chiama «cartella principale» come in Teams.
