@@ -339,6 +339,13 @@ export const GUIDA: GuidaPagina[] = [
     sottotitolo: "Rilanciare una skill su un documento che esiste già.",
   },
   {
+    slug: "controllo-coerenza",
+    file: "controllo-coerenza",
+    sezione: "Lavorare con Claude",
+    titolo: "Controllare la coerenza",
+    sottotitolo: "Far rileggere a Claude i documenti di un intervento per trovare dove non concordano.",
+  },
+  {
     slug: "frizioni",
     file: "frizioni",
     sezione: "Lavorare con Claude",

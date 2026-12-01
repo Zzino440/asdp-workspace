@@ -76,7 +76,20 @@
 - **Poi**: tool MCP per i passi del flusso (`changeApproval`; `approve` solo per chi ha "approve" e dopo conferma
   esplicita in chat); evidenza dell'approvazione del cliente caricata in Storage invece del testo libero.
 - **Fatto quando**: un approvatore vede l'esito di Claude voce per voce prima di decidere.
-- **Vedi anche**: voce 27, dove l'esito può arrivare da un run nel cloud senza Claude Desktop.
+- **Vedi anche**: voce 27, dove l'esito può arrivare da un run nel cloud senza Claude Desktop; voce 28: la coerenza
+  con i documenti a monte la guarda già `asdp:coherence-review`, da riusare ristretta al documento.
+
+### 28. [ ] Controllo di coerenza tra i documenti
+
+- **Perché**: ogni skill controlla solo il proprio documento e i gate ne guardano uno alla volta; un cambio a monte
+  lascia indietro i documenti a valle senza che si veda.
+- **Cosa**: skill `asdp:coherence-review` (sola lettura, rapporto in chat, solo discordanze tra due documenti con
+  le due citazioni a confronto) e «Controlla la coerenza» nel Percorso e in «Chiedi a Claude».
+- **Stato**: app 0.64.0 su `feat/controllo-coerenza` e plugin 0.24.0 su `feature/coherence-review`, non committati.
+  L'app si unisce in `master` dopo che il plugin con la skill è su `main`.
+- **Fatto quando**: su PSW, con discordanze messe apposta, la skill le trova tutte e non segnala altro.
+- **Da decidere dopo la prova**: quanto rumore fa (tetto di 15 rilievi, contraddizioni di contenuto); se salvare il
+  rapporto nel progetto; se portare nell'app, senza AI, il confronto delle versioni nella riga Fonte (`TODO.md`).
 
 ### 21. [ ] Commenti sul testo del documento
 

@@ -25,6 +25,29 @@
 
 ## Storia
 
+## [0.64.0] 2026-12-01 — Controllo di coerenza tra i documenti
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Percorso: accanto a «Fasi e documenti», con almeno due documenti nell'intervento, «Controlla la coerenza» copia
+  la richiesta per la skill `asdp:coherence-review` (plugin `asdp` 0.24.0): Claude rilegge i documenti
+  dell'intervento e segnala in chat solo le discordanze tra due documenti, senza modificarli.
+- Pagina del documento: voce «Controlla la coerenza» in «Chiedi a Claude» (quel documento contro quelli a monte;
+  non sul Kickoff Pack).
+- `coherencePrompt` in `src/lib/prompts.ts`. Nessuna modifica al server MCP.
+- Guida: pagina nuova «Controllare la coerenza»; richiami in «Come si usa questa app», «Lanciare una skill» e
+  «Aggiornare un documento».
+
+### Migrazioni e configurazione
+- Nessuna. Serve il plugin `asdp` 0.24.0, che porta la skill.
+
+### Test eseguiti
+- Typecheck, lint, unit test (2 nuovi su `coherencePrompt`) e build.
+- Nel browser su PSW (locale): il pulsante del Percorso e la voce di «Chiedi a Claude» copiano il prompt giusto,
+  la pagina della Guida si apre.
+- Da provare: la skill da Claude con discordanze messe apposta.
+
 ## [0.63.0] 2026-12-01 — Sezioni di Amministrazione nella barra laterale
 
 **Autore**: Lorenzo Belli con Claude Code

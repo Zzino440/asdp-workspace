@@ -15,6 +15,10 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 ## Dove siamo
 
 - **Versione**: `0.63.0` su `master`, pushata con tag. La storia di ogni versione è nel CHANGELOG.
+- **In corso, non committato** (ROADMAP 28, controllo di coerenza): app `0.64.0` sul ramo `feat/controllo-coerenza`
+  («Controlla la coerenza» nel Percorso e in «Chiedi a Claude», pagina della Guida); plugin `asdp` 0.24.0 e
+  `asdp-project` 0.2.9 sul ramo `feature/coherence-review` di `dst-claude-skills` (skill `asdp:coherence-review`,
+  `draft`, senza eval per decisione di Lorenzo). Ordine: prova su PSW, plugin su `main`, poi l'app in `master`.
 - **Resta della 0.63.0**: riallineare l'artifact del design system (sottovoci di
   Amministrazione nella regola della barra laterale).
 - **Resta della 0.62.0**: artifact
@@ -56,6 +60,10 @@ Priorità in [`docs/ROADMAP.md`](ROADMAP.md), idee in `TODO.md`. Qui solo ciò c
 Funzioni in `master` o sul ramo in corso non ancora provate fino in fondo, con la versione tra parentesi. Prove con file e Teams sempre
 su PSW, mai su PFS. Una voce provata si cancella.
 
+- Controllo di coerenza (0.64.0, plugin 0.24.0): su PSW I02 mettere apposta una Fonte a una versione vecchia, un
+  caso d'uso senza User Story, un target NFR diverso tra P1.3 e T2.2, una D[N] risposta e non applicata, più una
+  contraddizione interna a un documento e una frase scritta male. La skill deve trovare le prime quattro, non le
+  ultime due, e non salvare nulla. Plugin caricato dalla cartella locale.
 - `report_bug` (0.62.0): da provare da Claude col connettore locale ricollegato (la riga deve comparire in
   Amministrazione → Segnalazioni con fonte «Claude»). «Segnalazioni» nella ricerca rapida (Ctrl+K) e nel percorso in alto:
   aggiunte con Docker spento, non viste nel browser.

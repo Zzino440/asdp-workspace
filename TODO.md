@@ -74,7 +74,6 @@
 
 ## Idee (al massimo 5, una riga)
 
-- «Controlla la coerenza» in «Chiedi a Claude» per P1.3 e T1.4: requisiti in contraddizione o ambigui, risposte D[N] che confliggono.
 - Avviso «documento a monte cambiato»: la T1.4 (T4.1, T4.2) segnala se il P1.3 ha una versione più nuova di quella nelle sue Fonti.
 - Fathom: proposta automatica a riunione finita (webhook) e filtro per dominio del cliente.
 - Contesto ASDP (T2.4, task T4.3) dove lavora Claude Code, nei repo di codice.
