@@ -46,7 +46,8 @@
 - Typecheck, lint, unit test (2 nuovi su `coherencePrompt`) e build.
 - Nel browser su PSW (locale): il pulsante del Percorso e la voce di «Chiedi a Claude» copiano il prompt giusto,
   la pagina della Guida si apre.
-- Da provare: la skill da Claude con discordanze messe apposta.
+- Skill provata due volte in modalità file su un clone locale di PSW I01 (esito nel CHANGELOG del plugin `asdp`
+  0.24.0). Da provare da Claude Desktop con il connettore.
 
 ## [0.63.0] 2026-12-01 — Sezioni di Amministrazione nella barra laterale
 

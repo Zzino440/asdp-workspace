@@ -85,11 +85,13 @@
   lascia indietro i documenti a valle senza che si veda.
 - **Cosa**: skill `asdp:coherence-review` (sola lettura, rapporto in chat, solo discordanze tra due documenti con
   le due citazioni a confronto) e «Controlla la coerenza» nel Percorso e in «Chiedi a Claude».
-- **Stato**: app 0.64.0 su `feat/controllo-coerenza` e plugin 0.24.0 su `feature/coherence-review`, non committati.
-  L'app si unisce in `master` dopo che il plugin con la skill è su `main`.
-- **Fatto quando**: su PSW, con discordanze messe apposta, la skill le trova tutte e non segnala altro.
-- **Da decidere dopo la prova**: quanto rumore fa (tetto di 15 rilievi, contraddizioni di contenuto); se salvare il
-  rapporto nel progetto; se portare nell'app, senza AI, il confronto delle versioni nella riga Fonte (`TODO.md`).
+- **Stato**: in `master` dalla 0.64.0, plugin `asdp` 0.24.0 su `main`. Provata in modalità file su un clone di PSW
+  I01 (due esecuzioni): trova le discordanze messe apposta, ignora le esche, trova tre discordanze vere.
+- **Resta**: prova da Claude Desktop con il connettore; decidere due regole: lo stato di processo si segnala da solo
+  solo se sulla coppia non c'è già un rilievo di contenuto? uno scarto dichiarato senza motivo è un rilievo?
+  Chiarire l'azione quando il proprietario del valore e la copia divergono.
+- **Da decidere poi**: se salvare il rapporto nel progetto; se portare nell'app, senza AI, il confronto delle
+  versioni nella riga Fonte (`TODO.md`); costo (legge tutti i documenti per intero, circa 3 minuti su 7 documenti).
 
 ### 21. [ ] Commenti sul testo del documento
 
