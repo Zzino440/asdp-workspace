@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { MapDoc, NextStep } from "./percorso";
-import { isActionable, sortGroups, workRows, type StepKind } from "./work-rows";
+import { isActionable, isWaiting, latestPerDocument, sortGroups, splitRows, workRows, type StepKind } from "./work-rows";
 
 const TODAY = "2026-12-01";
 const SOON = "2026-12-08";
@@ -97,6 +97,49 @@ describe("workRows", () => {
   it("un documento senza segnali non è una riga", () => {
     const quiet = [doc("ok.md", "Approvato"), doc("wip.md", "In corso")].map((d) => ({ typeName: "x", phase: 1, doc: d, approvers: null }));
     expect(workRows([], quiet, TODAY, SOON)).toEqual([]);
+  });
+});
+
+describe("splitRows", () => {
+  it("tiene tre righe in vista e le altre dietro «Altri N»", () => {
+    const rows = workRows(["A", "B", "C", "D", "E"].map((c) => step(c, "current")), [], TODAY, SOON);
+    const { shown, hidden } = splitRows(rows);
+    expect(shown.map((r) => r.step?.code)).toEqual(["A", "B", "C"]);
+    expect(hidden.map((r) => r.step?.code)).toEqual(["D", "E"]);
+  });
+
+  it("modifiche richieste e scadenze passate restano in vista anche oltre il limite", () => {
+    const late = (path: string) => doc(path, "In corso", { deadline: "2026-11-20" });
+    const rows = workRows(
+      [step("P1.3", "next"), ...["a", "b", "c"].map((p) => step(p, "behind", late(`${p}.md`))), step("T3.1", "ahead")],
+      [],
+      TODAY,
+      SOON,
+    );
+    const { shown, hidden } = splitRows(rows);
+    expect(shown.map((r) => r.key)).toEqual(["P1.3/", "a.md", "b.md", "c.md"]);
+    expect(hidden.map((r) => r.step?.code)).toEqual(["T3.1"]);
+  });
+});
+
+describe("isWaiting", () => {
+  it("vale per il documento Completo in attesa di chi approva, non per la sola scadenza vicina", () => {
+    const docs = [
+      { typeName: "Architettura", phase: 2, doc: doc("done.md", "Completo"), approvers: mineOnly },
+      { typeName: "Rischi", phase: 3, doc: doc("near.md", "In corso", { deadline: "2026-12-05" }), approvers: null },
+    ];
+    expect(workRows([], docs, TODAY, SOON).map((r) => [r.key, isWaiting(r)])).toEqual([
+      ["done.md", true],
+      ["near.md", false],
+    ]);
+  });
+});
+
+describe("latestPerDocument", () => {
+  it("tiene l'evento più recente di ogni documento, fino al limite", () => {
+    const event = (project_id: string, path: string, n: number) => ({ project_id, path, n });
+    const events = [event("p1", "a.md", 1), event("p1", "a.md", 2), event("p2", "a.md", 3), event("p1", "b.md", 4), event("p1", "c.md", 5)];
+    expect(latestPerDocument(events, 3).map((e) => e.n)).toEqual([1, 3, 4]);
   });
 });
 

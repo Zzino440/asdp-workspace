@@ -222,6 +222,9 @@ Pillola (`rounded-full`, bordo 1px, `px-2 py-0.5`, `text-xs` peso 500) con la pa
 
 Stato sconosciuto: come Da fare. Nessuno stato: "—" in `muted-foreground`.
 
+Nelle righe dense della Dashboard la pillola è sostituita da un'icona 16px nel colore `state-*-foreground` con la
+parola scritta accanto in `muted-foreground` (vedi «Gruppo progetto della Dashboard»).
+
 ## Tipografia
 
 - **Roboto Flex** (`--font-sans`) per l'interfaccia, **JetBrains Mono** (`--font-mono`) per percorsi,
@@ -356,20 +359,39 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
 - Un clic isola la fase: nella lista resta solo lei, aperta (`aria-pressed`). Un secondo clic sulla stessa
   fase, o il pulsante ghost `sm` «Mostra tutte le fasi» sotto lo stepper, torna a tutte le fasi.
 
-### Blocco progetto della Dashboard
-- Un riquadro `rounded-lg` con bordo `border` per ogni intervento aperto, in colonna con gap 16px.
-- Intestazione `px-4 py-3`: nome del progetto peso 500 (link al Percorso), codice e intervento in mono `text-xs`
-  `muted-foreground`; a destra «Fase N · nome · X/Y pronti» `text-xs` `muted-foreground`.
-- Righe `px-4 py-3` separate da `border-t`: titolo del passo `text-sm`, Badge di stato (`default` «Prossimo
-  passo», `outline` «Arretrato» e «Puoi anticipare», `destructive` «Modifiche richieste», DocumentStateBadge) e
-  una riga `text-xs` `muted-foreground` con fase (solo se diversa da quella dell'intervento), Feature, domande,
-  chi approva e scadenza (`destructive` peso 500 se passata). A destra un Button `sm` `outline`.
-- Una sola riga in evidenza per riquadro, la prima: fondo `primary` al 10%, titolo peso 500 e l'unico Button
-  `default` del riquadro.
-- Le altre righe stanno in un `<details>` nativo con sommario `text-sm` `muted-foreground` «Altri N passi per te»;
-  fuori restano solo quelle con modifiche richieste o scadenza passata.
+### Gruppo progetto della Dashboard
+- In cima tre riquadri in riga (`grid-cols-3`, gap 12px), a tutta larghezza: `card`, `rounded-lg`, `px-4 py-3`,
+  etichetta `text-xs` `muted-foreground` e numero `text-2xl` peso 500. «Tocca a te», «Da approvare», «In attesa
+  di altri». Solo «Da approvare» è un link (hover su `muted`): con un numero sopra lo zero ha fondo `primary` al
+  10% e anello `primary` di 1px.
+- Due colonne da 1280px (`xl`): a sinistra i gruppi, a destra una colonna larga 288px (18rem) con «In attesa di
+  altri» e «Attività recente»; sotto, una colonna sola. Senza contenuto a destra i gruppi usano tutta la larghezza.
+- Un gruppo per intervento con qualcosa da fare, senza riquadro né bordi, in colonna con gap 24px.
+- Intestazione `px-2.5`: nome del progetto peso 500 (link al Percorso), codice e intervento in mono `text-xs`
+  `muted-foreground`; a destra la barra delle fasi e «Fase N · nome» `text-xs` `muted-foreground`.
+- Barra delle fasi: cinque segmenti `h-1 w-4 rounded-full` con gap 2px; fasi passate `state-approved-border`,
+  fase attuale `primary`, le altre `muted`. Dice solo dove si è: l'avanzamento è nello Stepper delle fasi.
+- Riga: tutta un link, `rounded-lg px-2.5 py-2 text-sm`, hover su `muted`. A sinistra l'icona di stato (vedi
+  sotto), poi il titolo e, in `text-xs` `muted-foreground`, stato, «Arretrato» o «Puoi anticipare», fase (solo
+  se diversa da quella dell'intervento), chi approva; Feature in mono accanto al titolo. A destra i contatori
+  delle domande (`text-xs` con icona 14px: aperte in `foreground`, da correggere in `destructive`, da applicare
+  in `primary`), la scadenza (`destructive` peso 500 se passata) e una freccia ChevronRight `muted-foreground`.
+- Icona di stato 16px, con la parola sempre scritta accanto: CircleArrowRight `primary` (Prossimo passo, scritto
+  in `primary`), CircleDashed `muted-foreground` (documento da creare), CircleDot `state-progress-foreground`
+  (In corso), CircleCheck `state-complete-foreground` (Completo) o `state-approved-foreground` (Approvato),
+  CircleAlert `destructive` con Badge `destructive` «Modifiche richieste». Sostituisce la pillola di stato solo
+  in queste righe dense.
+- Una sola riga in evidenza per gruppo, la prima: fondo `card`, titolo peso 500, dettagli su una seconda riga e,
+  al posto della freccia, l'unico Button `default` `sm` del gruppo.
+- In vista fino a tre righe; le altre in un `<details>` nativo con sommario `text-sm` `muted-foreground`
+  «Altri N passi per te». Le righe con modifiche richieste o scadenza passata restano sempre fuori.
 - Se il prossimo passo non è tra le righe, sotto l'intestazione una riga `text-sm` `muted-foreground` dice qual è
   e a chi tocca.
+- Colonna destra: titoli di sezione `text-xs` `muted-foreground`; voci link `rounded-lg px-2.5 py-2`, hover su
+  `muted`, con un cerchio 28px per le iniziali (`muted`, `text-xs` peso 500; bordo tratteggiato `border` e testo
+  `muted-foreground` per un ruolo che nel team non ha nessuno) e tre righe: titolo `text-sm`, cosa succede o a
+  chi tocca in `text-xs` `muted-foreground`, codice del progetto in mono con la barra delle fasi o il tempo
+  trascorso.
 
 ### Menu (DropdownMenu, ContextMenu, Select)
 - `popover`, `rounded-lg`, padding 4px, `shadow-md` più anello `foreground` al 10%.

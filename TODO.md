@@ -128,7 +128,9 @@ pila `feat/`, unita in `master` e provata. Restano:
   - il kickoff della skill controlla 5 output obbligatori su 9.
 - [ ] **Contatore «Tocca a te» nella barra laterale**, se serve (la dashboard c'è dalla 0.26.0;
   oggi il contatore c'è solo per Approvazioni: calcolarlo a ogni pagina costa una lettura per
-  progetto). I file Teams modificati di recente sono nella milestone 7, sotto.
+  progetto). Stessa lettura per un pallino accanto al progetto quando lì c'è qualcosa per te (idea presa
+  da Discord, 2026-12-01: da fare a parte, dopo la Dashboard 0.59.0). I file Teams modificati di recente
+  sono nella milestone 7, sotto.
 - [ ] **Approvazione assistita da AI e MCP** (milestone 3, passo 2; il flusso manuale c'è da
   0.6.0; primo passo in `docs/ROADMAP.md`, voce 7). Claude non approva mai: prepara,
   l'approvatore decide.
@@ -184,7 +186,8 @@ l'analisi GDPR per l'IT.
   OneDrive. Stessi vincoli GDPR.
 - [ ] **Creazione del progetto da Teams**: scegliere Team e canale e proporre il team dai membri
   del Team (`TeamMember.Read.All`, già concesso).
-- [ ] **Dashboard «Tocca a me»**: file modificati di recente nei miei progetti.
+- [ ] **Dashboard «Tocca a me»**: file modificati di recente nei miei progetti (l'attività recente dei
+  documenti ASDP c'è dalla 0.59.0; qui restano i file di Teams).
 - [ ] **Più avanti** (nuovi permessi e DPIA): trascrizioni dei meeting Teams come input di P1.3;
   l'app come scheda nel canale Teams del progetto.
 - [ ] **Cloud**: URI di produzione nell'app registration (oggi `REDIRECT_URI` fisso su

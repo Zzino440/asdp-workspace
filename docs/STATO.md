@@ -8,17 +8,22 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (Dashboard per progetto, 0.58.1, sul ramo
-`feat/dashboard-per-progetto`, committata, non pushata; prima: pulizia di questo file e attività dei file di supporto,
-0.58.0, in `master`, pushate, tag `0.58.0`, migrazione sul cloud).
+**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (Dashboard a righe piatte con attese e
+attività recente, 0.59.0, sul ramo `feat/dashboard-per-progetto`: il primo giro, 0.58.1, è committato e pushato, il
+secondo non è committato; prima: pulizia di questo file e attività dei file di supporto, 0.58.0, in `master`,
+pushate, tag `0.58.0`, migrazione sul cloud).
 
 ## Dove siamo
 
 - **Versione**: `0.58.0` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
-- **In corso** (0.58.1, ramo `feat/dashboard-per-progetto`, committato, non pushato): Dashboard a riquadri per
-  progetto, versione compatta, e «Apri il passo» che apre il Percorso con la fase isolata (`?fase=N`). Controlli e
-  prove nel CHANGELOG. Resta: push, unione in `master`, riallineare l'artifact del design system alla voce «Blocco
-  progetto della Dashboard» di `DESIGN.md` (con l'ok di Lorenzo).
+- **In corso** (0.59.0, ramo `feat/dashboard-per-progetto`): Dashboard per progetto. Primo giro (commit
+  `454617e`, pushato, allora 0.58.1): gruppi per intervento e passo che apre il Percorso con la fase isolata
+  (`?fase=N`). Secondo giro (non committato): righe piatte con icona di stato, fino a tre righe in vista, colonna
+  destra con «In attesa di altri» e «Attività recente», tre riquadri numerici in cima al posto dell'avviso delle
+  approvazioni; la 0.58.1 non è mai uscita dal
+  ramo e diventa 0.59.0. Controlli e prove nel CHANGELOG. Resta: commit e push, unione in `master` con tag
+  `0.59.0`, riallineare l'artifact del design system a `DESIGN.md` («Gruppo progetto della Dashboard» e stato a
+  icona in «Stati dei documenti»), con l'ok di Lorenzo.
 - **Ultimo lavoro** (0.58.0): vista File | Attività anche nei file di supporto; finestra Rivedi/Dettagli delle
   frizioni più larga. Lasciati fuori di proposito: pallino delle novità sulle cartelle, `action` in
   `list_activity` (MCP invariato). Visto e non toccato: la vista Attività di Teams non è descritta nella Guida;
@@ -123,9 +128,10 @@ lettura e modifica a 1024 px (0.57.7).
 - Guida, «Pagina del documento»: da rileggere con un documento davanti (0.53.1).
 
 **Altro**
-- Dashboard a riquadri (0.58.1): righe con modifiche richieste, in attesa di approvazione, scadenza vicina e
-  passata, mai viste a schermo (in locale nessun documento è in quegli stati); riquadri di `tl@` a 768 e 375 px;
-  più di 3 progetti insieme. Approvazioni: titolo cliccabile (0.54.0).
+- Dashboard (0.59.0): righe con modifiche richieste, scadenza vicina e passata, documenti Completo in «In attesa
+  di altri», gruppi con più di tre righe («Altri N passi per te»), riquadro «Da approvare» a zero, mai visti a schermo (in locale nessun dato
+  così); i gruppi di `tl@` nel browser; più di 3 progetti insieme; «Attività recente» con più autori.
+  Approvazioni: titolo cliccabile (0.54.0).
 - Documenti di prodotto in un intervento dopo I01, «Nessuna modifica per Ixx» (0.55.1): ora in locale PSW ha I02.
 - Percorso: Fase 4 isolata con molte Feature (0.57.3).
 - Frizioni: finestra Rivedi con un testo lungo (0.58.0).
@@ -192,11 +198,17 @@ lettura e modifica a 1024 px (0.57.7).
 
 ## Decisioni prese
 
-- **Dashboard** (2026-12-01, Lorenzo): un riquadro per intervento, versione compatta (una riga in evidenza, il
-  resto sotto «Altri N passi per te»; scartata «tutto aperto», troppo lunga con 3-5 progetti a persona). Restano
-  fuori dal ripiego solo modifiche richieste e scadenze passate. Il pulsante del passo apre il Percorso sulla sua
-  fase, non copia il prompt (l'azione resta in un posto solo). La scheda di benvenuto resta in cima. `fase`
-  nell'indirizzo vale solo all'ingresso: lo stepper continua a non scriverlo (decisione del 2026-11-30).
+- **Dashboard** (2026-12-01, Lorenzo, due giri): un gruppo per intervento, i più urgenti in cima. Il passo apre
+  il Percorso sulla sua fase, non copia il prompt (l'azione resta in un posto solo). La scheda di benvenuto resta
+  in cima. `fase` nell'indirizzo vale solo all'ingresso: lo stepper continua a non scriverlo (decisione del
+  2026-11-30). Secondo giro, chiesto per un aspetto più moderno (Notion, Discord, Git come riferimenti): si prende
+  il meccanismo, non l'aspetto. Righe piatte alla GitHub al posto dei riquadri, fino a tre in vista e poi «Altri N»
+  (sostituisce «una sola riga in vista» del primo giro; modifiche richieste e scadenze passate sempre fuori),
+  colonna destra sopra i 1280 px con «In attesa di altri» e «Attività recente» di tutti, compresi i propri
+  salvataggi, solo documenti ASDP e una riga per documento. I tre riquadri con i numeri, scartati come aggiunta, entrano al posto
+  dell'avviso delle approvazioni (chiesto da Lorenzo: l'avviso occupava una riga per una frase). Scartati: saluto,
+  feed grezzo (su PSW quasi solo file di supporto), colori nuovi. Pallino del progetto nella
+  barra laterale: dopo, a parte (`TODO.md`).
 - **Attività dei file di supporto** (2026-12-01, Lorenzo): uguale alla vista di Teams, con l'azione registrata
   nel database, invece di una versione leggera senza migrazione.
 - **Skill nel cloud con i Managed Agents** (2026-11-30, Lorenzo): affiancano Claude Desktop con il plugin, che

@@ -76,6 +76,31 @@ export function workRows(steps: WorkStepInput[], docs: WorkDocInput[], today: st
   return rows.sort((a, b) => rowRank(a) - rowRank(b));
 }
 
+// Documento Completo che aspetta chi approva: non è lavoro dell'utente, va tra le attese.
+export const isWaiting = (row: WorkRow) => !isActionable(row) && row.approvers !== null;
+
+// Righe in vista di un gruppo (la prima, quelle sempre in vista, poi le altre fino a max) e righe
+// dietro «Altri N».
+export function splitRows(rows: WorkRow[], max = 3) {
+  const shown: WorkRow[] = [];
+  const hidden: WorkRow[] = [];
+  rows.forEach((row, i) => (i === 0 || row.pinned || shown.length < max ? shown : hidden).push(row));
+  return { shown, hidden };
+}
+
+// Attività recente: l'evento più recente di ogni documento (eventi già dal più recente).
+export function latestPerDocument<E extends { project_id: string; path: string }>(events: E[], limit: number) {
+  const seen = new Set<string>();
+  return events
+    .filter((e) => {
+      const key = `${e.project_id}/${e.path}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, limit);
+}
+
 // Blocchi con qualcosa da fare per primi, per urgenza della prima riga; a parità, nome del progetto.
 export function sortGroups<T extends { project: { name: string; intervention: string | null }; rows: WorkRow[] }>(groups: T[]) {
   const rank = (g: T) => (g.rows[0] ? rowRank(g.rows[0]) : IDLE_RANK + 1);

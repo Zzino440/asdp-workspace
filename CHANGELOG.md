@@ -25,43 +25,57 @@
 
 ## Storia
 
-## [0.58.1] 2026-12-01 — Dashboard per progetto
+## [0.59.0] 2026-12-01 — Dashboard per progetto, attese e attività recente
 
 **Autore**: Lorenzo Belli con Claude Code
 
-PATCH: stessa pagina e stesse regole di «tocca a te», cambia come sono disposte (come i ritocchi del Percorso
-0.57.x). MCP invariato.
+MINOR: entra una funzione nuova, l'attività recente dei documenti nella Dashboard. Questa voce prende il posto
+della 0.58.1 («Dashboard per progetto»), preparata lo stesso giorno sullo stesso ramo e mai unita in `master`.
+MCP invariato.
 
 ### Cosa è cambiato
 - UI, Dashboard: al posto della lista di carte, delle sezioni «In attesa di altri» e «Scadenze» e della tabella
-  «I tuoi progetti» c'è un riquadro per ogni intervento aperto, con fase e documenti pronti in testa. Ogni
-  riquadro mette in evidenza una riga sola, quella da cui partire, con l'unico pulsante pieno; il resto sta sotto
-  **Altri N passi per te**. Restano sempre in vista le righe con modifiche richieste o scadenza passata. Se il
-  prossimo passo tocca a qualcun altro il riquadro dice a chi, e sotto cosa si può fare intanto. In cima i
-  riquadri dove c'è qualcosa da fare. Da telefono non c'è più una tabella da scorrere di lato.
-- UI, Dashboard: il pulsante di un passo senza documento è **Apri il passo** e apre il Percorso con la fase di
-  quel passo già isolata e in vista (prima «Apri il Percorso» lasciava in cima, davanti a un altro passo).
+  «I tuoi progetti» c'è un gruppo per ogni intervento aperto in cui l'utente ha qualcosa da fare, i più urgenti
+  in cima. Niente riquadri: righe piatte, cliccabili per intero, con un'icona di stato (la parola resta scritta),
+  le domande D[N] e la scadenza a destra. La prima riga è quella da cui partire, con l'unico pulsante pieno del
+  gruppo. Si vedono fino a tre righe; le altre stanno sotto **Altri N passi per te**, tranne quelle con modifiche
+  richieste o scadenza passata, sempre in vista. In testa al gruppo una barra di cinque segmenti dice la fase.
+- UI, Dashboard: sopra i 1280 px una colonna a destra (sotto, più in basso) con **In attesa di altri** (gli
+  interventi in cui non c'è niente da fare, con il prossimo passo e a chi tocca, e i propri documenti Completo
+  con chi li approva) e **Attività recente** (gli ultimi cinque documenti ASDP toccati nei propri progetti:
+  cosa è successo, chi, quando; anche i propri salvataggi, non i file di supporto).
+- UI, Dashboard: in cima tre riquadri con un numero, **Tocca a te**, **Da approvare** e **In attesa di altri**.
+  «Da approvare» apre Approvazioni e si colora quando c'è almeno un documento: prende il posto dell'avviso a
+  tutta riga.
+- UI, Dashboard: un passo senza documento apre il Percorso con la fase di quel passo già isolata e in vista
+  (prima «Apri il Percorso» lasciava in cima, davanti a un altro passo).
 - UI, Dashboard: un documento di prodotto da creare o completare (es. Contesto Tecnico) compare una volta sola
   per progetto, non una per intervento aperto. Un documento che è anche un passo è una riga sola.
 - UI, Dashboard: l'amministratore che non è in nessun team legge dove trovare i progetti, non «Chiedi al PM».
-  Il passo 3 della scheda di benvenuto indica i riquadri sotto.
+  Il passo 3 della scheda di benvenuto indica i gruppi sotto.
 - UI, Percorso: il parametro `fase` (0-4) nell'indirizzo isola una fase all'ingresso. Lo stepper continua a non
   scrivere l'indirizzo.
-- Guida («Come usare l'app», Dashboard) e `DESIGN.md` («Blocco progetto della Dashboard») aggiornati.
+- Guida («Come usare l'app», Dashboard) e `DESIGN.md` («Gruppo progetto della Dashboard», stato a icona nelle
+  righe dense) aggiornati. `TODO.md`: pallino del progetto nella barra laterale, da fare a parte.
 
 ### Migrazioni e configurazione
 - Nessuna
 
 ### Test eseguiti
-- `tsc --noEmit`, `pnpm lint`, `pnpm test` (239 test, 9 nuovi in `work-rows.test.ts`), `pnpm build`: passano.
-- Browser in locale con l'account di Lorenzo su PSW, a 1440, 768 e 375 px: due riquadri (I01, I02), «Crea
-  Contesto Tecnico» una volta sola, un solo pulsante pieno per riquadro, «Altri 2 passi per te» si apre, nessuno
-  scorrimento orizzontale, «Apri il passo» porta alla fase isolata con il passo in vista (1440 e 375 px), «Mostra
-  tutte le fasi» torna a tutte, il Percorso senza `fase` si apre come prima.
-- Pagina scaricata come `tl@`, `admin@` e `nessuno@` (non nel browser): riquadri di CRM-EN e PFS, riga «tocca ad
-  AF (nessuno nel team)» su PFS, testo dell'amministratore, Percorso di PFS con `fase=0` e la sola Fase 0.
-- Non provato a schermo: righe con modifiche richieste, in attesa di approvazione e scadenze (nessun documento in
-  quegli stati in locale; coperte dai test unitari); i riquadri di `tl@` a 768 e 375 px.
+- `tsc --noEmit`, `pnpm lint`, `pnpm test` (243 test, 13 in `work-rows.test.ts`), `pnpm build`: passano.
+- Browser in locale con l'account di Lorenzo su PSW, a 1440, 1024 e 375 px: a sinistra solo I01 con tre righe
+  («Crea Contesto Tecnico» una volta sola, un solo pulsante pieno), «5 domande aperte» e «1 da applicare» a destra
+  della riga della F05; I02 in «In attesa di altri» con «tocca ad AF (nessuno nel team)»; «Attività recente» con
+  due documenti e nessun file di supporto; sotto i 1280 px una colonna sola, nessuno scorrimento orizzontale a
+  375 px; un clic sulla riga «Crea Risk Register» apre il Percorso con la sola Fase 3; i tre riquadri in cima
+  dicono 3, 1, 1 e «Da approvare» porta ad Approvazioni.
+- Pagina scaricata come `tl@`, `admin@` e `nessuno@` (non nel browser): gruppi di CRM-EN e PFS, «Prossimo
+  passo: Requisiti Consolidati, tocca ad AF (nessuno nel team).» su PFS, nessuna colonna destra, testi degli
+  stati vuoti invariati.
+- Con la 0.58.1, non rifatto: il Percorso con `fase=0` e «Mostra tutte le fasi», il Percorso senza `fase`.
+- Non provato a schermo: righe con modifiche richieste, scadenze, documenti in attesa di approvazione nella
+  colonna destra e gruppi con più di tre righe (nessun dato così in locale; coperti dai test unitari); i gruppi
+  di `tl@` nel browser.
 
 ## [0.58.0] 2026-12-01 — Attività dei file di supporto
 
