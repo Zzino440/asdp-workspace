@@ -25,6 +25,28 @@
 
 ## Storia
 
+## [0.61.1] 2026-12-01 — Percorso: dalle domande al punto del documento
+
+**Autore**: Lorenzo Belli con Claude Code
+
+PATCH: ritocco all'elenco «Vedi le domande» del Percorso.
+
+### Cosa è cambiato
+- UI, Percorso: in «Vedi le domande» ogni riga è un link che apre il documento sulla domanda. Lo stato è un
+  pallino a sinistra con i colori della pagina del documento; a destra resta scritto solo se non è «Aperta».
+- UI, pagina documento: aperta con `#d4` nell'indirizzo scorre alla domanda e la fa lampeggiare, come il clic
+  nel pannello «Domande» (prima restava in cima).
+- Guida: «Domande aperte», nota «Nell'app».
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, unit test (264), build: passano.
+- Browser, PSW (Analisi Tecnica F05, 5 aperte e 1 da applicare): clic su D4 nel Percorso apre il documento con la
+  D4 sotto l'intestazione; a destra una sola scritta («Risposta da applicare»); a 375 px nessuno scorrimento
+  orizzontale. Non provati: stati «Rimandata» e «Da correggere» (nessun documento locale li ha).
+
 ## [0.61.0] 2026-12-01 — Domande D[N] in un posto solo: i Requisiti Consolidati
 
 **Autore**: Lorenzo Belli con Claude Code

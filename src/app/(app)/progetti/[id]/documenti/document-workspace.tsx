@@ -27,6 +27,7 @@ import type { Gate } from "@/lib/gates";
 import { changedBlocks, spliceMarkdown } from "@/lib/markdown-splice";
 import {
   optionsOf,
+  QUESTION_DOT,
   QUESTION_STATUS_LABEL,
   questionsOf,
   resolvedLabel,
@@ -69,14 +70,7 @@ const takeAnchor = (path: string) => {
   return found;
 };
 
-// Pallino dello stato di una D[N] nel pannello, con i colori dei riquadri nel testo.
-const QUESTION_DOT: Record<QuestionStatus, string> = {
-  aperta: "bg-(--state-complete-border)",
-  rimandata: "bg-(--state-todo-border)",
-  da_applicare: "bg-(--state-progress-border)",
-  da_correggere: "bg-destructive",
-};
-// Stesso colore, per il lampeggio della domanda quando ci si salta.
+// Colore del pallino di una D[N] (QUESTION_DOT), per il lampeggio della domanda quando ci si salta.
 const QUESTION_COLOR: Record<QuestionStatus, string> = {
   aperta: "var(--state-complete-border)",
   rimandata: "var(--state-todo-border)",
@@ -470,14 +464,14 @@ export function DocumentWorkspace(props: {
     window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY - line - 16, behavior: "smooth" });
   };
   // Porta alla domanda e la fa lampeggiare per un attimo. Nell'editor è il suo titolo "D3 · …".
-  const goToQuestion = (event: React.MouseEvent, id: string) => {
+  const goToQuestion = (event: React.MouseEvent | null, id: string) => {
     const target =
       contentRef.current?.querySelector<HTMLElement>(`#${id}`) ??
       [...(editorRootRef.current?.querySelectorAll<HTMLElement>(":is(h2, h3, h4, h5, h6)") ?? [])].find((h) =>
         (h.textContent ?? "").toLowerCase().startsWith(`${id} ·`),
       );
     if (!target) return;
-    event.preventDefault();
+    event?.preventDefault();
     // Nell'editor il "❓ Da chiarire" è un blocco a sé subito prima del titolo: si scorre a quello.
     const note = target.previousElementSibling as HTMLElement | null;
     scrollToElement(isEditing && note?.textContent?.trimStart().startsWith("❓") ? note : target);
@@ -496,6 +490,13 @@ export function DocumentWorkspace(props: {
       { duration: 1800, delay: 300, easing: "ease-in" },
     );
   };
+
+  // Aperta con #d3 (dal Percorso): il testo arriva dopo il caricamento e il browser non scorre da solo.
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (/^d\d+$/.test(id)) goToQuestion(null, id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Porta all'n-esimo punto risolto e lo fa lampeggiare in verde, come le domande. In lettura è il
   // blocco dell'etichetta n-esima; nell'editor il blocco più interno con la traccia n-esima.

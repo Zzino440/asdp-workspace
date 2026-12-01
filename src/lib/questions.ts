@@ -18,6 +18,14 @@ export const QUESTION_STATUS_LABEL: Record<QuestionStatus, string> = {
   da_correggere: "Da correggere",
 };
 
+// Pallino dello stato, uguale nel documento e nel Percorso.
+export const QUESTION_DOT: Record<QuestionStatus, string> = {
+  aperta: "bg-(--state-complete-border)",
+  rimandata: "bg-(--state-todo-border)",
+  da_applicare: "bg-(--state-progress-border)",
+  da_correggere: "bg-destructive",
+};
+
 // Le righe indicizzate prima di status hanno solo answered.
 export const statusOf = (q: Question): QuestionStatus => q.status ?? (q.answered ? "da_applicare" : "aperta");
 
