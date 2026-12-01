@@ -47,14 +47,6 @@
 - **Fatto quando**: decisioni scritte in `docs/STATO.md` ("Decisioni prese") e migrazione o
   Guida corretta.
 
-### 6. [ ] Guscio responsive
-
-- **Perché**: la barra laterale resta larga 240 px anche sul telefono (a 375 px restano circa
-  100 px di contenuto); approvare e rispondere alle D[N] sono azioni da telefono.
-- **Cosa**: barra laterale a scomparsa sotto `md` e padding più piccolo in
-  `src/app/(app)/layout.tsx`.
-- **Fatto quando**: dashboard, documento e approvazioni si usano a 375 px.
-
 ### 13. [ ] Test end-to-end minimi
 
 - **Perché**: le prove delle funzioni nuove sono tutte a mano.
