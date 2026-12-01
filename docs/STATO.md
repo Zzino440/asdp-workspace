@@ -15,8 +15,8 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 ## Dove siamo
 
 - **Versione**: `0.62.0` su `master`, pushata. La storia di ogni versione è nel CHANGELOG.
-- **In corso**: `feat/sidebar-admin` (0.63.0, sezioni di Amministrazione nella barra laterale e in Ctrl+K), fatta e
-  verificata in locale, non committata. Da fare: commit, merge in `master`, tag; riallineare l'artifact del design
+- **In corso**: `feat/sidebar-admin` (0.63.0, sezioni di Amministrazione nella barra laterale e in Ctrl+K), fatta,
+  verificata in locale e committata (anche il percorso in alto di Frizioni). Da fare: merge in `master`, tag; riallineare l'artifact del design
   system (sottovoci di Amministrazione nella regola della barra laterale).
 - **Resta della 0.62.0**: artifact
   del design system da riallineare (voce «Segnalazioni» con icona Bug nella barra laterale e nel menu utente).
