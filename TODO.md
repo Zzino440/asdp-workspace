@@ -67,8 +67,6 @@
   e il documento va subito a chi approva (`approval-actions.tsx`).
 - [ ] **«Passa alla Fase N» non dice cosa non è approvato**: la fase avanza con documenti Completo che non hanno
   passato il gate, e la finestra di conferma non li elenca (`advance-phase.tsx`).
-- [ ] **Rispondere a una D[N] dall'MCP**: `answerQuestion` accetta già `via: "mcp"` ma nessun tool lo espone;
-  Claude riscrive l'intero documento con `update_document` per spuntare una casella.
 
 ## Idee (al massimo 5, una riga)
 

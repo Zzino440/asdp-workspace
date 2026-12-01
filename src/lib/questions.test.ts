@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerQuestion, inheritedQuestions, optionsOf, questionsOf, resolvedOf, tracesOf } from "./questions";
+import { answerQuestion, inheritedQuestions, optionIndex, optionsOf, questionsOf, resolvedOf, tracesOf } from "./questions";
 
 const body = `## Domande aperte
 
@@ -151,5 +151,22 @@ describe("inheritedQuestions", () => {
       ["D2", "rimandata"],
       ["D3", "chiusa"],
     ]);
+  });
+});
+
+describe("optionIndex", () => {
+  const options = ["Solo gli Operatori", "Tutti gli utenti", "Altro: ___"];
+
+  it("trova l'opzione come è scritta, senza badare a spazi e maiuscole", () => {
+    expect(optionIndex(options, "  tutti  gli UTENTI ")).toBe(1);
+  });
+
+  it("«Altro» trova l'opzione da completare a mano", () => {
+    expect(optionIndex(options, "Altro")).toBe(2);
+    expect(optionIndex(options, "altro:")).toBe(2);
+  });
+
+  it("-1 per un'opzione che non c'è", () => {
+    expect(optionIndex(options, "Nessuno")).toBe(-1);
   });
 });

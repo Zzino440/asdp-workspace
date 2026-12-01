@@ -1,9 +1,9 @@
 import "server-only";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { createDocument, DocumentError, INDEX_STALE_WARNING, listReviews, listVersions, readDocument, saveDocument } from "@/lib/documents";
+import { answerQuestion, createDocument, DocumentError, INDEX_STALE_WARNING, listReviews, listVersions, readDocument, saveDocument } from "@/lib/documents";
 import { changesRequested } from "@/lib/document-status";
-import { questionsOf } from "@/lib/questions";
+import { optionIndex, optionsOf, questionsOf } from "@/lib/questions";
 import { derivePath } from "@/lib/percorso";
 import { loadPathInput } from "@/lib/project-steps";
 import { SAVE_ERRORS } from "../errors";
@@ -231,6 +231,66 @@ export function registerDocumentTools(server: McpServer, clientFor: ClientFor) {
         });
       } catch (e) {
         if (!(e instanceof DocumentError)) throw e;
+        return failure(SAVE_ERRORS[e.code]);
+      }
+    },
+  );
+
+  server.registerTool(
+    "answer_question",
+    {
+      title: "Rispondi a una domanda D[N]",
+      description:
+        "Risponde a una domanda D[N] di un documento come «Rispondi» nell'app: spunta una sola opzione (e toglie la " +
+        "spunta alle altre) con un commit a nome dell'utente, senza riscrivere il documento. Usalo solo con la " +
+        "risposta che ha dato l'utente, mai con una tua. option è il testo dell'opzione come appare nel documento " +
+        "(senza «- [ ]»); per «Altro:» passa anche other con la risposta. Dopo, la domanda ha status da_applicare: " +
+        "la risposta va applicata rilanciando la skill sul documento. Nella T1.4 le D[N] sono copie: si rispondono " +
+        "nei Requisiti Consolidati (P1.3) dello stesso intervento.",
+      inputSchema: z.object({
+        project: z.string().describe("Codice del progetto, es. PFS"),
+        path: z.string().describe("Percorso nella repo documenti"),
+        question: z.string().regex(/^D\d+$/).describe("Id della domanda, es. D3"),
+        option: z.string().min(1).describe("Testo dell'opzione scelta, come nel documento"),
+        other: z.string().max(500).optional().describe("Risposta libera, solo per l'opzione «Altro:»"),
+        last_commit_id: z.string().describe("last_commit_id restituito da read_document"),
+      }),
+      annotations: WRITE,
+    },
+    async ({ project, path, question, option, other, last_commit_id }, ctx) => {
+      const { supabase, userId } = clientFor(ctx);
+      const id = await projectId(supabase, project);
+      if (!id) return failure(NOT_FOUND);
+      const document = await readDocument(supabase, id, path);
+      if (!document) return failure(SAVE_ERRORS.not_found);
+      const options = optionsOf(document.content, question);
+      if (options.length === 0) return failure(`La domanda ${question} non c'è nel documento o non ha opzioni da spuntare.`);
+      const index = optionIndex(options, option);
+      if (index < 0) return failure(`Opzione non trovata. Le opzioni di ${question} sono: ${options.map((o) => `«${o}»`).join(", ")}.`);
+      try {
+        const saved = await answerQuestion(supabase, {
+          projectId: id,
+          path,
+          lastCommitId: last_commit_id,
+          questionId: question,
+          option: index,
+          other,
+          via: "mcp",
+          userId,
+        });
+        return text({
+          answered: true,
+          question,
+          option: options[index],
+          last_commit_id: saved.lastCommitId,
+          url: documentUrl(id, path),
+          ...(saved.indexStale && { warning: INDEX_STALE_WARNING }),
+        });
+      } catch (e) {
+        if (!(e instanceof DocumentError)) throw e;
+        if (e.code === "not_supported")
+          return failure("Nella T1.4 le D[N] sono copie: rispondi alla stessa domanda nei Requisiti Consolidati (P1.3) dello stesso intervento.");
+        if (e.code === "incomplete") return failure("Per l'opzione «Altro:» serve la risposta in other.");
         return failure(SAVE_ERRORS[e.code]);
       }
     },

@@ -29,16 +29,19 @@
 
 **Autore**: Lorenzo Belli con Claude Code
 
-MINOR: un tool MCP nuovo (ROADMAP voce 19) più correzioni e debiti. Era stata riservata come 0.59.3: la 0.59.3 non
+MINOR: due tool MCP nuovi (ROADMAP voce 19 e TODO) più correzioni e debiti. Era stata riservata come 0.59.3: la 0.59.3 non
 esiste.
 
 ### Cosa è cambiato
 - MCP: tool `get_my_work`, il «Tocca a me» della Dashboard su tutti i progetti dell'utente (passi da fare, documenti
   da chiudere, attese, numero di approvazioni), con il link `url` di ogni voce; una riga nelle istruzioni del server.
   Campo `url` (pagina del documento nell'app) in `read_document`, `create_document` e `update_document`.
+- MCP: tool `answer_question`, la risposta a una D[N] come «Rispondi» nell'app (una sola opzione spuntata, un commit,
+  senza riscrivere il documento). Nella T1.4 rifiuta: le D[N] si rispondono nei Requisiti Consolidati, anche nel
+  service layer (`answerQuestion`).
 - UI, intestazione del progetto: date (inizio e fine previsti) accanto al cliente e descrizione sotto il nome, se ci
   sono (ROADMAP voce 9).
-- Guida: «Collegare Claude», una riga su «cosa devo fare?»; «Come usare l'app», intestazione del progetto.
+- Guida: «Collegare Claude», righe su «cosa devo fare?» e sulle risposte alle D[N]; «Come usare l'app», intestazione del progetto.
 - Salvataggio: se il commit su GitLab riesce ma l'indice di Supabase non si aggiorna, l'app mostra un avviso
   (salvataggio, dettagli, approvazione, risposta a una D[N], ripristino) invece del solo successo.
 - MCP: `update_document` e `create_document` restituiscono `warning` nello stesso caso.

@@ -140,6 +140,14 @@ export const optionsOf = (body: string, id: string) => questionBlock(body.split(
 // "Altro: ___" con o senza testo: è l'opzione da completare a mano.
 export const isOtherOption = (text: string) => /^altro:/i.test(text);
 
+// Posizione dell'opzione scritta come nel documento (spazi e maiuscole non contano); «Altro» o «Altro:»
+// trovano l'opzione da completare a mano. -1 se non c'è.
+export function optionIndex(options: string[], text: string) {
+  const norm = (t: string) => t.replace(/\s+/g, " ").trim().toLowerCase();
+  const wanted = norm(text);
+  return options.findIndex((o) => norm(o) === wanted || (isOtherOption(o) && /^altro:?$/.test(wanted)));
+}
+
 // Risponde alla domanda `id` come fa l'utente in Modifica testo: spunta solo l'opzione n. `index`
 // e toglie la spunta alle altre. Per "Altro:" il testo `other` prende il posto dei trattini. Il
 // resto del documento resta identico (anche gli a capo \r\n). null se domanda o opzione non ci

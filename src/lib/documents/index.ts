@@ -32,7 +32,7 @@ import { answerQuestion as withAnswer, optionsOf, questionsOf } from "@/lib/ques
 import { netRenames, type Rename } from "@/lib/renames";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { readAll } from "@/lib/supabase/read-all";
-import { type ApprovalStep, isDone, REVIEW_KINDS, type ReviewEvent } from "@/lib/document-status";
+import { type ApprovalStep, isDone, questionsInherited, REVIEW_KINDS, type ReviewEvent } from "@/lib/document-status";
 import { planApproval, planSave } from "@/lib/save-rules";
 import { romeDay } from "@/lib/time";
 
@@ -507,12 +507,14 @@ export async function answerQuestion(
 ) {
   const { data: indexed } = await supabase
     .from("documents")
-    .select("path")
+    .select("document_type")
     .eq("project_id", input.projectId)
     .eq("path", input.path)
     .maybeSingle();
   const { data: project } = await loadProject(supabase, input.projectId);
   if (!indexed || !project?.repo || !input.path.endsWith(".md")) throw new DocumentError("not_found");
+  // Le D[N] della T1.4 sono copie: si rispondono nei Requisiti Consolidati (come nella pagina).
+  if (questionsInherited(indexed.document_type)) throw new DocumentError("not_supported");
 
   let previous: string;
   try {

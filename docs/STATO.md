@@ -51,6 +51,9 @@ su PSW, mai su PFS. Una voce provata si cancella.
 
 - `get_my_work` e `url` nei tool dei documenti (0.60.0, ramo `feat/miglioramenti-autonomi`): da provare da
   Claude col connettore locale («cosa devo fare?» deve dire lo stesso della Dashboard).
+- `answer_question` (0.60.0, stesso ramo): da provare su PSW con una D[N] dei Requisiti Consolidati (spunta
+  l'opzione, poi «Risposta da applicare» nella pagina) e su una T1.4 (deve rifiutare). In locale i progetti del
+  seed non hanno D[N]: provati solo i casi d'errore.
 
 ## Da fare sul cloud
 
