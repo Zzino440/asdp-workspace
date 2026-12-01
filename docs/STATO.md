@@ -35,9 +35,8 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
   (T1.4 senza D[N], opzione «Da decidere più avanti», p1-3 che propone di aggiornare la T1.4), pushato con tag.
   Il `main` locale ha le cartelle eval cancellate e non committate: per decisione di Lorenzo restano così, fuori dai
   commit. I grader t1-4 che citano le D[N] copiate non sono aggiornati (patch pronta, non applicata).
-- **D[N] solo nei Requisiti (0.61.0)**: la T1.4 non ha D[N]; i suoi punti aperti sono un elenco. Dopo il rilascio
-  del plugin 0.23.0 va aggiornata con la t1-4 la T1.4 di GRA sul cloud (unica con i blocchi copiati, D4–D8): è un
-  progetto vero, solo con l'ok di Lorenzo.
+- **D[N] solo nei Requisiti (0.61.0)**: la T1.4 non ha D[N]; i suoi punti aperti sono un elenco. La T1.4 di GRA sul
+  cloud è già convertita (v0.2).
 - **Microsoft/Teams**: in locale solo per Lorenzo; sul cloud ci sono già redirect, variabili e provider `azure`
   per l'accesso con Microsoft, da chiarire con la decisione «Microsoft/Teams solo in locale».
 
