@@ -8,12 +8,12 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.59.1: D[N] della T1.4 collegate al
-consolidato, unita in `master` e pushata, tag `0.59.1`).
+**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.59.2: conteggio delle D[N] della T1.4 dal
+consolidato, unita in `master` e pushata, tag `0.59.2`).
 
 ## Dove siamo
 
-- **Versione**: `0.59.1` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
+- **Versione**: `0.59.2` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
 - **Resta della 0.59.0**: riallineare l'artifact del design system a `DESIGN.md` («Gruppo progetto della
   Dashboard» e stato a icona in «Stati dei documenti»), con l'ok di Lorenzo.
 - **Cloud di test**: acceso dal 2026-11-30, 40 migrazioni (ultima `20261201121555_document_event_action`). Vercel
