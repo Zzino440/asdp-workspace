@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, BookOpen, CheckSquare, ChevronRight, ChevronsUpDown, FolderKanban, LayoutDashboard, LogOut, Settings, SlidersHorizontal } from "lucide-react";
+import { Bell, BookOpen, Bug, CheckSquare, ChevronRight, ChevronsUpDown, FolderKanban, LayoutDashboard, LogOut, Settings, SlidersHorizontal } from "lucide-react";
 import { logout } from "@/app/login/actions";
+import { ReportBugDialog } from "@/components/report-bug-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -41,11 +42,18 @@ const LAVORO: Item[] = [
 ];
 const ALTRO: Item[] = [
   { href: "/guida", label: "Guida", icon: BookOpen },
+  { href: "/segnalazioni", label: "Segnalazioni", icon: Bug },
   { href: "/amministrazione", label: "Amministrazione", icon: Settings, adminOnly: true },
 ];
 
-// Contatori accanto alle voci: notifiche non lette e documenti da approvare.
-const COUNT_LABELS: Record<string, string> = { "/notifiche": "non lette", "/approvazioni": "da approvare" };
+// Contatori accanto alle voci: notifiche non lette, documenti da approvare, risposte alle proprie
+// segnalazioni e, per l'admin, segnalazioni nuove.
+const COUNT_LABELS: Record<string, string> = {
+  "/notifiche": "non lette",
+  "/approvazioni": "da approvare",
+  "/segnalazioni": "risposte nuove",
+  "/amministrazione": "segnalazioni nuove",
+};
 // Progetti dell'utente elencati sotto «Progetti»; gli altri si raggiungono dalla pagina.
 const MAX_PROJECTS = 6;
 const PROJECTS_OPEN_KEY = "asdp-sidebar-projects-open";
@@ -182,8 +190,11 @@ export function AppSidebar({
   );
 }
 
-// In basso: chi sei, e il menu con Preferenze, Guida ed Esci.
+// In basso: chi sei, e il menu con Preferenze, Guida, Segnala un problema ed Esci.
 function UserMenu({ user }: { user: { name: string; email: string } }) {
+  // «Segnala un problema» si apre sulla pagina in cui si è: è quella che parte con la segnalazione.
+  const pathname = usePathname();
+  const [reportOpen, setReportOpen] = useState(false);
   const initials = user.name
     .split(/[\s@.]+/)
     .filter(Boolean)
@@ -227,6 +238,10 @@ function UserMenu({ user }: { user: { name: string; email: string } }) {
               <BookOpen />
               Guida
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setReportOpen(true)}>
+              <Bug />
+              Segnala un problema
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => logout()}>
               <LogOut />
@@ -234,6 +249,7 @@ function UserMenu({ user }: { user: { name: string; email: string } }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <ReportBugDialog page={pathname} control={{ open: reportOpen, onOpenChange: setReportOpen }} />
       </SidebarMenuItem>
     </SidebarMenu>
   );

@@ -345,6 +345,13 @@ export const GUIDA: GuidaPagina[] = [
     titolo: "Frizioni del framework",
     sottotitolo: "Segnalare dove il metodo non ha retto e rivederle a fine fase.",
   },
+  {
+    slug: "segnalazioni",
+    file: "segnalazioni",
+    sezione: "Lavorare con Claude",
+    titolo: "Segnalare un problema dell'app",
+    sottotitolo: "Dire a chi amministra l'app che qualcosa non funziona, e seguire la risposta.",
+  },
 
   // Riferimento
   {
@@ -388,6 +395,8 @@ export const GUIDA_AIUTO = {
   documento: { slug: "come-usare-app", heading: "Pagina del documento" },
   approvazioni: { slug: "gate", heading: "La pagina Approvazioni" },
   frizioni: { slug: "frizioni", heading: "Rivedere le frizioni" },
+  segnalazioni: { slug: "segnalazioni", heading: "Seguire le proprie segnalazioni" },
+  "segnalazioni-admin": { slug: "segnalazioni", heading: "Gestire le segnalazioni" },
 } as const;
 
 // Testo sotto il titolo (## o ###) uguale a heading, fino al prossimo titolo dello stesso livello

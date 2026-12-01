@@ -89,3 +89,17 @@ export const FRICTION_SOURCE_LABELS: Record<string, string> = {
   domanda: "Claude, su domanda",
   segnale: "Claude, segnale",
 };
+
+// Segnalazioni di problemi dell'app (tabella bug_reports).
+export const BUG_STATUSES = ["nuova", "in_lavorazione", "risolta", "scartata"] as const;
+export const BUG_STATUS_LABELS: Record<string, string> = {
+  nuova: "Nuova",
+  in_lavorazione: "In lavorazione",
+  risolta: "Risolta",
+  scartata: "Scartata",
+};
+export const BUG_SOURCE_LABELS: Record<string, string> = {
+  app: "App",
+  errore: "Pagina d'errore",
+  mcp: "Claude",
+};

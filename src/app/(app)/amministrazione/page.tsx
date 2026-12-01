@@ -14,13 +14,14 @@ const SECTIONS = [
   },
   { href: "/amministrazione/impostazioni", title: "Impostazioni", description: "Funzioni AI integrate nell'app." },
   { href: "/amministrazione/frizioni", title: "Frizioni", description: "Le frizioni del framework segnalate in tutti i progetti." },
+  { href: "/amministrazione/segnalazioni", title: "Segnalazioni", description: "I problemi dell'app segnalati dagli utenti." },
 ];
 
 export const metadata = { title: "Amministrazione" };
 
 export default function AmministrazionePage() {
   return (
-    <Suspense fallback={<CardsSkeleton count={4} grid />}>
+    <Suspense fallback={<CardsSkeleton count={5} grid />}>
       <Sections />
     </Suspense>
   );
