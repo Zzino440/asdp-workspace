@@ -25,15 +25,18 @@
 
 ## Storia
 
-## [0.59.5] 2026-12-01 — Avviso sull'indice non aggiornato, timeout Microsoft, test del salvataggio
+## [0.60.0] 2026-12-01 — «Tocca a me» nell'MCP, avviso sull'indice non aggiornato, timeout Microsoft
 
 **Autore**: Lorenzo Belli con Claude Code
 
-PATCH: correzioni e debiti, nessuna funzione nuova. MCP: stessi tool e parametri, un campo in più nella risposta.
-Era stata riservata come 0.59.3: numerata 0.59.5 perché `master` era già alla 0.59.4, così la versione non torna
-indietro; la 0.59.3 non esiste.
+MINOR: un tool MCP nuovo (ROADMAP voce 19) più correzioni e debiti. Era stata riservata come 0.59.3: la 0.59.3 non
+esiste.
 
 ### Cosa è cambiato
+- MCP: tool `get_my_work`, il «Tocca a me» della Dashboard su tutti i progetti dell'utente (passi da fare, documenti
+  da chiudere, attese, numero di approvazioni), con il link `url` di ogni voce; una riga nelle istruzioni del server.
+  Campo `url` (pagina del documento nell'app) in `read_document`, `create_document` e `update_document`.
+- Guida: «Collegare Claude», una riga su «cosa devo fare?».
 - Salvataggio: se il commit su GitLab riesce ma l'indice di Supabase non si aggiorna, l'app mostra un avviso
   (salvataggio, dettagli, approvazione, risposta a una D[N], ripristino) invece del solo successo.
 - MCP: `update_document` e `create_document` restituiscono `warning` nello stesso caso.

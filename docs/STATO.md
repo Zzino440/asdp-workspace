@@ -8,14 +8,14 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.59.5 sul ramo
+**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.60.0 sul ramo
 `feat/miglioramenti-autonomi`, con `master` 0.59.4 già unito; non pushata).
 
 ## Dove siamo
 
 - **Versione**: `0.59.4` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
-- **In corso**: ramo `feat/miglioramenti-autonomi` (0.59.5), committato e non pushato: avviso sull'indice non
-  aggiornato, timeout Microsoft, `save-rules.ts` con test, «oggi» in ora italiana, password più forti,
+- **In corso**: ramo `feat/miglioramenti-autonomi` (0.60.0), committato e non pushato: avviso sull'indice non
+  aggiornato, tool MCP `get_my_work` e `url` nei tool dei documenti (ROADMAP 19), timeout Microsoft, `save-rules.ts` con test, «oggi» in ora italiana, password più forti,
   `documents/support.ts`. Da provare in locale e unire con l'ok di Lorenzo. Nessuna migrazione.
 - **Password più forti, solo locale**: `[auth]` di `supabase/config.toml` (10 caratteri, minuscole, maiuscole,
   cifre) vale dal prossimo `supabase start`; il cloud non è stato toccato, ma un `supabase config push` ci
@@ -47,7 +47,10 @@ Priorità in [`docs/ROADMAP.md`](ROADMAP.md), idee in `TODO.md`. Qui solo ciò c
 ## Da provare
 
 Funzioni in `master` non ancora provate fino in fondo, con la versione tra parentesi. Prove con file e Teams sempre
-su PSW, mai su PFS. Una voce provata si cancella. Nessuna voce aperta al 2026-12-01.
+su PSW, mai su PFS. Una voce provata si cancella.
+
+- `get_my_work` e `url` nei tool dei documenti (0.60.0, ramo `feat/miglioramenti-autonomi`): da provare da
+  Claude col connettore locale («cosa devo fare?» deve dire lo stesso della Dashboard).
 
 ## Da fare sul cloud
 

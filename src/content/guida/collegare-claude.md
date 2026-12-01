@@ -60,6 +60,7 @@ Se vedi l'elenco, sei collegato.
 ## Cosa può fare Claude con il connettore
 
 - Elencare i tuoi progetti e mostrare team, ruoli, documenti e il tuo livello di permesso su ogni tipo di documento.
+- Dirti cosa tocca a te su tutti i progetti, come la **Dashboard** («cosa devo fare?»), con il link per aprire ogni documento nell'app.
 - Leggere un documento e il suo storico delle versioni.
 - Creare un documento nuovo e salvare le modifiche a uno esistente.
 - Leggere questa Guida, per rispondere a domande sul framework (fasi, documenti, ruoli, gate, glossario) con le stesse regole che trovi qui.

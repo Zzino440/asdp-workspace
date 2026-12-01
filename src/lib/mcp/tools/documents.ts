@@ -8,6 +8,7 @@ import { derivePath } from "@/lib/percorso";
 import { loadPathInput } from "@/lib/project-steps";
 import { SAVE_ERRORS } from "../errors";
 import {
+  documentUrl,
   type ClientFor,
   commitMessage,
   docInfo,
@@ -96,6 +97,7 @@ export function registerDocumentTools(server: McpServer, clientFor: ClientFor) {
         // Solo se il YAML non è valido: va corretto prima di salvare.
         ...(document.frontMatterError && { front_matter_error: document.frontMatterError }),
         questions: questionsOf(document.body ?? ""),
+        url: documentUrl(id, document.path),
         content: document.content,
       });
     },
@@ -170,6 +172,7 @@ export function registerDocumentTools(server: McpServer, clientFor: ClientFor) {
           intervention: created.intervention,
           type: created.documentType,
           last_commit_id: created.lastCommitId,
+          url: documentUrl(id, created.path),
           ...(created.indexStale && { warning: INDEX_STALE_WARNING }),
         });
       } catch (e) {
@@ -223,6 +226,7 @@ export function registerDocumentTools(server: McpServer, clientFor: ClientFor) {
           saved: true,
           path,
           last_commit_id: saved.lastCommitId,
+          url: documentUrl(id, path),
           ...(saved.indexStale && { warning: INDEX_STALE_WARNING }),
         });
       } catch (e) {
