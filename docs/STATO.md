@@ -8,14 +8,14 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.63.0: sezioni di Amministrazione nella barra laterale, unita in `master` con tag `0.63.0`, non pushata; 0.62.0: segnalazioni di problemi dell'app,
+**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.63.0: sezioni di Amministrazione nella barra laterale, unita in `master` e pushata, tag `0.63.0`; 0.62.0: segnalazioni di problemi dell'app,
 unita in `master` e pushata, tag `0.62.0`; 0.61.1: domande del Percorso come link al punto del documento; 0.61.0: D[N] solo nei Requisiti Consolidati,
 unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `dst-claude-skills`, tag `0.23.0`).
 
 ## Dove siamo
 
-- **Versione**: `0.63.0` su `master` con tag, non pushata (`0.62.0` è l'ultima pushata). La storia di ogni versione è nel CHANGELOG.
-- **Resta della 0.63.0**: push di `master` e del tag; riallineare l'artifact del design system (sottovoci di
+- **Versione**: `0.63.0` su `master`, pushata con tag. La storia di ogni versione è nel CHANGELOG. La storia di ogni versione è nel CHANGELOG.
+- **Resta della 0.63.0**: riallineare l'artifact del design system (sottovoci di
   Amministrazione nella regola della barra laterale).
 - **Resta della 0.62.0**: artifact
   del design system da riallineare (voce «Segnalazioni» con icona Bug nella barra laterale e nel menu utente).
