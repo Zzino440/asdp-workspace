@@ -15,8 +15,7 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 ## Dove siamo
 
 - **Versione**: `0.62.0` su `master`, pushata. La storia di ogni versione è nel CHANGELOG.
-- **Resta della 0.62.0**: migrazione `20261201210718_bug_reports` da portare sul cloud (`pnpm exec supabase db push
-  --remote`): finché manca, sul cloud le pagine Segnalazioni danno errore e i contatori restano a zero. Artifact
+- **Resta della 0.62.0**: artifact
   del design system da riallineare (voce «Segnalazioni» con icona Bug nella barra laterale e nel menu utente).
 - **Password più forti, solo locale**: `[auth]` di `supabase/config.toml` (10 caratteri, minuscole, maiuscole,
   cifre) vale dal prossimo `supabase start`; il cloud non è stato toccato, ma un `supabase config push` ci
@@ -24,7 +23,7 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
   codice: dalla 0.60.0 vale anche per gli inviti sul cloud.
 - **Resta della 0.59.0**: riallineare l'artifact del design system a `DESIGN.md` («Gruppo progetto della
   Dashboard» e stato a icona in «Stati dei documenti»), con l'ok di Lorenzo.
-- **Cloud di test**: acceso dal 2026-11-30, 40 migrazioni (ultima `20261201121555_document_event_action`). Vercel
+- **Cloud di test**: acceso dal 2026-11-30, 41 migrazioni (ultima `20261201210718_bug_reports`). Vercel
   fa il deploy da `master`; non è stato controllato che il deploy sia quello dell'ultimo push. Dati: solo il
   progetto `1234` e un utente; PSW va ricreato per le prove Teams. Usare solo `asdp-workspace.vercel.app`.
 - **DB locale**: 41 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
