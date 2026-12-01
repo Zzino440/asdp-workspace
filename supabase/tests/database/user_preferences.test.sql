@@ -3,6 +3,10 @@
 begin;
 select plan(4);
 
+-- Righe lasciate dall'uso in locale: il test parte da utenti senza preferenze (rollback alla fine).
+delete from public.user_preferences
+where user_id in ('10000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000005');
+
 set local role authenticated;
 
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000002","role":"authenticated"}', true);

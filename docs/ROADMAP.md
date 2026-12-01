@@ -61,12 +61,6 @@
   nei client di `src/lib/supabase/`, via i 13 cast `as unknown as`, controllo in CI che i tipi
   siano allineati.
 
-### 14. [ ] pgTAP indipendenti dai dati locali
-
-- **Cosa**: oggi in locale falliscono i file che contano righe se ci sono dati oltre il seed (dopo
-  le prove su PSW, la maggior parte dei file). Conteggi
-  filtrati sugli id del seed, così il risultato vale senza `db reset`.
-
 ### 7. [ ] Approvazione assistita da Claude
 
 *Milestone 3, passo 2. Claude prepara, l'approvatore decide.*

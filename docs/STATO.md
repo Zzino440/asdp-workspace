@@ -27,8 +27,7 @@
   progetto `1234` e un utente; PSW va ricreato per le prove Teams. Usare solo `asdp-workspace.vercel.app`.
 - **DB locale**: 40 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
   `asdp-sandbox/psw/adsp`, Lorenzo PM e TL, intervento I02). `admin@asdp.test` non ha un account Microsoft collegato.
-- **pgTAP**: in CI passano tutti (job `rls`); in locale falliscono i file che contano righe se ci sono dati oltre
-  il seed (ROADMAP voce 14).
+- **pgTAP**: passano tutti, in CI e in locale anche con i dati oltre il seed (dal ramo `feat/miglioramenti-autonomi`).
 - **PSW, file di prova**: in `asdp-sandbox/psw/adsp` intervento I02 restano `PSW-RequirementsConsolidated-TEST.md`
   e `PSW-FunctionalAnalysis-TEST.md` (D[N] ereditate, D1 applicata nel consolidato); da eliminare quando non servono.
 - **Rami**: lo sviluppo parte da `master` su un ramo `feat/` proprio; quelli già uniti si eliminano

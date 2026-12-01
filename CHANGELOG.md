@@ -61,6 +61,10 @@ esiste.
 
 ### Test eseguiti
 - Typecheck, lint, test unitari (16 nuovi su `save-rules`, 2 su `romeDay`), build.
+- pgTAP in locale: tutti passano anche con i dati oltre il seed (frizioni, eliminazione intervento, preferenze
+  resi indipendenti dai dati locali, ROADMAP voce 14).
+- `get_my_work` chiamato sul server MCP locale come PM del seed; intestazione del progetto e guscio a 375 px
+  provati nel browser.
 
 ## [0.59.4] 2026-12-01 — D[N] dell'Analisi Funzionale chiuse nel consolidato
 
