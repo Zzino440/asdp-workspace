@@ -19,6 +19,10 @@ what is in progress and what comes next; `docs/ROADMAP.md` holds the ordered pri
 of a plan), including decisions, environments touched and what is not committed yet. Unplanned
 items go to `TODO.md`.
 
+The commit that does, closes or changes a `ROADMAP.md` or `TODO.md` item updates that item in the same commit
+(deleted if done and tested, otherwise one line on what is left), and `STATO.md` if the restart point changed. Do not
+leave the alignment for the end of the work or for the merge.
+
 Keep the three files short (rules also in each file's header):
 - `STATO.md`: only what is needed to restart; no history (CHANGELOG, commits), no lists git can give, no
   copies of other files; a decision stays only if it is a constraint still in force that the code does not show.

@@ -13,6 +13,7 @@ import { timeAgo } from "@/lib/time";
 import { loadSetupState } from "@/lib/workspace";
 import { DocumentList, loadPercorso } from "../document-list";
 import { InterventionBar } from "../intervention-bar";
+import { InterventionTransition, PendingArea } from "../intervention-transition";
 import { RememberIntervention } from "../remember-intervention";
 import { ContentSkeleton } from "@/components/skeletons";
 import { gitlabHref, loadProject } from "../project-data";
@@ -69,6 +70,7 @@ async function Percorso({
     .map((p) => `git clone ${process.env.GITLAB_URL}/${p}.git`);
 
   return (
+    <InterventionTransition>
     <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="flex min-w-0 flex-col gap-4">
         {avviso && (
@@ -93,19 +95,24 @@ async function Percorso({
             />
           </Suspense>
         )}
-        <DocumentList
-          project={{ code: project.code, teams: Boolean(folders?.length), many: interventions.length > 1, docsRoot: project.docs_root }}
-          steps={steps}
-          actions={actions}
-          isAdmin={isAdmin}
-          // Fase del passo aperto dalla Dashboard: all'ingresso è isolata nella lista.
-          initialPhase={/^[0-4]$/.test(fase ?? "") ? Number(fase) : null}
-        />
+        <PendingArea>
+          <DocumentList
+            project={{ code: project.code, teams: Boolean(folders?.length), many: interventions.length > 1, docsRoot: project.docs_root }}
+            steps={steps}
+            actions={actions}
+            isAdmin={isAdmin}
+            // Fase del passo aperto dalla Dashboard: all'ingresso è isolata nella lista.
+            initialPhase={/^[0-4]$/.test(fase ?? "") ? Number(fase) : null}
+          />
+        </PendingArea>
       </div>
 
       {/* Sotto xl la colonna sta sotto la mappa come striscia (senza l'attività): il Prossimo passo
           resta il primo blocco a ogni larghezza. */}
-      <aside className="grid gap-6 sm:grid-cols-3 xl:sticky xl:top-[calc(var(--project-header-h)+1.5rem)] xl:flex xl:flex-col">
+      <PendingArea
+        as="aside"
+        className="grid gap-6 sm:grid-cols-3 xl:sticky xl:top-[calc(var(--project-header-h)+1.5rem)] xl:flex xl:flex-col"
+      >
         {setup && (
           <WorkspaceSetup
             projectId={id}
@@ -179,8 +186,9 @@ async function Percorso({
         <Suspense fallback={null}>
           <RecentActivity projectId={id} names={new Map(steps.mapTypes.map((t) => [t.code, t.name]))} />
         </Suspense>
-      </aside>
+      </PendingArea>
     </div>
+    </InterventionTransition>
   );
 }
 
