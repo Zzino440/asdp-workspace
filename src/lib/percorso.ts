@@ -1,5 +1,5 @@
 import { attachmentParent } from "./attachments";
-import { changesRequested, isDone, type ReviewEvent } from "./document-status";
+import { changesRequested, isDone, questionsInherited, type ReviewEvent } from "./document-status";
 import { SUPPORT_TYPE } from "./document-type";
 import { featureOf } from "./features";
 import {
@@ -11,7 +11,7 @@ import {
   productReviewed,
 } from "./interventions";
 import { PHASES } from "./labels";
-import type { Question } from "./questions";
+import { inheritedQuestions, type Question } from "./questions";
 import {
   approverRoles,
   type Permission,
@@ -42,6 +42,9 @@ export type MapDoc = {
   owner: string | null;
   deadline: string | null;
   questions: Question[];
+  // Solo T1.4: le stesse D[N] con lo stato che hanno nel consolidato dello stesso intervento (per la
+  // mappa). questions resta la copia: è quella che legge l'MCP.
+  inheritedQuestions?: Question[];
   changesRequested: { by: string; reason: string; at: string } | null;
   attachments: MapDoc[];
 };
@@ -159,6 +162,11 @@ export function derivePath(input: PathInput, options: { intervention?: string; u
   const toDoc = (d: PathDocRow): MapDoc => {
     const front = (d.front_matter ?? {}) as Record<string, unknown>;
     const state = front.stato ? String(front.stato) : null;
+    // T1.4: le D[N] sono copie di quelle del consolidato dello stesso intervento, con il loro stato lì.
+    const own = (d.questions ?? []) as Question[];
+    const source = questionsInherited(d.document_type)
+      ? documents.find((s) => s.document_type === "P1.3" && s.intervention === d.intervention)
+      : undefined;
     return {
       path: d.path,
       href: `/progetti/${projectId}/documenti/${d.path.split("/").map(encodeURIComponent).join("/")}`,
@@ -170,7 +178,8 @@ export function derivePath(input: PathInput, options: { intervention?: string; u
       intervention: d.intervention ?? null,
       owner: [text(front.autore), front.ruolo_owner ? `(${text(front.ruolo_owner)})` : ""].filter(Boolean).join(" ") || null,
       deadline: isoDate(front.scadenza),
-      questions: (d.questions ?? []) as Question[],
+      questions: own,
+      ...(source && { inheritedQuestions: inheritedQuestions(own, (source.questions ?? []) as Question[]) }),
       changesRequested: changesRequested(state, lastReview.get(d.path)),
       attachments: [],
     };

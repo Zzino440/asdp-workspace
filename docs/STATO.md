@@ -8,15 +8,15 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.59.3 sul ramo
-`feat/miglioramenti-autonomi`, non unita né pushata).
+**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.59.5 sul ramo
+`feat/miglioramenti-autonomi`, con `master` 0.59.4 già unito; non pushata).
 
 ## Dove siamo
 
-- **Versione**: `0.59.2` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
-- **In corso**: ramo `feat/miglioramenti-autonomi` (0.59.3, da `master`), committato e non pushato: avviso
-  sull'indice non aggiornato, timeout Microsoft, `save-rules.ts` con test, «oggi» in ora italiana, password più
-  forti, `documents/support.ts`. Da provare in locale e unire con l'ok di Lorenzo. Nessuna migrazione.
+- **Versione**: `0.59.4` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
+- **In corso**: ramo `feat/miglioramenti-autonomi` (0.59.5), committato e non pushato: avviso sull'indice non
+  aggiornato, timeout Microsoft, `save-rules.ts` con test, «oggi» in ora italiana, password più forti,
+  `documents/support.ts`. Da provare in locale e unire con l'ok di Lorenzo. Nessuna migrazione.
 - **Password più forti, solo locale**: `[auth]` di `supabase/config.toml` (10 caratteri, minuscole, maiuscole,
   cifre) vale dal prossimo `supabase start`; il cloud non è stato toccato, ma un `supabase config push` ci
   porterebbe le stesse regole (blocco ereditato da `[remotes.test]`).
@@ -30,7 +30,7 @@
 - **pgTAP**: in CI passano tutti (job `rls`); in locale falliscono i file che contano righe se ci sono dati oltre
   il seed (ROADMAP voce 14).
 - **PSW, file di prova**: in `asdp-sandbox/psw/adsp` intervento I02 restano `PSW-RequirementsConsolidated-TEST.md`
-  e `PSW-FunctionalAnalysis-TEST.md` (D[N] ereditate, D1 spuntata nel consolidato); da eliminare quando non servono.
+  e `PSW-FunctionalAnalysis-TEST.md` (D[N] ereditate, D1 applicata nel consolidato); da eliminare quando non servono.
 - **Rami**: lo sviluppo parte da `master` su un ramo `feat/` proprio; quelli già uniti si eliminano
   (`git branch --merged master`).
 - **Plugin `asdp`** in `dst-claude-skills`: `main` a 0.22.0, skill che salvano via MCP verso

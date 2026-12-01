@@ -25,11 +25,13 @@
 
 ## Storia
 
-## [0.59.3] 2026-12-01 — Avviso sull'indice non aggiornato, timeout Microsoft, test del salvataggio
+## [0.59.5] 2026-12-01 — Avviso sull'indice non aggiornato, timeout Microsoft, test del salvataggio
 
 **Autore**: Lorenzo Belli con Claude Code
 
 PATCH: correzioni e debiti, nessuna funzione nuova. MCP: stessi tool e parametri, un campo in più nella risposta.
+Era stata riservata come 0.59.3: numerata 0.59.5 perché `master` era già alla 0.59.4, così la versione non torna
+indietro; la 0.59.3 non esiste.
 
 ### Cosa è cambiato
 - Salvataggio: se il commit su GitLab riesce ma l'indice di Supabase non si aggiorna, l'app mostra un avviso
@@ -54,6 +56,32 @@ PATCH: correzioni e debiti, nessuna funzione nuova. MCP: stessi tool e parametri
 
 ### Test eseguiti
 - Typecheck, lint, test unitari (16 nuovi su `save-rules`, 2 su `romeDay`), build.
+
+## [0.59.4] 2026-12-01 — D[N] dell'Analisi Funzionale chiuse nel consolidato
+
+**Autore**: Lorenzo Belli con Claude Code
+
+PATCH: completa la 0.59.1 e la 0.59.2. La 0.59.3 è riservata a `feat/miglioramenti-autonomi`, non ancora unita.
+MCP invariato: `get_project` e `list_documents` restituiscono per la T1.4 le D[N] come sono scritte nel documento.
+
+### Cosa è cambiato
+- UI, pagina documento della T1.4: una D[N] che nei Requisiti Consolidati non c'è più (risposta applicata o
+  domanda ritirata) è «Chiusa nel consolidato», in verde e senza link; prima tornava «Aperta». La testata la
+  conta a parte e in cima alla pagina un avviso dice quante sono, con il link al consolidato e, per chi può
+  modificare, il prompt per aggiornare la T1.4 con la skill t1-4.
+- UI, Percorso: la riga della T1.4 conta i punti ancora aperti nel consolidato e quelli chiusi da aggiornare;
+  «Vedi i punti aperti» mostra lo stato di ognuno nel consolidato.
+- Guida: `domande-aperte` e `come-usare-app`.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, test unitari (244, uno nuovo per `inheritedQuestions`) e build: ok.
+- Browser in locale su PSW I02, con D1 applicata nel consolidato di prova: pagina della T1.4 con D1 «Chiusa nel
+  consolidato», testata «1 aperta · 1 chiusa nel consolidato» e avviso; Percorso con «1 punto aperto dal
+  consolidato» e «1 chiuso nel consolidato: da aggiornare».
+- Dati: su cloud e in locale al massimo un P1.3 per intervento.
 
 ## [0.59.2] 2026-12-01 — Conteggio delle D[N] dell'Analisi Funzionale dal consolidato
 

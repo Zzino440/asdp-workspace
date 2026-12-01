@@ -47,7 +47,7 @@
   `document-workspace.tsx`).
 - [ ] **Rinomine su GitLab fuori dal webhook**: un reindex completo (o un push con più di 20 commit) tratta la
   rinomina come file nuovo e la storia si perde.
-- [ ] **Esito dell'ultima indicizzazione**: dalla 0.59.3 salvataggio e creazione di un documento avvisano (app e
+- [ ] **Esito dell'ultima indicizzazione**: dalla 0.59.5 salvataggio e creazione di un documento avvisano (app e
   MCP) se l'indice non si aggiorna; caricamenti, spostamenti ed eliminazioni di file di supporto e le rinomine
   finiscono ancora solo in `console.error`. Salvarlo sul progetto e mostrarlo accanto a «Reindicizza».
 - [ ] **Indice modificabile da chi ha "edit"**: `documents_update_editor` lascia cambiare `path` e `front_matter`

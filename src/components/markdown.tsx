@@ -22,12 +22,14 @@ const BADGE: Record<QuestionStatus, string> = {
   rimandata: "bg-(--state-todo) text-(--state-todo-foreground)",
   da_applicare: "bg-(--state-progress) text-(--state-progress-foreground)",
   da_correggere: "bg-destructive/20 text-destructive",
+  chiusa: "bg-(--state-approved) text-(--state-approved-foreground)",
 };
 const BORDER: Record<QuestionStatus, string> = {
   aperta: "border-(--state-complete-border)",
   rimandata: "border-(--state-todo-border)",
   da_applicare: "border-(--state-progress-border)",
   da_correggere: "border-destructive",
+  chiusa: "border-(--state-approved-border)",
 };
 
 // Domande D[N] in riquadri con il loro stato e note "❓ Da chiarire" evidenziate. Il blocco di una
@@ -84,7 +86,7 @@ function remarkOpenPoints(statuses: Map<string, QuestionStatus>, answersPrompt?:
                   hChildren: [{ type: "text", value: QUESTION_STATUS_LABEL[status] }],
                 },
         });
-        if (answeredIn) {
+        if (answeredIn && status !== "chiusa") {
           node.children.push({
             type: "text",
             value: "",
@@ -100,7 +102,7 @@ function remarkOpenPoints(statuses: Map<string, QuestionStatus>, answersPrompt?:
               hChildren: [{ type: "text", value: "Rispondi nei Requisiti Consolidati" }],
             },
           });
-        } else if (answerable) {
+        } else if (answerable && !answeredIn) {
           node.children.push({
             type: "text",
             value: "",

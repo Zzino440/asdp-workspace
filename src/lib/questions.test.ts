@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerQuestion, optionsOf, questionsOf, resolvedOf, tracesOf } from "./questions";
+import { answerQuestion, inheritedQuestions, optionsOf, questionsOf, resolvedOf, tracesOf } from "./questions";
 
 const body = `## Domande aperte
 
@@ -132,5 +132,24 @@ describe("answerQuestion", () => {
   it("mantiene gli a capo \\r\\n", () => {
     const crlf = doc.replace(/\n/g, "\r\n");
     expect(answerQuestion(crlf, "D2", 0)).toBe(answerQuestion(doc, "D2", 0)!.replace(/\n/g, "\r\n"));
+  });
+});
+
+describe("inheritedQuestions", () => {
+  it("prende lo stato dal documento d'origine e chiude le domande che lì non ci sono più", () => {
+    const copies = [
+      { id: "D1", title: "Uno", answered: false, status: "aperta" as const },
+      { id: "D2", title: "Due", answered: false, status: "aperta" as const },
+      { id: "D3", title: "Tre", answered: false, status: "aperta" as const },
+    ];
+    const source = [
+      { id: "D1", title: "Uno", answered: true, answer: "Sì", status: "da_applicare" as const },
+      { id: "D2", title: "Due", answered: false, status: "rimandata" as const },
+    ];
+    expect(inheritedQuestions(copies, source).map((q) => [q.id, q.status])).toEqual([
+      ["D1", "da_applicare"],
+      ["D2", "rimandata"],
+      ["D3", "chiusa"],
+    ]);
   });
 });

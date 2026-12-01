@@ -76,6 +76,7 @@ const QUESTION_DOT: Record<QuestionStatus, string> = {
   rimandata: "bg-(--state-todo-border)",
   da_applicare: "bg-(--state-progress-border)",
   da_correggere: "bg-destructive",
+  chiusa: "bg-(--state-approved-border)",
 };
 // Stesso colore, per il lampeggio della domanda quando ci si salta.
 const QUESTION_COLOR: Record<QuestionStatus, string> = {
@@ -83,6 +84,7 @@ const QUESTION_COLOR: Record<QuestionStatus, string> = {
   rimandata: "var(--state-todo-border)",
   da_applicare: "var(--state-progress-border)",
   da_correggere: "var(--destructive)",
+  chiusa: "var(--state-approved-border)",
 };
 
 // baseline: testo dell'editor da cui è partita la bozza, per ritrovare cosa ha cambiato l'utente.
@@ -437,6 +439,7 @@ export function DocumentWorkspace(props: {
     [count("aperta"), "aperta", "aperte"],
     [count("da_applicare"), "da applicare", "da applicare"],
     [count("rimandata"), "rimandata", "rimandate"],
+    [count("chiusa"), "chiusa nel consolidato", "chiuse nel consolidato"],
     [resolved, "risolta", "risolte"],
   ]
     .filter(([n]) => n)

@@ -698,11 +698,12 @@ function TypeItems({
 
 function DocRow({ doc, name, product }: { doc: MapDoc; name: string; product?: boolean }) {
   const overdue = isOverdue(doc.deadline, doc.state);
-  const count = (status: QuestionStatus) => doc.questions.filter((q) => statusOf(q) === status).length;
+  const count = (status: QuestionStatus) => shownQuestions(doc).filter((q) => statusOf(q) === status).length;
   const open = count("aperta");
   const answered = count("da_applicare");
   const deferred = count("rimandata");
   const wrong = count("da_correggere");
+  const closed = count("chiusa");
   return (
     <Link href={doc.href} title={doc.path} className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-accent">
       <div className="flex min-w-0 flex-1 flex-col">
@@ -720,9 +721,18 @@ function DocRow({ doc, name, product }: { doc: MapDoc; name: string; product?: b
               </span>
             )}
             {inherited(doc) ? (
-              <span>
-                {doc.questions.length === 1 ? "1 punto aperto" : `${doc.questions.length} punti aperti`} dal consolidato
-              </span>
+              <>
+                {doc.questions.length - closed > 0 && (
+                  <span>
+                    {doc.questions.length - closed === 1 ? "1 punto aperto" : `${doc.questions.length - closed} punti aperti`} dal consolidato
+                  </span>
+                )}
+                {closed > 0 && (
+                  <span className="text-primary">
+                    {closed === 1 ? "1 chiuso" : `${closed} chiusi`} nel consolidato: da aggiornare
+                  </span>
+                )}
+              </>
             ) : (
               <>
                 {open > 0 && <span>{open === 1 ? "1 domanda aperta" : `${open} domande aperte`}</span>}
@@ -773,6 +783,8 @@ function SearchResults({ types, otherFiles, q }: { types: MapType[]; otherFiles:
 }
 
 const inherited = (doc: MapDoc) => questionsInherited(doc.typeCode);
+// D[N] da mostrare: per la T1.4 con lo stato del consolidato, se c'è.
+const shownQuestions = (doc: MapDoc) => doc.inheritedQuestions ?? doc.questions;
 
 // Domande D[N] del documento, sotto la sua riga: aperte o con risposta da applicare rilanciando la skill.
 function DocQuestions({ project, type, doc }: { project: ProjectInfo; type: MapType; doc: MapDoc }) {
@@ -785,24 +797,22 @@ function DocQuestions({ project, type, doc }: { project: ProjectInfo; type: MapT
       </summary>
       <div className="mt-2 flex flex-col gap-2 rounded-md border border-border p-3">
         <ul className="flex flex-col gap-1">
-          {doc.questions.map((q) => (
+          {shownQuestions(doc).map((q) => (
             <li key={q.id} className="flex gap-2">
               <span className="w-8 shrink-0 font-mono text-xs leading-5 text-muted-foreground">{q.id}</span>
               <span className="min-w-0 flex-1">{q.title}</span>
-              {!inherited(doc) && (
-                <span
-                  className={cn(
-                    "shrink-0 text-xs",
-                    statusOf(q) === "da_applicare"
-                      ? "text-primary"
-                      : statusOf(q) === "da_correggere"
-                        ? "text-destructive"
-                        : "text-muted-foreground",
-                  )}
-                >
-                  {QUESTION_STATUS_LABEL[statusOf(q)]}
-                </span>
-              )}
+              <span
+                className={cn(
+                  "shrink-0 text-xs",
+                  statusOf(q) === "da_applicare"
+                    ? "text-primary"
+                    : statusOf(q) === "da_correggere"
+                      ? "text-destructive"
+                      : "text-muted-foreground",
+                )}
+              >
+                {QUESTION_STATUS_LABEL[statusOf(q)]}
+              </span>
             </li>
           ))}
         </ul>
