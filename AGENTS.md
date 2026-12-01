@@ -26,7 +26,8 @@ Keep the three files short (rules also in each file's header):
   that cannot start goes under «In attesa» with its blocker in one line. Item numbers are fixed IDs.
 - `TODO.md`: only concrete problems, debts, deadlines and conditions; ideas one line each, at most 5. An item
   moved, done or dropped is deleted, with no pointer left; a «not now» decision is not an item.
-- On every merge to `master`, remove from the three files what that version closed.
+- On every merge to `master`, remove from the three files what that version closed. The project skill
+  `pulizia-docs` (`.claude/skills/pulizia-docs/`) does a full cleanup on request.
 
 ## Commands
 

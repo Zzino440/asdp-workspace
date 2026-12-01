@@ -1,16 +1,15 @@
 # Stato del lavoro
 
-> Istantanea operativa: dove siamo, cosa viene dopo, cosa resta da provare. Va letta all'inizio
+> Istantanea operativa: dove siamo e cosa viene dopo. Va letta all'inizio
 > di ogni sessione e aggiornata alla fine di ogni passo (anche a metà di un piano).
 > Cosa è cambiato in ogni versione: `CHANGELOG.md`. Architettura e milestone:
 > `docs/ARCHITETTURA.md`. Problemi, debiti e scadenze: `TODO.md`. Priorità: `docs/ROADMAP.md`.
 >
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
-> niente elenchi che si ricavano da git, niente copie di altri file. Quando una cosa è fatta e provata esce da
-> "Da provare". Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
+> niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (pulizia di STATO, ROADMAP e TODO con regole nuove,
-ramo `feat/pulizia-stato-2`, non unito; prima: Dashboard per progetto, 0.59.0, in `master`, tag `0.59.0`).
+**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (pulizia di STATO, ROADMAP e TODO con regole nuove e
+skill `pulizia-docs`, ramo `feat/pulizia-stato-2`, non unito; prima: Dashboard per progetto, 0.59.0, in `master`, tag `0.59.0`).
 
 ## Dove siamo
 
@@ -39,49 +38,8 @@ Priorità in [`docs/ROADMAP.md`](ROADMAP.md), idee in `TODO.md`. Qui solo ciò c
 
 ## Da provare
 
-Funzioni in `master` non ancora provate fino in fondo. Prove con file e Teams **sempre su PSW** (Prova
-Setup Workspace), mai su PFS. Quando una voce è provata si toglie da qui.
-
-### Preparazione al PC
-
-1. `git pull` su `master`, `pnpm install`.
-2. Docker acceso, `pnpm exec supabase start`, poi `pnpm exec supabase migration up` (tiene PSW;
-   `db reset` dà un DB pulito ma cancella PSW e gli account Microsoft collegati).
-3. `pnpm exec supabase test db` (in locale i fallimenti sui conteggi sono noti, vedi «Dove siamo»).
-4. `pnpm exec next typegen && pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test`, `pnpm build`.
-5. `pnpm dev` (127.0.0.1:4100), utenti del seed `admin@`, `pm@`, `tl@`, `af@`, `nessuno@`
-   (dominio `asdp.test`). Dopo una migrazione che tocca l'indice: «Reindicizza» sui progetti.
-6. MCP: ricollegare Claude al server locale; `serverInfo` deve dire la versione di
-   `package.json`. Con la Desktop Extension di `mcpb/`, se i tool non compaiono reinstallarla.
-
-### Voci aperte
-
-Tra parentesi la versione che ha introdotto la funzione. Tutto `master` fino a 0.47.0 è provato da Lorenzo. Le prove
-dell'interfaccia in locale (altri ruoli, larghezze, pagina del documento) stanno in ROADMAP voce 13.
-
-**Sul cloud**
-- Vista Attività dei file di supporto; eventi di un push su GitLab, con file rimossi e rinomine (0.58.0: in
-  locale il webhook non arriva).
-- Frizioni (0.57.0).
-- Regione del deployment = `fra1` e tempi di `/dashboard` e di una pagina progetto (0.57.4).
-- Login Microsoft, «Collega account» e scheda File, «Reindicizza» su `1234`, MCP cloud con `serverInfo` alla
-  versione corrente, webhook, «Nuovo progetto»: il `GITLAB_TOKEN` del cloud deve poter creare gruppi in
-  `asdp-sandbox` (0.50.2, Lorenzo).
-
-**Con un account Microsoft collegato, su PSW**
-- Vista Attività di Teams: sono cambiati solo i parametri dei link (0.58.0).
-- Voce «Teams» sotto il titolo del documento, mai vista nel browser: documento Approvato pubblicato e poi
-  modificato (0.57.8).
-- «Pubblica su Teams» dal menu «⋯» (0.57.6).
-
-**Da Claude (MCP)**
-- Righe «con Claude» nell'Attività dei file di supporto (0.58.0).
-- `report_friction`, dopo aver ricollegato il connettore (0.57.0).
-- `read_document` con `state` e `changes_requested`, `get_project` dopo i refactor del Percorso (0.55.1–0.56.2).
-- `create_project`: note sulle repo (0.51.0) e «crea» con gruppo GitLab nuovo (0.50.0); wizard con `?nota=`.
-- «Altri strumenti» vuota in Claude Desktop dopo le annotazioni READ/WRITE/DELETE (0.50.1).
-- Al prossimo `db reset`: se `mcp-remote` rifà l'accesso da solo o serve cancellare
-  `~/.mcp-auth/mcp-remote-v1/` (0.49.1).
+Funzioni in `master` non ancora provate fino in fondo, con la versione tra parentesi. Prove con file e Teams sempre
+su PSW, mai su PFS. Una voce provata si cancella. Nessuna voce aperta al 2026-12-01.
 
 ## Da fare sul cloud
 
