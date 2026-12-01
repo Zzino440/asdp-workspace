@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ChevronRight, Download, Sheet } from "lucide-react";
 import { cn } from "cn";
@@ -34,6 +35,8 @@ import { CopyPromptButton } from "../../copy-prompt-button";
 import { ProductReview } from "../product-review";
 import { RestoreVersion } from "../restore-version";
 import { createClient } from "@/lib/supabase/server";
+import { featureOf } from "@/lib/features";
+import { interventionCookie, interventionLabel, pickIntervention } from "@/lib/interventions";
 
 // Titolo della scheda del browser: titolo del documento (dall'indice) e codice del progetto.
 export async function generateMetadata({ params }: PageProps<"/progetti/[id]/documenti/[...path]">) {
@@ -99,12 +102,14 @@ async function DocumentView({
   const [{ id, path }, query] = await Promise.all([params, searchParams]);
   const filePath = path.map(decodeURIComponent).join("/");
   const supabase = await createClient();
-  const [document, versions, documents, { data: typeRows }, { data: project }] = await Promise.all([
+  const [document, versions, documents, { data: typeRows }, { data: project }, { data: interventionRows }, jar] = await Promise.all([
     readDocument(supabase, id, filePath),
     listVersions(supabase, id, filePath),
     listDocuments(supabase, id),
     supabase.from("document_types").select("code, name, phase, sort_order, per_feature, skill_name, scope").order("sort_order"),
     supabase.from("projects").select("name, code, docs_root").eq("id", id).maybeSingle(),
+    supabase.from("interventions").select("code, name, status").eq("project_id", id),
+    cookies(),
   ]);
   if (!document) notFound();
   const [level, publication, { data: locations }, reviews, ai] = await Promise.all([
@@ -128,6 +133,13 @@ async function DocumentView({
   // Intervento del documento, mostrato quando il progetto ne ha più di uno.
   const intervention = documents.find((d) => d.path === document.path)?.intervention ?? null;
   const manyInterventions = documents.some((d) => d.intervention && d.intervention !== "I01");
+  // Albero: l'intervento del documento (per un documento di prodotto l'ultimo guardato, poi il default),
+  // con la stessa regola del Percorso; si mostrano i suoi documenti e quelli di prodotto.
+  const interventions = interventionRows ?? [];
+  const treeIntervention = pickIntervention(interventions, intervention, jar.get(interventionCookie(id))?.value);
+  const treeDocuments = treeIntervention
+    ? documents.filter((d) => !d.intervention || d.intervention === treeIntervention.code)
+    : documents;
   const reviewIn =
     type?.scope === "prodotto" && level === "approve" && isDone({ state: String(document.frontMatter.stato ?? "") })
       ? productReviewDue(await loadPathInput(supabase, id), document.path)
@@ -419,6 +431,19 @@ async function DocumentView({
       }
       tree={
         <div className="flex flex-col gap-4 text-sm">
+          {treeIntervention && interventions.length > 1 && (
+            <div className="flex flex-wrap items-baseline gap-x-2 px-2 text-xs">
+              <span className="font-medium text-foreground">{interventionLabel(treeIntervention)}</span>
+              {interventions
+                .filter((i) => i.code !== treeIntervention.code)
+                .sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }))
+                .map((i) => (
+                  <Link key={i.code} href={`/progetti/${id}?intervento=${i.code}`} title={interventionLabel(i)} className="text-primary hover:underline">
+                    {i.code}
+                  </Link>
+                ))}
+            </div>
+          )}
           {PHASES.map((phase) => (
             <div key={phase.n} className="flex flex-col gap-0.5">
               <span className="px-2 pb-1 text-xs font-medium text-muted-foreground">
@@ -427,7 +452,7 @@ async function DocumentView({
               {types
                 .filter((t) => t.phase === phase.n)
                 .flatMap((t) => {
-                  const docs = documents.filter((d) => d.document_type === t.code && d.path.endsWith(".md"));
+                  const docs = treeDocuments.filter((d) => d.document_type === t.code && d.path.endsWith(".md"));
                   if (docs.length === 0)
                     return t.per_feature
                       ? []
@@ -441,6 +466,7 @@ async function DocumentView({
                     <Link
                       key={d.path}
                       href={hrefOf(d.path)}
+                      title={docTitle(d)}
                       aria-current={d.path === currentPath ? "page" : undefined}
                       className={cn(
                         "flex items-center gap-2 rounded-md px-2 py-1 hover:bg-muted",
@@ -453,10 +479,7 @@ async function DocumentView({
                           STATE_DOT[String(d.front_matter?.stato)] ?? "border border-muted-foreground",
                         )}
                       />
-                      <span className="truncate">
-                        {manyInterventions && d.intervention ? `${d.intervention} · ` : ""}
-                        {docTitle(d)}
-                      </span>
+                      <span className="truncate">{t.per_feature ? `${t.name} · ${featureOf(d.path)}` : t.name}</span>
                     </Link>
                   ));
                 })}

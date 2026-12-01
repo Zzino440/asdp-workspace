@@ -9,14 +9,15 @@
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
 **Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.60.0 sul ramo
-`feat/miglioramenti-autonomi`, con `master` 0.59.4 già unito; non pushata).
+`feat/miglioramenti-autonomi`, con `master` 0.59.5 già unito; non pushata).
 
 ## Dove siamo
 
-- **Versione**: `0.59.4` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
+- **Versione**: `0.59.5` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
 - **In corso**: ramo `feat/miglioramenti-autonomi` (0.60.0), committato e non pushato: avviso sull'indice non
   aggiornato, tool MCP `get_my_work` e `url` nei tool dei documenti (ROADMAP 19), timeout Microsoft, `save-rules.ts` con test, «oggi» in ora italiana, password più forti,
-  `documents/support.ts`. Da provare in locale e unire con l'ok di Lorenzo. Nessuna migrazione.
+  `documents/support.ts`, intestazione del progetto (ROADMAP 9), pgTAP indipendenti dai dati locali (ROADMAP
+  14). Da provare in locale e unire con l'ok di Lorenzo. Nessuna migrazione.
 - **Password più forti, solo locale**: `[auth]` di `supabase/config.toml` (10 caratteri, minuscole, maiuscole,
   cifre) vale dal prossimo `supabase start`; il cloud non è stato toccato, ma un `supabase config push` ci
   porterebbe le stesse regole (blocco ereditato da `[remotes.test]`).
