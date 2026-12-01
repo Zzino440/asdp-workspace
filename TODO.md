@@ -59,12 +59,8 @@
 - [ ] **Interfaccia**: `confirm` / `prompt` nativi del browser al posto dei Dialog dell'app; informazioni solo nei
   tooltip `title` (invisibili da tastiera e touch); pagina del documento a 1366 px con circa 500 px al testo e
   un'intestazione che va a capo.
-- [ ] **Attività recente con link a file che non ci sono più** (2026-12-01, su PSW): nel Percorso le voci di file
-  eliminati o spostati portano a «Pagina non trovata» (`(schede)/page.tsx`; `listActivity` non legge `action`).
 - [ ] **Chiamate di troppo**: `get_project` dell'MCP fa una RPC `document_level` per tipo (circa 14);
   `markDocumentRead` ricalcola tutte le notifiche a ogni apertura di documento, oltre al layout.
-- [ ] **«Segna come completo» senza avviso**: parte al primo clic anche con D[N] aperte o risposte da applicare,
-  e il documento va subito a chi approva (`approval-actions.tsx`).
 - [ ] **«Passa alla Fase N» non dice cosa non è approvato**: la fase avanza con documenti Completo che non hanno
   passato il gate, e la finestra di conferma non li elenca (`advance-phase.tsx`).
 

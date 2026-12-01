@@ -42,6 +42,9 @@ export function ApprovalActions(props: {
   canEdit: boolean;
   canApprove: boolean;
   gate: Gate;
+  // D[N] del documento ancora da chiudere (per la T1.4 con lo stato nel consolidato): prima di
+  // «Segna come completo» l'app chiede conferma.
+  questions: { open: number; toApply: number };
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -52,8 +55,10 @@ export function ApprovalActions(props: {
   const [error, setError] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
   const [pending, startTransition] = useTransition();
+  const [confirmComplete, setConfirmComplete] = useState(false);
 
   function run(next: Step) {
+    setConfirmComplete(false);
     startTransition(async () => {
       const response = await changeApprovalAction({
         projectId: props.projectId,
@@ -113,7 +118,13 @@ export function ApprovalActions(props: {
   return (
     <>
       {canComplete && (
-        <Button size="sm" variant="outline" onClick={() => run("complete")} disabled={pending} title="Lo vede chi approva">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => (props.questions.open + props.questions.toApply > 0 ? setConfirmComplete(true) : run("complete"))}
+          disabled={pending}
+          title="Lo vede chi approva"
+        >
           <Check />
           {pending ? "Salvataggio…" : "Segna come completo"}
         </Button>
@@ -149,6 +160,32 @@ export function ApprovalActions(props: {
           )}
         </span>
       )}
+
+      <Dialog open={confirmComplete} onOpenChange={(value) => !value && setConfirmComplete(false)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Segnare come completo con domande non chiuse?</DialogTitle>
+            <DialogDescription>
+              Il documento va subito a chi lo approva, ma ha ancora
+              {[
+                props.questions.open > 0 &&
+                  ` ${props.questions.open === 1 ? "1 domanda D[N] aperta" : `${props.questions.open} domande D[N] aperte`}`,
+                props.questions.toApply > 0 &&
+                  ` ${props.questions.toApply === 1 ? "1 risposta da applicare" : `${props.questions.toApply} risposte da applicare`}`,
+              ]
+                .filter(Boolean)
+                .join(" e")}
+              . Di solito si chiudono prima.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmComplete(false)}>
+              Annulla
+            </Button>
+            <Button onClick={() => run("complete")}>Segna comunque come completo</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={step !== null} onOpenChange={(value) => !value && !pending && setStep(null)}>
         {step && (

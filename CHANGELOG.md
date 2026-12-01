@@ -41,7 +41,7 @@ esiste.
   service layer (`answerQuestion`).
 - UI, intestazione del progetto: date (inizio e fine previsti) accanto al cliente e descrizione sotto il nome, se ci
   sono (ROADMAP voce 9).
-- Guida: «Collegare Claude», righe su «cosa devo fare?» e sulle risposte alle D[N]; «Come usare l'app», intestazione del progetto.
+- Guida: «Collegare Claude», righe su «cosa devo fare?» e sulle risposte alle D[N]; «Gate», conferma di «Segna come completo»; «Come usare l'app», intestazione del progetto.
 - Salvataggio: se il commit su GitLab riesce ma l'indice di Supabase non si aggiorna, l'app mostra un avviso
   (salvataggio, dettagli, approvazione, risposta a una D[N], ripristino) invece del solo successo.
 - MCP: `update_document` e `create_document` restituiscono `warning` nello stesso caso.
@@ -49,6 +49,10 @@ esiste.
   timeout dà «Microsoft non risponde: riprova tra poco» invece di un errore generico.
 - Codice: le regole di salvataggio e del flusso di approvazione di `saveDocument` e `changeApproval` stanno in
   `src/lib/save-rules.ts` (pure), con test; comportamento invariato.
+- UI, Percorso: nell'«Attività recente» del progetto i file eliminati o spostati non portano più a «Pagina non
+  trovata»: la voce resta, senza link, con «(non più qui)».
+- UI, pagina documento: «Segna come completo» chiede conferma se il documento ha D[N] aperte o risposte da
+  applicare (per la T1.4 con lo stato nei Requisiti Consolidati).
 - Accesso: la password scelta da invito o reimpostazione deve avere almeno 10 caratteri, con minuscole, maiuscole e
   cifre; la pagina «Imposta la password» lo dice prima e dopo l'errore.
 - Date: «oggi» (scadenze passate, giorni di attesa in Approvazioni, data di approvazione e di completamento,

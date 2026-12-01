@@ -712,6 +712,10 @@ export function DocumentWorkspace(props: {
                       canEdit={props.canEdit}
                       canApprove={props.canApprove}
                       gate={props.gate}
+                      questions={{
+                        open: questions.filter((q) => ["aperta", "da_correggere"].includes(stateOf(q))).length,
+                        toApply: questions.filter((q) => stateOf(q) === "da_applicare").length,
+                      }}
                     />
                   )}
                   {props.canEdit && !props.versionView && (
