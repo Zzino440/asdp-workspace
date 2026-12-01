@@ -155,7 +155,8 @@ function FrictionDetails({ row, canReview }: { row: FrictionRow; canReview: bool
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button size="xs" variant="ghost" />}>{canReview ? "Rivedi" : "Dettagli"}</DialogTrigger>
-      <DialogContent>
+      {/* Più larga del default: i testi sono lunghi. Se non basta lo schermo, scorre. */}
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{row.step}</DialogTitle>
           <DialogDescription>

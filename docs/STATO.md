@@ -28,6 +28,9 @@ collegamento repo 0.51.0 in `master` con `5f74374`).
   (account Microsoft non collegato in locale), righe «con Claude» da MCP, eventi da push Git (webhook), PM e
   developer. **Da fare**: `db push` sul cloud, unione in `master`. In locale `supabase test db` fallisce su `frictions` e
   `user_preferences` per dati già presenti (non per questa modifica).
+  Sullo stesso ramo, committato: finestra Rivedi/Dettagli delle frizioni più larga (`sm:max-w-xl`) e con
+  scorrimento interno (`frictions.tsx`), chiesto da Lorenzo; vista nel browser su PSW con un testo corto, non
+  con uno lungo. Stessa versione 0.58.0 (non ancora unita), riga aggiunta alla sua voce del CHANGELOG.
 
 - **Stato della copia su Teams sotto il titolo** (0.57.8, su `master`, committato). Con il menu «⋯» della
   0.57.6 era sparito il pallino verde di «pubblicato su Teams». Ora tra i dati sotto il titolo c'è la voce

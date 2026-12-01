@@ -36,6 +36,8 @@
   più file dello stesso commit sono una voce sola («N file»). Il selettore Teams | File di supporto sta ora
   sulla stessa riga. Corretto anche l'errore di idratazione sul tempo relativo delle righe («questo minuto» sul
   server, «1 minuto fa» nel browser), presente anche nella vista di Teams.
+- UI, Frizioni: la finestra **Rivedi** / **Dettagli** è più larga (576 px invece di 384) e, se il testo non sta
+  nello schermo, scorre al suo interno.
 - Database e servizi: ogni salvataggio registra l'azione (`create`, `edit`, `move`, `delete`) e, per gli
   spostamenti, il percorso di prima. Il webhook di GitLab registra anche i file rimossi e le rinomine fatte con
   un push (prima solo aggiunti e modificati).
