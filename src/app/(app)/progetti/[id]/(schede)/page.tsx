@@ -187,8 +187,14 @@ async function Percorso({
 // Ultimi salvataggi dei documenti (app, Claude via MCP, push diretti su GitLab): i salvataggi di
 // fila dello stesso documento stanno in una voce sola, con l'ultimo e il numero degli altri.
 async function RecentActivity({ projectId, names }: { projectId: string; names: Map<string, string> }) {
-  const activity = await listActivity(await createClient(), projectId, 200);
+  const supabase = await createClient();
+  const [activity, { data: indexed }] = await Promise.all([
+    listActivity(supabase, projectId, 200),
+    supabase.from("documents").select("path").eq("project_id", projectId),
+  ]);
   if (activity.length === 0) return null;
+  // Un file eliminato o spostato non è più nell'indice: la voce resta, senza link.
+  const present = new Set((indexed ?? []).map((d) => d.path as string));
   const label = (e: (typeof activity)[number]) => names.get(e.document_type ?? "") ?? e.path.split("/").pop()!;
   const groups: { event: (typeof activity)[number]; more: number }[] = [];
   for (const event of activity) {
@@ -203,13 +209,19 @@ async function RecentActivity({ projectId, names }: { projectId: string; names: 
       <ul className="flex flex-col gap-2.5">
         {groups.slice(0, 5).map(({ event: e, more }) => (
           <li key={`${e.created_at}-${e.path}`} className="flex flex-col text-sm">
-            <Link
-              href={`/progetti/${projectId}/documenti/${e.path.split("/").map(encodeURIComponent).join("/")}`}
-              className="truncate hover:underline"
-              title={e.title}
-            >
-              {label(e)}
-            </Link>
+            {present.has(e.path) ? (
+              <Link
+                href={`/progetti/${projectId}/documenti/${e.path.split("/").map(encodeURIComponent).join("/")}`}
+                className="truncate hover:underline"
+                title={e.title}
+              >
+                {label(e)}
+              </Link>
+            ) : (
+              <span className="truncate">
+                {label(e)} <span className="text-xs text-muted-foreground">(non più qui)</span>
+              </span>
+            )}
             <span className="truncate text-xs text-muted-foreground" title={e.title}>
               {e.author_name}
               {e.via === "mcp" ? " con Claude" : ""} · {timeAgo(e.created_at)}
