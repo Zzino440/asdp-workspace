@@ -72,6 +72,8 @@ esiste.
   resi indipendenti dai dati locali, ROADMAP voce 14).
 - `get_my_work` chiamato sul server MCP locale come PM del seed; intestazione del progetto e guscio a 375 px
   provati nel browser.
+- Browser su PSW: «Attività recente» con le voci dei file eliminati senza link; «Segna come completo» sulla T4.2
+  di F05 apre la conferma con 5 D[N] aperte e 1 da applicare (annullata, nessun commit).
 
 ## [0.59.5] 2026-12-01 — Elenco dei documenti per intervento nella pagina documento
 

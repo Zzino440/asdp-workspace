@@ -8,20 +8,16 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.60.0 sul ramo
-`feat/miglioramenti-autonomi`, con `master` 0.59.5 già unito; non pushata).
+**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.60.0: «Tocca a me» e `answer_question`
+nell'MCP, avvisi e correzioni, unita in `master` e pushata, tag `0.60.0`).
 
 ## Dove siamo
 
-- **Versione**: `0.59.5` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
-- **In corso**: ramo `feat/miglioramenti-autonomi` (0.60.0, `master` 0.59.5 già unito, entra senza conflitti),
-  committato e non pushato; il contenuto è nella voce 0.60.0 del CHANGELOG. Da provare (sotto) e unire con l'ok
-  di Lorenzo. Nessuna migrazione, quindi nessun backup del DB locale. Fermo su richiesta di Lorenzo
-  (2026-12-01): niente altre voci finché i documenti di lavoro non sono allineati.
+- **Versione**: `0.60.0` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
 - **Password più forti, solo locale**: `[auth]` di `supabase/config.toml` (10 caratteri, minuscole, maiuscole,
   cifre) vale dal prossimo `supabase start`; il cloud non è stato toccato, ma un `supabase config push` ci
   porterebbe le stesse regole (blocco ereditato da `[remotes.test]`). Il controllo nella pagina «Imposta la password» è
-  codice: dopo l'unione vale anche per gli inviti sul cloud.
+  codice: dalla 0.60.0 vale anche per gli inviti sul cloud.
 - **Resta della 0.59.0**: riallineare l'artifact del design system a `DESIGN.md` («Gruppo progetto della
   Dashboard» e stato a icona in «Stati dei documenti»), con l'ok di Lorenzo.
 - **Cloud di test**: acceso dal 2026-11-30, 40 migrazioni (ultima `20261201121555_document_event_action`). Vercel
@@ -29,7 +25,7 @@
   progetto `1234` e un utente; PSW va ricreato per le prove Teams. Usare solo `asdp-workspace.vercel.app`.
 - **DB locale**: 40 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
   `asdp-sandbox/psw/adsp`, Lorenzo PM e TL, intervento I02). `admin@asdp.test` non ha un account Microsoft collegato.
-- **pgTAP**: passano tutti, in CI e in locale anche con i dati oltre il seed (dal ramo `feat/miglioramenti-autonomi`).
+- **pgTAP**: passano tutti, in CI e in locale anche con i dati oltre il seed.
 - **PSW, file di prova**: in `asdp-sandbox/psw/adsp` intervento I02 restano `PSW-RequirementsConsolidated-TEST.md`
   e `PSW-FunctionalAnalysis-TEST.md` (D[N] ereditate, D1 applicata nel consolidato); da eliminare quando non servono.
 - **Rami**: lo sviluppo parte da `master` su un ramo `feat/` proprio; quelli già uniti si eliminano
@@ -50,9 +46,9 @@ Priorità in [`docs/ROADMAP.md`](ROADMAP.md), idee in `TODO.md`. Qui solo ciò c
 Funzioni in `master` o sul ramo in corso non ancora provate fino in fondo, con la versione tra parentesi. Prove con file e Teams sempre
 su PSW, mai su PFS. Una voce provata si cancella.
 
-- `get_my_work` e `url` nei tool dei documenti (0.60.0, ramo `feat/miglioramenti-autonomi`): da provare da
+- `get_my_work` e `url` nei tool dei documenti (0.60.0): da provare da
   Claude col connettore locale («cosa devo fare?» deve dire lo stesso della Dashboard).
-- `answer_question` (0.60.0, stesso ramo): da provare su PSW con una D[N] dei Requisiti Consolidati (spunta
+- `answer_question` (0.60.0): da provare su PSW con una D[N] dei Requisiti Consolidati (spunta
   l'opzione, poi «Risposta da applicare» nella pagina) e su una T1.4 (deve rifiutare). In locale i progetti del
   seed non hanno D[N]: provati solo i casi d'errore.
 
