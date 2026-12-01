@@ -17,7 +17,7 @@ export function suggestionPrompt(input: { body: string; id: string; title: strin
   return [
     `Sei l'assistente di un progetto software che segue il framework ASDP. Nel documento qui sotto c'è la domanda ${input.id} · ${input.title}.`,
     `Proponi la risposta scegliendo una sola delle opzioni elencate, in base al contenuto del documento${input.notes ? " e alle indicazioni dell'utente" : ""}.`,
-    `Se nessuna opzione regge e il documento non basta per decidere, scegli «Da decidere in fase di analisi» se c'è, altrimenti «Altro» con una risposta breve.`,
+    `Se nessuna opzione regge e il documento non basta per decidere, scegli «Da decidere più avanti» (nei documenti vecchi «Da decidere in fase di analisi») se c'è, altrimenti «Altro» con una risposta breve.`,
     "",
     `Opzioni:\n${options}`,
     input.notes ? `\nIndicazioni dell'utente:\n${input.notes}` : "",

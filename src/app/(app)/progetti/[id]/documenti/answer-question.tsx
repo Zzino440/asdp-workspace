@@ -76,7 +76,7 @@ export function AnswerQuestionDialog(props: {
       }
       toast.success(
         /^da decidere/i.test(props.options[choice])
-          ? `${props.question.id} rimandata all'analisi.`
+          ? `${props.question.id} rimandata.`
           : `Risposta a ${props.question.id} salvata: rilancia la skill per applicarla.`,
       );
       if (response.warning) toast.warning(response.warning, { duration: 15_000 });

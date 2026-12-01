@@ -8,12 +8,12 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.60.1: caricamento visibile al cambio di
-intervento, unita in `master` e pushata, tag `0.60.1`).
+**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.61.0: D[N] solo nei Requisiti Consolidati,
+unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `dst-claude-skills`, tag `0.23.0`).
 
 ## Dove siamo
 
-- **Versione**: `0.60.1` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
+- **Versione**: `0.61.0` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
 - **Password più forti, solo locale**: `[auth]` di `supabase/config.toml` (10 caratteri, minuscole, maiuscole,
   cifre) vale dal prossimo `supabase start`; il cloud non è stato toccato, ma un `supabase config push` ci
   porterebbe le stesse regole (blocco ereditato da `[remotes.test]`). Il controllo nella pagina «Imposta la password» è
@@ -27,11 +27,17 @@ intervento, unita in `master` e pushata, tag `0.60.1`).
   `asdp-sandbox/psw/adsp`, Lorenzo PM e TL, intervento I02). `admin@asdp.test` non ha un account Microsoft collegato.
 - **pgTAP**: passano tutti, in CI e in locale anche con i dati oltre il seed.
 - **PSW, file di prova**: in `asdp-sandbox/psw/adsp` intervento I02 restano `PSW-RequirementsConsolidated-TEST.md`
-  e `PSW-FunctionalAnalysis-TEST.md` (D[N] ereditate, D1 applicata nel consolidato); da eliminare quando non servono.
+  (D2 aperta) e `PSW-FunctionalAnalysis-TEST.md` (punti aperti nel formato senza caselle); da eliminare quando non servono.
 - **Rami**: lo sviluppo parte da `master` su un ramo `feat/` proprio; quelli già uniti si eliminano
   (`git branch --merged master`).
 - **Plugin `asdp`** in `dst-claude-skills`: `main` a 0.22.0, skill che salvano via MCP verso
-  `https://asdp-workspace.vercel.app/api/mcp`; `feature/ai-estimate` ha un commit fuori da `main`.
+  `https://asdp-workspace.vercel.app/api/mcp`; `feature/ai-estimate` ha un commit fuori da `main`. `main` a 0.23.0
+  (T1.4 senza D[N], opzione «Da decidere più avanti», p1-3 che propone di aggiornare la T1.4), pushato con tag.
+  Il `main` locale ha le cartelle eval cancellate e non committate: per decisione di Lorenzo restano così, fuori dai
+  commit. I grader t1-4 che citano le D[N] copiate non sono aggiornati (patch pronta, non applicata).
+- **D[N] solo nei Requisiti (0.61.0)**: la T1.4 non ha D[N]; i suoi punti aperti sono un elenco. Dopo il rilascio
+  del plugin 0.23.0 va aggiornata con la t1-4 la T1.4 di GRA sul cloud (unica con i blocchi copiati, D4–D8): è un
+  progetto vero, solo con l'ok di Lorenzo.
 - **Microsoft/Teams**: in locale solo per Lorenzo; sul cloud ci sono già redirect, variabili e provider `azure`
   per l'accesso con Microsoft, da chiarire con la decisione «Microsoft/Teams solo in locale».
 
@@ -49,8 +55,10 @@ su PSW, mai su PFS. Una voce provata si cancella.
 - `get_my_work` e `url` nei tool dei documenti (0.60.0): da provare da
   Claude col connettore locale («cosa devo fare?» deve dire lo stesso della Dashboard).
 - `answer_question` (0.60.0): da provare su PSW con una D[N] dei Requisiti Consolidati (spunta
-  l'opzione, poi «Risposta da applicare» nella pagina) e su una T1.4 (deve rifiutare). In locale i progetti del
-  seed non hanno D[N]: provati solo i casi d'errore.
+  l'opzione, poi «Risposta da applicare» nella pagina). In locale i progetti del seed non hanno D[N]: provati solo
+  i casi d'errore.
+- p1-3 del plugin 0.23.0: dopo aver applicato le risposte deve chiedere se aggiornare la T1.4 dell'intervento; t1-4
+  deve scrivere i punti aperti come elenco senza caselle (prova su PSW).
 
 ## Da fare sul cloud
 

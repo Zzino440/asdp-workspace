@@ -202,8 +202,6 @@ export async function answerQuestionAction(input: z.input<typeof answerSchema>):
       return { error: await conflictError(supabase, parsed.data.projectId, parsed.data.path), conflict: true };
     if (e instanceof DocumentError && e.code === "incomplete")
       return { error: "Scegli un'opzione; per «Altro» scrivi la risposta." };
-    if (e instanceof DocumentError && e.code === "not_supported")
-      return { error: "Nell'Analisi Funzionale le domande si rispondono nei Requisiti Consolidati." };
     if (e instanceof DocumentError) return { error: MESSAGES[e.code as keyof typeof MESSAGES] };
     console.error(e);
     return { error: "Salvataggio non riuscito." };

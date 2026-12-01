@@ -79,10 +79,9 @@ describe("workRows", () => {
     expect(rows[0].questions).toBe(true);
   });
 
-  it("le domande copiate nella T1.4 e quelle rimandate non contano", () => {
-    const inherited = doc("t14.md", "In corso", { typeCode: "T1.4", questions: [open] });
+  it("le domande rimandate non contano", () => {
     const later = doc("p13.md", "In corso", { typeCode: "P1.3", questions: [{ ...open, status: "rimandata" }] });
-    const docs = [inherited, later].map((d) => ({ typeName: "x", phase: 1, doc: d, approvers: null }));
+    const docs = [later].map((d) => ({ typeName: "x", phase: 1, doc: d, approvers: null }));
     expect(workRows([], docs, TODAY, SOON)).toEqual([]);
   });
 

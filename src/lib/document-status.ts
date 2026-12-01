@@ -48,9 +48,6 @@ const today = () => romeDay();
 export const isOverdue = (deadline: string | null, state: string | null, on = today()) =>
   deadline !== null && /^\d{4}-\d{2}-\d{2}$/.test(deadline) && deadline < on && !isDone({ state });
 
-// La T1.4 copia invariate le D[N] dei Requisiti Consolidati nei punti aperti: si rispondono lì.
-export const questionsInherited = (typeCode: string | null) => typeCode === "T1.4";
-
 type Level = "none" | "view" | "edit" | "approve";
 
 // Cosa si può fare su un documento e cosa mostrarne. Flusso ASDP (stato, approvazione, D[N]) solo per
@@ -69,7 +66,6 @@ export function documentStatus(input: {
   const inFlow = input.hasSkill && input.isMarkdown;
   const canEdit = input.isMarkdown && !input.frontMatterError && (input.level === "edit" || input.level === "approve");
   const canApprove = inFlow && input.level === "approve";
-  const inherited = questionsInherited(input.typeCode);
   return {
     inFlow,
     canEdit,
@@ -77,8 +73,7 @@ export function documentStatus(input: {
     approvalSteps: inFlow ? approvalSteps(input.state, { canEdit, canApprove }) : [],
     changesRequested: inFlow ? changesRequested(input.state, input.lastReview) : null,
     overdue: isOverdue(input.deadline, input.state),
-    questionsInherited: inherited,
-    // Le D[N] si rispondono nella pagina solo dove si modifica il documento e non sono copiate.
-    answerable: inFlow && canEdit && !inherited,
+    // Le D[N] si rispondono nella pagina solo dove si modifica il documento.
+    answerable: inFlow && canEdit,
   };
 }
