@@ -79,6 +79,7 @@ export function AnswerQuestionDialog(props: {
           ? `${props.question.id} rimandata all'analisi.`
           : `Risposta a ${props.question.id} salvata: rilancia la skill per applicarla.`,
       );
+      if (response.warning) toast.warning(response.warning, { duration: 15_000 });
       props.onClose();
       router.refresh();
     });

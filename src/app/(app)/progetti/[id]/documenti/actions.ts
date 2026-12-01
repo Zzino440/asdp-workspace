@@ -9,6 +9,7 @@ import {
   createDocument,
   deleteSupportFiles,
   DocumentError,
+  INDEX_STALE_WARNING,
   listVersions,
   moveSupportFiles,
   restoreVersion,
@@ -24,7 +25,14 @@ import { MicrosoftError } from "@/lib/microsoft";
 import { markDocumentRead } from "@/lib/my-notifications";
 import { createClient } from "@/lib/supabase/server";
 
-export type SaveResult = { error: string | null; conflict?: boolean; lastCommitId?: string };
+// warning: salvato, ma con qualcosa da sapere (indice non aggiornato).
+export type SaveResult = { error: string | null; conflict?: boolean; lastCommitId?: string; warning?: string };
+
+const savedResult = ({ lastCommitId, indexStale }: { lastCommitId: string; indexStale: boolean }): SaveResult => ({
+  error: null,
+  lastCommitId,
+  ...(indexStale && { warning: INDEX_STALE_WARNING }),
+});
 
 const saveSchema = z.object({
   projectId: z.guid(),
@@ -87,8 +95,7 @@ export async function changeApprovalAction(input: z.input<typeof approvalSchema>
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims) return { error: "Sessione scaduta: rifai il login." };
   try {
-    const { lastCommitId } = await changeApproval(supabase, { ...parsed.data, via: "app", userId: claims.claims.sub });
-    return { error: null, lastCommitId };
+    return savedResult(await changeApproval(supabase, { ...parsed.data, via: "app", userId: claims.claims.sub }));
   } catch (e) {
     if (e instanceof DocumentError && e.code === "conflict")
       return { error: await conflictError(supabase, parsed.data.projectId, parsed.data.path), conflict: true };
@@ -134,8 +141,7 @@ export async function saveDocumentAction(input: z.input<typeof saveSchema>): Pro
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims) return { error: "Sessione scaduta: rifai il login." };
   try {
-    const { lastCommitId } = await saveDocument(supabase, { ...parsed.data, via: "app", userId: claims.claims.sub });
-    return { error: null, lastCommitId };
+    return savedResult(await saveDocument(supabase, { ...parsed.data, via: "app", userId: claims.claims.sub }));
   } catch (e) {
     // saveDocument lancia solo i codici di MESSAGES; gli altri sono della creazione.
     if (e instanceof DocumentError && e.code === "conflict")
@@ -163,8 +169,7 @@ export async function restoreVersionAction(input: z.input<typeof restoreSchema>)
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims) return { error: "Sessione scaduta: rifai il login." };
   try {
-    const { lastCommitId } = await restoreVersion(supabase, { ...parsed.data, via: "app", userId: claims.claims.sub });
-    return { error: null, lastCommitId };
+    return savedResult(await restoreVersion(supabase, { ...parsed.data, via: "app", userId: claims.claims.sub }));
   } catch (e) {
     if (e instanceof DocumentError && e.code === "conflict")
       return { error: await conflictError(supabase, parsed.data.projectId, parsed.data.path), conflict: true };
@@ -191,8 +196,7 @@ export async function answerQuestionAction(input: z.input<typeof answerSchema>):
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims) return { error: "Sessione scaduta: rifai il login." };
   try {
-    const { lastCommitId } = await answerQuestion(supabase, { ...parsed.data, via: "app", userId: claims.claims.sub });
-    return { error: null, lastCommitId };
+    return savedResult(await answerQuestion(supabase, { ...parsed.data, via: "app", userId: claims.claims.sub }));
   } catch (e) {
     if (e instanceof DocumentError && e.code === "conflict")
       return { error: await conflictError(supabase, parsed.data.projectId, parsed.data.path), conflict: true };

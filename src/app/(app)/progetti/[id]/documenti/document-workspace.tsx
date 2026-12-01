@@ -360,6 +360,7 @@ export function DocumentWorkspace(props: {
       }
       clearDraft();
       toast.success("Documento salvato.");
+      if (response.warning) toast.warning(response.warning, { duration: 15_000 });
       rememberAnchor(props.path, anchor);
       leaving.current = true;
       router.refresh();

@@ -292,6 +292,10 @@ export async function documentLevel(supabase: SupabaseClient, projectId: string,
   return (data ?? "none") as "none" | "view" | "edit" | "approve";
 }
 
+// Commit riuscito ma indice Supabase non aggiornato: lo ripara il webhook di GitLab o «Reindicizza».
+export const INDEX_STALE_WARNING =
+  "Salvato su GitLab, ma l'indice dell'app non si è aggiornato: stato e domande possono restare indietro finché non arriva il webhook di GitLab o un PM usa «Reindicizza da GitLab» (menu ⋯ del progetto).";
+
 export class DocumentError extends Error {
   constructor(
     readonly code:
@@ -406,7 +410,7 @@ export async function saveDocument(
     action: "edit",
   });
 
-  return { lastCommitId: commitId };
+  return { lastCommitId: commitId, indexStale: Boolean(error) };
 }
 
 export type { ApprovalStep } from "@/lib/document-status";
@@ -628,7 +632,7 @@ export async function createDocument(
     action: "create",
   });
 
-  return { documentType, lastCommitId: commitId, path, intervention };
+  return { documentType, lastCommitId: commitId, path, intervention, indexStale: Boolean(error) };
 }
 
 // Intervento di un documento d'intervento nuovo: quello indicato, quello scritto nel percorso o,

@@ -1,7 +1,7 @@
 import "server-only";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { createDocument, DocumentError, listReviews, listVersions, readDocument, saveDocument } from "@/lib/documents";
+import { createDocument, DocumentError, INDEX_STALE_WARNING, listReviews, listVersions, readDocument, saveDocument } from "@/lib/documents";
 import { changesRequested } from "@/lib/document-status";
 import { questionsOf } from "@/lib/questions";
 import { derivePath } from "@/lib/percorso";
@@ -170,6 +170,7 @@ export function registerDocumentTools(server: McpServer, clientFor: ClientFor) {
           intervention: created.intervention,
           type: created.documentType,
           last_commit_id: created.lastCommitId,
+          ...(created.indexStale && { warning: INDEX_STALE_WARNING }),
         });
       } catch (e) {
         if (!(e instanceof DocumentError)) throw e;
@@ -218,7 +219,12 @@ export function registerDocumentTools(server: McpServer, clientFor: ClientFor) {
           via: "mcp",
           userId,
         });
-        return text({ saved: true, path, last_commit_id: saved.lastCommitId });
+        return text({
+          saved: true,
+          path,
+          last_commit_id: saved.lastCommitId,
+          ...(saved.indexStale && { warning: INDEX_STALE_WARNING }),
+        });
       } catch (e) {
         if (!(e instanceof DocumentError)) throw e;
         return failure(SAVE_ERRORS[e.code]);

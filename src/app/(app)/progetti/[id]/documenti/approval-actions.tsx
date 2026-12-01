@@ -74,6 +74,7 @@ export function ApprovalActions(props: {
       setStep(null);
       if (next === "complete") toast.success("Segnato come completo: lo vede chi approva.");
       if (next === "revoke") toast.success("Approvazione revocata: il documento è di nuovo In corso.");
+      if (response.warning) toast.warning(response.warning, { duration: 15_000 });
       // Dopo una decisione la pagina propone il prossimo documento da approvare.
       if (next === "approve" || next === "request_changes") {
         router.replace(`${pathname}?esito=${next === "approve" ? "approvato" : "modifiche"}`);

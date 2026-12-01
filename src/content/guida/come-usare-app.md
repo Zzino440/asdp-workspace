@@ -136,7 +136,7 @@ Nella [Fase 4](/guida/fase-4) l'Analisi Tecnica, il Piano di lavoro e i Task + S
 
 ### Ricerca e altri file
 
-La casella **Cerca un documento**, accanto al titolo **Fasi e documenti**, filtra per nome, codice o titolo; premi **/** per andarci subito. **Reindicizza da GitLab** è nel menu **⋯** in alto a destra, sulla riga del nome del progetto (amministratore e PM). In fondo, **Altri file nella cartella del progetto** raccoglie i file che non corrispondono a un tipo di documento ASDP (tranne i file di supporto, che stanno nella scheda File).
+La casella **Cerca un documento**, accanto al titolo **Fasi e documenti**, filtra per nome, codice o titolo; premi **/** per andarci subito. **Reindicizza da GitLab** è nel menu **⋯** in alto a destra, sulla riga del nome del progetto (amministratore e PM). Se dopo un salvataggio compare l'avviso che l'indice dell'app non si è aggiornato, il testo è già su GitLab: stato e domande si riallineano con il webhook o con **Reindicizza da GitLab**. In fondo, **Altri file nella cartella del progetto** raccoglie i file che non corrispondono a un tipo di documento ASDP (tranne i file di supporto, che stanno nella scheda File).
 
 ### File di supporto
 

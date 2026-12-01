@@ -25,6 +25,28 @@
 
 ## Storia
 
+## [0.59.3] 2026-12-01 — Avviso sull'indice non aggiornato, timeout Microsoft, test del salvataggio
+
+**Autore**: Lorenzo Belli con Claude Code
+
+PATCH: correzioni e debiti, nessuna funzione nuova. MCP: stessi tool e parametri, un campo in più nella risposta.
+
+### Cosa è cambiato
+- Salvataggio: se il commit su GitLab riesce ma l'indice di Supabase non si aggiorna, l'app mostra un avviso
+  (salvataggio, dettagli, approvazione, risposta a una D[N], ripristino) invece del solo successo.
+- MCP: `update_document` e `create_document` restituiscono `warning` nello stesso caso.
+- Microsoft: timeout di 30 s sulle chiamate Graph e sul token, 60 s sui download e sui pezzi dei caricamenti; un
+  timeout dà «Microsoft non risponde: riprova tra poco» invece di un errore generico.
+- Codice: le regole di salvataggio e del flusso di approvazione di `saveDocument` e `changeApproval` stanno in
+  `src/lib/save-rules.ts` (pure), con test; comportamento invariato.
+- Guida: «Come usare l'app», una riga sull'avviso dell'indice.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, test unitari (16 nuovi su `save-rules`), build.
+
 ## [0.59.2] 2026-12-01 — Conteggio delle D[N] dell'Analisi Funzionale dal consolidato
 
 **Autore**: Lorenzo Belli con Claude Code
