@@ -25,6 +25,29 @@
 
 ## Storia
 
+## [0.63.0] 2026-12-01 — Sezioni di Amministrazione nella barra laterale
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- UI: per l'amministratore la voce **Amministrazione** della barra laterale ha una freccia che apre le sue sezioni
+  (Utenti, Ruoli e permessi, Impostazioni, Frizioni, Segnalazioni), come «Tutti i progetti». Chiuse di default, si
+  aprono da sole dentro una pagina di Amministrazione; la scelta resta nel browser. Il numero delle segnalazioni
+  nuove va sulla sezione Segnalazioni, su Amministrazione a elenco chiuso.
+- Ricerca rapida (Ctrl+K): per l'amministratore anche le cinque sezioni («Amministrazione → Utenti», …).
+- Correzione: in Amministrazione → Frizioni il percorso in alto mostra «Amministrazione › Frizioni», con il link
+  ad Amministrazione (prima si fermava ad «Amministrazione», senza link).
+- Guida (Come usare l'app, Segnalare un problema) e `DESIGN.md` aggiornati.
+
+### Migrazioni e configurazione
+- Nessuna.
+
+### Test eseguiti
+- Typecheck, lint, unit test (266) e build: ok.
+- Browser in locale: da admin elenco aperto da solo in Frizioni con la voce evidenziata, chiusura e apertura con
+  la freccia ricordate dopo cambio pagina e ricarica, badge che passa da Segnalazioni ad Amministrazione, sidebar a
+  icone senza sottovoci, Ctrl+K «utenti», console senza errori; da TL sidebar invariata. Non provata la larghezza mobile.
+
 ## [0.62.0] 2026-12-01 — Segnalazioni di problemi dell'app
 
 **Autore**: Lorenzo Belli con Claude Code

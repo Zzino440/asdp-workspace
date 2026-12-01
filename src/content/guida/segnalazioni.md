@@ -30,6 +30,6 @@ Una segnalazione inviata non si modifica: se hai altro da aggiungere, inviane un
 
 ## Gestire le segnalazioni
 
-L'amministratore vede le segnalazioni di tutti in **Amministrazione → Segnalazioni**; accanto alla voce **Amministrazione** del menu c'è il numero di quelle nuove. L'elenco parte dalle nuove e si filtra per stato. **Rivedi** mostra testo, pagina, codice dell'errore, versione e browser, e permette di cambiare lo stato e scrivere la risposta per chi ha segnalato.
+L'amministratore vede le segnalazioni di tutti in **Amministrazione → Segnalazioni**; nel menu il numero di quelle nuove sta accanto a **Segnalazioni**, sotto **Amministrazione**, o accanto ad **Amministrazione** se le sue sezioni sono chiuse. L'elenco parte dalle nuove e si filtra per stato. **Rivedi** mostra testo, pagina, codice dell'errore, versione e browser, e permette di cambiare lo stato e scrivere la risposta per chi ha segnalato.
 
 Il codice dell'errore è lo stesso che compare nei registri del server: cercandolo lì si trova l'errore completo.

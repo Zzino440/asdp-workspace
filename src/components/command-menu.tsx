@@ -13,6 +13,7 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command";
+import { ADMIN_SECTIONS } from "@/lib/admin-sections";
 
 const PAGES = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -23,6 +24,7 @@ const PAGES = [
   { href: "/segnalazioni", label: "Segnalazioni", icon: Bug },
   { href: "/preferenze", label: "Preferenze", icon: SlidersHorizontal },
   { href: "/amministrazione", label: "Amministrazione", icon: Settings, adminOnly: true },
+  ...ADMIN_SECTIONS.map((s) => ({ href: s.href, label: `Amministrazione → ${s.title}`, icon: Settings, adminOnly: true })),
 ];
 
 // Ricerca rapida (Ctrl/⌘+K): pagine, progetti, pagine della Guida e ricerca nel testo della Guida.

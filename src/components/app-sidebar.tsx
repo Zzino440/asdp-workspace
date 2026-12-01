@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, BookOpen, Bug, CheckSquare, ChevronRight, ChevronsUpDown, FolderKanban, LayoutDashboard, LogOut, Settings, SlidersHorizontal } from "lucide-react";
+import { cn } from "cn";
 import { logout } from "@/app/login/actions";
+import { ADMIN_SECTIONS } from "@/lib/admin-sections";
 import { ReportBugDialog } from "@/components/report-bug-dialog";
 import {
   DropdownMenu,
@@ -32,7 +34,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
-type Item = { href: string; label: string; icon: typeof Bell; adminOnly?: boolean };
+type Item = { href: string; label: string; icon: typeof Bell };
 
 // Voci raggruppate come nelle app moderne; i progetti hanno un gruppo loro (sotto).
 const LAVORO: Item[] = [
@@ -43,7 +45,6 @@ const LAVORO: Item[] = [
 const ALTRO: Item[] = [
   { href: "/guida", label: "Guida", icon: BookOpen },
   { href: "/segnalazioni", label: "Segnalazioni", icon: Bug },
-  { href: "/amministrazione", label: "Amministrazione", icon: Settings, adminOnly: true },
 ];
 
 // Contatori accanto alle voci: notifiche non lette, documenti da approvare, risposte alle proprie
@@ -57,6 +58,8 @@ const COUNT_LABELS: Record<string, string> = {
 // Progetti dell'utente elencati sotto «Progetti»; gli altri si raggiungono dalla pagina.
 const MAX_PROJECTS = 6;
 const PROJECTS_OPEN_KEY = "asdp-sidebar-projects-open";
+// Sezioni di Amministrazione sotto la voce: chiuse finché l'admin non le apre o entra in una di esse.
+const ADMIN_OPEN_KEY = "asdp-sidebar-admin-open";
 
 export function AppSidebar({
   user,
@@ -100,36 +103,50 @@ export function AppSidebar({
   const shown = projects.slice(0, MAX_PROJECTS);
   // Con l'elenco chiuso, dentro un progetto resta attiva «Tutti i progetti».
   const openProject = projectsOpen && shown.some((p) => inProject(p.id));
+  const inAdmin = pathname.startsWith("/amministrazione");
+  const [adminOpen, setAdminOpen] = useState(false);
+  useEffect(() => {
+    // Entrando in Amministrazione l'elenco si apre senza cambiare la scelta salvata.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage esiste solo sul client
+    if (inAdmin || localStorage.getItem(ADMIN_OPEN_KEY) === "true") setAdminOpen(true);
+  }, [inAdmin]);
+  const toggleAdmin = () => {
+    localStorage.setItem(ADMIN_OPEN_KEY, String(!adminOpen));
+    setAdminOpen(!adminOpen);
+  };
 
-  const menu = (items: Item[]) => (
-    <SidebarMenu>
-      {items
-        .filter((item) => isAdmin || !item.adminOnly)
-        .map(({ href, label, icon: Icon }) => (
-          <SidebarMenuItem key={href}>
-            <SidebarMenuButton render={<Link href={href} />} isActive={pathname.startsWith(href)} tooltip={label}>
-              <Icon />
-              <span>{label}</span>
-            </SidebarMenuButton>
-            {(counts[href] ?? 0) > 0 && (
-              <SidebarMenuBadge
-                className="rounded-4xl bg-primary text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground"
-                aria-label={`${counts[href]} ${COUNT_LABELS[href]}`}
-              >
-                {counts[href]}
-              </SidebarMenuBadge>
-            )}
-          </SidebarMenuItem>
-        ))}
-    </SidebarMenu>
-  );
+  const badge = (href: string, className?: string) =>
+    (counts[href] ?? 0) > 0 && (
+      <SidebarMenuBadge
+        className={cn(
+          "rounded-4xl bg-primary text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground",
+          className,
+        )}
+        aria-label={`${counts[href]} ${COUNT_LABELS[href]}`}
+      >
+        {counts[href]}
+      </SidebarMenuBadge>
+    );
+
+  const menu = (items: Item[]) =>
+    items.map(({ href, label, icon: Icon }) => (
+      <SidebarMenuItem key={href}>
+        <SidebarMenuButton render={<Link href={href} />} isActive={pathname.startsWith(href)} tooltip={label}>
+          <Icon />
+          <span>{label}</span>
+        </SidebarMenuButton>
+        {badge(href)}
+      </SidebarMenuItem>
+    ));
 
   return (
     <>
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Lavoro</SidebarGroupLabel>
-          <SidebarGroupContent>{menu(LAVORO)}</SidebarGroupContent>
+          <SidebarGroupContent>
+            <SidebarMenu>{menu(LAVORO)}</SidebarMenu>
+          </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupLabel>Progetti</SidebarGroupLabel>
@@ -180,7 +197,45 @@ export function AppSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup className="mt-auto">
-          <SidebarGroupContent>{menu(ALTRO)}</SidebarGroupContent>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {menu(ALTRO)}
+              {isAdmin && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    render={<Link href="/amministrazione" />}
+                    isActive={inAdmin && !adminOpen}
+                    tooltip="Amministrazione"
+                  >
+                    <Settings />
+                    <span>Amministrazione</span>
+                  </SidebarMenuButton>
+                  <SidebarMenuAction
+                    onClick={toggleAdmin}
+                    aria-expanded={adminOpen}
+                    aria-label={adminOpen ? "Nascondi le sezioni" : "Mostra le sezioni"}
+                    title={adminOpen ? "Nascondi le sezioni" : "Mostra le sezioni"}
+                  >
+                    <ChevronRight className={adminOpen ? "rotate-90 transition-transform" : "transition-transform"} />
+                  </SidebarMenuAction>
+                  {/* Il numero delle segnalazioni nuove va sulla sottovoce; a elenco chiuso resta qui. */}
+                  {!adminOpen && badge("/amministrazione", "right-7")}
+                  {adminOpen && (
+                    <SidebarMenuSub>
+                      {ADMIN_SECTIONS.map((s) => (
+                        <SidebarMenuSubItem key={s.href}>
+                          <SidebarMenuSubButton render={<Link href={s.href} />} isActive={pathname.startsWith(s.href)}>
+                            <span>{s.title}</span>
+                          </SidebarMenuSubButton>
+                          {s.href === "/amministrazione/segnalazioni" && badge("/amministrazione", "top-1")}
+                        </SidebarMenuSubItem>
+                      ))}
+                    </SidebarMenuSub>
+                  )}
+                </SidebarMenuItem>
+              )}
+            </SidebarMenu>
+          </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
