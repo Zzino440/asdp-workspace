@@ -19,6 +19,15 @@ what is in progress and what comes next; `docs/ROADMAP.md` holds the ordered pri
 of a plan), including decisions, environments touched and what is not committed yet. Unplanned
 items go to `TODO.md`.
 
+Keep the three files short (rules also in each file's header):
+- `STATO.md`: only what is needed to restart; no history (CHANGELOG, commits), no lists git can give, no
+  copies of other files; a decision stays only if it is a constraint still in force that the code does not show.
+- `ROADMAP.md`: only decided work, about 10 active items; a done and tested item is deleted, not moved; an item
+  that cannot start goes under «In attesa» with its blocker in one line. Item numbers are fixed IDs.
+- `TODO.md`: only concrete problems, debts, deadlines and conditions; ideas one line each, at most 5. An item
+  moved, done or dropped is deleted, with no pointer left; a «not now» decision is not an item.
+- On every merge to `master`, remove from the three files what that version closed.
+
 ## Commands
 
 | Task | Command |

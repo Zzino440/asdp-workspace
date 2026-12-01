@@ -3,13 +3,14 @@
 > Istantanea operativa: dove siamo, cosa viene dopo, cosa resta da provare. Va letta all'inizio
 > di ogni sessione e aggiornata alla fine di ogni passo (anche a metà di un piano).
 > Cosa è cambiato in ogni versione: `CHANGELOG.md`. Architettura e milestone:
-> `docs/ARCHITETTURA.md`. Idee e lavori non pianificati: `TODO.md`. Priorità: `docs/ROADMAP.md`.
+> `docs/ARCHITETTURA.md`. Problemi, debiti e scadenze: `TODO.md`. Priorità: `docs/ROADMAP.md`.
 >
-> Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
-> esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
+> Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
+> niente elenchi che si ricavano da git, niente copie di altri file. Quando una cosa è fatta e provata esce da
+> "Da provare". Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (pulizia di questo file; prima: Dashboard per
-progetto, 0.59.0, in `master`, tag `0.59.0`).
+**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (pulizia di STATO, ROADMAP e TODO con regole nuove,
+ramo `feat/pulizia-stato-2`, non unito; prima: Dashboard per progetto, 0.59.0, in `master`, tag `0.59.0`).
 
 ## Dove siamo
 
@@ -102,7 +103,6 @@ dell'interfaccia in locale (altri ruoli, larghezze, pagina del documento) stanno
 
 ## Rischi e problemi aperti
 
-- **Token GitLab**: `GITLAB_TOKEN` scade il 2026-12-26 (`TODO.md`).
 - **Tag, regola da chiarire**: `AGENTS.md` dice di taggare ogni versione unita in `master`; la decisione di
   Lorenzo del 2026-11-29 era di taggare solo le MINOR. Quali versioni hanno un tag: `git tag`.
 - **MCP di sviluppo su 127.0.0.1**: il connettore e gli URL di ritorno (OAuth, Microsoft) che
