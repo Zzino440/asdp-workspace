@@ -64,6 +64,7 @@ async function token(params: Record<string, string>) {
       ...params,
     }),
     cache: "no-store",
+    signal: AbortSignal.timeout(30_000),
   });
   const body = await response.json();
   if (!response.ok) {
@@ -114,6 +115,7 @@ export async function graphClient(supabase: SupabaseClient) {
   if (!access) return null;
   return async <T>(path: string, init?: RequestInit) => {
     const response = await fetch(`https://graph.microsoft.com/v1.0${path}`, {
+      signal: AbortSignal.timeout(30_000),
       ...init,
       headers: { ...(init?.headers as Record<string, string>), Authorization: `Bearer ${access}` },
       cache: "no-store",
@@ -464,6 +466,7 @@ async function sendChunks(uploadUrl: string, bytes: Uint8Array) {
       method: "PUT",
       headers: { "Content-Range": `bytes ${start}-${end - 1}/${bytes.length}` },
       body: new Blob([bytes.slice(start, end)]),
+      signal: AbortSignal.timeout(60_000),
     });
     if (!response.ok) throw new MicrosoftError(response.status, `Graph ${response.status} sul caricamento`);
     if (end === bytes.length) return (await response.json()) as DriveItem;

@@ -80,6 +80,8 @@ const extension = (name: string) => name.split(".").pop()!.toLowerCase();
 
 function toFilesError(e: unknown): unknown {
   if (e instanceof OfficeError) return new FilesError("invalid_op", e.message);
+  // Timeout di AbortSignal.timeout: Microsoft non ha risposto in tempo.
+  if (e instanceof DOMException && e.name === "TimeoutError") return new FilesError("unavailable");
   if (!(e instanceof MicrosoftError)) return e;
   if (e.reconnect) return new FilesError("reconnect");
   if (e.status === 404) return new FilesError("not_found");
@@ -150,7 +152,7 @@ export async function projectFiles(supabase: SupabaseClient, projectId: string, 
     return folder;
   };
   const bytesOf = async (file: DriveItem) => {
-    const response = await fetch(await downloadUrl(graph, drive, file.id), { cache: "no-store" });
+    const response = await fetch(await downloadUrl(graph, drive, file.id), { cache: "no-store", signal: AbortSignal.timeout(60_000) });
     if (!response.ok) throw new FilesError("unavailable");
     return new Uint8Array(await response.arrayBuffer());
   };
@@ -210,7 +212,7 @@ export async function projectFiles(supabase: SupabaseClient, projectId: string, 
         const asPdf = ext === "pdf" || OFFICE.includes(ext);
         if (!asPdf && !TEXT.includes(ext)) throw new FilesError("unreadable");
         const url = await downloadUrl(graph, drive, file.id, OFFICE.includes(ext) ? "pdf" : undefined);
-        const response = await fetch(url, { cache: "no-store" });
+        const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(60_000) });
         if (!response.ok) throw new FilesError("unavailable");
         let text: string;
         let pages: number | undefined;
