@@ -42,6 +42,10 @@
 
 ## Bug e debiti visti
 
+- [ ] **La pagina documento non ricorda l'intervento** (2026-12-01, su PSW in locale): aprendo un documento di I01
+  il cookie `asdp-intervento-<progetto>` resta I02, anche se la pagina monta `RememberIntervention`. Effetto: un
+  documento di prodotto (Architettura) mostra nell'elenco a sinistra l'ultimo intervento aperto dal Percorso, non
+  dall'ultimo documento. Causa non trovata.
 - [ ] **Ctrl+S subito dopo l'ultimo tasto** (2026-11-30, su PSW): a volte non salva e resta «Modifiche non
   salvate». Ipotesi non verificata: il tasto arriva prima che l'editor segnali la modifica (`dirty` ancora falso in
   `document-workspace.tsx`).
