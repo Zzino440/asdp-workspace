@@ -77,7 +77,7 @@ export function AppTopbar({
             <Fragment key={item.href}>
               {i > 0 && <BreadcrumbSeparator />}
               <BreadcrumbItem className="min-w-0">
-                {i === items.length - 1 ? (
+                {item.href === pathname ? (
                   <BreadcrumbPage className="truncate">{item.label}</BreadcrumbPage>
                 ) : (
                   <BreadcrumbLink render={<Link href={item.href} />} className="truncate">
