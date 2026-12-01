@@ -14,8 +14,8 @@ import {
   searchBlobs,
   updateFile,
 } from "@/lib/gitlab";
-import { type FieldValue, setFrontMatterFields, splitFrontMatter } from "@/lib/front-matter";
-import { APPROVAL_FIELDS, changesApproval, clearedApproval, withdrawsApproval } from "@/lib/approval-fields";
+import { splitFrontMatter } from "@/lib/front-matter";
+import { APPROVAL_FIELDS, changesApproval } from "@/lib/approval-fields";
 import { detectType, SUPPORT_FOLDER, SUPPORT_TYPE, validSupportPath } from "@/lib/document-type";
 import {
   type DocumentScope,
@@ -28,12 +28,13 @@ import {
 } from "@/lib/interventions";
 import { gateFor } from "@/lib/gates";
 import { type AsdpRole, ROLE_LABELS } from "@/lib/labels";
-import { type NotificationKind, workflowKind } from "@/lib/notifications";
+import type { NotificationKind } from "@/lib/notifications";
 import { answerQuestion as withAnswer, optionsOf, questionsOf } from "@/lib/questions";
 import { netRenames, type Rename } from "@/lib/renames";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { readAll } from "@/lib/supabase/read-all";
-import { APPROVAL_STEP_FROM, type ApprovalStep, isDone, REVIEW_KINDS, type ReviewEvent } from "@/lib/document-status";
+import { type ApprovalStep, isDone, REVIEW_KINDS, type ReviewEvent } from "@/lib/document-status";
+import { planApproval, planSave } from "@/lib/save-rules";
 import { expandMoves, type Move, planUploads, supportUploadName } from "@/lib/support-paths";
 
 // Livello di servizio unico per i documenti: lo usano le server action della UI e i tool MCP.
@@ -316,9 +317,6 @@ export class DocumentError extends Error {
   }
 }
 
-const withFrontMatter = (content: string, source: string, changes: Record<string, FieldValue>) =>
-  content.replace(source, () => setFrontMatterFields(source, changes));
-
 // Salva il testo completo di un documento con un commit a nome dell'utente.
 // lastCommitId è l'ultimo commit visto dall'utente: se il file è cambiato nel frattempo → conflict.
 export async function saveDocument(
@@ -360,53 +358,9 @@ export async function saveDocument(
     if (error instanceof GitLabError && error.status === 404) throw new DocumentError("conflict");
     throw error;
   }
-  let content = input.content;
-  let note = "";
-  let kind = input.kind;
-  if (input.path.endsWith(".md")) {
-    const before = splitFrontMatter(previous);
-    const after = splitFrontMatter(input.content);
-    if (after.frontMatterError) throw new DocumentError("invalid_front_matter");
-    // Un testo troncato o riscritto senza le righe "---" toglierebbe stato e dati del documento.
-    if (before.frontMatterSource !== null && after.frontMatterSource === null) {
-      throw new DocumentError("missing_front_matter");
-    }
-    const bodyChanged = before.body !== after.body;
-    // Approvazione e revoca passano solo da changeApproval (gate, checklist, evidenza del PO),
-    // anche per chi approva: un salvataggio normale (editor dell'app, update_document dell'MCP)
-    // non cambia lo stato Approvato né i dati di approvazione, tranne il ritiro qui sotto.
-    if (!input.kind && changesApproval(before.frontMatter, after.frontMatter, bodyChanged)) {
-      throw new DocumentError("approval_fields");
-    }
-    if (input.kind === undefined) {
-      kind = workflowKind(before.frontMatter.stato, after.frontMatter.stato);
-      // Da Completo a In corso è «Richiedi modifiche» solo se lo fa chi approva; chi ci lavora lo
-      // sta solo riprendendo in mano.
-      if (kind === "request_changes" && level !== "approve") kind = undefined;
-    }
-    // Ritiro dell'approvazione da una skill (Approvato → In corso o Completo con il testo cambiato):
-    // il server svuota i dati di approvazione che la skill avesse lasciato. Con Completo il
-    // documento va subito in approvazione (workflowKind lo notifica a chi approva).
-    if (
-      !input.kind &&
-      after.frontMatterSource !== null &&
-      withdrawsApproval(before.frontMatter, after.frontMatter, bodyChanged)
-    ) {
-      const stato = after.frontMatter.stato === "Completo" ? "Completo" : "In corso";
-      content = withFrontMatter(input.content, after.frontMatterSource, clearedApproval(after.frontMatter, stato));
-      note = `\n\nApprovazione annullata: il testo è cambiato, il documento torna ${stato}.`;
-    }
-    // GUIDA-FRONT: cambiare il testo di un documento Approvato ne annulla l'approvazione.
-    if (
-      before.frontMatter.stato === "Approvato" &&
-      after.frontMatter.stato === "Approvato" &&
-      after.frontMatterSource !== null &&
-      bodyChanged
-    ) {
-      content = withFrontMatter(input.content, after.frontMatterSource, clearedApproval(after.frontMatter));
-      note = "\n\nApprovazione annullata: il testo è cambiato, il documento torna In corso.";
-    }
-  }
+  const plan = planSave({ path: input.path, previous, content: input.content, level, kind: input.kind });
+  if ("error" in plan) throw new DocumentError(plan.error);
+  const { content, note, kind } = plan;
 
   const fileName = input.path.split("/").pop();
   const message = `${input.message?.trim() || `Aggiorna ${fileName}`}${note}`;
@@ -503,53 +457,27 @@ export async function changeApproval(
     if (error instanceof GitLabError && error.status === 404) throw new DocumentError("conflict");
     throw error;
   }
-  const { frontMatter, frontMatterSource } = splitFrontMatter(previous);
-  if (frontMatterSource === null || !APPROVAL_STEP_FROM[input.step].includes(String(frontMatter.stato))) {
-    throw new DocumentError("invalid_state");
-  }
-
-  const gate = gateFor(indexed.document_type);
-  const reason = input.reason?.trim();
-  const evidence = input.evidence?.trim();
-  const today = new Date().toISOString().slice(0, 10);
-  const fileName = input.path.split("/").pop();
-  let changes: Record<string, FieldValue>;
-  let message: string;
-
-  if (input.step === "complete") {
-    changes = { stato: "Completo", ...("completato_il" in frontMatter && { completato_il: today }) };
-    message = `Segna come completo ${fileName}`;
-  } else if (input.step === "approve") {
-    const checked = input.checked ?? [];
-    if (!gate.checklist.every((item) => checked.includes(item)) || (gate.externalEvidence && !evidence)) {
-      throw new DocumentError("incomplete");
-    }
-    const roles = ((member?.roles ?? []) as AsdpRole[]).map((r) => ROLE_LABELS[r]).join("/");
-    changes = {
-      stato: "Approvato",
-      approvato_da: `${profile.full_name || profile.email}${roles ? ` (${roles})` : ""}`,
-      approvato_il: today,
-      versione_approvata: (frontMatter.versione as FieldValue) ?? null,
-      ...(gate.name && { gate: gate.name }),
-      evidenza_approvazione: evidence || `commit ${input.lastCommitId.slice(0, 8)}`,
-    };
-    message = [
-      `Approva ${fileName}${gate.name ? ` (${gate.name})` : ""}`,
-      ...(gate.checklist.length > 0 ? ["", ...gate.checklist.map((item) => `- [x] ${item}`)] : []),
-      ...(evidence ? ["", `Evidenza: ${evidence}`] : []),
-    ].join("\n");
-  } else {
-    if (!reason) throw new DocumentError("incomplete");
-    changes = input.step === "revoke" ? clearedApproval(frontMatter) : { stato: "In corso" };
-    message = `${input.step === "revoke" ? "Revoca l'approvazione di" : "Richiede modifiche a"} ${fileName}\n\n${reason}`;
-  }
+  const roles = ((member?.roles ?? []) as AsdpRole[]).map((r) => ROLE_LABELS[r]).join("/");
+  const plan = planApproval({
+    step: input.step,
+    previous,
+    fileName: input.path.split("/").pop() ?? input.path,
+    gate: gateFor(indexed.document_type),
+    checked: input.checked,
+    evidence: input.evidence,
+    reason: input.reason,
+    today: new Date().toISOString().slice(0, 10),
+    approver: `${profile.full_name || profile.email}${roles ? ` (${roles})` : ""}`,
+    lastCommitId: input.lastCommitId,
+  });
+  if ("error" in plan) throw new DocumentError(plan.error);
 
   return saveDocument(supabase, {
     projectId: input.projectId,
     path: input.path,
-    content: withFrontMatter(previous, frontMatterSource, changes),
+    content: plan.content,
     lastCommitId: input.lastCommitId,
-    message,
+    message: plan.message,
     via: input.via,
     userId: input.userId,
     kind: input.step,
