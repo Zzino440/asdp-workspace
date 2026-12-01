@@ -57,6 +57,19 @@
 - [ ] **Interfaccia**: `confirm` / `prompt` nativi del browser al posto dei Dialog dell'app; informazioni solo nei
   tooltip `title` (invisibili da tastiera e touch); pagina del documento a 1366 px con circa 500 px al testo e
   un'intestazione che va a capo.
+- [ ] **Attività recente con link a file che non ci sono più** (2026-12-01, su PSW): nel Percorso le voci di file
+  eliminati o spostati portano a «Pagina non trovata» (`(schede)/page.tsx`; `listActivity` non legge `action`).
+- [ ] **«Oggi» in UTC**: scadenze passate e giorni di attesa usano `new Date().toISOString().slice(0, 10)`; tra
+  mezzanotte e l'1–2 ora italiana vale ancora ieri (`document-status.ts`, `my-work.ts`, `approvazioni/page.tsx`,
+  `progetti/page.tsx`, date di completamento e approvazione in `documents/index.ts`).
+- [ ] **Chiamate di troppo**: `get_project` dell'MCP fa una RPC `document_level` per tipo (circa 14);
+  `markDocumentRead` ricalcola tutte le notifiche a ogni apertura di documento, oltre al layout.
+- [ ] **«Segna come completo» senza avviso**: parte al primo clic anche con D[N] aperte o risposte da applicare,
+  e il documento va subito a chi approva (`approval-actions.tsx`).
+- [ ] **«Passa alla Fase N» non dice cosa non è approvato**: la fase avanza con documenti Completo che non hanno
+  passato il gate, e la finestra di conferma non li elenca (`advance-phase.tsx`).
+- [ ] **Rispondere a una D[N] dall'MCP**: `answerQuestion` accetta già `via: "mcp"` ma nessun tool lo espone;
+  Claude riscrive l'intero documento con `update_document` per spuntare una casella.
 
 ## Idee (al massimo 5, una riga)
 
@@ -64,3 +77,4 @@
 - Dashboard: attesa di un ruolo vuoto nel team segnata come bloccata, con il link per il PM.
 - Fathom: proposta automatica a riunione finita (webhook) e filtro per dominio del cliente.
 - Contesto ASDP (T2.4, task T4.3) dove lavora Claude Code, nei repo di codice.
+- Promemoria a tempo: notifica per approvazioni ferme da N giorni e per scadenze in arrivo o passate.

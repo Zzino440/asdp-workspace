@@ -29,7 +29,7 @@ import { loadPathInput } from "@/lib/project-steps";
 import { meetingsIn } from "@/lib/meeting-file";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { answersPrompt, changesPrompt, reviewPrompt, stepPrompt } from "@/lib/prompts";
-import { questionsOf, statusOf } from "@/lib/questions";
+import { type Question, questionsOf, statusOf } from "@/lib/questions";
 import { ProductReview } from "../product-review";
 import { RestoreVersion } from "../restore-version";
 import { createClient } from "@/lib/supabase/server";
@@ -146,6 +146,10 @@ async function DocumentView({
 
   const hrefOf = (p: string) => `/progetti/${id}/documenti/${p.split("/").map(encodeURIComponent).join("/")}`;
   const baseHref = hrefOf(document.path);
+  // T1.4: le D[N] sono copie di quelle dei Requisiti Consolidati dello stesso intervento.
+  const consolidated = status.questionsInherited
+    ? documents.find((d) => d.document_type === "P1.3" && d.intervention === intervention)
+    : undefined;
   const selectedIndex = versions?.findIndex((v) => v.id === query.v) ?? -1;
   // ?da=…: versione più vecchia con cui confrontare quella aperta (di base la precedente).
   const fromIndex = versions?.findIndex((v) => v.id === query.da) ?? -1;
@@ -334,6 +338,14 @@ async function DocumentView({
                 : undefined
             }
             answerable={status.answerable}
+            answeredIn={
+              consolidated
+                ? {
+                    href: hrefOf(consolidated.path),
+                    statuses: new Map(((consolidated.questions ?? []) as Question[]).map((q) => [q.id, statusOf(q)])),
+                  }
+                : undefined
+            }
           >
             {document.body}
           </Markdown>
