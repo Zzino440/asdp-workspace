@@ -330,6 +330,8 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
   una riga sola, nome troncato con i puntini e codice in mono `text-xs` `muted-foreground` sempre
   intero; l'elenco si chiude con la freccia accanto a «Tutti i progetti»), in fondo senza etichetta Guida,
   Segnalazioni e Amministrazione (le ultime due con contatore: risposte nuove, segnalazioni nuove). Dentro un progetto è attiva la sua voce, non «Tutti i progetti».
+  Amministrazione ha le sue sezioni rientrate come i progetti, chiuse con la freccia (aperte da sole dentro
+  una pagina di Amministrazione); il contatore va sulla sezione Segnalazioni, su Amministrazione a elenco chiuso.
 
 ### Menu utente
 - In fondo alla sidebar: iniziali in un cerchio 32px su `sidebar-accent`, nome (peso 500) ed email

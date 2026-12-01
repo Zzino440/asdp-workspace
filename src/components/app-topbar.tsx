@@ -30,6 +30,7 @@ const LABELS: Record<string, string> = {
   utenti: "Utenti",
   permessi: "Ruoli e permessi",
   impostazioni: "Impostazioni",
+  frizioni: "Frizioni",
   segnalazioni: "Segnalazioni",
 };
 
