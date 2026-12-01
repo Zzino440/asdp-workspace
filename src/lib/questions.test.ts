@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerQuestion, inheritedQuestions, optionIndex, optionsOf, questionsOf, resolvedOf, tracesOf } from "./questions";
+import { answerQuestion, optionIndex, optionsOf, questionsOf, resolvedOf, tracesOf } from "./questions";
 
 const body = `## Domande aperte
 
@@ -34,6 +34,10 @@ describe("questionsOf", () => {
       { id: "D4", title: "Hosting", answered: false, status: "rimandata" },
       { id: "D5", title: "Altro caso", answered: false, status: "da_correggere" },
     ]);
+  });
+  it("«Da decidere più avanti» e il vecchio «Da decidere in fase di analisi» sono rimandate", () => {
+    expect(questionsOf("#### D1 · Hosting\n- [x] Da decidere più avanti\n")[0].status).toBe("rimandata");
+    expect(questionsOf("#### D1 · Hosting\n- [x] Da decidere in fase di analisi\n")[0].status).toBe("rimandata");
   });
 });
 
@@ -132,25 +136,6 @@ describe("answerQuestion", () => {
   it("mantiene gli a capo \\r\\n", () => {
     const crlf = doc.replace(/\n/g, "\r\n");
     expect(answerQuestion(crlf, "D2", 0)).toBe(answerQuestion(doc, "D2", 0)!.replace(/\n/g, "\r\n"));
-  });
-});
-
-describe("inheritedQuestions", () => {
-  it("prende lo stato dal documento d'origine e chiude le domande che lì non ci sono più", () => {
-    const copies = [
-      { id: "D1", title: "Uno", answered: false, status: "aperta" as const },
-      { id: "D2", title: "Due", answered: false, status: "aperta" as const },
-      { id: "D3", title: "Tre", answered: false, status: "aperta" as const },
-    ];
-    const source = [
-      { id: "D1", title: "Uno", answered: true, answer: "Sì", status: "da_applicare" as const },
-      { id: "D2", title: "Due", answered: false, status: "rimandata" as const },
-    ];
-    expect(inheritedQuestions(copies, source).map((q) => [q.id, q.status])).toEqual([
-      ["D1", "da_applicare"],
-      ["D2", "rimandata"],
-      ["D3", "chiusa"],
-    ]);
   });
 });
 

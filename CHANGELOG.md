@@ -25,6 +25,46 @@
 
 ## Storia
 
+## [0.61.0] 2026-12-01 — Domande D[N] in un posto solo: i Requisiti Consolidati
+
+**Autore**: Lorenzo Belli con Claude Code
+
+MINOR: cambiano le istruzioni MCP e `answer_question`, e la T1.4 non ha più D[N] proprie. Va con il plugin `asdp`
+0.23.0, che scrive i punti aperti della T1.4 come elenco senza caselle.
+
+### Cosa è cambiato
+- Regola: una D[N] si risponde solo nel documento che la contiene. La T1.4 non copia più le D[N] dei Requisiti
+  Consolidati: i suoi punti aperti sono un elenco (`- **D4** · titolo — pesa su …`) che l'app non legge come
+  domande.
+- UI, pagina documento: nella T1.4, al posto di stato dal consolidato, «Chiusa nel consolidato», link «Rispondi nei
+  Requisiti Consolidati» e avviso con il prompt, c'è solo una riga «N domande dei Requisiti Consolidati sono ancora
+  senza risposta: si risponde lì, non qui» con il link (conta aperte e rimandate). Nel Percorso la riga della T1.4 è
+  come quella di ogni documento.
+- Effetto da sapere: «Segna come completo» conta le D[N] del documento, quindi su una T1.4 non avvisa più se i
+  Requisiti Consolidati hanno ancora domande senza risposta.
+- UI: lo stato «Rimandata all'analisi» diventa «Rimandata», anche nel messaggio dopo la risposta. L'opzione si chiama
+  «Da decidere più avanti» (anche nel suggerimento AI); il testo vecchio «Da decidere in fase di analisi» vale ancora.
+- Codice: tolti `inheritedQuestions`, lo stato `chiusa`, `answeredIn`, `questionStatuses`, `consolidatedPrompt`,
+  `MapDoc.inheritedQuestions` e `questionsInherited` (pagina, pannello delle domande, Percorso, Dashboard,
+  service layer).
+- MCP: istruzioni D[N] aggiornate (rimandata = «Da decidere più avanti»; la T1.4 non ha D[N], i suoi punti aperti
+  si rispondono nei Requisiti Consolidati). `answer_question` non rifiuta più la T1.4 a parte: senza D[N] non ha
+  domande da rispondere.
+- Guida: `domande-aperte`, `come-usare-app`, `collegare-claude`, `t1-4`, `p1-3`.
+
+### Migrazioni e configurazione
+- Nessuna migrazione. Le T1.4 con le D[N] copiate (sul cloud solo quella di GRA) vanno aggiornate con la t1-4 del
+  plugin 0.23.0: fino ad allora i blocchi copiati si vedono come domande normali.
+
+### Test eseguiti
+- Typecheck, lint, test unitari (264: «Da decidere più avanti» e il testo vecchio sono `rimandata`), build.
+- Browser su PSW (I02, file di prova):
+  - T1.4 con i blocchi copiati: si vedono come domande normali e sopra c'è la riga con il link ai Requisiti.
+  - T1.4 portata al formato nuovo: nessun blocco, casella o «Rispondi», e il link porta ai Requisiti.
+  - Percorso dopo «Reindicizza»: la riga della T1.4 non conta domande, i Requisiti «1 domanda aperta».
+  - Vista a 375 px leggibile.
+- Non provato: «Rimandata» su una domanda vera nella pagina, coperto dai test unitari.
+
 ## [0.60.1] 2026-12-01 — Caricamento visibile al cambio di intervento
 
 **Autore**: Lorenzo Belli con Claude Code

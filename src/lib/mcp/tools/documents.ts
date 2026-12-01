@@ -245,8 +245,7 @@ export function registerDocumentTools(server: McpServer, clientFor: ClientFor) {
         "spunta alle altre) con un commit a nome dell'utente, senza riscrivere il documento. Usalo solo con la " +
         "risposta che ha dato l'utente, mai con una tua. option è il testo dell'opzione come appare nel documento " +
         "(senza «- [ ]»); per «Altro:» passa anche other con la risposta. Dopo, la domanda ha status da_applicare: " +
-        "la risposta va applicata rilanciando la skill sul documento. Nella T1.4 le D[N] sono copie: si rispondono " +
-        "nei Requisiti Consolidati (P1.3) dello stesso intervento.",
+        "la risposta va applicata rilanciando la skill sul documento.",
       inputSchema: z.object({
         project: z.string().describe("Codice del progetto, es. PFS"),
         path: z.string().describe("Percorso nella repo documenti"),
@@ -288,8 +287,6 @@ export function registerDocumentTools(server: McpServer, clientFor: ClientFor) {
         });
       } catch (e) {
         if (!(e instanceof DocumentError)) throw e;
-        if (e.code === "not_supported")
-          return failure("Nella T1.4 le D[N] sono copie: rispondi alla stessa domanda nei Requisiti Consolidati (P1.3) dello stesso intervento.");
         if (e.code === "incomplete") return failure("Per l'opzione «Altro:» serve la risposta in other.");
         return failure(SAVE_ERRORS[e.code]);
       }

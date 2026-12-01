@@ -45,9 +45,6 @@ describe("documentStatus", () => {
   it("chi modifica un documento del flusso", () => {
     expect(documentStatus(base)).toMatchObject({ inFlow: true, canEdit: true, canApprove: false, approvalSteps: ["complete"], answerable: true });
   });
-  it("le D[N] della T1.4 non si rispondono lì", () => {
-    expect(documentStatus({ ...base, typeCode: "T1.4" })).toMatchObject({ questionsInherited: true, answerable: false });
-  });
   it("un file senza skill si modifica ma non ha flusso", () => {
     const s = documentStatus({ ...base, hasSkill: false, lastReview: review("request_changes") });
     expect(s).toMatchObject({ inFlow: false, canEdit: true, approvalSteps: [], changesRequested: null });

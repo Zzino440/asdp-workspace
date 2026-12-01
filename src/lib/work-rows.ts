@@ -1,4 +1,4 @@
-import { isDone, isOverdue, questionsInherited } from "./document-status";
+import { isDone, isOverdue } from "./document-status";
 import type { MapDoc, NextStep } from "./percorso";
 import { statusOf } from "./questions";
 import type { StepTurn } from "./turn";
@@ -47,9 +47,8 @@ const IDLE_RANK = 7;
 export const isActionable = (row: WorkRow) => rowRank(row) < IDLE_RANK;
 
 export function workRows(steps: WorkStepInput[], docs: WorkDocInput[], today: string, soon: string): WorkRow[] {
-  const signals = (doc: MapDoc | null, typeCode: string | null) => {
-    // Le D[N] della T1.4 sono copie di quelle dei Requisiti Consolidati: si rispondono lì.
-    const questions = Boolean(doc) && !questionsInherited(typeCode) && doc!.questions.some((q) => statusOf(q) !== "rimandata");
+  const signals = (doc: MapDoc | null) => {
+    const questions = Boolean(doc) && doc!.questions.some((q) => statusOf(q) !== "rimandata");
     const deadline = doc && !isDone(doc) && doc.deadline && doc.deadline <= soon ? doc.deadline : null;
     const overdue = Boolean(doc) && isOverdue(doc!.deadline, doc!.state, today);
     return { questions, deadline, overdue, pinned: Boolean(doc?.changesRequested) || overdue };
@@ -63,12 +62,12 @@ export function workRows(steps: WorkStepInput[], docs: WorkDocInput[], today: st
     phase: step.phase,
     doc: step.doc,
     approvers: null,
-    ...signals(step.doc, step.code),
+    ...signals(step.doc),
   }));
   const taken = new Set(rows.map((r) => r.key));
   for (const { typeName, phase, doc, approvers } of docs) {
     if (taken.has(doc.path)) continue;
-    const s = signals(doc, doc.typeCode);
+    const s = signals(doc);
     if (!doc.changesRequested && !s.questions && !s.deadline && !approvers) continue;
     rows.push({ key: doc.path, step: null, kind: null, typeName, phase, doc, approvers, ...s });
   }

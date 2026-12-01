@@ -29,9 +29,8 @@ import { productReviewDue } from "@/lib/percorso";
 import { loadPathInput } from "@/lib/project-steps";
 import { meetingsIn } from "@/lib/meeting-file";
 import { microsoftEnabled } from "@/lib/microsoft";
-import { answersPrompt, changesPrompt, consolidatedPrompt, reviewPrompt, stepPrompt } from "@/lib/prompts";
-import { inheritedQuestions, type Question, questionsOf, statusOf } from "@/lib/questions";
-import { CopyPromptButton } from "../../copy-prompt-button";
+import { answersPrompt, changesPrompt, reviewPrompt, stepPrompt } from "@/lib/prompts";
+import { questionsOf, statusOf } from "@/lib/questions";
 import { ProductReview } from "../product-review";
 import { RestoreVersion } from "../restore-version";
 import { createClient } from "@/lib/supabase/server";
@@ -159,17 +158,13 @@ async function DocumentView({
 
   const hrefOf = (p: string) => `/progetti/${id}/documenti/${p.split("/").map(encodeURIComponent).join("/")}`;
   const baseHref = hrefOf(document.path);
-  // T1.4: le D[N] sono copie di quelle dei Requisiti Consolidati dello stesso intervento.
-  const consolidated = status.questionsInherited
-    ? documents.find((d) => d.document_type === "P1.3" && d.intervention === intervention)
-    : undefined;
-  const consolidatedStatuses = consolidated
-    ? Object.fromEntries(
-        inheritedQuestions(questionsOf(document.body ?? ""), (consolidated.questions ?? []) as Question[]).map((q) => [q.id, statusOf(q)]),
-      )
-    : undefined;
-  // Domande chiuse nel consolidato ma ancora copiate qui: la T1.4 va aggiornata.
-  const closedInConsolidated = Object.values(consolidatedStatuses ?? {}).filter((s) => s === "chiusa").length;
+  // T1.4: i punti aperti sono le D[N] dei Requisiti Consolidati dello stesso intervento, che si
+  // rispondono solo lì: qui un link a quelle.
+  const consolidated =
+    document.documentType === "T1.4"
+      ? documents.find((d) => d.document_type === "P1.3" && d.intervention === intervention)
+      : undefined;
+  const consolidatedQuestions = Array.isArray(consolidated?.questions) ? consolidated.questions.length : 0;
   const selectedIndex = versions?.findIndex((v) => v.id === query.v) ?? -1;
   // ?da=…: versione più vecchia con cui confrontare quella aperta (di base la precedente).
   const fromIndex = versions?.findIndex((v) => v.id === query.da) ?? -1;
@@ -293,7 +288,6 @@ async function DocumentView({
       ai={ai}
       canApprove={status.canApprove}
       inFlow={inFlow}
-      questionStatuses={consolidatedStatuses}
       gate={gateFor(document.documentType)}
       changesRequested={
         status.changesRequested
@@ -352,39 +346,22 @@ async function DocumentView({
           </div>
         ) : (
           <>
-          {consolidated && closedInConsolidated > 0 && (
-            <div className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-(--state-approved-border) bg-(--state-approved) px-4 py-3 text-sm text-(--state-approved-foreground)">
-              <span className="min-w-0 flex-1">
-                {closedInConsolidated === 1 ? "1 domanda è chiusa" : `${closedInConsolidated} domande sono chiuse`} nei{" "}
-                <Link href={hrefOf(consolidated.path)} className="font-medium underline">
-                  Requisiti Consolidati
-                </Link>{" "}
-                ma {closedInConsolidated === 1 ? "è" : "sono"} ancora tra i punti aperti: aggiorna l&apos;Analisi Funzionale.
-              </span>
-              {canEdit && project && type?.skill_name && (
-                <CopyPromptButton
-                  variant="outline"
-                  prompt={consolidatedPrompt(project, { name: type.name, skill: type.skill_name, docPath: document.path }, consolidated.path)}
-                />
-              )}
-            </div>
+          {consolidated && consolidatedQuestions > 0 && (
+            <p className="mb-4 text-sm text-muted-foreground">
+              {consolidatedQuestions === 1 ? "1 domanda" : `${consolidatedQuestions} domande`} dei{" "}
+              <Link href={hrefOf(consolidated.path)} className="font-medium text-foreground hover:underline">
+                Requisiti Consolidati
+              </Link>{" "}
+              {consolidatedQuestions === 1 ? "è" : "sono"} ancora senza risposta: si risponde lì, non qui.
+            </p>
           )}
           <Markdown
             answersPrompt={
-              // La T1.4 copia le D[N] dei Requisiti Consolidati: si rispondono lì (come in Percorso).
-              project && type?.skill_name && !status.questionsInherited
+              project && type?.skill_name
                 ? answersPrompt(project, { name: type.name, skill: type.skill_name, docPath: document.path })
                 : undefined
             }
             answerable={status.answerable}
-            answeredIn={
-              consolidated
-                ? {
-                    href: hrefOf(consolidated.path),
-                    statuses: new Map(Object.entries(consolidatedStatuses!)),
-                  }
-                : undefined
-            }
           >
             {document.body}
           </Markdown>

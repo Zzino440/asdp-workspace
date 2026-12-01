@@ -33,7 +33,6 @@ import {
   resolvedOf,
   statusOf,
   tracesOf,
-  type Question,
   type QuestionStatus,
 } from "@/lib/questions";
 import { Markdown } from "@/components/markdown";
@@ -76,7 +75,6 @@ const QUESTION_DOT: Record<QuestionStatus, string> = {
   rimandata: "bg-(--state-todo-border)",
   da_applicare: "bg-(--state-progress-border)",
   da_correggere: "bg-destructive",
-  chiusa: "bg-(--state-approved-border)",
 };
 // Stesso colore, per il lampeggio della domanda quando ci si salta.
 const QUESTION_COLOR: Record<QuestionStatus, string> = {
@@ -84,7 +82,6 @@ const QUESTION_COLOR: Record<QuestionStatus, string> = {
   rimandata: "var(--state-todo-border)",
   da_applicare: "var(--state-progress-border)",
   da_correggere: "var(--destructive)",
-  chiusa: "var(--state-approved-border)",
 };
 
 // baseline: testo dell'editor da cui è partita la bozza, per ritrovare cosa ha cambiato l'utente.
@@ -130,8 +127,6 @@ export function DocumentWorkspace(props: {
   canApprove: boolean;
   // false per i file fuori dal flusso ASDP (supporto, allegati): niente stato né approvazione.
   inFlow: boolean;
-  // D[N] copiate da un altro documento (T1.4 dal consolidato): lo stato di ognuna lì, per ID.
-  questionStatuses?: Record<string, QuestionStatus>;
   gate: Gate;
   // Chi approva ha chiesto modifiche e il documento è ancora In corso: motivo e prompt per Claude.
   changesRequested: { by: string; reason: string; at: string; prompt: string | null; sinceHref: string | null } | null;
@@ -414,8 +409,7 @@ export function DocumentWorkspace(props: {
   const showHistory = historyOpen;
   // Domande D[N] del testo corrente (non di una versione aperta dalla cronologia).
   const questions = useMemo(() => (props.versionView ? [] : questionsOf(props.body ?? "")), [props.body, props.versionView]);
-  const stateOf = (q: Question) => props.questionStatuses?.[q.id] ?? statusOf(q);
-  const count = (status: QuestionStatus) => questions.filter((q) => stateOf(q) === status).length;
+  const count = (status: QuestionStatus) => questions.filter((q) => statusOf(q) === status).length;
   // Punti risolti da una D[N] o aggiornati su indicazione utente ("→ risolto da D1" nel testo).
   const traces = useMemo(() => (props.versionView ? [] : tracesOf(props.body ?? "")), [props.body, props.versionView]);
   // Domanda e risposta di ogni D risolta, dal registro "Domande risolte" in fondo al documento.
@@ -439,7 +433,6 @@ export function DocumentWorkspace(props: {
     [count("aperta"), "aperta", "aperte"],
     [count("da_applicare"), "da applicare", "da applicare"],
     [count("rimandata"), "rimandata", "rimandate"],
-    [count("chiusa"), "chiusa nel consolidato", "chiuse nel consolidato"],
     [resolved, "risolta", "risolte"],
   ]
     .filter(([n]) => n)
@@ -447,7 +440,7 @@ export function DocumentWorkspace(props: {
     .join(" · ");
   // Il link della testata porta alla prima domanda che chiede un intervento.
   const firstQuestion = (
-    questions.find((q) => ["da_correggere", "aperta"].includes(stateOf(q))) ?? questions[0]
+    questions.find((q) => ["da_correggere", "aperta"].includes(statusOf(q))) ?? questions[0]
   )?.id.toLowerCase();
   // Clic su «Rispondi» nel riquadro di una D[N]: apre la scelta dell'opzione.
   const [answering, setAnswering] = useState<string | null>(null);
@@ -491,7 +484,7 @@ export function DocumentWorkspace(props: {
     if (!isEditing) history.replaceState(null, "", `#${id}`);
     // Velo e bordo sottile nel colore dello stato della domanda, come il suo riquadro e il pallino.
     const question = questions.find((q) => q.id.toLowerCase() === id);
-    const color = QUESTION_COLOR[question ? stateOf(question) : "aperta"];
+    const color = QUESTION_COLOR[question ? statusOf(question) : "aperta"];
     const tint = (percent: number) => `color-mix(in srgb, ${color} ${percent}%, transparent)`;
     // Stessa forma dei riquadri (rounded-md).
     const borderRadius = "var(--radius-md)";
@@ -562,10 +555,10 @@ export function DocumentWorkspace(props: {
                   <a
                     href={`#${q.id.toLowerCase()}`}
                     onClick={(e) => goToQuestion(e, q.id.toLowerCase())}
-                    title={QUESTION_STATUS_LABEL[stateOf(q)]}
+                    title={QUESTION_STATUS_LABEL[statusOf(q)]}
                     className="flex items-center gap-2 rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
-                    <span aria-hidden className={cn("size-2 shrink-0 rounded-full", QUESTION_DOT[stateOf(q)])} />
+                    <span aria-hidden className={cn("size-2 shrink-0 rounded-full", QUESTION_DOT[statusOf(q)])} />
                     <span className="truncate">
                       {q.id} · {q.title}
                     </span>
@@ -713,8 +706,8 @@ export function DocumentWorkspace(props: {
                       canApprove={props.canApprove}
                       gate={props.gate}
                       questions={{
-                        open: questions.filter((q) => ["aperta", "da_correggere"].includes(stateOf(q))).length,
-                        toApply: questions.filter((q) => stateOf(q) === "da_applicare").length,
+                        open: questions.filter((q) => ["aperta", "da_correggere"].includes(statusOf(q))).length,
+                        toApply: questions.filter((q) => statusOf(q) === "da_applicare").length,
                       }}
                     />
                   )}
@@ -1070,7 +1063,7 @@ export function DocumentWorkspace(props: {
               {questions.length > 0 && (
                 <ul className="flex flex-col items-end gap-2">
                   {questions.map((q) => (
-                    <li key={q.id} className={cn("block h-0.5 w-4 rounded-full", QUESTION_DOT[stateOf(q)])} />
+                    <li key={q.id} className={cn("block h-0.5 w-4 rounded-full", QUESTION_DOT[statusOf(q)])} />
                   ))}
                 </ul>
               )}

@@ -46,11 +46,6 @@ export function answersPrompt(project: { code: string }, doc: { name: string; sk
   return `Progetto ${project.code}. Ho risposto ad alcune domande D[N] di ${doc.name} (${doc.docPath}). Aggiorna il documento con la skill ${doc.skill} applicando le risposte, senza toccare le domande ancora aperte, e salvalo dal connettore ASDP Workspace.`;
 }
 
-// T1.4: il consolidato ha applicato risposte a D[N] che qui sono ancora tra i punti aperti.
-export function consolidatedPrompt(project: { code: string }, doc: { name: string; skill: string; docPath: string }, sourcePath: string) {
-  return `Progetto ${project.code}. Nei Requisiti Consolidati (${sourcePath}) sono state applicate risposte a domande D[N] che ${doc.name} (${doc.docPath}) riporta ancora tra i punti aperti. Aggiorna il documento con la skill ${doc.skill} a partire dal consolidato e salvalo dal connettore ASDP Workspace.`;
-}
-
 // Chi approva ha chiesto modifiche: rilancia la skill partendo dal motivo.
 export function changesPrompt(project: { code: string }, doc: { name: string; skill: string; docPath: string }, reason: string) {
   const why = reason.trim() ? ` Motivo: «${reason.trim()}».` : "";

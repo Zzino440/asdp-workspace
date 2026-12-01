@@ -182,7 +182,7 @@ In alto c'è il percorso (progetto, fase, tipo di documento). Sotto il titolo ve
 
 A destra un pannello ha tre gruppi: **Domande** (le D[N] del documento, con un pallino per lo stato), **Risolte** (i punti cambiati da una risposta) e **In questa pagina** (le sezioni). Un clic porta al punto. Con il pulsante in alto nel pannello lo riduci a una colonnina, che si riapre passandoci sopra. A sinistra, sugli schermi molto larghi (da 1536 px), c'è l'elenco degli altri documenti del progetto, per fase e con il nome del tipo (il titolo compare passandoci sopra). Mostra l'intervento del documento aperto e i documenti di prodotto; se il progetto ha più interventi, in cima ci sono l'intervento e i link al Percorso degli altri. Per un documento di prodotto vale l'ultimo intervento che hai guardato.
 
-Nel riquadro di una domanda aperta **Rispondi** apre le opzioni: vedi [Rispondere alle domande D[N]](/guida/domande-aperte). Nell'Analisi Funzionale le domande sono copie di quelle dei Requisiti Consolidati: il riquadro mostra lo stato che hanno lì e **Rispondi nei Requisiti Consolidati** apre la stessa domanda nel consolidato. Quando nel consolidato la risposta è stata applicata, la domanda è **Chiusa nel consolidato** e in cima alla pagina un avviso copia la richiesta per aggiornare l'Analisi Funzionale.
+Nel riquadro di una domanda aperta **Rispondi** apre le opzioni: vedi [Rispondere alle domande D[N]](/guida/domande-aperte). L'Analisi Funzionale non ha domande da rispondere: sopra il testo una riga dice quante domande dei **Requisiti Consolidati** sono ancora senza risposta, aperte o rimandate, con il link per rispondere lì.
 
 ### Barra delle azioni
 

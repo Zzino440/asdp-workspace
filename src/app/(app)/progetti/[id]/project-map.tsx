@@ -14,7 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from "@/components/ui/input";
 import { PHASES } from "@/lib/labels";
 import { guidaHref, guidaHrefForType } from "@/lib/guida";
-import { isOverdue, questionsInherited } from "@/lib/document-status";
+import { isOverdue } from "@/lib/document-status";
 import { answersPrompt, stepPrompt } from "@/lib/prompts";
 import { QUESTION_STATUS_LABEL, statusOf, type QuestionStatus } from "@/lib/questions";
 import { type MapDoc, type MapType, type MissingType, type NextStep, type Percorso, stepTitle } from "@/lib/percorso";
@@ -698,12 +698,11 @@ function TypeItems({
 
 function DocRow({ doc, name, product }: { doc: MapDoc; name: string; product?: boolean }) {
   const overdue = isOverdue(doc.deadline, doc.state);
-  const count = (status: QuestionStatus) => shownQuestions(doc).filter((q) => statusOf(q) === status).length;
+  const count = (status: QuestionStatus) => doc.questions.filter((q) => statusOf(q) === status).length;
   const open = count("aperta");
   const answered = count("da_applicare");
   const deferred = count("rimandata");
   const wrong = count("da_correggere");
-  const closed = count("chiusa");
   return (
     <Link href={doc.href} title={doc.path} className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-accent">
       <div className="flex min-w-0 flex-1 flex-col">
@@ -720,27 +719,10 @@ function DocRow({ doc, name, product }: { doc: MapDoc; name: string; product?: b
                 {overdue ? "Scaduto il" : "Scadenza"} {formatDate(doc.deadline)}
               </span>
             )}
-            {inherited(doc) ? (
-              <>
-                {doc.questions.length - closed > 0 && (
-                  <span>
-                    {doc.questions.length - closed === 1 ? "1 punto aperto" : `${doc.questions.length - closed} punti aperti`} dal consolidato
-                  </span>
-                )}
-                {closed > 0 && (
-                  <span className="text-primary">
-                    {closed === 1 ? "1 chiuso" : `${closed} chiusi`} nel consolidato: da aggiornare
-                  </span>
-                )}
-              </>
-            ) : (
-              <>
-                {open > 0 && <span>{open === 1 ? "1 domanda aperta" : `${open} domande aperte`}</span>}
-                {answered > 0 && <span className="text-primary">{answered} con risposta da applicare</span>}
-                {wrong > 0 && <span className="text-destructive">{wrong} da correggere</span>}
-                {deferred > 0 && <span>{deferred === 1 ? "1 rimandata" : `${deferred} rimandate`} all&apos;analisi</span>}
-              </>
-            )}
+            {open > 0 && <span>{open === 1 ? "1 domanda aperta" : `${open} domande aperte`}</span>}
+            {answered > 0 && <span className="text-primary">{answered} con risposta da applicare</span>}
+            {wrong > 0 && <span className="text-destructive">{wrong} da correggere</span>}
+            {deferred > 0 && <span>{deferred === 1 ? "1 rimandata" : `${deferred} rimandate`}</span>}
           </span>
         )}
       </div>
@@ -782,10 +764,6 @@ function SearchResults({ types, otherFiles, q }: { types: MapType[]; otherFiles:
   );
 }
 
-const inherited = (doc: MapDoc) => questionsInherited(doc.typeCode);
-// D[N] da mostrare: per la T1.4 con lo stato del consolidato, se c'è.
-const shownQuestions = (doc: MapDoc) => doc.inheritedQuestions ?? doc.questions;
-
 // Domande D[N] del documento, sotto la sua riga: aperte o con risposta da applicare rilanciando la skill.
 function DocQuestions({ project, type, doc }: { project: ProjectInfo; type: MapType; doc: MapDoc }) {
   if (doc.questions.length === 0) return null;
@@ -793,11 +771,11 @@ function DocQuestions({ project, type, doc }: { project: ProjectInfo; type: MapT
   return (
     <details className="px-4 pb-2.5 text-sm">
       <summary className="w-fit cursor-pointer text-xs text-primary">
-        {inherited(doc) ? "Vedi i punti aperti" : "Vedi le domande"}
+        Vedi le domande
       </summary>
       <div className="mt-2 flex flex-col gap-2 rounded-md border border-border p-3">
         <ul className="flex flex-col gap-1">
-          {shownQuestions(doc).map((q) => (
+          {doc.questions.map((q) => (
             <li key={q.id} className="flex gap-2">
               <span className="w-8 shrink-0 font-mono text-xs leading-5 text-muted-foreground">{q.id}</span>
               <span className="min-w-0 flex-1">{q.title}</span>
@@ -817,16 +795,12 @@ function DocQuestions({ project, type, doc }: { project: ProjectInfo; type: MapT
           ))}
         </ul>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          {inherited(doc) ? (
-            <span>Si rispondono nei Requisiti Consolidati, poi si aggiorna questo documento.</span>
-          ) : (
-            answered > 0 && (
-              <CopyPromptButton
-                variant="ghost"
-                label={answered === 1 ? "Applica la risposta" : `Applica ${answered} risposte`}
-                prompt={answersPrompt(project, { name: type.name, skill: type.skill, docPath: doc.path })}
-              />
-            )
+          {answered > 0 && (
+            <CopyPromptButton
+              variant="ghost"
+              label={answered === 1 ? "Applica la risposta" : `Applica ${answered} risposte`}
+              prompt={answersPrompt(project, { name: type.name, skill: type.skill, docPath: doc.path })}
+            />
           )}
           <Link href={guidaHref("domande-aperte")} className={HELP_LINK}>
             Come si risponde
