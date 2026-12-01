@@ -25,6 +25,29 @@
 
 ## Storia
 
+## [0.59.5] 2026-12-01 — Elenco dei documenti per intervento nella pagina documento
+
+**Autore**: Lorenzo Belli con Claude Code
+
+PATCH: riordino di un elenco esistente. MCP invariato.
+
+### Cosa è cambiato
+- UI, pagina documento (schermi da 1536 px): l'elenco dei documenti a sinistra mostra solo l'intervento del
+  documento aperto e i documenti di prodotto, come il Percorso; per un documento di prodotto vale l'ultimo
+  intervento guardato. Con più interventi, in cima l'intervento e i link al Percorso degli altri. Le righe
+  portano il nome del tipo («Requisiti Consolidati», «Analisi Tecnica · F05») e il titolo nel tooltip; prima
+  c'erano tutti gli interventi mescolati, con «I0N ·» e il titolo troncato.
+- Guida: `come-usare-app`.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Build, typecheck, lint e test unitari (244): ok.
+- Browser in locale su PSW (I01 e I02, finestra 1700 px): T1.4 di I02 con solo I02 e Architettura e link a
+  I01, nessuna riga troncata; T1.4 di I01 con l'albero di I01; Architettura con l'intervento del cookie. Non
+  provato un progetto con un solo intervento (in locale solo PSW ha documenti).
+
 ## [0.59.4] 2026-12-01 — D[N] dell'Analisi Funzionale chiuse nel consolidato
 
 **Autore**: Lorenzo Belli con Claude Code
