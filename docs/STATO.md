@@ -8,8 +8,8 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (pulizia di questo file sul ramo
-`feat/pulizia-stato`, committata, da unire in `master`; prima: attività dei file di supporto, 0.58.0, in `master`, pushata, tag
+**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (pulizia di questo file, in `master`, pushata;
+prima: attività dei file di supporto, 0.58.0, in `master`, pushata, tag
 `0.58.0`, migrazione sul cloud).
 
 ## Dove siamo
@@ -34,8 +34,8 @@
   2026-12-01: `frictions` e `user_preferences`), perché ci sono dati oltre il seed: non dipende dalle
   migrazioni. Per un risultato pulito serve `pnpm exec supabase db reset`, che però cancella PSW (ROADMAP voce 14).
 - **Rami**: lo sviluppo nuovo parte da `master`, su un ramo `feat/` proprio. Già in `master`, si possono
-  eliminare: in locale `develop`, `feat/attivita-supporto`, `feat/skeleton-ovunque`, `feature/config`,
-  `feature/project-ux-ui`; sul remoto `develop`, `feat/attivita-supporto`, `feature/config`,
+  eliminare: in locale `develop`, `feat/attivita-supporto`, `feat/pulizia-stato`, `feat/skeleton-ovunque`,
+  `feature/config`, `feature/project-ux-ui`; sul remoto `develop`, `feat/attivita-supporto`, `feature/config`,
   `feature/project-ux-ui`.
 - **Tag**: tutti pushati. Quali versioni ne sono senza: «Rischi e problemi aperti».
 - **Plugin `asdp`** in `dst-claude-skills`: `main` a 0.22.0, pushato, con le skill che salvano via MCP
