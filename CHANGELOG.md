@@ -43,6 +43,8 @@ PATCH: correzioni e debiti, nessuna funzione nuova. MCP: stessi tool e parametri
   cifre; la pagina «Imposta la password» lo dice prima e dopo l'errore.
 - Date: «oggi» (scadenze passate, giorni di attesa in Approvazioni, data di approvazione e di completamento,
   approvati recenti) segue il giorno italiano e non più quello UTC, che tra mezzanotte e l'1–2 valeva ancora ieri.
+- Codice: le funzioni dei file di supporto del service layer stanno in `src/lib/documents/support.ts`; lint e test
+  ignorano `.claude/` (worktree di altre sessioni).
 - Guida: «Come usare l'app», una riga sull'avviso dell'indice.
 
 ### Migrazioni e configurazione
