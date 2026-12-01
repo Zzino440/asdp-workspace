@@ -76,7 +76,7 @@ Il canale Teams si crea in un Team che esiste già, con le cartelle Input client
 
 ## Pagina del progetto
 
-Sotto il nome del progetto ci sono quattro schede:
+Accanto al nome del progetto ci sono codice, stato, cliente e, se fissate in **Impostazioni**, le date del progetto; sotto, la descrizione. Poi ci sono quattro schede:
 
 - **Percorso**: la mappa dei documenti al centro; a destra l'area di lavoro, il team e i collegamenti (repo su GitLab, cartelle Teams, come collegare Claude).
 - **File**: i file della cartella Teams del progetto, dove disponibile, e i **File di supporto** della repo documenti (vedi sotto).

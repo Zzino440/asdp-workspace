@@ -119,11 +119,6 @@
   documenti nell'indice Supabase; i file Teams in un secondo momento.
 - **Fatto quando**: si trova un documento per codice o titolo senza aprire il Percorso.
 
-### 9. [ ] Descrizione e date nell'intestazione del progetto
-
-- **Cosa**: mostrare i dati di `project_details` (già in `get_project` dell'MCP) in testa al
-  progetto. Lavoro piccolo.
-
 ## In attesa
 
 Il dettaglio di ognuna è nella storia di questo file (`git log -p docs/ROADMAP.md`) e nei `docs/ANALISI-*`.

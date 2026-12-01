@@ -36,7 +36,9 @@ esiste.
 - MCP: tool `get_my_work`, il «Tocca a me» della Dashboard su tutti i progetti dell'utente (passi da fare, documenti
   da chiudere, attese, numero di approvazioni), con il link `url` di ogni voce; una riga nelle istruzioni del server.
   Campo `url` (pagina del documento nell'app) in `read_document`, `create_document` e `update_document`.
-- Guida: «Collegare Claude», una riga su «cosa devo fare?».
+- UI, intestazione del progetto: date (inizio e fine previsti) accanto al cliente e descrizione sotto il nome, se ci
+  sono (ROADMAP voce 9).
+- Guida: «Collegare Claude», una riga su «cosa devo fare?»; «Come usare l'app», intestazione del progetto.
 - Salvataggio: se il commit su GitLab riesce ma l'indice di Supabase non si aggiorna, l'app mostra un avviso
   (salvataggio, dettagli, approvazione, risposta a una D[N], ripristino) invece del solo successo.
 - MCP: `update_document` e `create_document` restituiscono `warning` nello stesso caso.
