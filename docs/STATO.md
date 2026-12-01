@@ -123,7 +123,7 @@ collegamento repo 0.51.0 in `master` con `5f74374`).
   modifiche richieste (`listChangeRequests`) invece di tutta la storia delle approvazioni; la lista Progetti legge
   gli eventi dei soli documenti di prodotto e passa a `derivePath` un input vero (team, permessi, modifiche
   richieste, saltati). Provato: typecheck, lint, test, build, pgTAP di `document_events`, lista Progetti e
-  Percorso di PSW nel browser. **Non provati**: Dashboard con modifiche richieste, tool MCP. In `master`; tag `0.55.1`, `0.56.0`, `0.56.1`, `0.56.2` creati in locale, da pushare con `master` (`git push origin master --tags`). Rimasti dall'analisi, non fatti: Dashboard che rilegge
+  Percorso di PSW nel browser. **Non provati**: Dashboard con modifiche richieste, tool MCP. In `master`; tag `0.55.1`, `0.56.0`, `0.56.1`, `0.56.2` pushati il 2026-12-01 (le versioni da 0.57.0 a 0.57.8 non hanno tag). Rimasti dall'analisi, non fatti: Dashboard che rilegge
   `role_permissions` per ogni progetto, `get_project` che legge due volte interventi e membri, pagina del
   documento di prodotto che carica tutto il Percorso per «Nessuna modifica».
 
