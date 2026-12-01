@@ -2,7 +2,7 @@ ASDP Workspace è il posto dove vivono i documenti ASDP dei tuoi progetti. Qui l
 
 ## Menu, percorso e ricerca
 
-Il menu a sinistra divide le voci in **Lavoro** (Dashboard, Notifiche, Approvazioni) e **Progetti** (Tutti i progetti e, sotto, i tuoi progetti aperti); in fondo ci sono **Guida** e, per l'amministratore, **Amministrazione**. Il pulsante in alto a sinistra, o **Ctrl+B** (⌘+B su Mac), lo riduce a sole icone per lasciare più spazio alla pagina: passando su un'icona ne vedi il nome, e l'app ricorda la scelta. Per allargarlo o stringerlo trascina il suo bordo destro; la freccia accanto a **Tutti i progetti** nasconde o mostra l'elenco dei tuoi progetti. Su uno schermo stretto il menu è nascosto e lo apre lo stesso pulsante.
+Il menu a sinistra divide le voci in **Lavoro** (Dashboard, Notifiche, Approvazioni) e **Progetti** (Tutti i progetti e, sotto, i tuoi progetti aperti); in fondo ci sono **Guida**, **Segnalazioni** (i problemi dell'app che hai segnalato, con stato e risposta, vedi [Segnalare un problema](/guida/segnalazioni)) e, per l'amministratore, **Amministrazione**. Il pulsante in alto a sinistra, o **Ctrl+B** (⌘+B su Mac), lo riduce a sole icone per lasciare più spazio alla pagina: passando su un'icona ne vedi il nome, e l'app ricorda la scelta. Per allargarlo o stringerlo trascina il suo bordo destro; la freccia accanto a **Tutti i progetti** nasconde o mostra l'elenco dei tuoi progetti. Su uno schermo stretto il menu è nascosto e lo apre lo stesso pulsante.
 
 Nella barra in alto il **percorso** dice dove sei, per esempio Progetti › Portale Fornitori: un clic su una voce ti riporta lì. A destra, **Cerca…** o **Ctrl+K** (⌘+K) apre la ricerca rapida: scrivi parte del nome di una pagina, di un progetto (anche il codice) o di una pagina della Guida e premi Invio; l'ultima voce cerca le parole nel testo della Guida.
 
@@ -10,7 +10,7 @@ Nella barra in alto il **percorso** dice dove sei, per esempio Progetti › Port
 
 Al primo accesso la Dashboard mostra una scheda di **benvenuto** con i primi passi: resta finché non premi **Ho capito**. Accanto al titolo delle pagine principali c'è un **?**: apre a lato la parte di questa guida che spiega la pagina in cui sei, senza lasciarla. Nella Guida, la casella **Cerca nella Guida** in cima all'indice trova pagine e sezioni: scrivi una o più parole e premi Invio.
 
-In fondo al menu c'è il tuo nome: un clic apre **Preferenze**, **Guida** ed **Esci**. **Preferenze** raccoglie le scelte che valgono solo per te, su ogni dispositivo. Con **Mostra aiuti e suggerimenti** spento spariscono i ? e la scheda di benvenuto; la voce Guida del menu resta sempre. Da lì puoi anche rimettere la scheda di benvenuto dopo averla chiusa.
+In fondo al menu c'è il tuo nome: un clic apre **Preferenze**, **Guida**, **Segnala un problema** ed **Esci**. **Segnala un problema** si apre sulla pagina in cui sei, senza lasciarla (vedi [Segnalare un problema](/guida/segnalazioni)). **Preferenze** raccoglie le scelte che valgono solo per te, su ogni dispositivo. Con **Mostra aiuti e suggerimenti** spento spariscono i ? e la scheda di benvenuto; la voce Guida del menu resta sempre. Da lì puoi anche rimettere la scheda di benvenuto dopo averla chiusa.
 
 ## Dashboard
 

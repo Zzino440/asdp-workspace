@@ -25,6 +25,42 @@
 
 ## Storia
 
+## [0.62.0] 2026-12-01 — Segnalazioni di problemi dell'app
+
+**Autore**: Lorenzo Belli con Claude Code
+
+MINOR: schermata nuova e tool MCP nuovo (`report_bug`).
+
+### Cosa è cambiato
+- UI: **Segnala un problema** nel menu utente, da qualsiasi pagina (solo il testo; pagina, progetto, versione e
+  browser partono da soli). Voce **Segnalazioni** nel menu: le proprie segnalazioni con stato e risposta. Un numero accanto alla voce avvisa di una risposta nuova e sparisce aprendo la pagina.
+- UI: «Segnalazioni» nella ricerca rapida (Ctrl+K) e nel percorso in alto.
+- UI, pagina d'errore: «Segnala un problema» accanto a «Riprova», con il codice dell'errore (digest) allegato.
+- UI, Amministrazione → Segnalazioni: tutte le segnalazioni, filtro per stato, «Rivedi» per cambiare stato
+  (Nuova, In lavorazione, Risolta, Scartata) e rispondere. Accanto ad «Amministrazione» il numero di quelle nuove.
+- MCP: tool `report_bug` (problemi dell'app o del connettore, dopo conferma dell'utente) e riga nelle istruzioni
+  che lo distingue da `report_friction`.
+- Database: tabella `bug_reports` con RLS (ognuno vede le proprie e segna solo «visto»; l'admin vede tutto,
+  cambia stato e nota, elimina).
+- Guida: pagina «Segnalare un problema dell'app», rimandi da «Come si usa questa app» e «Frizioni del framework».
+- Design: `DESIGN.md`, icona Bug e voce «Segnalazioni» nella barra laterale (artifact del design system da
+  riallineare).
+- Non incluso, per decisione: monitoraggio automatico degli errori (Sentry dopo l'analisi GDPR), screenshot,
+  email all'admin.
+
+### Migrazioni e configurazione
+- `20261201210718_bug_reports.sql`: sul cloud `pnpm exec supabase db push --remote` prima del deploy.
+
+### Test eseguiti
+- Typecheck, lint, unit test (266), build: passano. pgTAP: 232 test, con `bug_reports.test.sql` (11).
+- Browser, in locale con l'utente admin: segnalazione da una pagina di PSW (pagina e progetto salvati), contatore
+  su «Amministrazione», «Rivedi» → Risolta con risposta, contatore su «Segnalazioni» che sparisce all'apertura;
+  segnalazione dalla pagina d'errore (pagina temporanea, poi tolta) con il digest salvato; pagina della Guida e «?».
+- Browser, utente non admin (`tl@asdp.test`): segnalazione dal menu utente con la pagina salvata, elenco delle
+  proprie, Amministrazione → Segnalazioni non raggiungibile.
+- Non provati: `report_bug` da Claude (il connettore va ricollegato); la voce nella ricerca rapida e nel percorso
+  in alto (Supabase locale spento al momento della prova).
+
 ## [0.61.1] 2026-12-01 — Percorso: dalle domande al punto del documento
 
 **Autore**: Lorenzo Belli con Claude Code

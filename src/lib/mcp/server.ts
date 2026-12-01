@@ -2,6 +2,7 @@ import "server-only";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { microsoftEnabled } from "@/lib/microsoft";
 import type { ClientFor } from "./shared";
+import { registerBugReportTools } from "./tools/bug-reports";
 import { registerDocumentTools } from "./tools/documents";
 import { registerFrictionTools } from "./tools/frictions";
 import { registerMyWorkTools } from "./tools/my-work";
@@ -19,5 +20,6 @@ export function registerTools(server: McpServer, clientFor: ClientFor) {
   registerDocumentTools(server, clientFor);
   registerSupportFileTools(server, clientFor);
   registerFrictionTools(server, clientFor);
+  registerBugReportTools(server, clientFor);
   if (microsoftEnabled()) registerFileTools(server, clientFor);
 }

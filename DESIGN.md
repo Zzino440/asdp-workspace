@@ -277,7 +277,7 @@ parola scritta accanto in `muted-foreground` (vedi «Gruppo progetto della Dashb
 - lucide-react a tratto, 16px (`size-4`) accanto al testo, 12–14px nei pulsanti piccoli, colore
   ereditato.
 - Navigazione: LayoutDashboard (Dashboard), Bell (Notifiche), FolderKanban (Progetti),
-  CheckSquare (Approvazioni), BookOpen (Guida), Settings (Amministrazione).
+  CheckSquare (Approvazioni), BookOpen (Guida), Bug (Segnalazioni), Settings (Amministrazione).
 - Nessun logo: il nome si scrive in testo semplice.
 
 ## Componenti
@@ -328,12 +328,12 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
 - Gruppi con etichetta `text-xs` `muted`: «Lavoro» (Dashboard, Notifiche, Approvazioni), «Progetti»
   (Tutti i progetti e sotto, rientrati, i progetti aperti dell'utente: al massimo 6, poi «e altri N»;
   una riga sola, nome troncato con i puntini e codice in mono `text-xs` `muted-foreground` sempre
-  intero; l'elenco si chiude con la freccia accanto a «Tutti i progetti»), in fondo senza etichetta Guida e
-  Amministrazione. Dentro un progetto è attiva la sua voce, non «Tutti i progetti».
+  intero; l'elenco si chiude con la freccia accanto a «Tutti i progetti»), in fondo senza etichetta Guida,
+  Segnalazioni e Amministrazione (le ultime due con contatore: risposte nuove, segnalazioni nuove). Dentro un progetto è attiva la sua voce, non «Tutti i progetti».
 
 ### Menu utente
 - In fondo alla sidebar: iniziali in un cerchio 32px su `sidebar-accent`, nome (peso 500) ed email
-  (`text-xs` `muted-foreground`). Al clic, un DropdownMenu verso l'alto con Preferenze, Guida ed Esci.
+  (`text-xs` `muted-foreground`). Al clic, un DropdownMenu verso l'alto con Preferenze, Guida, Segnala un problema (apre il Dialog sulla pagina corrente) ed Esci.
 
 ### Ricerca rapida (Command)
 - shadcn Command in un Dialog, aperta con Ctrl/⌘+K o con «Cerca…» nella barra in alto. Gruppi: Vai a,

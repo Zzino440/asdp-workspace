@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, BookOpen, CheckSquare, FolderKanban, LayoutDashboard, Search, Settings, SlidersHorizontal } from "lucide-react";
+import { Bell, BookOpen, Bug, CheckSquare, FolderKanban, LayoutDashboard, Search, Settings, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -20,6 +20,7 @@ const PAGES = [
   { href: "/approvazioni", label: "Approvazioni", icon: CheckSquare },
   { href: "/progetti", label: "Progetti", icon: FolderKanban },
   { href: "/guida", label: "Guida", icon: BookOpen },
+  { href: "/segnalazioni", label: "Segnalazioni", icon: Bug },
   { href: "/preferenze", label: "Preferenze", icon: SlidersHorizontal },
   { href: "/amministrazione", label: "Amministrazione", icon: Settings, adminOnly: true },
 ];

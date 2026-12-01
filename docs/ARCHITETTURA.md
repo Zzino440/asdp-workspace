@@ -96,6 +96,7 @@ permessi, stessi commit.
 | File di progetto non ASDP (Word, Excel, PDF, verbali…) | SharePoint, cartella del canale Teams del progetto | L'app li sfoglia, carica e sposta via Microsoft Graph con l'account Microsoft dell'utente; si aprono in Office per il web (co-editing e versioni di SharePoint). Mai copiati su GitLab, salvo su richiesta esplicita dell'utente dal connettore (decisione del 2026-11-29) |
 | Trascrizioni delle riunioni | Fathom; la copia importata sta su GitLab, `<docs_root>supporto/riunioni/` | File di supporto in Markdown creati da «Importa da Fathom» (`src/lib/documents/meetings.ts`), uno per riunione scelta dall'utente. Il frontespizio porta `fathom_recording_id`: da lì l'indice sa quali riunioni sono già nel progetto, senza tabelle in più. Riassunti e azioni di Fathom non si importano (sono solo in inglese) |
 | Frizioni del framework | Supabase, `frictions` | Una riga per frizione (template G-REGISTRO_FRIZIONI), segnalata dall'app o da Claude (`report_friction`, dopo conferma dell'utente). Dati dell'app e non un file `FRIZIONI.md` nella repo, così si leggono tra progetti (decisione del 2026-11-30, diverge dal template: da concordare con Paolo). RLS: membri segnalano e vedono, PM rivede solo stato, tipo e nota, admin vede tutto |
+| Segnalazioni di problemi dell'app | Supabase, `bug_reports` | Una riga per segnalazione, inviata dall'app, dalla pagina d'errore (con il digest) o da Claude (`report_bug`, dopo conferma dell'utente); pagina, versione e browser salvati da soli. RLS: ognuno vede le proprie e segna solo «visto», l'admin vede tutto e cambia stato e nota. Avvisi con i contatori della barra laterale, non con le notifiche dei documenti. Nessun monitoraggio automatico degli errori (decisione del 2026-12-01: Sentry si valuta dopo l'analisi GDPR) |
 | Chiave Fathom collegata | Supabase, `fathom_accounts` | Chiave API personale, cifrata con `FATHOM_TOKEN_KEY`; RLS: solo la propria riga |
 | Copie pubblicate su Teams | SharePoint, `ASDP/Fase N - …/` nella cartella collegata; cosa è stato pubblicato in Supabase, `document_publications` | Copie, non fonte: ereditano i permessi del canale. Ripubblicare sostituisce i file; "Da ripubblicare" se il documento cambia dopo |
 | Account Microsoft collegato | Supabase, `microsoft_accounts` | Refresh token dell'utente per Graph; RLS: solo la propria riga |
@@ -150,7 +151,8 @@ permessi, stessi commit.
    `read_document` (testo esatto in `content`), `list_versions`, `update_document`,
    `create_document` (tipo ricavato come nell'indice, serve "edit"), `create_project` (chi può creare progetti,
    stessa funzione del wizard `createProjectWithSetup`, senza canale Teams), `report_friction` (frizioni del
-   framework, servizio `src/lib/frictions.ts`, non un commit); con `MICROSOFT_CLIENT_ID`
+   framework, servizio `src/lib/frictions.ts`, non un commit), `report_bug` (problemi dell'app, servizio
+   `src/lib/bug-reports.ts`); con `MICROSOFT_CLIENT_ID`
    anche i tool dei file Teams del progetto (`*_project_file(s)`, `create_project_folder`,
    servizio `src/lib/project-files.ts`), con l'account Microsoft dell'utente e solo dentro le
    cartelle in `project_file_locations`; con le milestone successive domande aperte, invio in approvazione, avvio

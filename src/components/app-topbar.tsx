@@ -30,6 +30,7 @@ const LABELS: Record<string, string> = {
   utenti: "Utenti",
   permessi: "Ruoli e permessi",
   impostazioni: "Impostazioni",
+  segnalazioni: "Segnalazioni",
 };
 
 // Percorso dalla sezione alla pagina: si ferma al progetto (le sue schede e i documenti hanno

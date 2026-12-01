@@ -1,5 +1,7 @@
 Una **frizione** è un punto in cui il metodo non ha retto: un template che non prevede il caso, un prompt o una skill che porta fuori strada, un passo che non è stato seguito. Le frizioni si raccolgono mentre si lavora, non si ricostruiscono dopo: servono a migliorare il framework.
 
+Un problema dell'app (un errore, una pagina che non si carica) non è una frizione: si segnala con **Segnala un problema**, nel menu che si apre dal tuo nome, vedi [Segnalare un problema](/guida/segnalazioni).
+
 ## I due tipi
 
 | Tipo | Quando |

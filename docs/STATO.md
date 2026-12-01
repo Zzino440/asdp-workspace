@@ -8,12 +8,16 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.61.1: domande del Percorso come link al punto del documento; 0.61.0: D[N] solo nei Requisiti Consolidati,
+**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.62.0: segnalazioni di problemi dell'app,
+unita in `master` e pushata, tag `0.62.0`; 0.61.1: domande del Percorso come link al punto del documento; 0.61.0: D[N] solo nei Requisiti Consolidati,
 unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `dst-claude-skills`, tag `0.23.0`).
 
 ## Dove siamo
 
-- **Versione**: `0.61.1` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
+- **Versione**: `0.62.0` su `master`, pushata. La storia di ogni versione è nel CHANGELOG.
+- **Resta della 0.62.0**: migrazione `20261201210718_bug_reports` da portare sul cloud (`pnpm exec supabase db push
+  --remote`): finché manca, sul cloud le pagine Segnalazioni danno errore e i contatori restano a zero. Artifact
+  del design system da riallineare (voce «Segnalazioni» con icona Bug nella barra laterale e nel menu utente).
 - **Password più forti, solo locale**: `[auth]` di `supabase/config.toml` (10 caratteri, minuscole, maiuscole,
   cifre) vale dal prossimo `supabase start`; il cloud non è stato toccato, ma un `supabase config push` ci
   porterebbe le stesse regole (blocco ereditato da `[remotes.test]`). Il controllo nella pagina «Imposta la password» è
@@ -23,7 +27,7 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 - **Cloud di test**: acceso dal 2026-11-30, 40 migrazioni (ultima `20261201121555_document_event_action`). Vercel
   fa il deploy da `master`; non è stato controllato che il deploy sia quello dell'ultimo push. Dati: solo il
   progetto `1234` e un utente; PSW va ricreato per le prove Teams. Usare solo `asdp-workspace.vercel.app`.
-- **DB locale**: 40 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
+- **DB locale**: 41 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
   `asdp-sandbox/psw/adsp`, Lorenzo PM e TL, intervento I02). `admin@asdp.test` non ha un account Microsoft collegato.
 - **pgTAP**: passano tutti, in CI e in locale anche con i dati oltre il seed.
 - **PSW, file di prova**: in `asdp-sandbox/psw/adsp` intervento I02 restano `PSW-RequirementsConsolidated-TEST.md`
@@ -51,6 +55,9 @@ Priorità in [`docs/ROADMAP.md`](ROADMAP.md), idee in `TODO.md`. Qui solo ciò c
 Funzioni in `master` o sul ramo in corso non ancora provate fino in fondo, con la versione tra parentesi. Prove con file e Teams sempre
 su PSW, mai su PFS. Una voce provata si cancella.
 
+- `report_bug` (0.62.0): da provare da Claude col connettore locale ricollegato (la riga deve comparire in
+  Amministrazione → Segnalazioni con fonte «Claude»). «Segnalazioni» nella ricerca rapida (Ctrl+K) e nel percorso in alto:
+  aggiunte con Docker spento, non viste nel browser.
 - `get_my_work` e `url` nei tool dei documenti (0.60.0): da provare da
   Claude col connettore locale («cosa devo fare?» deve dire lo stesso della Dashboard).
 - `answer_question` (0.60.0): da provare su PSW con una D[N] dei Requisiti Consolidati (spunta

@@ -4,6 +4,7 @@ import { AppSidebar, SidebarResizeRail } from "@/components/app-sidebar";
 import { AppTopbar } from "@/components/app-topbar";
 import { Sidebar, SidebarHeader, SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
+import { bugReportCounts } from "@/lib/bug-reports";
 import { listToApprove } from "@/lib/documents";
 import { GUIDA, guidaHref } from "@/lib/guida";
 import { myNotifications } from "@/lib/my-notifications";
@@ -53,10 +54,11 @@ const loadShell = cache(async () => {
   const userId = claimsData?.claims.sub;
   if (!userId) redirect("/login");
 
-  const [{ data: profile }, toApprove, notifications, { data: memberships }, { data: visible }] = await Promise.all([
+  const [{ data: profile }, toApprove, notifications, bugs, { data: memberships }, { data: visible }] = await Promise.all([
     supabase.from("profiles").select("full_name, email, is_admin").eq("id", userId).single(),
     listToApprove(supabase),
     myNotifications(supabase, userId),
+    bugReportCounts(supabase, userId),
     supabase.from("project_members").select("projects(id, code, name, status)").eq("user_id", userId),
     // Tutti i progetti che l'utente può vedere (RLS): nomi per il percorso e per la ricerca rapida.
     supabase.from("projects").select("id, code, name").order("name"),
@@ -73,7 +75,12 @@ const loadShell = cache(async () => {
   return {
     user: { name: profile?.full_name || profile?.email || "", email: profile?.email ?? "" },
     isAdmin: profile?.is_admin ?? false,
-    counts: { "/notifiche": notifications.unread, "/approvazioni": toApprove.length },
+    counts: {
+      "/notifiche": notifications.unread,
+      "/approvazioni": toApprove.length,
+      "/segnalazioni": bugs.answers,
+      "/amministrazione": profile?.is_admin ? bugs.fresh : 0,
+    },
     myProjects,
     projects: visible ?? [],
   };
