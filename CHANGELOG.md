@@ -25,6 +25,25 @@
 
 ## Storia
 
+## [0.60.1] 2026-12-01 — Caricamento visibile al cambio di intervento
+
+**Autore**: Lorenzo Belli con Claude Code
+
+PATCH: correzione dell'interfaccia. MCP e Guida invariati.
+
+### Cosa è cambiato
+- UI, Percorso: scegliendo un altro intervento nel selettore, finché arriva il nuovo intervento il selettore mostra
+  una rotellina ed è disattivato, la mappa e la colonna di destra restano visibili attenuate e non cliccabili;
+  poi la pagina si aggiorna tutta insieme. Con Ctrl o Maiusc la voce resta un link normale.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, test unitari, build.
+- Browser su PSW: da I02 a I01 per circa 0,7 s selettore disattivato con la rotellina e due aree attenuate
+  (`aria-busy`), poi I01 con tutto di nuovo cliccabile.
+
 ## [0.60.0] 2026-12-01 — «Tocca a me» nell'MCP, avviso sull'indice non aggiornato, timeout Microsoft
 
 **Autore**: Lorenzo Belli con Claude Code

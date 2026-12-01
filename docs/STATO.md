@@ -8,12 +8,12 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.60.0: «Tocca a me» e `answer_question`
-nell'MCP, avvisi e correzioni, unita in `master` e pushata, tag `0.60.0`).
+**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.60.1: caricamento visibile al cambio di
+intervento, unita in `master` e pushata, tag `0.60.1`).
 
 ## Dove siamo
 
-- **Versione**: `0.60.0` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
+- **Versione**: `0.60.1` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
 - **Password più forti, solo locale**: `[auth]` di `supabase/config.toml` (10 caratteri, minuscole, maiuscole,
   cifre) vale dal prossimo `supabase start`; il cloud non è stato toccato, ma un `supabase config push` ci
   porterebbe le stesse regole (blocco ereditato da `[remotes.test]`). Il controllo nella pagina «Imposta la password» è

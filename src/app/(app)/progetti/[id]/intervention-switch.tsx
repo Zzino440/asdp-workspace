@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { PHASES } from "@/lib/labels";
+import { useInterventionTransition } from "./intervention-transition";
 
 type Item = { id: string; code: string; name: string; status: string; current_phase: number };
 
@@ -19,18 +20,27 @@ export function InterventionSwitch({
   interventions: Item[];
   selected: Item;
 }) {
+  const { pending, go } = useInterventionTransition();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button size="sm" variant="outline" title="Cambia intervento" />}>
+      <DropdownMenuTrigger
+        render={<Button size="sm" variant="outline" title="Cambia intervento" disabled={pending} aria-busy={pending || undefined} />}
+      >
         <span className="font-mono">{selected.code}</span>
         {selected.name}
-        <ChevronDown data-icon="inline-end" />
+        {pending ? <Loader2 data-icon="inline-end" className="animate-spin" /> : <ChevronDown data-icon="inline-end" />}
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-auto min-w-64">
         {interventions.map((i) => (
           <DropdownMenuItem
             key={i.id}
             render={<Link href={`/progetti/${projectId}?intervento=${i.code}`} />}
+            onClick={(event) => {
+              // Clic normale: transizione (selettore che gira, pagina attenuata); con Ctrl o in una nuova scheda resta un link.
+              if (event.ctrlKey || event.metaKey || event.shiftKey || i.code === selected.code) return;
+              event.preventDefault();
+              go(`/progetti/${projectId}?intervento=${i.code}`);
+            }}
             aria-current={i.code === selected.code ? "page" : undefined}
           >
             <span className="font-mono">{i.code}</span>
