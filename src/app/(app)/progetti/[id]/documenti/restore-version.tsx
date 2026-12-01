@@ -38,6 +38,7 @@ export function RestoreVersion(props: {
       });
       if (response.error) return setError(response.error);
       toast.success("Testo ripristinato come versione nuova.");
+      if (response.warning) toast.warning(response.warning, { duration: 15_000 });
       setOpen(false);
       router.push(props.href);
       router.refresh();

@@ -51,29 +51,18 @@
   `document-workspace.tsx`).
 - [ ] **Rinomine su GitLab fuori dal webhook**: un reindex completo (o un push con più di 20 commit) tratta la
   rinomina come file nuovo e la storia si perde.
-- [ ] **Esito dell'ultima indicizzazione**: oggi un indice non aggiornato dopo un commit finisce solo in
-  `console.error`; salvarlo sul progetto e mostrarlo accanto a «Reindicizza».
-- [ ] **Indice modificabile da chi ha "edit"**: `documents_update_editor` lascia cambiare `path` e `front_matter`
-  di una riga via API, senza GitLab. Danno limitato (il reindex riallinea); si chiude portando i salvataggi sulla
-  service role o in funzioni del database.
-- [ ] **Codice senza test**: `saveDocument` e `changeApproval` lunghi e senza test (serve un GitLab finto);
-  `src/lib/mcp/server.ts` da dividere.
+- [ ] **Esito dell'ultima indicizzazione**: dalla 0.60.0 salvataggio e creazione di un documento avvisano (app e
+  MCP) se l'indice non si aggiorna; caricamenti, spostamenti ed eliminazioni di file di supporto e le rinomine
+  finiscono ancora solo in `console.error`. Salvarlo sul progetto e mostrarlo accanto a «Reindicizza».
+- [ ] **Codice senza test**: le regole di `saveDocument` e `changeApproval` sono in `src/lib/save-rules.ts` con
+  test; la parte con GitLab e indice (conflitti, permessi letti dal DB) resta senza (serve un GitLab finto).
 - [ ] **Interfaccia**: `confirm` / `prompt` nativi del browser al posto dei Dialog dell'app; informazioni solo nei
   tooltip `title` (invisibili da tastiera e touch); pagina del documento a 1366 px con circa 500 px al testo e
   un'intestazione che va a capo.
-- [ ] **Attività recente con link a file che non ci sono più** (2026-12-01, su PSW): nel Percorso le voci di file
-  eliminati o spostati portano a «Pagina non trovata» (`(schede)/page.tsx`; `listActivity` non legge `action`).
-- [ ] **«Oggi» in UTC**: scadenze passate e giorni di attesa usano `new Date().toISOString().slice(0, 10)`; tra
-  mezzanotte e l'1–2 ora italiana vale ancora ieri (`document-status.ts`, `my-work.ts`, `approvazioni/page.tsx`,
-  `progetti/page.tsx`, date di completamento e approvazione in `documents/index.ts`).
 - [ ] **Chiamate di troppo**: `get_project` dell'MCP fa una RPC `document_level` per tipo (circa 14);
   `markDocumentRead` ricalcola tutte le notifiche a ogni apertura di documento, oltre al layout.
-- [ ] **«Segna come completo» senza avviso**: parte al primo clic anche con D[N] aperte o risposte da applicare,
-  e il documento va subito a chi approva (`approval-actions.tsx`).
 - [ ] **«Passa alla Fase N» non dice cosa non è approvato**: la fase avanza con documenti Completo che non hanno
   passato il gate, e la finestra di conferma non li elenca (`advance-phase.tsx`).
-- [ ] **Rispondere a una D[N] dall'MCP**: `answerQuestion` accetta già `via: "mcp"` ma nessun tool lo espone;
-  Claude riscrive l'intero documento con `update_document` per spuntare una casella.
 
 ## Idee (al massimo 5, una riga)
 

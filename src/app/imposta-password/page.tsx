@@ -17,7 +17,10 @@ export default function ImpostaPasswordPage() {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Imposta la password</CardTitle>
-          <CardDescription>Scegli la password per accedere ad ASDP Workspace.</CardDescription>
+          <CardDescription>
+            Scegli la password per accedere ad ASDP Workspace: almeno 10 caratteri, con lettere minuscole, maiuscole e
+            cifre.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <form action={formAction} className="flex flex-col gap-4">

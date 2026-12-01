@@ -76,7 +76,7 @@ Il canale Teams si crea in un Team che esiste già, con le cartelle Input client
 
 ## Pagina del progetto
 
-Sotto il nome del progetto ci sono quattro schede:
+Accanto al nome del progetto ci sono codice, stato, cliente e, se fissate in **Impostazioni**, le date del progetto; sotto, la descrizione. Poi ci sono quattro schede:
 
 - **Percorso**: la mappa dei documenti al centro; a destra l'area di lavoro, il team e i collegamenti (repo su GitLab, cartelle Teams, come collegare Claude).
 - **File**: i file della cartella Teams del progetto, dove disponibile, e i **File di supporto** della repo documenti (vedi sotto).
@@ -136,7 +136,7 @@ Nella [Fase 4](/guida/fase-4) l'Analisi Tecnica, il Piano di lavoro e i Task + S
 
 ### Ricerca e altri file
 
-La casella **Cerca un documento**, accanto al titolo **Fasi e documenti**, filtra per nome, codice o titolo; premi **/** per andarci subito. **Reindicizza da GitLab** è nel menu **⋯** in alto a destra, sulla riga del nome del progetto (amministratore e PM). In fondo, **Altri file nella cartella del progetto** raccoglie i file che non corrispondono a un tipo di documento ASDP (tranne i file di supporto, che stanno nella scheda File).
+La casella **Cerca un documento**, accanto al titolo **Fasi e documenti**, filtra per nome, codice o titolo; premi **/** per andarci subito. **Reindicizza da GitLab** è nel menu **⋯** in alto a destra, sulla riga del nome del progetto (amministratore e PM). Se dopo un salvataggio compare l'avviso che l'indice dell'app non si è aggiornato, il testo è già su GitLab: stato e domande si riallineano con il webhook o con **Reindicizza da GitLab**. In fondo, **Altri file nella cartella del progetto** raccoglie i file che non corrispondono a un tipo di documento ASDP (tranne i file di supporto, che stanno nella scheda File).
 
 ### File di supporto
 

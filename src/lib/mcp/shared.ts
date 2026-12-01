@@ -60,6 +60,14 @@ export const docInfo = (d: MapDoc) => ({
   changes_requested: d.changesRequested,
 });
 
+// Link assoluto a una pagina dell'app: l'URL di produzione su Vercel, in locale il dev server.
+export const appUrl = (href: string) =>
+  `${process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://127.0.0.1:4100"}${href}`;
+
+// Pagina di un documento nell'app (stesso href della mappa del Percorso).
+export const documentUrl = (projectId: string, path: string) =>
+  appUrl(`/progetti/${projectId}/documenti/${path.split("/").map(encodeURIComponent).join("/")}`);
+
 // Commit senza il trailer "Via:" (il canale è già un campo a parte).
 export const commitMessage = (message: string) => message.replace(/\n+Via: (app|mcp)\s*$/, "").trim();
 

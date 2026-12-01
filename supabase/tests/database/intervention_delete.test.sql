@@ -47,7 +47,8 @@ select is((select count(*)::int from public.documents where project_id = '200000
   and path like 'asdp/interventi/I02/%'), 0, 'i documenti di I02 escono dall''indice');
 select is((select count(*)::int from public.document_events where project_id = '20000000-0000-0000-0000-000000000001'
   and commit_id in ('c2', 'c3')), 0, 'attività e conferme di I02 tolte');
-select is((select count(*)::int from public.document_reads where path like 'asdp/interventi/I02/%'),
+select is((select count(*)::int from public.document_reads where project_id = '20000000-0000-0000-0000-000000000001'
+  and path like 'asdp/interventi/I02/%'),
   0, 'letture dei documenti di I02 tolte');
 select is((select count(*)::int from public.document_events where commit_id = 'c1')
   + (select count(*)::int from public.documents where last_commit_id = 'c1'), 2, 'I01 resta com''era');

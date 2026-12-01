@@ -30,6 +30,8 @@
   `update_document` e `get_my_work`. Bump di versione e CHANGELOG (regola MCP).
 - **Fatto quando**: Claude risponde a «cosa devo fare?» con una sola chiamata, uguale alla
   dashboard, e dà il link per aprire il documento.
+- **Stato**: in `master` dalla 0.60.0; provata solo sul server MCP locale come PM del seed. Si cancella dopo la
+  prova da Claude.
 
 ### 3. [ ] RACI e divergenze Guida ↔ plugin, col team
 
@@ -47,14 +49,6 @@
 - **Fatto quando**: decisioni scritte in `docs/STATO.md` ("Decisioni prese") e migrazione o
   Guida corretta.
 
-### 6. [ ] Guscio responsive
-
-- **Perché**: la barra laterale resta larga 240 px anche sul telefono (a 375 px restano circa
-  100 px di contenuto); approvare e rispondere alle D[N] sono azioni da telefono.
-- **Cosa**: barra laterale a scomparsa sotto `md` e padding più piccolo in
-  `src/app/(app)/layout.tsx`.
-- **Fatto quando**: dashboard, documento e approvazioni si usano a 375 px.
-
 ### 13. [ ] Test end-to-end minimi
 
 - **Perché**: le prove delle funzioni nuove sono tutte a mano.
@@ -68,12 +62,6 @@
 - **Cosa**: `supabase gen types typescript --local` (servono Docker e Supabase) → tipo `Database`
   nei client di `src/lib/supabase/`, via i 13 cast `as unknown as`, controllo in CI che i tipi
   siano allineati.
-
-### 14. [ ] pgTAP indipendenti dai dati locali
-
-- **Cosa**: oggi in locale falliscono i file che contano righe se ci sono dati oltre il seed (dopo
-  le prove su PSW, la maggior parte dei file). Conteggi
-  filtrati sugli id del seed, così il risultato vale senza `db reset`.
 
 ### 7. [ ] Approvazione assistita da Claude
 
@@ -118,11 +106,8 @@
 - **Cosa**: casella nell'intestazione del progetto che cerca titolo, codice e percorso dei
   documenti nell'indice Supabase; i file Teams in un secondo momento.
 - **Fatto quando**: si trova un documento per codice o titolo senza aprire il Percorso.
-
-### 9. [ ] Descrizione e date nell'intestazione del progetto
-
-- **Cosa**: mostrare i dati di `project_details` (già in `get_project` dell'MCP) in testa al
-  progetto. Lavoro piccolo.
+- **Oggi**: nel Percorso la casella «Cerca un documento» filtra già per nome, codice e titolo; Ctrl K cerca
+  pagine, progetti e Guida, non i documenti. Manca la ricerca dalle altre schede: da decidere se serve ancora.
 
 ## In attesa
 

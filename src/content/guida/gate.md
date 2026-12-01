@@ -56,7 +56,7 @@ L'approvazione si fa dalla pagina del documento, con i pulsanti nella barra a de
 
 | Passo | Chi | Cosa succede |
 |---|---|---|
-| **Segna come completo** | Chi ha il permesso Modifica | Lo stato passa a Completo; sotto il titolo compare "In attesa di" e l'approvatore |
+| **Segna come completo** | Chi ha il permesso Modifica | Lo stato passa a Completo; sotto il titolo compare "In attesa di" e l'approvatore. Se restano domande D[N] aperte o risposte da applicare, l'app chiede prima conferma |
 | **Approva** | Chi ha il permesso Approva | Si apre la checklist del gate del documento: Approva si abilita solo con tutte le voci spuntate. L'app scrive nel frontespizio stato Approvato, chi, quando, la versione, il gate e l'evidenza |
 | **Richiedi modifiche** | Chi ha il permesso Approva | Lo stato torna In corso. Il motivo è obbligatorio e resta nel commit, in **Cronologia** |
 | **Revoca approvazione** | Chi ha il permesso Approva | Lo stato torna In corso e i dati di approvazione si svuotano, con il motivo nel commit |

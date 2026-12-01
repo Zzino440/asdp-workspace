@@ -4,6 +4,7 @@ import { microsoftEnabled } from "@/lib/microsoft";
 import type { ClientFor } from "./shared";
 import { registerDocumentTools } from "./tools/documents";
 import { registerFrictionTools } from "./tools/frictions";
+import { registerMyWorkTools } from "./tools/my-work";
 import { registerProjectTools } from "./tools/projects";
 import { registerSupportFileTools } from "./tools/support-files";
 import { registerFileTools } from "./tools/teams-files";
@@ -14,6 +15,7 @@ export { INSTRUCTIONS } from "./instructions";
 // Un file per area in tools/; helper e annotazioni (READ, WRITE, DELETE) in shared.ts.
 export function registerTools(server: McpServer, clientFor: ClientFor) {
   registerProjectTools(server, clientFor);
+  registerMyWorkTools(server, clientFor);
   registerDocumentTools(server, clientFor);
   registerSupportFileTools(server, clientFor);
   registerFrictionTools(server, clientFor);

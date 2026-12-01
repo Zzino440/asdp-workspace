@@ -362,6 +362,7 @@ export function DocumentWorkspace(props: {
       }
       clearDraft();
       toast.success("Documento salvato.");
+      if (response.warning) toast.warning(response.warning, { duration: 15_000 });
       rememberAnchor(props.path, anchor);
       leaving.current = true;
       router.refresh();
@@ -711,6 +712,10 @@ export function DocumentWorkspace(props: {
                       canEdit={props.canEdit}
                       canApprove={props.canApprove}
                       gate={props.gate}
+                      questions={{
+                        open: questions.filter((q) => ["aperta", "da_correggere"].includes(stateOf(q))).length,
+                        toApply: questions.filter((q) => stateOf(q) === "da_applicare").length,
+                      }}
                     />
                   )}
                   {props.canEdit && !props.versionView && (

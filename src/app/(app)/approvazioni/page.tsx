@@ -10,6 +10,7 @@ import { featureOf } from "@/lib/features";
 import { gateFor } from "@/lib/gates";
 import { createClient } from "@/lib/supabase/server";
 import { ApprovalQueue, type QueueRow } from "./approval-queue";
+import { romeDay } from "@/lib/time";
 
 export const metadata = { title: "Approvazioni" };
 
@@ -115,7 +116,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/approvazion
   }
 
   const documents = await listToApprove(supabase);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = romeDay();
   const daysSince = (iso: string | null) =>
     iso ? Math.max(0, Math.round((Date.parse(today) - Date.parse(iso)) / 86_400_000)) : null;
 

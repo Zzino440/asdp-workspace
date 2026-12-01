@@ -14,6 +14,7 @@ import { readAll } from "@/lib/supabase/read-all";
 import { createClient } from "@/lib/supabase/server";
 import { missingSteps } from "@/lib/workspace";
 import { ProjectsTable, type ProjectRow } from "./projects-table";
+import { romeDay } from "@/lib/time";
 
 export const metadata = { title: "Progetti" };
 
@@ -160,7 +161,7 @@ async function Projects() {
     );
 
   const me = claims?.claims.sub;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = romeDay();
 
   const rows: ProjectRow[] = projects.map((p) => {
     const team = members.filter((m) => m.project_id === p.id);

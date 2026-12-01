@@ -5,6 +5,9 @@
 begin;
 select plan(11);
 
+-- Frizioni già nel DB (dati locali oltre il seed): l'admin le vede tutte, più quella del test.
+select set_config('test.frictions_before', (select count(*)::text from public.frictions), true);
+
 set local role authenticated;
 
 -- TL di PFS segnala una frizione.
@@ -45,14 +48,15 @@ select is((select count(*) from public.frictions), 1::bigint, 'il PM non elimina
 
 -- Admin: vede tutto ed elimina.
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select is((select count(*) from public.frictions), 1::bigint, 'l''admin vede le frizioni di tutti i progetti');
+select is((select count(*) from public.frictions), current_setting('test.frictions_before')::bigint + 1,
+  'l''admin vede le frizioni di tutti i progetti');
 select lives_ok(
   $$insert into public.frictions (id, project_id, step, what, source)
     values ('90000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000001', 'Fase 4', 'altro', 'persona')$$,
   'l''admin segnala anche nei progetti dove non è nel team');
 delete from public.frictions where id = '90000000-0000-0000-0000-000000000002';
 delete from public.frictions where id = '90000000-0000-0000-0000-000000000001';
-select is((select count(*) from public.frictions), 0::bigint, 'l''admin elimina');
+select is((select count(*) from public.frictions), current_setting('test.frictions_before')::bigint, 'l''admin elimina');
 
 select * from finish();
 rollback;

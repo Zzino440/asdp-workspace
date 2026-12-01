@@ -25,6 +25,56 @@
 
 ## Storia
 
+## [0.60.0] 2026-12-01 — «Tocca a me» nell'MCP, avviso sull'indice non aggiornato, timeout Microsoft
+
+**Autore**: Lorenzo Belli con Claude Code
+
+MINOR: due tool MCP nuovi (ROADMAP voce 19 e TODO) più correzioni e debiti. Era stata riservata come 0.59.3: la 0.59.3 non
+esiste.
+
+### Cosa è cambiato
+- MCP: tool `get_my_work`, il «Tocca a me» della Dashboard su tutti i progetti dell'utente (passi da fare, documenti
+  da chiudere, attese, numero di approvazioni), con il link `url` di ogni voce; una riga nelle istruzioni del server.
+  Campo `url` (pagina del documento nell'app) in `read_document`, `create_document` e `update_document`.
+- MCP: tool `answer_question`, la risposta a una D[N] come «Rispondi» nell'app (una sola opzione spuntata, un commit,
+  senza riscrivere il documento). Nella T1.4 rifiuta: le D[N] si rispondono nei Requisiti Consolidati, anche nel
+  service layer (`answerQuestion`).
+- UI, intestazione del progetto: date (inizio e fine previsti) accanto al cliente e descrizione sotto il nome, se ci
+  sono (ROADMAP voce 9).
+- Guida: «Collegare Claude», righe su «cosa devo fare?» e sulle risposte alle D[N]; «Gate», conferma di «Segna come completo»; «Come usare l'app», intestazione del progetto.
+- Salvataggio: se il commit su GitLab riesce ma l'indice di Supabase non si aggiorna, l'app mostra un avviso
+  (salvataggio, dettagli, approvazione, risposta a una D[N], ripristino) invece del solo successo.
+- MCP: `update_document` e `create_document` restituiscono `warning` nello stesso caso.
+- Microsoft: timeout di 30 s sulle chiamate Graph e sul token, 60 s sui download e sui pezzi dei caricamenti; un
+  timeout dà «Microsoft non risponde: riprova tra poco» invece di un errore generico.
+- Codice: le regole di salvataggio e del flusso di approvazione di `saveDocument` e `changeApproval` stanno in
+  `src/lib/save-rules.ts` (pure), con test; comportamento invariato.
+- UI, Percorso: nell'«Attività recente» del progetto i file eliminati o spostati non portano più a «Pagina non
+  trovata»: la voce resta, senza link, con «(non più qui)».
+- UI, pagina documento: «Segna come completo» chiede conferma se il documento ha D[N] aperte o risposte da
+  applicare (per la T1.4 con lo stato nei Requisiti Consolidati).
+- Accesso: la password scelta da invito o reimpostazione deve avere almeno 10 caratteri, con minuscole, maiuscole e
+  cifre; la pagina «Imposta la password» lo dice prima e dopo l'errore.
+- Date: «oggi» (scadenze passate, giorni di attesa in Approvazioni, data di approvazione e di completamento,
+  approvati recenti) segue il giorno italiano e non più quello UTC, che tra mezzanotte e l'1–2 valeva ancora ieri.
+- Codice: le funzioni dei file di supporto del service layer stanno in `src/lib/documents/support.ts`; lint, test e typecheck
+  ignorano `.claude/` (worktree di altre sessioni).
+- Guida: «Come usare l'app», una riga sull'avviso dell'indice.
+
+### Migrazioni e configurazione
+- Nessuna migrazione. `supabase/config.toml`, blocco `[auth]` locale: `minimum_password_length = 10` e
+  `password_requirements = "lower_upper_letters_digits"` (vale al prossimo `supabase start`). Cloud non toccato: un
+  futuro `supabase config push` porterebbe le stesse regole anche lì.
+
+### Test eseguiti
+- Typecheck, lint, test unitari (16 nuovi su `save-rules`, 2 su `romeDay`), build.
+- pgTAP in locale: tutti passano anche con i dati oltre il seed (frizioni, eliminazione intervento, preferenze
+  resi indipendenti dai dati locali, ROADMAP voce 14).
+- `get_my_work` chiamato sul server MCP locale come PM del seed; intestazione del progetto e guscio a 375 px
+  provati nel browser.
+- Browser su PSW: «Attività recente» con le voci dei file eliminati senza link; «Segna come completo» sulla T4.2
+  di F05 apre la conferma con 5 D[N] aperte e 1 da applicare (annullata, nessun commit).
+
 ## [0.59.5] 2026-12-01 — Elenco dei documenti per intervento nella pagina documento
 
 **Autore**: Lorenzo Belli con Claude Code

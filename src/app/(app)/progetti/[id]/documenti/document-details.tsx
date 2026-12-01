@@ -116,6 +116,7 @@ export function DocumentDetails(props: {
       setError(null);
       setConflict(false);
       toast.success("Dettagli salvati.");
+      if (response.warning) toast.warning(response.warning, { duration: 15_000 });
       props.onOpenChange(false);
       router.refresh();
     });
