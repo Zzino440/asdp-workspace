@@ -41,6 +41,8 @@ PATCH: correzioni e debiti, nessuna funzione nuova. MCP: stessi tool e parametri
   `src/lib/save-rules.ts` (pure), con test; comportamento invariato.
 - Accesso: la password scelta da invito o reimpostazione deve avere almeno 10 caratteri, con minuscole, maiuscole e
   cifre; la pagina «Imposta la password» lo dice prima e dopo l'errore.
+- Date: «oggi» (scadenze passate, giorni di attesa in Approvazioni, data di approvazione e di completamento,
+  approvati recenti) segue il giorno italiano e non più quello UTC, che tra mezzanotte e l'1–2 valeva ancora ieri.
 - Guida: «Come usare l'app», una riga sull'avviso dell'indice.
 
 ### Migrazioni e configurazione
@@ -49,7 +51,7 @@ PATCH: correzioni e debiti, nessuna funzione nuova. MCP: stessi tool e parametri
   futuro `supabase config push` porterebbe le stesse regole anche lì.
 
 ### Test eseguiti
-- Typecheck, lint, test unitari (16 nuovi su `save-rules`), build.
+- Typecheck, lint, test unitari (16 nuovi su `save-rules`, 2 su `romeDay`), build.
 
 ## [0.59.2] 2026-12-01 — Conteggio delle D[N] dell'Analisi Funzionale dal consolidato
 

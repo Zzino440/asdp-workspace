@@ -36,6 +36,7 @@ import { readAll } from "@/lib/supabase/read-all";
 import { type ApprovalStep, isDone, REVIEW_KINDS, type ReviewEvent } from "@/lib/document-status";
 import { planApproval, planSave } from "@/lib/save-rules";
 import { expandMoves, type Move, planUploads, supportUploadName } from "@/lib/support-paths";
+import { romeDay } from "@/lib/time";
 
 // Livello di servizio unico per i documenti: lo usano le server action della UI e i tool MCP.
 // Riceve sempre un client Supabase: quello dell'utente (RLS) oppure, solo nel webhook, quello
@@ -248,7 +249,7 @@ export async function listToApprove(supabase: SupabaseClient) {
 
 // Documenti approvati negli ultimi `days` giorni, visibili all'utente (RLS), dal più recente.
 export async function listApproved(supabase: SupabaseClient, days = 30) {
-  const since = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+  const since = romeDay(-days);
   const { data } = await supabase
     .from("documents")
     .select("project_id, path, document_type, front_matter, projects(name, code)")
@@ -470,7 +471,7 @@ export async function changeApproval(
     checked: input.checked,
     evidence: input.evidence,
     reason: input.reason,
-    today: new Date().toISOString().slice(0, 10),
+    today: romeDay(),
     approver: `${profile.full_name || profile.email}${roles ? ` (${roles})` : ""}`,
     lastCommitId: input.lastCommitId,
   });

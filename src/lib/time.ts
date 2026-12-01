@@ -13,6 +13,10 @@ export function timeAgo(iso: string) {
 const TZ = "Europe/Rome";
 const day = (d: Date) => d.toLocaleDateString("sv-SE", { timeZone: TZ });
 
+// Giorno (YYYY-MM-DD) in Italia, oggi o tra offsetDays giorni: tra mezzanotte e l'1–2 italiana in UTC
+// è ancora ieri, quindi scadenze e giorni di attesa non si calcolano con toISOString().
+export const romeDay = (offsetDays = 0, now = Date.now()) => day(new Date(now + offsetDays * 86_400_000));
+
 export function modifiedLabel(iso: string, now = Date.now()) {
   const date = new Date(iso);
   const minutes = Math.floor((now - date.getTime()) / 60_000);

@@ -13,6 +13,7 @@ import {
   type WorkStepInput,
   workRows,
 } from "@/lib/work-rows";
+import { romeDay } from "@/lib/time";
 
 // Dashboard «Tocca a me»: panoramica personale sugli interventi aperti dei progetti aperti di cui
 // l'utente fa parte: cosa può fare lui (un gruppo per intervento), cosa aspetta altri e cosa è
@@ -95,8 +96,8 @@ export async function myWork(supabase: SupabaseClient, userId: string) {
     }));
   });
 
-  const today = new Date().toISOString().slice(0, 10);
-  const soon = new Date(Date.now() + DEADLINE_DAYS * 86_400_000).toISOString().slice(0, 10);
+  const today = romeDay();
+  const soon = romeDay(DEADLINE_DAYS);
 
   // I documenti di prodotto compaiono in ogni intervento: nei gruppi una volta sola, come il passo
   // che li crea o li completa (la revisione invece è un passo di ogni intervento).

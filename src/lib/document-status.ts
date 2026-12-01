@@ -1,6 +1,8 @@
 // Stato di un documento ASDP: regole pure lette da pagina del documento, Percorso, Dashboard e MCP,
 // così dicono tutti la stessa cosa. Niente I/O: lo usano anche i componenti client.
 
+import { romeDay } from "./time";
+
 export const isDone = (d: { state: string | null }) => d.state === "Completo" || d.state === "Approvato";
 
 // Passo del flusso di approvazione registrato in document_events (listReviews), dal più recente.
@@ -40,7 +42,7 @@ export function approvalSteps(state: string | null, can: { canEdit: boolean; can
   );
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => romeDay();
 
 // Scaduto: scadenza (YYYY-MM-DD) passata e documento non ancora Completo o Approvato.
 export const isOverdue = (deadline: string | null, state: string | null, on = today()) =>
