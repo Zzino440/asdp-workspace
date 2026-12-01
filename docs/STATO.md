@@ -14,13 +14,14 @@
 ## Dove siamo
 
 - **Versione**: `0.59.5` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
-- **In corso**: ramo `feat/miglioramenti-autonomi` (0.60.0), committato e non pushato: avviso sull'indice non
-  aggiornato, tool MCP `get_my_work` e `url` nei tool dei documenti (ROADMAP 19), timeout Microsoft, `save-rules.ts` con test, «oggi» in ora italiana, password più forti,
-  `documents/support.ts`, intestazione del progetto (ROADMAP 9), pgTAP indipendenti dai dati locali (ROADMAP
-  14). Da provare in locale e unire con l'ok di Lorenzo. Nessuna migrazione.
+- **In corso**: ramo `feat/miglioramenti-autonomi` (0.60.0, `master` 0.59.5 già unito, entra senza conflitti),
+  committato e non pushato; il contenuto è nella voce 0.60.0 del CHANGELOG. Da provare (sotto) e unire con l'ok
+  di Lorenzo. Nessuna migrazione, quindi nessun backup del DB locale. Fermo su richiesta di Lorenzo
+  (2026-12-01): niente altre voci finché i documenti di lavoro non sono allineati.
 - **Password più forti, solo locale**: `[auth]` di `supabase/config.toml` (10 caratteri, minuscole, maiuscole,
   cifre) vale dal prossimo `supabase start`; il cloud non è stato toccato, ma un `supabase config push` ci
-  porterebbe le stesse regole (blocco ereditato da `[remotes.test]`).
+  porterebbe le stesse regole (blocco ereditato da `[remotes.test]`). Il controllo nella pagina «Imposta la password» è
+  codice: dopo l'unione vale anche per gli inviti sul cloud.
 - **Resta della 0.59.0**: riallineare l'artifact del design system a `DESIGN.md` («Gruppo progetto della
   Dashboard» e stato a icona in «Stati dei documenti»), con l'ok di Lorenzo.
 - **Cloud di test**: acceso dal 2026-11-30, 40 migrazioni (ultima `20261201121555_document_event_action`). Vercel
@@ -46,7 +47,7 @@ Priorità in [`docs/ROADMAP.md`](ROADMAP.md), idee in `TODO.md`. Qui solo ciò c
 
 ## Da provare
 
-Funzioni in `master` non ancora provate fino in fondo, con la versione tra parentesi. Prove con file e Teams sempre
+Funzioni in `master` o sul ramo in corso non ancora provate fino in fondo, con la versione tra parentesi. Prove con file e Teams sempre
 su PSW, mai su PFS. Una voce provata si cancella.
 
 - `get_my_work` e `url` nei tool dei documenti (0.60.0, ramo `feat/miglioramenti-autonomi`): da provare da

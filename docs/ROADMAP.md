@@ -30,6 +30,8 @@
   `update_document` e `get_my_work`. Bump di versione e CHANGELOG (regola MCP).
 - **Fatto quando**: Claude risponde a «cosa devo fare?» con una sola chiamata, uguale alla
   dashboard, e dà il link per aprire il documento.
+- **Stato**: fatta sul ramo `feat/miglioramenti-autonomi` (0.60.0), non unita; provata solo sul server MCP
+  locale come PM del seed. Si cancella dopo la prova da Claude e l'unione in `master`.
 
 ### 3. [ ] RACI e divergenze Guida ↔ plugin, col team
 
@@ -104,6 +106,8 @@
 - **Cosa**: casella nell'intestazione del progetto che cerca titolo, codice e percorso dei
   documenti nell'indice Supabase; i file Teams in un secondo momento.
 - **Fatto quando**: si trova un documento per codice o titolo senza aprire il Percorso.
+- **Oggi**: nel Percorso la casella «Cerca un documento» filtra già per nome, codice e titolo; Ctrl K cerca
+  pagine, progetti e Guida, non i documenti. Manca la ricerca dalle altre schede: da decidere se serve ancora.
 
 ## In attesa
 
