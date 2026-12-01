@@ -300,7 +300,7 @@ export async function ProjectFiles({
         error ? (
           message(error)
         ) : activity ? (
-          <FileActivityList activities={activity} base={base} locationId={location.id} />
+          <FileActivityList activities={activity} base={base} keep={{ file: location.id }} folderParam="cartella" />
         ) : (
           message("L'attività di questa cartella non è disponibile ora: riprova tra poco.")
         )

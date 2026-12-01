@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { FilePen, FilePlus, FolderInput, PencilLine, Search, Trash2 } from "lucide-react";
+import { queryHref } from "@/components/file-table";
 import { Input } from "@/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { FileActivity } from "@/lib/microsoft";
@@ -20,13 +21,14 @@ type Kind = keyof typeof KINDS;
 const PERIODS = { "1": "Oggi", "7": "7 giorni", "30": "30 giorni" } as const;
 type Period = keyof typeof PERIODS;
 
-const VERB: Record<FileActivity["action"], { text: string; Icon: typeof FilePlus }> = {
-  create: { text: "Aggiunto", Icon: FilePlus },
-  restore: { text: "Ripristinato", Icon: FilePlus },
-  edit: { text: "Modificato", Icon: FilePen },
-  move: { text: "Spostato", Icon: FolderInput },
-  rename: { text: "Rinominato", Icon: PencilLine },
-  delete: { text: "Eliminato", Icon: Trash2 },
+// many: voce che raccoglie più file (solo file di supporto).
+const VERB: Record<FileActivity["action"], { text: string; many: string; Icon: typeof FilePlus }> = {
+  create: { text: "Aggiunto", many: "Aggiunti", Icon: FilePlus },
+  restore: { text: "Ripristinato", many: "Ripristinati", Icon: FilePlus },
+  edit: { text: "Modificato", many: "Modificati", Icon: FilePen },
+  move: { text: "Spostato", many: "Spostati", Icon: FolderInput },
+  rename: { text: "Rinominato", many: "Rinominati", Icon: PencilLine },
+  delete: { text: "Eliminato", many: "Eliminati", Icon: Trash2 },
 };
 
 // Fuso fisso: server e browser raggruppano allo stesso modo.
@@ -42,22 +44,24 @@ const dayLabel = (key: string, now: number) => {
 const toggleItem =
   "h-7 px-2 text-xs data-pressed:border-primary data-pressed:bg-primary data-pressed:text-primary-foreground";
 
-// Vista "Attività" di una cartella collegata: chi ha aggiunto, modificato, spostato o eliminato
-// cosa, anche da Teams. I filtri lavorano sull'elenco già caricato (ultimi 30 giorni).
+// Vista "Attività" di una cartella collegata o dei file di supporto: chi ha aggiunto, modificato,
+// spostato o eliminato cosa, anche da Teams. I filtri lavorano sull'elenco già caricato (ultimi 30
+// giorni). Link a una cartella nella vista File: base più keep e il percorso in folderParam.
 export function FileActivityList({
   activities,
   base,
-  locationId,
+  keep,
+  folderParam,
 }: {
   activities: FileActivity[];
   base: string;
-  locationId: string;
+  keep: Record<string, string>;
+  folderParam: string;
 }) {
   // Momento di riferimento fisso per filtri e "Oggi"/"Ieri" (ricalcolato a ogni caricamento).
   const [now] = useState(() => Date.now());
-  // Link a una cartella nella vista File (path relativo alla cartella collegata).
-  const folderHref = (path: string) =>
-    `${base}?${new URLSearchParams(path ? { file: locationId, cartella: path } : { file: locationId })}`;
+  // Path relativo alla cartella collegata (o a supporto/).
+  const folderHref = (path: string) => queryHref(base, { ...keep, [folderParam]: path || undefined });
   const [text, setText] = useState("");
   const [mine, setMine] = useState(false);
   const [kind, setKind] = useState<Kind>("tutte");
@@ -125,13 +129,18 @@ export function FileActivityList({
 }
 
 function Row({ activity: a, folderHref }: { activity: FileActivity; folderHref: (path: string) => string }) {
-  const { text, Icon } = VERB[a.action];
+  const { text, many, Icon } = VERB[a.action];
   return (
     <li className="flex items-start gap-3 rounded-md px-2 py-1.5 hover:bg-muted/50">
       <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm">
-          {a.webUrl && !a.isFolder ? (
+          {a.webUrl?.startsWith("/") ? (
+            // File di supporto: pagina del documento nell'app.
+            <Link href={a.webUrl} className="hover:underline" title={a.name}>
+              {a.name}
+            </Link>
+          ) : a.webUrl && !a.isFolder ? (
             <a href={a.webUrl} target="_blank" rel="noreferrer" className="hover:underline" title={a.name}>
               {a.name}
             </a>
@@ -147,8 +156,10 @@ function Row({ activity: a, folderHref }: { activity: FileActivity; folderHref: 
             <span className="text-muted-foreground"> (da {a.from || "cartella principale"})</span>
           )}
         </span>
-        <span className="truncate text-xs text-muted-foreground">
-          {text} da {a.mine ? "te" : a.actor} · {timeAgo(a.at)} · in{" "}
+        {/* Il tempo relativo può cambiare tra server e browser (es. «questo minuto» → «1 minuto fa»). */}
+        <span className="truncate text-xs text-muted-foreground" suppressHydrationWarning>
+          {a.count ? many : text} da {a.mine ? "te" : a.actor}
+          {a.withClaude && " con Claude"} · {timeAgo(a.at)} · in{" "}
           <Link href={folderHref(a.folder)} className="hover:underline">
             {a.folder || "cartella principale"}
           </Link>

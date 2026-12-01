@@ -25,6 +25,35 @@
 
 ## Storia
 
+## [0.58.0] 2026-12-01 — Attività dei file di supporto
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- UI, scheda File → File di supporto: accanto a **File** c'è **Attività**, come in Teams. Elenca per giorno chi
+  ha aggiunto, modificato, rinominato, spostato o eliminato cosa negli ultimi 30 giorni (app, Claude, push su
+  GitLab), con gli stessi filtri: testo, Solo io, azione, periodo. Le righe fatte da Claude dicono «con Claude»;
+  più file dello stesso commit sono una voce sola («N file»). Il selettore Teams | File di supporto sta ora
+  sulla stessa riga. Corretto anche l'errore di idratazione sul tempo relativo delle righe («questo minuto» sul
+  server, «1 minuto fa» nel browser), presente anche nella vista di Teams.
+- Database e servizi: ogni salvataggio registra l'azione (`create`, `edit`, `move`, `delete`) e, per gli
+  spostamenti, il percorso di prima. Il webhook di GitLab registra anche i file rimossi e le rinomine fatte con
+  un push (prima solo aggiunti e modificati).
+- Guida: «Come si usa questa app», sezione File di supporto.
+
+### Migrazioni e configurazione
+- `20261201121555_document_event_action`: colonne `action` e `previous_path` su `document_events`; lo storico
+  dei file di supporto prende l'azione dal titolo del commit (l'origine degli spostamenti passati resta vuota).
+
+### Test eseguiti
+- Typecheck, lint, test (nuovo `support-activity.test.ts`), build; pgTAP di `document_events` (in locale
+  falliscono 4 test di `frictions` e `user_preferences` per dati già presenti nel database, non per questa modifica).
+- Browser su PSW come amministratore: crea, modifica, rinomina, sposta in una sottocartella, elimina una
+  cartella con due file → voci giuste («era …», «da …», «2 file»); filtri per azione e testo; contatore; link
+  al file e alla cartella. File di prova eliminati.
+- Non provati: vista Attività di Teams (account Microsoft non collegato in locale; cambiano solo i parametri dei
+  link), righe «con Claude» da MCP, eventi da push su GitLab (in locale il webhook non arriva).
+
 ## [0.57.8] 2026-11-30 — Stato della copia su Teams sotto il titolo
 
 **Autore**: Lorenzo Belli con Claude Code

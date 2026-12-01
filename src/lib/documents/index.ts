@@ -449,6 +449,7 @@ export async function saveDocument(
     via: input.via,
     message,
     kind,
+    action: "edit",
   });
 
   return { lastCommitId: commitId };
@@ -696,6 +697,7 @@ export async function createDocument(
     author_name: profile.full_name || profile.email,
     via: input.via,
     message,
+    action: "create",
   });
 
   return { documentType, lastCommitId: commitId, path, intervention };
@@ -827,17 +829,24 @@ async function supportBatch(supabase: SupabaseClient, projectId: string, userId:
       }
     },
     // Attività del commit: una riga per file, stesso titolo.
-    record: (paths: string[], commitId: string, via: "app" | "mcp", message: string) =>
+    record: (
+      entries: { path: string; action: EventAction; previousPath?: string }[],
+      commitId: string,
+      via: "app" | "mcp",
+      message: string,
+    ) =>
       Promise.all(
-        paths.map((path) =>
+        entries.map((e) =>
           recordEvent(supabase, {
             project_id: projectId,
-            path,
+            path: e.path,
             document_type: SUPPORT_TYPE,
             commit_id: commitId,
             author_name: authorName,
             via,
             message,
+            action: e.action,
+            previous_path: e.previousPath,
           }),
         ),
       ),
@@ -930,7 +939,12 @@ export async function uploadSupportFiles(
   ]);
   const failed = results.find((r) => r.error);
   if (failed) console.error("Indice non aggiornato dopo il caricamento", failed.error);
-  await batch.record(result.plan.map((u) => u.path), commitId, input.via, message);
+  await batch.record(
+    result.plan.map((u) => ({ path: u.path, action: u.action === "update" ? "edit" : "create" })),
+    commitId,
+    input.via,
+    message,
+  );
   return { commitId, files: result.plan.map((u) => ({ path: u.path, replaced: u.action === "update" })) };
 }
 
@@ -982,7 +996,12 @@ export async function moveSupportFiles(
   );
   const failed = results.find((r) => r.error);
   if (failed) console.error("Indice non aggiornato dopo lo spostamento", failed.error);
-  await batch.record(expanded.moves.map((m) => m.to), commitId, input.via, message);
+  await batch.record(
+    expanded.moves.map((m) => ({ path: m.to, action: "move", previousPath: m.from })),
+    commitId,
+    input.via,
+    message,
+  );
   return { commitId, moves: expanded.moves };
 }
 
@@ -1007,7 +1026,7 @@ export async function deleteSupportFiles(
 
   const { error } = await supabase.from("documents").delete().eq("project_id", input.projectId).in("path", paths);
   if (error) console.error("Indice non aggiornato dopo l'eliminazione", error);
-  await batch.record(paths, commitId, input.via, message);
+  await batch.record(paths.map((path) => ({ path, action: "delete" })), commitId, input.via, message);
   return { commitId, paths };
 }
 
@@ -1112,8 +1131,10 @@ async function visibleProject(supabase: SupabaseClient, projectId: string, path:
 }
 
 // Registra un salvataggio nell'attività del progetto: titolo = prima riga del messaggio, dettaglio
-// = il resto (es. il motivo di "Richiede modifiche"); kind solo per le azioni che sono notifiche.
+// = il resto (es. il motivo di "Richiede modifiche"); kind solo per le azioni che sono notifiche;
+// action e previous_path dicono cosa è successo al file (vista Attività dei file di supporto).
 // Un errore non annulla il salvataggio.
+export type EventAction = "create" | "edit" | "move" | "delete";
 export async function recordEvent(
   supabase: SupabaseClient,
   event: {
@@ -1125,6 +1146,8 @@ export async function recordEvent(
     via: "app" | "mcp" | "git";
     message: string;
     kind?: NotificationKind;
+    action?: EventAction;
+    previous_path?: string;
   },
 ) {
   const { message, ...row } = event;

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import {
@@ -10,6 +11,7 @@ import {
   SortHead,
   sortFoldersFirst,
 } from "@/components/file-table";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { FileSelection, RowCheckbox, RowMenuButton, SelectAllCheckbox } from "@/components/file-browser";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -17,14 +19,20 @@ import { documentLevel, listDocuments, searchSupportFiles } from "@/lib/document
 import { SUPPORT_FOLDER, SUPPORT_TYPE } from "@/lib/document-type";
 import { fathomEnabled } from "@/lib/fathom";
 import { MEETINGS_FOLDER } from "@/lib/meeting-file";
+import { supportActivity } from "@/lib/support-activity";
 import { childOf } from "@/lib/support-paths";
 import { createClient } from "@/lib/supabase/server";
 import { FathomImport } from "./fathom-import";
+import { FileActivityList } from "./file-activity";
 import { FileSearch } from "./file-search";
 import { gitlabHref } from "./project-data";
 import { SupportRow, SupportSelectionBar, SupportToolbar, SupportUploadArea } from "./support-actions";
 
-export type SupportParams = { supporto?: string; cerca?: string; ordina?: string; verso?: string };
+export type SupportParams = { supporto?: string; cerca?: string; ordina?: string; verso?: string; vista?: string };
+
+// Attività caricata (ultimi 30 giorni); il contatore della vista Attività conta gli ultimi 7.
+const ACTIVITY_MS = 30 * 24 * 60 * 60 * 1000;
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 type Row = {
   name: string;
@@ -48,6 +56,7 @@ export async function SupportFiles({
   gitlabBranch,
   params,
   base,
+  sources,
 }: {
   projectId: string;
   docsRoot: string;
@@ -56,20 +65,24 @@ export async function SupportFiles({
   params: SupportParams;
   // URL della scheda con la fonte scelta: i link aggiungono solo cartella, ricerca e ordinamento.
   base: string;
+  // Selettore della fonte (Teams | File di supporto), nella riga dei controlli.
+  sources: ReactNode;
 }) {
   const supabase = await createClient();
   const query = params.cerca?.trim() ?? "";
-  const [documents, level, { data: events }, contentMatches] = await Promise.all([
+  const activityView = params.vista === "attivita";
+  const [documents, level, { data: events }, contentMatches, { data: claims }] = await Promise.all([
     listDocuments(supabase, projectId),
     documentLevel(supabase, projectId, SUPPORT_TYPE),
     supabase
       .from("document_events")
-      .select("path, author_name, created_at")
+      .select("id, path, commit_id, action, previous_path, author_id, author_name, via, created_at")
       .eq("project_id", projectId)
       .eq("document_type", SUPPORT_TYPE)
       .order("created_at", { ascending: false })
       .limit(500),
-    query ? searchSupportFiles(supabase, projectId, query) : null,
+    query && !activityView ? searchSupportFiles(supabase, projectId, query) : null,
+    supabase.auth.getClaims(),
   ]);
   const canEdit = level === "edit" || level === "approve";
   const root = `${docsRoot.replace(/\/?$/, "/")}${SUPPORT_FOLDER}`;
@@ -168,8 +181,52 @@ export async function SupportFiles({
   const items = sorted.map((row) => ({ id: row.folder ? `${row.path}/` : row.path.slice(root.length), name: row.name, folder: row.folder }));
   const columns = (canEdit ? 1 : 0) + (query ? 5 : 4);
 
+  // Vista Attività: gli stessi eventi, con il link solo ai file che ci sono ancora.
+  const present = new Set(files.map((f) => f.path));
+  const now = Date.now();
+  const activity = supportActivity(events ?? [], {
+    root,
+    userId: claims?.claims.sub,
+    since: now - ACTIVITY_MS,
+    href: (path) => (present.has(path) ? documentHref(path) : undefined),
+  });
+  const recent = activity.filter((a) => now - Date.parse(a.at) < WEEK_MS).length;
+
   return (
     <div className="flex flex-col gap-4">
+      {/* Una riga di controlli, come in Teams: fonte, File | Attività. */}
+      <div className="flex flex-wrap items-center gap-1 border-b pb-3">
+        {sources}
+        <div className="ml-auto flex items-center gap-1">
+          <Link
+            href={base}
+            scroll={false}
+            aria-current={!activityView ? "page" : undefined}
+            className={buttonVariants({ variant: activityView ? "ghost" : "secondary", size: "sm" })}
+          >
+            File
+          </Link>
+          <Link
+            href={href({ vista: "attivita" })}
+            scroll={false}
+            aria-current={activityView ? "page" : undefined}
+            title="Chi ha aggiunto, modificato, spostato o eliminato cosa, anche da Claude e da GitLab"
+            className={buttonVariants({ variant: activityView ? "secondary" : "ghost", size: "sm" })}
+          >
+            Attività
+            {recent > 0 && (
+              <Badge variant="outline" title={`${recent} negli ultimi 7 giorni`}>
+                {recent}
+              </Badge>
+            )}
+          </Link>
+        </div>
+      </div>
+
+      {activityView ? (
+        <FileActivityList activities={activity} base={base} keep={{}} folderParam="supporto" />
+      ) : (
+      <>
       <div className="flex flex-wrap items-center gap-2">
         <PathNav
           root={{ label: "File di supporto", href: folderHref("") }}
@@ -286,6 +343,8 @@ export async function SupportFiles({
           </Table>
         </SupportUploadArea>
       </FileSelection>
+      </>
+      )}
     </div>
   );
 }

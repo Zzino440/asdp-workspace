@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { after, type NextRequest } from "next/server";
-import { indexPaths, indexProject, recordEvent } from "@/lib/documents";
+import { type EventAction, indexPaths, indexProject, recordEvent } from "@/lib/documents";
 import { renamedFiles } from "@/lib/gitlab";
 import type { Rename } from "@/lib/renames";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -98,7 +98,14 @@ async function handlePush(event: PushEvent, repo: string, repoId: number, branch
     });
   }
 
+  const movedFrom = new Map(renames.map((r) => [r.to, r.from]));
+  const movedAway = new Set(renames.map((r) => r.from));
+
   for (const project of projects ?? []) {
+    // Tipo dei file rimossi, letto prima dell'indice: dopo non ci sono più.
+    const { data: gone } = removed.length
+      ? await supabase.from("documents").select("path, document_type").eq("project_id", project.id).in("path", removed)
+      : { data: [] };
     // Un progetto che fallisce non ferma gli altri.
     try {
       if (complete) await indexPaths(supabase, project.id, changed, removed, renames);
@@ -109,17 +116,29 @@ async function handlePush(event: PushEvent, repo: string, repoId: number, branch
     }
     if (commits.length === 0) continue;
     const { data: documents } = await supabase.from("documents").select("path, document_type").eq("project_id", project.id);
-    const types = new Map((documents ?? []).map((d) => [d.path, d.document_type as string | null]));
+    const types = new Map([...(gone ?? []), ...(documents ?? [])].map((d) => [d.path, d.document_type as string | null]));
     for (const commit of commits) {
       // I commit dell'app e dell'MCP (trailer "Via:") li registra già il service layer, con il
       // tipo della notifica: qui solo se quella registrazione è mancata (il duplicato si ignora).
       const via = /^Via: (app|mcp)$/m.exec(commit.message)?.[1] as "app" | "mcp" | undefined;
-      for (const path of new Set([...(commit.added ?? []), ...(commit.modified ?? [])])) {
-        if (!types.has(path)) continue;
+      // Un file aggiunto che GitLab riconosce come rinomina è uno spostamento; la sua origine non
+      // conta tra gli eliminati.
+      const added = new Set(commit.added ?? []);
+      const changes: { path: string; action: EventAction; previous_path?: string }[] = [
+        ...[...added].map((path) =>
+          movedFrom.has(path)
+            ? { path, action: "move" as const, previous_path: movedFrom.get(path) }
+            : { path, action: "create" as const },
+        ),
+        ...(commit.modified ?? []).filter((path) => !added.has(path)).map((path) => ({ path, action: "edit" as const })),
+        ...(commit.removed ?? []).filter((path) => !movedAway.has(path)).map((path) => ({ path, action: "delete" as const })),
+      ];
+      for (const change of changes) {
+        if (!types.has(change.path)) continue;
         await recordEvent(supabase, {
           project_id: project.id,
-          path,
-          document_type: types.get(path) ?? null,
+          ...change,
+          document_type: types.get(change.path) ?? null,
           commit_id: commit.id,
           author_name: commit.author?.name || "GitLab",
           via: via ?? "git",

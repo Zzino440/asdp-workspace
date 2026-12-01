@@ -32,7 +32,7 @@ async function Files({ params, searchParams }: { params: Promise<{ id: string }>
   const support = gitlab && (!teams || query.fonte === "supporto" || query.supporto !== undefined);
   const base = `/progetti/${id}/file`;
 
-  // Selettore della fonte, solo con entrambe: in Teams sta nella riga dei controlli di ProjectFiles.
+  // Selettore della fonte, solo con entrambe: sta nella riga dei controlli di ProjectFiles e SupportFiles.
   const sources = teams && gitlab && (
     <div className="flex items-center gap-1">
       <Link
@@ -55,17 +55,15 @@ async function Files({ params, searchParams }: { params: Promise<{ id: string }>
   );
 
   return support ? (
-    <div className="flex flex-col gap-4">
-      {sources}
-      <SupportFiles
-        projectId={id}
-        docsRoot={project.docs_root}
-        gitlabPath={project.gitlab_project_path!}
-        gitlabBranch={project.gitlab_branch}
-        params={query}
-        base={teams ? `${base}?fonte=supporto` : base}
-      />
-    </div>
+    <SupportFiles
+      projectId={id}
+      docsRoot={project.docs_root}
+      gitlabPath={project.gitlab_project_path!}
+      gitlabBranch={project.gitlab_branch}
+      params={query}
+      base={teams ? `${base}?fonte=supporto` : base}
+      sources={sources}
+    />
   ) : (
     <ProjectFiles projectId={id} canManage={canManage} params={query} sources={sources} />
   );

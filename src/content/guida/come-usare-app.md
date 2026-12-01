@@ -144,6 +144,7 @@ Funziona come la scheda Teams:
 - **Tasto destro** o **⋯** su file e cartelle: Apri, Scarica, Copia link, Apri in GitLab, **Rinomina**, **Sposta**, **Elimina**. Una cartella si rinomina, sposta o elimina con tutto il contenuto.
 - **Selezione multipla** con le caselle (Maiusc+clic per un intervallo): **Sposta** o **Elimina** tutti insieme.
 - Ogni operazione è un solo commit a tuo nome; un file eliminato resta nello storico di GitLab.
+- **Attività**, in alto a destra accanto a **File**, elenca per giorno chi ha aggiunto, modificato, rinominato, spostato o eliminato cosa negli ultimi 30 giorni: dall'app, da Claude (la riga dice «con Claude») o con un push su GitLab. Il numero accanto conta gli ultimi 7 giorni. Si filtra per testo, **Solo io**, tipo di azione e periodo. Un'operazione su più file (una cartella spostata o eliminata, un caricamento) è una voce sola. Il nome del file apre il file se c'è ancora, la cartella apre la cartella.
 - Claude li legge e li scrive con il connettore, come i documenti: per esempio «salva questi appunti come file di supporto del progetto PFS», «carica nei file di supporto di PFS la cartella Verbali del mio computer» o, solo se lo chiedi, «copia nei file di supporto il verbale che sta su Teams».
 
 ### Riunioni da Fathom

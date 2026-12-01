@@ -277,6 +277,9 @@ export type FileActivity = {
   webUrl?: string; // assente per eliminati e spostati
   oldName?: string;
   from?: string; // spostati: cartella di origine
+  // Solo file di supporto: fatto da Claude via MCP; voce che raccoglie più file dello stesso commit.
+  withClaude?: boolean;
+  count?: number;
 };
 
 type RawActivity = {
