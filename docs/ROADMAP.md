@@ -84,6 +84,31 @@
 - **Perché**: le prove di "Da provare" in `docs/STATO.md` sono tutte a mano.
 - **Cosa**: 3–4 test Playwright sui flussi principali (accesso, apri e salva un documento,
   approva) con gli utenti del seed.
+- **Prove a mano ancora aperte** (spostate da `docs/STATO.md` il 2026-12-01; tra parentesi la versione):
+
+  **Altri ruoli (PM, TL, developer)**: Percorso (stepper, fuoco su una fase, menu «Non serve», menu
+  dell'intervento: 0.56.1–0.57.3), pagina del documento (0.57.6), Frizioni (0.57.0), Attività dei file di
+  supporto (0.58.0).
+
+  **Larghezze**: Percorso sotto 640 e sotto 1024 px (0.57.1–0.57.3); pagina del documento a 1536 px (0.57.6);
+  lettura e modifica a 1024 px (0.57.7).
+
+  **Pagina del documento, con documenti veri**
+  - Lettura e modifica: ritorno dopo Salva, bozza ripresa, documenti diversi da T4.2-F05 (0.57.7).
+  - Modifiche richieste, bozza superata, file di supporto (0.56.0, 0.57.6).
+  - «?» dell'aiuto (0.52.0), titolo della scheda del browser (0.54.0), percorso nella barra in alto, anche in
+    Amministrazione (0.55.0).
+  - Guida, «Pagina del documento»: da rileggere con un documento davanti (0.53.1).
+
+  **Altro**
+  - Dashboard (0.59.0): righe con modifiche richieste, scadenza vicina e passata, documenti Completo in «In attesa
+    di altri», gruppi con più di tre righe («Altri N passi per te»), riquadro «Da approvare» a zero, mai visti a schermo (in locale nessun dato
+    così); i gruppi di `tl@` nel browser; più di 3 progetti insieme; «Attività recente» con più autori.
+    Approvazioni: titolo cliccabile (0.54.0).
+  - Documenti di prodotto in un intervento dopo I01, «Nessuna modifica per Ixx» (0.55.1): ora in locale PSW ha I02.
+  - Percorso: Fase 4 isolata con molte Feature (0.57.3).
+  - Frizioni: finestra Rivedi con un testo lungo (0.58.0).
+  - Aiuto nelle pagine con un secondo utente e con un utente senza progetti (0.52.0).
 
 ### 14. [ ] pgTAP indipendenti dai dati locali
 

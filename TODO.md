@@ -238,11 +238,25 @@ Punti in cui si esce dall'app, visti con Lorenzo. Scelti: riunioni (ROADMAP voce
 - [ ] **Avanzamento dello sviluppo**: dopo la Fase 4 l'app non vede più nulla. Il team usa strumenti
   diversi: prima va scelto dove si tracciano i task (vedi anche «issue da T4.1/T4.3» sopra).
 
+## Residui delle prove da pulire
+
+- Sandbox GitLab (`asdp-sandbox/sandbox-test`): `asdp/requirements/PFS-RequirementsConsolidated-v0.1.md`
+  (P1.3 di prova, commit `49bc8bc`); commenti GUIDA-FRONT tolti da
+  `asdp/risks/T3.1-RISK_REGISTER.md` dal commit `3b4ecf38`, da ripristinare se servono; T2.2 e
+  T3.1 lasciati In corso.
+- GitLab: gruppo `asdp-sandbox/prex` del progetto di prova PREX, che nel DB locale non c'è più (Lorenzo aveva
+  deciso di tenerlo).
+- PSW su SharePoint: `Governance/Agenda Kickoff 12-01-2027.docx` nel cestino del sito; il file di
+  prova di Word ha revisioni da accettare o rifiutare.
+
 ## Interfaccia
 
 - **Guscio dell'app responsive**: spostato in `docs/ROADMAP.md` (voce 6).
 - **Riquadri D[N] e "Da chiarire" anche nell'editor**: spostati in `docs/ROADMAP.md` (voce 11).
 - **Descrizione e date del progetto nell'intestazione**: spostate in `docs/ROADMAP.md` (voce 9).
+- [ ] **Dashboard, proposte non fatte** (2026-12-01, dopo la 0.59.0): attesa di un ruolo che nel team non ha
+  nessuno segnata come bloccata, con il link per il PM; seconda riga di contenuto nei tre riquadri; meta della riga
+  più corta; anello di focus sulle righe.
 - [ ] **Ctrl+S subito dopo l'ultimo tasto** (visto il 2026-11-30 provando la 0.57.6, su PSW): premuto appena
   finito di scrivere a volte non salva e resta «Modifiche non salvate»; ripremuto dopo un attimo salva. Non
   indagato: l'ipotesi è che il tasto arrivi prima che l'editor segnali la modifica (`dirty` ancora falso in
