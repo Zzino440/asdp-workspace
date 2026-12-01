@@ -39,10 +39,14 @@ PATCH: correzioni e debiti, nessuna funzione nuova. MCP: stessi tool e parametri
   timeout dà «Microsoft non risponde: riprova tra poco» invece di un errore generico.
 - Codice: le regole di salvataggio e del flusso di approvazione di `saveDocument` e `changeApproval` stanno in
   `src/lib/save-rules.ts` (pure), con test; comportamento invariato.
+- Accesso: la password scelta da invito o reimpostazione deve avere almeno 10 caratteri, con minuscole, maiuscole e
+  cifre; la pagina «Imposta la password» lo dice prima e dopo l'errore.
 - Guida: «Come usare l'app», una riga sull'avviso dell'indice.
 
 ### Migrazioni e configurazione
-- Nessuna
+- Nessuna migrazione. `supabase/config.toml`, blocco `[auth]` locale: `minimum_password_length = 10` e
+  `password_requirements = "lower_upper_letters_digits"` (vale al prossimo `supabase start`). Cloud non toccato: un
+  futuro `supabase config push` porterebbe le stesse regole anche lì.
 
 ### Test eseguiti
 - Typecheck, lint, test unitari (16 nuovi su `save-rules`), build.
