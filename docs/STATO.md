@@ -14,7 +14,7 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 
 ## Dove siamo
 
-- **Versione**: `0.63.0` su `master`, pushata con tag. La storia di ogni versione è nel CHANGELOG. La storia di ogni versione è nel CHANGELOG.
+- **Versione**: `0.63.0` su `master`, pushata con tag. La storia di ogni versione è nel CHANGELOG.
 - **Resta della 0.63.0**: riallineare l'artifact del design system (sottovoci di
   Amministrazione nella regola della barra laterale).
 - **Resta della 0.62.0**: artifact
