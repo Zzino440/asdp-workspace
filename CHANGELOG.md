@@ -25,6 +25,28 @@
 
 ## Storia
 
+## [0.59.1] 2026-12-01 — D[N] dell'Analisi Funzionale collegate al consolidato
+
+**Autore**: Lorenzo Belli con Claude Code
+
+PATCH: correzione di una schermata che sembrava incompleta. MCP invariato.
+
+### Cosa è cambiato
+- UI, pagina documento: nell'Analisi Funzionale (T1.4) le domande D[N], copie di quelle dei Requisiti
+  Consolidati, mostrano lo stato che hanno nel consolidato dello stesso intervento e, al posto di «Rispondi»,
+  il link «Rispondi nei Requisiti Consolidati» alla stessa domanda. Prima mostravano «Aperta» senza modo di
+  rispondere né spiegazione.
+- Guida: `domande-aperte` e `come-usare-app` descrivono il link.
+- Skill `idee-nuove` e `resoconto-priorita`, voci nuove in TODO e ROADMAP.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, test unitari (243) e build: ok.
+- Browser in locale su PSW I02 con P1.3 e T1.4 di prova: link alla D[N] del consolidato; spuntata D1 nel
+  consolidato e reindicizzato, nella T1.4 il badge passa a «Risposta da applicare».
+
 ## [0.59.0] 2026-12-01 — Dashboard per progetto, attese e attività recente
 
 **Autore**: Lorenzo Belli con Claude Code

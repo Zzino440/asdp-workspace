@@ -36,7 +36,9 @@ const BORDER: Record<QuestionStatus, string> = {
 // gestisce la pagina del documento, tramite data-copy-prompt).
 // answerable: accanto all'etichetta c'è «Rispondi», che apre la scelta dell'opzione (anche questo
 // clic lo gestisce la pagina, tramite data-answer-question).
-function remarkOpenPoints(statuses: Map<string, QuestionStatus>, answersPrompt?: string, answerable?: boolean) {
+// answeredIn: le D[N] sono copie di un altro documento (la T1.4 dal consolidato): lo stato viene da
+// lì e al posto di «Rispondi» c'è il link alla domanda in quel documento.
+function remarkOpenPoints(statuses: Map<string, QuestionStatus>, answersPrompt?: string, answerable?: boolean, answeredIn?: AnsweredIn) {
   return () => (tree: Root) => {
     const out: RootContent[] = [];
     let section: { children: RootContent[] } | null = null;
@@ -56,7 +58,7 @@ function remarkOpenPoints(statuses: Map<string, QuestionStatus>, answersPrompt?:
       }
       const match = node.type === "heading" ? QUESTION.exec(`${"#".repeat(node.depth)} ${textOf(node)}`) : null;
       if (match && node.type === "heading") {
-        const status = statuses.get(match[1]) ?? "aperta";
+        const status = answeredIn?.statuses.get(match[1]) ?? statuses.get(match[1]) ?? "aperta";
         node.children.push({ type: "text", value: " " }, {
           type: "text",
           value: "",
@@ -82,7 +84,23 @@ function remarkOpenPoints(statuses: Map<string, QuestionStatus>, answersPrompt?:
                   hChildren: [{ type: "text", value: QUESTION_STATUS_LABEL[status] }],
                 },
         });
-        if (answerable) {
+        if (answeredIn) {
+          node.children.push({
+            type: "text",
+            value: "",
+            data: {
+              hName: "a",
+              hProperties: {
+                href: `${answeredIn.href}#${match[1].toLowerCase()}`,
+                title: "Le domande dell'Analisi Funzionale si rispondono nei Requisiti Consolidati",
+                className: [
+                  "ml-2 rounded border border-border px-1.5 py-0.5 align-middle text-xs font-medium text-foreground hover:bg-muted",
+                ],
+              },
+              hChildren: [{ type: "text", value: "Rispondi nei Requisiti Consolidati" }],
+            },
+          });
+        } else if (answerable) {
           node.children.push({
             type: "text",
             value: "",
@@ -249,18 +267,22 @@ const components: Components = {
   td: (props) => <td className="border border-border px-2 py-1 align-top" {...props} />,
 };
 
+type AnsweredIn = { href: string; statuses: Map<string, QuestionStatus> };
+
 export function Markdown({
   children,
   answersPrompt,
   answerable,
+  answeredIn,
 }: {
   children: string;
   answersPrompt?: string;
   answerable?: boolean;
+  answeredIn?: AnsweredIn;
 }) {
   const statuses = new Map(questionsOf(children).map((q) => [q.id, q.status ?? "aperta"]));
   return (
-    <ReactMarkdown remarkPlugins={[remarkGfm, remarkLineBreaks, remarkOpenPoints(statuses, answersPrompt, answerable), [remarkTraces, resolvedOf(children)]]} components={components}>
+    <ReactMarkdown remarkPlugins={[remarkGfm, remarkLineBreaks, remarkOpenPoints(statuses, answersPrompt, answerable, answeredIn), [remarkTraces, resolvedOf(children)]]} components={components}>
       {children}
     </ReactMarkdown>
   );
