@@ -8,12 +8,12 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.59.2: conteggio delle D[N] della T1.4 dal
-consolidato, unita in `master` e pushata, tag `0.59.2`).
+**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.59.4: D[N] della T1.4 chiuse nel consolidato,
+unita in `master` e pushata, tag `0.59.4`; la 0.59.3 resta a `feat/miglioramenti-autonomi`, non unita).
 
 ## Dove siamo
 
-- **Versione**: `0.59.2` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
+- **Versione**: `0.59.4` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
 - **Resta della 0.59.0**: riallineare l'artifact del design system a `DESIGN.md` («Gruppo progetto della
   Dashboard» e stato a icona in «Stati dei documenti»), con l'ok di Lorenzo.
 - **Cloud di test**: acceso dal 2026-11-30, 40 migrazioni (ultima `20261201121555_document_event_action`). Vercel
@@ -24,7 +24,7 @@ consolidato, unita in `master` e pushata, tag `0.59.2`).
 - **pgTAP**: in CI passano tutti (job `rls`); in locale falliscono i file che contano righe se ci sono dati oltre
   il seed (ROADMAP voce 14).
 - **PSW, file di prova**: in `asdp-sandbox/psw/adsp` intervento I02 restano `PSW-RequirementsConsolidated-TEST.md`
-  e `PSW-FunctionalAnalysis-TEST.md` (D[N] ereditate, D1 spuntata nel consolidato); da eliminare quando non servono.
+  e `PSW-FunctionalAnalysis-TEST.md` (D[N] ereditate, D1 applicata nel consolidato); da eliminare quando non servono.
 - **Rami**: lo sviluppo parte da `master` su un ramo `feat/` proprio; quelli già uniti si eliminano
   (`git branch --merged master`).
 - **Plugin `asdp`** in `dst-claude-skills`: `main` a 0.22.0, skill che salvano via MCP verso

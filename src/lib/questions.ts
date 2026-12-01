@@ -5,8 +5,9 @@
 
 // Stato come lo legge la skill: aperta (nessuna spunta), rimandata ("Da decidere in fase di
 // analisi": il blocco resta), da_applicare (una sola opzione valida), da_correggere (più spunte o
-// "Altro:" senza testo: la skill si ferma e chiede di correggere).
-export type QuestionStatus = "aperta" | "rimandata" | "da_applicare" | "da_correggere";
+// "Altro:" senza testo: la skill si ferma e chiede di correggere). chiusa vale solo per le copie
+// (inheritedQuestions): nel documento d'origine la risposta è stata applicata e il blocco tolto.
+export type QuestionStatus = "aperta" | "rimandata" | "da_applicare" | "da_correggere" | "chiusa";
 
 // answer: l'opzione spuntata, solo se la domanda ha risposta.
 export type Question = { id: string; title: string; answered: boolean; answer?: string; status?: QuestionStatus };
@@ -16,10 +17,23 @@ export const QUESTION_STATUS_LABEL: Record<QuestionStatus, string> = {
   rimandata: "Rimandata all'analisi",
   da_applicare: "Risposta da applicare",
   da_correggere: "Da correggere",
+  chiusa: "Chiusa nel consolidato",
 };
 
 // Le righe indicizzate prima di status hanno solo answered.
 export const statusOf = (q: Question): QuestionStatus => q.status ?? (q.answered ? "da_applicare" : "aperta");
+
+// D[N] copiate da un altro documento (la T1.4 dai Requisiti Consolidati) con lo stato che hanno lì:
+// se lì il blocco non c'è più, la risposta è stata applicata e la domanda è chiusa.
+export function inheritedQuestions(copies: Question[], source: Question[]): Question[] {
+  const byId = new Map(source.map((q) => [q.id, q]));
+  return copies.map((q) => {
+    const s = byId.get(q.id);
+    return s
+      ? { ...q, answered: s.answered, answer: s.answer, status: statusOf(s) }
+      : { id: q.id, title: q.title, answered: false, status: "chiusa" };
+  });
+}
 
 const HEADING = /^#{1,6}\s/;
 export const QUESTION = /^#{2,6}\s+(D\d+)\s*·\s*(.+?)\s*$/;
