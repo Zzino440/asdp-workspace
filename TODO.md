@@ -63,11 +63,19 @@
   `markDocumentRead` ricalcola tutte le notifiche a ogni apertura di documento, oltre al layout.
 - [ ] **«Passa alla Fase N» non dice cosa non è approvato**: la fase avanza con documenti Completo che non hanno
   passato il gate, e la finestra di conferma non li elenca (`advance-phase.tsx`).
+- [ ] **T1.4: conteggio delle domande del consolidato** (2026-12-01): la riga «N domande dei Requisiti Consolidati
+  sono ancora senza risposta» conta tutte le D[N] del P1.3, anche quelle con risposta da applicare
+  (`documenti/[...path]/page.tsx:167` usa `questions.length`); devono contare solo aperte e rimandate.
+- [ ] **Rispondere a più D[N] in un giro**: oggi ogni risposta è un commit, una notifica «D[N] risposta» e un
+  ricaricamento della pagina (`answerQuestion` in `src/lib/documents/index.ts`), e `answer_question` dell'MCP ne
+  prende una per chiamata. Serve «prossima domanda» nel dialog con un solo salvataggio, e più risposte nel tool.
+- [ ] **Dialog «Rispondi» senza la domanda**: mostra titolo e opzioni, non il testo della domanda né il «Perché
+  conta» (`answer-question.tsx`); su telefono il documento sotto è coperto.
 
 ## Idee (al massimo 5, una riga)
 
-- Pallino accanto al progetto nella barra laterale quando lì c'è qualcosa per te.
-- Dashboard: attesa di un ruolo vuoto nel team segnata come bloccata, con il link per il PM.
+- «Controlla la coerenza» in «Chiedi a Claude» per P1.3 e T1.4: requisiti in contraddizione o ambigui, risposte D[N] che confliggono.
+- Avviso «documento a monte cambiato»: la T1.4 (T4.1, T4.2) segnala se il P1.3 ha una versione più nuova di quella nelle sue Fonti.
 - Fathom: proposta automatica a riunione finita (webhook) e filtro per dominio del cliente.
 - Contesto ASDP (T2.4, task T4.3) dove lavora Claude Code, nei repo di codice.
 - Promemoria a tempo: notifica per approvazioni ferme da N giorni e per scadenze in arrivo o passate.

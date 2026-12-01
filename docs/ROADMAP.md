@@ -70,7 +70,9 @@
 - **Cosa**: tool MCP `check_gate` (gate e checklist da `src/lib/gates.ts` più il documento);
   nella finestra Approva l'esito di Claude accanto a ogni voce, da spuntare a mano. Claude non
   approva mai. Accanto a «Nessuna domanda aperta bloccante» (T1.4) il numero di D[N] ancora aperte nei Requisiti
-  Consolidati dello stesso intervento, calcolato dall'app senza Claude.
+  Consolidati dello stesso intervento, calcolato dall'app senza Claude. Lo stesso numero nella conferma di «Segna
+  come completo» della T1.4, che oggi guarda solo le D[N] del documento stesso, sempre zero
+  (`document-workspace.tsx:708`).
 - **Poi**: tool MCP per i passi del flusso (`changeApproval`; `approve` solo per chi ha "approve" e dopo conferma
   esplicita in chat); evidenza dell'approvazione del cliente caricata in Storage invece del testo libero.
 - **Fatto quando**: un approvatore vede l'esito di Claude voce per voce prima di decidere.
