@@ -50,9 +50,6 @@
 - [ ] **Esito dell'ultima indicizzazione**: dalla 0.59.5 salvataggio e creazione di un documento avvisano (app e
   MCP) se l'indice non si aggiorna; caricamenti, spostamenti ed eliminazioni di file di supporto e le rinomine
   finiscono ancora solo in `console.error`. Salvarlo sul progetto e mostrarlo accanto a «Reindicizza».
-- [ ] **Indice modificabile da chi ha "edit"**: `documents_update_editor` lascia cambiare `path` e `front_matter`
-  di una riga via API, senza GitLab. Danno limitato (il reindex riallinea); si chiude portando i salvataggi sulla
-  service role o in funzioni del database.
 - [ ] **Codice senza test**: le regole di `saveDocument` e `changeApproval` sono in `src/lib/save-rules.ts` con
   test; la parte con GitLab e indice (conflitti, permessi letti dal DB) resta senza (serve un GitLab finto).
 - [ ] **Interfaccia**: `confirm` / `prompt` nativi del browser al posto dei Dialog dell'app; informazioni solo nei
