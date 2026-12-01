@@ -25,6 +25,44 @@
 
 ## Storia
 
+## [0.58.1] 2026-12-01 — Dashboard per progetto
+
+**Autore**: Lorenzo Belli con Claude Code
+
+PATCH: stessa pagina e stesse regole di «tocca a te», cambia come sono disposte (come i ritocchi del Percorso
+0.57.x). MCP invariato.
+
+### Cosa è cambiato
+- UI, Dashboard: al posto della lista di carte, delle sezioni «In attesa di altri» e «Scadenze» e della tabella
+  «I tuoi progetti» c'è un riquadro per ogni intervento aperto, con fase e documenti pronti in testa. Ogni
+  riquadro mette in evidenza una riga sola, quella da cui partire, con l'unico pulsante pieno; il resto sta sotto
+  **Altri N passi per te**. Restano sempre in vista le righe con modifiche richieste o scadenza passata. Se il
+  prossimo passo tocca a qualcun altro il riquadro dice a chi, e sotto cosa si può fare intanto. In cima i
+  riquadri dove c'è qualcosa da fare. Da telefono non c'è più una tabella da scorrere di lato.
+- UI, Dashboard: il pulsante di un passo senza documento è **Apri il passo** e apre il Percorso con la fase di
+  quel passo già isolata e in vista (prima «Apri il Percorso» lasciava in cima, davanti a un altro passo).
+- UI, Dashboard: un documento di prodotto da creare o completare (es. Contesto Tecnico) compare una volta sola
+  per progetto, non una per intervento aperto. Un documento che è anche un passo è una riga sola.
+- UI, Dashboard: l'amministratore che non è in nessun team legge dove trovare i progetti, non «Chiedi al PM».
+  Il passo 3 della scheda di benvenuto indica i riquadri sotto.
+- UI, Percorso: il parametro `fase` (0-4) nell'indirizzo isola una fase all'ingresso. Lo stepper continua a non
+  scrivere l'indirizzo.
+- Guida («Come usare l'app», Dashboard) e `DESIGN.md` («Blocco progetto della Dashboard») aggiornati.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- `tsc --noEmit`, `pnpm lint`, `pnpm test` (239 test, 9 nuovi in `work-rows.test.ts`), `pnpm build`: passano.
+- Browser in locale con l'account di Lorenzo su PSW, a 1440, 768 e 375 px: due riquadri (I01, I02), «Crea
+  Contesto Tecnico» una volta sola, un solo pulsante pieno per riquadro, «Altri 2 passi per te» si apre, nessuno
+  scorrimento orizzontale, «Apri il passo» porta alla fase isolata con il passo in vista (1440 e 375 px), «Mostra
+  tutte le fasi» torna a tutte, il Percorso senza `fase` si apre come prima.
+- Pagina scaricata come `tl@`, `admin@` e `nessuno@` (non nel browser): riquadri di CRM-EN e PFS, riga «tocca ad
+  AF (nessuno nel team)» su PFS, testo dell'amministratore, Percorso di PFS con `fase=0` e la sola Fase 0.
+- Non provato a schermo: righe con modifiche richieste, in attesa di approvazione e scadenze (nessun documento in
+  quegli stati in locale; coperte dai test unitari); i riquadri di `tl@` a 768 e 375 px.
+
 ## [0.58.0] 2026-12-01 — Attività dei file di supporto
 
 **Autore**: Lorenzo Belli con Claude Code

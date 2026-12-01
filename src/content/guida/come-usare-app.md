@@ -14,12 +14,15 @@ In fondo al menu c'è il tuo nome: un clic apre **Preferenze**, **Guida** ed **E
 
 ## Dashboard
 
-È la prima pagina dopo l'accesso e risponde a una domanda: cosa tocca a me? Raccoglie gli interventi aperti dei progetti di cui fai parte, una riga per intervento:
+È la prima pagina dopo l'accesso e risponde a una domanda: cosa tocca a me? Mostra un riquadro per ogni intervento aperto dei progetti di cui fai parte; in cima quelli dove hai qualcosa da fare.
 
-- **Tocca a te**: i documenti per cui ti hanno chiesto modifiche, con chi l'ha chiesto e il motivo; i passi che un tuo ruolo può fare subito, cioè il prossimo passo, quelli rimasti indietro (etichetta **Arretrato**) e quelli di fasi successive (**Puoi anticipare**), esclusi i passi che aspettano un altro documento; i tuoi documenti con domande D[N] aperte, da correggere o con una risposta da applicare.
-- **In attesa di altri**: i tuoi documenti Completo che aspettano l'approvazione, con chi li approva.
-- **Scadenze**: i tuoi documenti non ancora pronti con la scadenza passata o nei prossimi 7 giorni.
-- **I tuoi progetti**: fase attuale, documenti pronti nella fase, prossimo passo e a chi tocca.
+In testa al riquadro ci sono il progetto (un clic apre il suo Percorso), l'intervento, la fase attuale e i documenti pronti nella fase. Sotto:
+
+- **La riga in evidenza** è il punto da cui partire in quel progetto: di norma il **Prossimo passo**, se tocca a te. Se il prossimo passo tocca a qualcun altro, una riga dice a chi e, sotto, cosa puoi fare tu intanto.
+- **Altri N passi per te** (o **Altre N voci per te**, se ci sono anche documenti che non sono un passo) apre il resto: i passi rimasti indietro (etichetta **Arretrato**), quelli di fasi successive (**Puoi anticipare**), i tuoi documenti con domande D[N] aperte, da correggere o con una risposta da applicare, e quelli Completo che aspettano l'approvazione, con chi li approva. Non ci sono i passi che aspettano un altro documento.
+- **Restano sempre in vista**, senza aprire nulla, i documenti per cui ti hanno chiesto **modifiche** (con chi l'ha chiesto e il motivo) e quelli con la **scadenza passata**. Una scadenza nei prossimi 7 giorni è scritta sulla riga del suo documento.
+
+Il pulsante della riga è **Apri documento** se il documento c'è già; altrimenti **Apri il passo** ti porta nel Percorso con la fase di quel passo già aperta da sola, dove trovi il prompt da copiare per Claude. Un documento di prodotto da creare (per esempio il Contesto Tecnico) compare una volta sola, anche se il progetto ha più interventi aperti.
 
 Un documento è "tuo" quando il tuo ruolo nel progetto può modificarne il tipo (se nessun ruolo può modificarlo, vale chi lo approva). È la stessa regola di «Tocca a te» nel Prossimo passo. Se qualcosa ti aspetta in Approvazioni, in alto c'è un avviso con il numero e il link.
 

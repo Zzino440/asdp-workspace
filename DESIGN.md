@@ -356,6 +356,21 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
 - Un clic isola la fase: nella lista resta solo lei, aperta (`aria-pressed`). Un secondo clic sulla stessa
   fase, o il pulsante ghost `sm` «Mostra tutte le fasi» sotto lo stepper, torna a tutte le fasi.
 
+### Blocco progetto della Dashboard
+- Un riquadro `rounded-lg` con bordo `border` per ogni intervento aperto, in colonna con gap 16px.
+- Intestazione `px-4 py-3`: nome del progetto peso 500 (link al Percorso), codice e intervento in mono `text-xs`
+  `muted-foreground`; a destra «Fase N · nome · X/Y pronti» `text-xs` `muted-foreground`.
+- Righe `px-4 py-3` separate da `border-t`: titolo del passo `text-sm`, Badge di stato (`default` «Prossimo
+  passo», `outline` «Arretrato» e «Puoi anticipare», `destructive` «Modifiche richieste», DocumentStateBadge) e
+  una riga `text-xs` `muted-foreground` con fase (solo se diversa da quella dell'intervento), Feature, domande,
+  chi approva e scadenza (`destructive` peso 500 se passata). A destra un Button `sm` `outline`.
+- Una sola riga in evidenza per riquadro, la prima: fondo `primary` al 10%, titolo peso 500 e l'unico Button
+  `default` del riquadro.
+- Le altre righe stanno in un `<details>` nativo con sommario `text-sm` `muted-foreground` «Altri N passi per te»;
+  fuori restano solo quelle con modifiche richieste o scadenza passata.
+- Se il prossimo passo non è tra le righe, sotto l'intestazione una riga `text-sm` `muted-foreground` dice qual è
+  e a chi tocca.
+
 ### Menu (DropdownMenu, ContextMenu, Select)
 - `popover`, `rounded-lg`, padding 4px, `shadow-md` più anello `foreground` al 10%.
 

@@ -8,14 +8,17 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Quando una cosa è fatta e provata
 > esce da "Da provare"; il racconto di come è stata fatta sta nel CHANGELOG e nei commit.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (pulizia di questo file, in `master`, pushata;
-prima: attività dei file di supporto, 0.58.0, in `master`, pushata, tag
-`0.58.0`, migrazione sul cloud).
+**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (Dashboard per progetto, 0.58.1, sul ramo
+`feat/dashboard-per-progetto`, committata, non pushata; prima: pulizia di questo file e attività dei file di supporto,
+0.58.0, in `master`, pushate, tag `0.58.0`, migrazione sul cloud).
 
 ## Dove siamo
 
-- **Versione**: `0.58.0` su `master`, pushata il 2026-12-01. Nessuno sviluppo aperto: tutti i rami sono già in
-  `master`. La storia di ogni versione è nel CHANGELOG.
+- **Versione**: `0.58.0` su `master`, pushata il 2026-12-01. La storia di ogni versione è nel CHANGELOG.
+- **In corso** (0.58.1, ramo `feat/dashboard-per-progetto`, committato, non pushato): Dashboard a riquadri per
+  progetto, versione compatta, e «Apri il passo» che apre il Percorso con la fase isolata (`?fase=N`). Controlli e
+  prove nel CHANGELOG. Resta: push, unione in `master`, riallineare l'artifact del design system alla voce «Blocco
+  progetto della Dashboard» di `DESIGN.md` (con l'ok di Lorenzo).
 - **Ultimo lavoro** (0.58.0): vista File | Attività anche nei file di supporto; finestra Rivedi/Dettagli delle
   frizioni più larga. Lasciati fuori di proposito: pallino delle novità sulle cartelle, `action` in
   `list_activity` (MCP invariato). Visto e non toccato: la vista Attività di Teams non è descritta nella Guida;
@@ -120,7 +123,9 @@ lettura e modifica a 1024 px (0.57.7).
 - Guida, «Pagina del documento»: da rileggere con un documento davanti (0.53.1).
 
 **Altro**
-- Dashboard: schede «Domande» e «Modifiche richieste» (0.53.0, 0.56.2); Approvazioni: titolo cliccabile (0.54.0).
+- Dashboard a riquadri (0.58.1): righe con modifiche richieste, in attesa di approvazione, scadenza vicina e
+  passata, mai viste a schermo (in locale nessun documento è in quegli stati); riquadri di `tl@` a 768 e 375 px;
+  più di 3 progetti insieme. Approvazioni: titolo cliccabile (0.54.0).
 - Documenti di prodotto in un intervento dopo I01, «Nessuna modifica per Ixx» (0.55.1): ora in locale PSW ha I02.
 - Percorso: Fase 4 isolata con molte Feature (0.57.3).
 - Frizioni: finestra Rivedi con un testo lungo (0.58.0).
@@ -187,6 +192,11 @@ lettura e modifica a 1024 px (0.57.7).
 
 ## Decisioni prese
 
+- **Dashboard** (2026-12-01, Lorenzo): un riquadro per intervento, versione compatta (una riga in evidenza, il
+  resto sotto «Altri N passi per te»; scartata «tutto aperto», troppo lunga con 3-5 progetti a persona). Restano
+  fuori dal ripiego solo modifiche richieste e scadenze passate. Il pulsante del passo apre il Percorso sulla sua
+  fase, non copia il prompt (l'azione resta in un posto solo). La scheda di benvenuto resta in cima. `fase`
+  nell'indirizzo vale solo all'ingresso: lo stepper continua a non scriverlo (decisione del 2026-11-30).
 - **Attività dei file di supporto** (2026-12-01, Lorenzo): uguale alla vista di Teams, con l'azione registrata
   nel database, invece di una versione leggera senza migrazione.
 - **Skill nel cloud con i Managed Agents** (2026-11-30, Lorenzo): affiancano Claude Desktop con il plugin, che

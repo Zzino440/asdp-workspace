@@ -63,7 +63,10 @@ export function ProjectMap({
   parallel,
   turn,
   behind,
+  initialPhase,
 }: {
+  // Fase da isolare all'ingresso (link «Apri il passo» della Dashboard); null = tutte.
+  initialPhase: number | null;
   isAdmin: boolean;
   // Fase corrente completa e utente admin, PM o TL: «Passa alla Fase N+1» nel Prossimo passo.
   advance: boolean;
@@ -114,8 +117,8 @@ export function ProjectMap({
   }, []);
 
   // Fase isolata: nella lista resta solo lei, aperta. La scelgono lo stepper, «Mostra» e «Serve prima»;
-  // null = tutte le fasi.
-  const [only, setOnly] = useState<number | null>(null);
+  // null = tutte le fasi. Non sta nell'URL: `fase` vale solo all'ingresso.
+  const [only, setOnly] = useState<number | null>(initialPhase);
   const showPhase = (n: number) => {
     setOnly(n);
     // Scorre solo se la fase è fuori vista (es. «Serve prima» cliccato più in basso).

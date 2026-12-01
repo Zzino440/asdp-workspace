@@ -43,11 +43,12 @@ async function Card() {
           .
         </li>
         <li>
-          <span className="font-medium">Apri il tuo progetto.</span> In{" "}
+          <span className="font-medium">Parti dai tuoi progetti.</span> Qui sotto ogni progetto mostra il passo da
+          cui partire: il suo pulsante ti porta nel punto giusto. Li trovi tutti in{" "}
           <Link href="/progetti" className={link}>
             Progetti
-          </Link>{" "}
-          il riquadro «Prossimo passo» ti dice cosa fare.
+          </Link>
+          .
         </li>
       </ol>
       <p className="text-sm">In ogni pagina il ? accanto al titolo spiega cosa stai guardando.</p>

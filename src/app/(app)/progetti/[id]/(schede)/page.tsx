@@ -23,7 +23,10 @@ import { WorkspaceSetup } from "../workspace-setup";
 export default function PercorsoPage({ params, searchParams }: PageProps<"/progetti/[id]">) {
   return (
     <Suspense fallback={<ContentSkeleton card />}>
-      <Percorso params={params} searchParams={searchParams as Promise<{ avviso?: string; nota?: string; intervento?: string }>} />
+      <Percorso
+        params={params}
+        searchParams={searchParams as Promise<{ avviso?: string; nota?: string; intervento?: string; fase?: string }>}
+      />
     </Suspense>
   );
 }
@@ -33,9 +36,9 @@ async function Percorso({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ avviso?: string; nota?: string; intervento?: string }>;
+  searchParams: Promise<{ avviso?: string; nota?: string; intervento?: string; fase?: string }>;
 }) {
-  const [{ id }, { avviso, nota, intervento }] = await Promise.all([params, searchParams]);
+  const [{ id }, { avviso, nota, intervento, fase }] = await Promise.all([params, searchParams]);
   const supabase = await createClient();
   // Percorso e cartelle partono insieme al progetto: dipendono solo dall'id.
   const pending = Promise.all([
@@ -95,6 +98,8 @@ async function Percorso({
           steps={steps}
           actions={actions}
           isAdmin={isAdmin}
+          // Fase del passo aperto dalla Dashboard: all'ingresso è isolata nella lista.
+          initialPhase={/^[0-4]$/.test(fase ?? "") ? Number(fase) : null}
         />
       </div>
 

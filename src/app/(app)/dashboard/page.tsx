@@ -7,20 +7,20 @@ import { DocumentStateBadge } from "@/components/document-state-badge";
 import { PageHelp } from "@/components/page-help";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { questionsInherited } from "@/lib/document-status";
 import { PHASES } from "@/lib/labels";
-import { stepTitle } from "@/lib/percorso";
-import { myWork, type WorkDoc, type WorkStep } from "@/lib/my-work";
+import { type MapDoc, stepTitle } from "@/lib/percorso";
+import { myWork, type WorkGroup, type WorkProject } from "@/lib/my-work";
 import { type QuestionStatus, statusOf } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 import type { StepTurn } from "@/lib/turn";
+import { isActionable, type StepKind, type WorkRow } from "@/lib/work-rows";
 import { WelcomeCard } from "./welcome-card";
 
 export const metadata = { title: "Dashboard" };
 
-// Dashboard «Tocca a me»: cosa tocca all'utente nei suoi progetti, cosa aspetta altri, scadenze e
-// avanzamento. Le decisioni di gate restano in Approvazioni (qui solo il contatore).
+// Dashboard «Tocca a me»: un blocco per intervento aperto dei progetti dell'utente, con dove si trova,
+// a chi tocca il prossimo passo e cosa può fare lui. Le decisioni di gate restano in Approvazioni
+// (qui solo il contatore).
 export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-8">
@@ -40,9 +40,11 @@ export default function DashboardPage() {
 }
 
 // "2026-12-12" → "12/12/2026".
-const formatDate = (iso: string | null) => (iso ? iso.split("-").reverse().join("/") : "—");
+const formatDate = (iso: string) => iso.split("-").reverse().join("/");
 const turnText = (turn: StepTurn) =>
   turn.people.length > 0 ? turn.people.join(", ") : turn.roles.length > 0 ? `${turn.roles.join(" o ")} (nessuno nel team)` : "—";
+// "tocca a Marco", "tocca ad AF".
+const toWhom = (who: string) => `${/^a/i.test(who) ? "ad" : "a"} ${who}`;
 
 async function Content() {
   const supabase = await createClient();
@@ -50,9 +52,8 @@ async function Content() {
   const userId = claims?.claims.sub;
   if (!userId) redirect("/login");
 
-  const work = await myWork(supabase, userId);
-  const { overview, changesRequested, waiting, deadlines, toApprove, projects } = work;
-  if (overview.length === 0 && projects > 0) {
+  const { groups, toApprove, projects } = await myWork(supabase, userId);
+  if (groups.length === 0 && projects > 0) {
     return (
       <p className="text-sm text-muted-foreground">
         I tuoi progetti non hanno interventi aperti. Un nuovo intervento lo apre il PM o il TL dal Percorso del
@@ -64,21 +65,25 @@ async function Content() {
       </p>
     );
   }
-  if (overview.length === 0) {
+  if (groups.length === 0) {
+    const { data: isAdmin } = await supabase.rpc("is_admin");
     return (
       <p className="text-sm text-muted-foreground">
-        Non fai parte del team di nessun progetto aperto. Chiedi al PM di aggiungerti dalla scheda Impostazioni del
-        progetto.
+        Non fai parte del team di nessun progetto aperto.{" "}
+        {isAdmin ? (
+          <>
+            Da amministratore li trovi tutti in{" "}
+            <Link href="/progetti" className="underline hover:text-foreground">
+              Tutti i progetti
+            </Link>
+            .
+          </>
+        ) : (
+          "Chiedi al PM di aggiungerti dalla scheda Impostazioni del progetto."
+        )}
       </p>
     );
   }
-  // Un documento con modifiche richieste ha già la sua scheda; le domande di un documento che è
-  // anche un passo stanno nella scheda del passo.
-  const mine = work.mine.filter((m) => !m.step.doc?.changesRequested);
-  const questions = work.questions.filter(
-    (q) => !q.doc.changesRequested && !mine.some((m) => m.project.id === q.project.id && m.step.doc?.path === q.doc.path),
-  );
-  const mineCount = mine.length + changesRequested.length + questions.length;
 
   return (
     <>
@@ -93,196 +98,130 @@ async function Content() {
           </Link>
         </div>
       )}
-
-      <Section title="Tocca a te" count={mineCount}>
-        {mineCount === 0 ? (
-          <Empty>Nessun passo tocca a te in questo momento: in «I tuoi progetti» vedi a chi tocca il prossimo.</Empty>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {changesRequested.map((item) => (
-              <div key={`${item.project.id}/${item.doc.path}`} className="flex flex-col gap-1 rounded-lg border p-4">
-                <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <ProjectLabel item={item} />
-                  <Badge variant="destructive">Modifiche richieste</Badge>
-                </span>
-                <DocLink item={item} />
-                <span className="text-sm">
-                  <span className="text-destructive">{item.doc.changesRequested!.by}:</span>{" "}
-                  {item.doc.changesRequested!.reason || "nessun motivo indicato."}
-                </span>
-              </div>
-            ))}
-            {mine.map(({ project, step, kind }) => (
-              <div
-                key={`${project.id}/${project.intervention}/${step.code}/${step.feature}`}
-                className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center"
-              >
-                <div className="flex flex-1 flex-col gap-1">
-                  <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    {project.name} · {project.code}
-                    {project.intervention ? ` · ${project.intervention}` : ""} · Fase {step.phase} · {PHASES[step.phase].name}
-                    {step.feature ? ` · Feature ${step.feature}` : ""}
-                    {KIND_LABELS[kind] && <Badge variant="outline">{KIND_LABELS[kind]}</Badge>}
-                  </span>
-                  <span className="font-medium">
-                    {stepTitle(step)}
-                  </span>
-                  {step.doc && (
-                    <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                      Stato attuale <DocumentStateBadge state={step.doc.state} />
-                      {!questionsInherited(step.code) && questionsText(step.doc)}
-                    </span>
-                  )}
-                </div>
-                <Link
-                  href={step.doc?.href ?? percorsoHref(project)}
-                  className={buttonVariants({ variant: step.doc ? "default" : "outline", size: "sm" })}
-                >
-                  {step.doc ? "Apri documento" : "Apri il Percorso"}
-                </Link>
-              </div>
-            ))}
-            {questions.map((item) => (
-              <div key={`${item.project.id}/${item.doc.path}`} className="flex flex-col gap-1 rounded-lg border p-4">
-                <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <ProjectLabel item={item} />
-                  <Badge variant="outline">Domande</Badge>
-                </span>
-                <DocLink item={item} />
-                <span className="text-sm text-muted-foreground">{questionsText(item.doc)}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </Section>
-
-      <Section title="In attesa di altri" count={waiting.length}>
-        {waiting.length === 0 ? (
-          <Empty>Nessun tuo documento è in attesa di approvazione.</Empty>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Documento</TableHead>
-                <TableHead>Progetto</TableHead>
-                <TableHead>Lo approva</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {waiting.map((item) => (
-                <TableRow key={`${item.project.id}/${item.doc.path}`}>
-                  <TableCell>
-                    <DocLink item={item} />
-                  </TableCell>
-                  <TableCell>
-                    <ProjectLabel item={item} />
-                  </TableCell>
-                  <TableCell>{turnText(item.approvers)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </Section>
-
-      <Section title="Scadenze" count={deadlines.length}>
-        {deadlines.length === 0 ? (
-          <Empty>Nessuna scadenza passata o nei prossimi 7 giorni.</Empty>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Documento</TableHead>
-                <TableHead>Progetto</TableHead>
-                <TableHead>Stato</TableHead>
-                <TableHead>Scadenza</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {deadlines.map((item) => (
-                <TableRow key={`${item.project.id}/${item.doc.path}`}>
-                  <TableCell>
-                    <DocLink item={item} />
-                  </TableCell>
-                  <TableCell>
-                    <ProjectLabel item={item} />
-                  </TableCell>
-                  <TableCell>
-                    <DocumentStateBadge state={item.doc.state} />
-                  </TableCell>
-                  <TableCell className={cn(item.overdue && "font-medium text-destructive")}>
-                    {formatDate(item.doc.deadline)}
-                    {item.overdue ? " · scaduta" : ""}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </Section>
-
-      <Section title="I tuoi progetti" count={overview.length}>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Progetto</TableHead>
-              <TableHead>Fase</TableHead>
-              <TableHead>Pronti nella fase</TableHead>
-              <TableHead>Prossimo passo</TableHead>
-              <TableHead>Tocca a</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {overview.map(({ project, phase, ready, expected, next, turn }) => (
-              <TableRow key={`${project.id}/${project.intervention}`}>
-                <TableCell className="font-medium">
-                  <Link href={percorsoHref(project)} className="hover:underline">
-                    {project.name}
-                  </Link>{" "}
-                  <span className="text-muted-foreground">
-                    · {project.code}
-                    {project.intervention ? ` · ${project.intervention}` : ""}
-                  </span>
-                </TableCell>
-                <TableCell>
-                  {phase} · {PHASES[phase].name}
-                </TableCell>
-                <TableCell className="font-mono text-xs">
-                  {ready}/{expected}
-                </TableCell>
-                <TableCell>{next ? next.name : "Percorso completo"}</TableCell>
-                <TableCell>{turn ? (turn.mine ? <Badge>Tocca a te</Badge> : turnText(turn)) : "—"}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Section>
+      <div className="flex flex-col gap-4">
+        {groups.map((group) => (
+          <ProjectBlock key={`${group.project.id}/${group.project.intervention}`} group={group} />
+        ))}
+      </div>
     </>
   );
 }
 
-function Section({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
+// Blocco di un intervento: intestazione, a chi tocca il prossimo passo se non è tra le righe, la riga
+// in evidenza e, chiuse sotto «Altri N», le altre (quelle con modifiche richieste o scadute restano in vista).
+function ProjectBlock({ group }: { group: WorkGroup }) {
+  const { project, phase, ready, expected, next, turn, rows } = group;
+  const [first, ...others] = rows;
+  const pinned = others.filter((r) => r.pinned);
+  const hidden = others.filter((r) => !r.pinned);
+  const who = turn ? (turn.mine ? "te" : turnText(turn)) : "—";
+  const status = !next
+    ? "Percorso completo."
+    : rows.some((r) => r.kind === "next")
+      ? null
+      : `Prossimo passo del progetto: ${next.name}, tocca ${toWhom(who)}.${rows.some(isActionable) ? " Intanto puoi fare:" : ""}`;
+  const steps = hidden.every((r) => r.step);
+
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="flex items-center gap-2 text-lg font-medium">
-        {title}
-        {count > 0 && <span className="font-mono text-xs text-muted-foreground">{count}</span>}
-      </h2>
-      {children}
+    <section className="overflow-hidden rounded-lg border">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
+        <h2 className="font-medium">
+          <Link href={percorsoHref(project)} className="hover:underline">
+            {project.name}
+          </Link>{" "}
+          <span className="font-mono text-xs font-normal text-muted-foreground">
+            {project.code}
+            {project.intervention ? ` · ${project.intervention}` : ""}
+          </span>
+        </h2>
+        <span className="text-xs text-muted-foreground">
+          Fase {phase} · {PHASES[phase].name} · <span className="font-mono">{ready}/{expected}</span> pronti
+        </span>
+      </header>
+      {status && <p className="border-t px-4 py-2 text-sm text-muted-foreground">{status}</p>}
+      {first && <Row project={project} current={phase} row={first} main={isActionable(first)} />}
+      {pinned.map((row) => (
+        <Row key={row.key} project={project} current={phase} row={row} />
+      ))}
+      {hidden.length > 0 && (
+        <details className="border-t">
+          <summary className="cursor-pointer px-4 py-2 text-sm text-muted-foreground hover:bg-muted/50">
+            {hidden.length === 1
+              ? steps
+                ? "1 altro passo per te"
+                : "1 altra voce per te"
+              : `${steps ? "Altri" : "Altre"} ${hidden.length} ${steps ? "passi" : "voci"} per te`}
+          </summary>
+          {hidden.map((row) => (
+            <Row key={row.key} project={project} current={phase} row={row} />
+          ))}
+        </details>
+      )}
     </section>
   );
 }
 
-// Etichetta dei passi che non sono il Prossimo passo del Percorso.
-const KIND_LABELS: Record<WorkStep["kind"], string | null> = {
+// Etichetta dei passi che non sono della fase attuale.
+const KIND_LABELS: Record<StepKind, string | null> = {
   next: null,
   behind: "Arretrato",
   current: null,
   ahead: "Puoi anticipare",
 };
 
+// current: fase dell'intervento, già nell'intestazione del blocco: la riga dice la sua solo se è un'altra.
+function Row({ project, current, row, main = false }: { project: WorkProject; current: number; row: WorkRow; main?: boolean }) {
+  const { step, kind, doc, phase } = row;
+  const feature = step?.feature ?? doc?.feature;
+  const details = [
+    phase !== current && `Fase ${phase} · ${PHASES[phase].name}`,
+    feature && `Feature ${feature}`,
+    doc && row.questions && questionsText(doc),
+    row.approvers && `lo approva ${turnText(row.approvers)}`,
+  ].filter(Boolean);
+  return (
+    <div className={cn("flex flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center", main && "bg-primary/10")}>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex flex-wrap items-center gap-2">
+          <span className={cn(main ? "font-medium" : "text-sm")}>
+            {step ? stepTitle(step) : doc!.title}
+            {!step && <span className="text-muted-foreground"> · {row.typeName}</span>}
+          </span>
+          {doc?.changesRequested && <Badge variant="destructive">Modifiche richieste</Badge>}
+          {kind === "next" && <Badge>Prossimo passo</Badge>}
+          {kind && KIND_LABELS[kind] && <Badge variant="outline">{KIND_LABELS[kind]}</Badge>}
+          {doc && <DocumentStateBadge state={doc.state} />}
+        </span>
+        {(details.length > 0 || row.deadline) && (
+          <span className="text-xs text-muted-foreground">
+            {details.join(" · ")}
+            {row.deadline && (
+              <span className={cn(row.overdue && "font-medium text-destructive")}>
+                {details.length > 0 ? " · " : ""}scadenza {formatDate(row.deadline)}
+                {row.overdue ? ", scaduta" : ""}
+              </span>
+            )}
+          </span>
+        )}
+        {doc?.changesRequested && (
+          <span className="text-sm">
+            <span className="text-destructive">{doc.changesRequested.by}:</span>{" "}
+            {doc.changesRequested.reason || "nessun motivo indicato."}
+          </span>
+        )}
+      </div>
+      <Link
+        href={doc?.href ?? stepHref(project, phase)}
+        className={buttonVariants({ variant: main ? "default" : "outline", size: "sm" })}
+      >
+        {doc ? "Apri documento" : "Apri il passo"}
+      </Link>
+    </div>
+  );
+}
+
 // "2 domande aperte · 1 risposta da applicare": le D[N] del documento che aspettano qualcosa.
-function questionsText(doc: WorkDoc["doc"]) {
+function questionsText(doc: MapDoc) {
   const count = (status: QuestionStatus) => doc.questions.filter((q) => statusOf(q) === status).length;
   const [open, wrong, toApply] = [count("aperta"), count("da_correggere"), count("da_applicare")];
   return [
@@ -294,26 +233,10 @@ function questionsText(doc: WorkDoc["doc"]) {
     .join(" · ");
 }
 
-const Empty = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-sm text-muted-foreground">{children}</p>
-);
-
-// Percorso del progetto aperto sull'intervento della riga.
-const percorsoHref = (project: WorkDoc["project"]) =>
+// Percorso del progetto aperto sull'intervento del blocco.
+const percorsoHref = (project: WorkProject) =>
   `/progetti/${project.id}${project.intervention ? `?intervento=${project.intervention}` : ""}`;
 
-const ProjectLabel = ({ item }: { item: WorkDoc }) => (
-  <span>
-    {item.project.name}{" "}
-    <span className="text-muted-foreground">
-      · {item.project.code}
-      {item.doc.intervention ? ` · ${item.doc.intervention}` : ""}
-    </span>
-  </span>
-);
-
-const DocLink = ({ item }: { item: WorkDoc }) => (
-  <Link href={item.doc.href} className="font-medium hover:underline">
-    {item.doc.title} <span className="font-normal text-muted-foreground">· {item.typeName}</span>
-  </Link>
-);
+// Percorso con la fase del passo isolata e in vista.
+const stepHref = (project: WorkProject, phase: number) =>
+  `/progetti/${project.id}?${project.intervention ? `intervento=${project.intervention}&` : ""}fase=${phase}#fase-${phase}`;

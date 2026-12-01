@@ -27,7 +27,9 @@ export function DocumentList({
   steps,
   actions,
   isAdmin,
+  initialPhase,
 }: {
+  initialPhase: number | null;
   project: { code: string; teams: boolean; many: boolean; docsRoot: string };
   steps: Percorso;
   actions: ReturnType<typeof percorsoActions>;
@@ -37,6 +39,7 @@ export function DocumentList({
 
   return (
     <ProjectMap
+      initialPhase={initialPhase}
       isAdmin={isAdmin}
       advance={actions.advance}
       project={{
