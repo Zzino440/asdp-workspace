@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { stepPrompt } from "./prompts";
+import { coherencePrompt, stepPrompt } from "./prompts";
 
 const project = { code: "ABC", nature: "Greenfield", teams: false, meetings: "asdp/supporto/riunioni/" as string | null };
 const step = (code: string, docPath: string | null = null) => ({ code, name: "Documento", skill: "asdp:skill", feature: null, docPath });
@@ -19,5 +19,19 @@ describe("stepPrompt, trascrizioni delle riunioni", () => {
     const prompt = stepPrompt({ ...project, teams: true }, step("T0.1"));
     expect(prompt).toContain("«Verbali e trascrizioni»");
     expect(prompt).toContain(LINE);
+  });
+});
+
+describe("coherencePrompt", () => {
+  it("senza documento chiede il controllo dell'intervento", () => {
+    const prompt = coherencePrompt({ code: "ABC", intervention: { code: "I02", name: "Export" } });
+    expect(prompt).toContain("Progetto ABC, intervento I02 «Export»");
+    expect(prompt).toContain("asdp:coherence-review");
+    expect(prompt).toContain("tra i documenti dell'intervento");
+  });
+  it("con un documento lo confronta con quelli a monte", () => {
+    const prompt = coherencePrompt({ code: "ABC" }, { name: "Backlog", docPath: "asdp/backlog/T4.1-BACKLOG.md" });
+    expect(prompt).toContain("Backlog (asdp/backlog/T4.1-BACKLOG.md) con i documenti a monte");
+    expect(prompt).not.toContain("intervento");
   });
 });

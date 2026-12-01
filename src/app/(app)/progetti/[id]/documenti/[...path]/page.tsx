@@ -29,7 +29,7 @@ import { productReviewDue } from "@/lib/percorso";
 import { loadPathInput } from "@/lib/project-steps";
 import { meetingsIn } from "@/lib/meeting-file";
 import { microsoftEnabled } from "@/lib/microsoft";
-import { answersPrompt, changesPrompt, reviewPrompt, stepPrompt } from "@/lib/prompts";
+import { answersPrompt, changesPrompt, coherencePrompt, reviewPrompt, stepPrompt } from "@/lib/prompts";
 import { questionsOf, statusOf } from "@/lib/questions";
 import { ProductReview } from "../product-review";
 import { RestoreVersion } from "../restore-version";
@@ -254,6 +254,19 @@ async function DocumentView({
               label: "Prepara la revisione",
               hint: "Esito voce per voce della checklist del gate",
               prompt: reviewPrompt(project, promptDoc, gate),
+            },
+          // Il Kickoff Pack parte dai documenti di pre-vendita: non cita documenti ASDP a monte.
+          !!type &&
+            type.code !== "T0.1a" && {
+              label: "Controlla la coerenza",
+              hint: "Discordanze con i documenti a monte",
+              prompt: coherencePrompt(
+                {
+                  code: project.code,
+                  intervention: (manyInterventions && (interventionRows ?? []).find((i) => i.code === intervention)) || null,
+                },
+                promptDoc,
+              ),
             },
         ].filter((item) => item !== false)
       : [];

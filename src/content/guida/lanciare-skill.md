@@ -20,6 +20,8 @@ Nella mappa del progetto (vedi [Come si usa questa app](/guida/come-usare-app)) 
 | [Piano di lavoro](/guida/t4-3-index) | `asdp:t4-3-index-work-plan` |
 | [Task + Scaffold](/guida/t4-3-part) | `asdp:t4-3-part-task-scaffold` |
 
+Una skill non produce documenti: `asdp:coherence-review` rilegge quelli di un intervento e segnala dove non concordano (vedi [Controllare la coerenza](/guida/controllo-coerenza)).
+
 Se hai il plugin `asdp-project`, puoi chiedere direttamente "cosa faccio adesso?" con `/asdp-project:metodo`: Claude guarda la fase e lo stato dei documenti e ti propone un passo.
 
 ## 2. Prepara gli input

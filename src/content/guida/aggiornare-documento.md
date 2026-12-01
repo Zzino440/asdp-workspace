@@ -4,7 +4,7 @@ Un documento ASDP cambia più volte prima di essere approvato. Per aggiornarlo n
 
 - Hai risposto ad alcune [domande D[N]](/guida/domande-aperte).
 - È arrivato materiale nuovo: per esempio le note del workshop sui requisiti non funzionali, che vanno nei Requisiti Consolidati.
-- È cambiato un documento a monte: un nuovo consolidato richiede di aggiornare l'Analisi Funzionale, una nuova Analisi Funzionale il backlog.
+- È cambiato un documento a monte: un nuovo consolidato richiede di aggiornare l'Analisi Funzionale, una nuova Analisi Funzionale il backlog. Per sapere quali documenti a valle sono rimasti indietro, usa il [controllo di coerenza](/guida/controllo-coerenza).
 - Vuoi una correzione precisa e la chiedi in chat: "togli l'export", "sposta il caso d'uso F01-UC03 nella F02".
 
 ## Come lanciarlo

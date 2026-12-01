@@ -12,7 +12,7 @@ type PromptProject = {
 };
 
 // Progetto e, se c'è, intervento: le skill passano intervention a create_document.
-const where = (project: PromptProject) =>
+const where = (project: Pick<PromptProject, "code" | "intervention">) =>
   project.intervention
     ? `Progetto ${project.code}, intervento ${project.intervention.code} «${project.intervention.name}»`
     : `Progetto ${project.code}`;
@@ -60,6 +60,15 @@ export function reviewPrompt(
 ) {
   const list = gate.checklist.map((item) => `\n- ${item}`).join("");
   return `Progetto ${project.code}. Devo approvare ${doc.name} (${doc.docPath})${gate.name ? `, gate «${gate.name}»` : ""}. Leggilo dal connettore ASDP Workspace e, senza modificarlo, dimmi per ogni voce della checklist se è soddisfatta e in quale punto del testo, poi elenca cosa chiederesti di cambiare.${list}`;
+}
+
+// Controllo di coerenza (skill asdp:coherence-review): in sola lettura, solo discordanze tra documenti.
+// Con doc: quel documento contro quelli che cita; senza: tutto l'intervento.
+export function coherencePrompt(project: Pick<PromptProject, "code" | "intervention">, doc?: { name: string; docPath: string }) {
+  const scope = doc
+    ? `controlla la coerenza di ${doc.name} (${doc.docPath}) con i documenti a monte che cita`
+    : "controlla la coerenza tra i documenti dell'intervento";
+  return `${where(project)}. Con la skill asdp:coherence-review ${scope}, leggendoli dal connettore ASDP Workspace. Segnala solo le discordanze tra due documenti, con le due citazioni a confronto e la skill da rilanciare, senza modificare nulla.`;
 }
 
 export function stepPrompt(project: PromptProject, step: Step) {

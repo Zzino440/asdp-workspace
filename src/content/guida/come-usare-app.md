@@ -116,6 +116,8 @@ Se documenti di fasi precedenti non sono pronti, sotto il riquadro compare un av
 
 ### Le fasi
 
+Accanto al titolo **Fasi e documenti**, quando l'intervento ha almeno due documenti, **Controlla la coerenza** copia la richiesta per far rileggere a Claude i documenti dell'intervento e trovare dove non concordano (vedi [Controllare la coerenza](/guida/controllo-coerenza)).
+
 Sopra la lista, una riga fissa riassume le cinque fasi. Per ogni fase una barra si riempie con i documenti pronti su quelli attesi ("1/2 pronti"); sotto, un'etichetta dice cosa c'è da sapere:
 
 - **Prossimo passo**: la fase dove si agisce adesso, evidenziata. È quella del riquadro Prossimo passo.
@@ -189,7 +191,7 @@ Nel riquadro di una domanda aperta **Rispondi** apre le opzioni: vedi [Risponder
 Accanto al titolo, secondo lo stato del documento e i tuoi permessi:
 
 - **Cronologia**: le versioni del documento (vedi sotto).
-- **Chiedi a Claude**: richieste pronte da incollare in Claude, cioè applicare le modifiche richieste, applicare le risposte alle domande, portare il documento a Completo e, per chi approva, preparare la revisione voce per voce. Scegliere una voce copia il prompt.
+- **Chiedi a Claude**: richieste pronte da incollare in Claude, cioè applicare le modifiche richieste, applicare le risposte alle domande, portare il documento a Completo, per chi approva preparare la revisione voce per voce, e controllare la coerenza con i documenti a monte (vedi [Controllare la coerenza](/guida/controllo-coerenza)). Scegliere una voce copia il prompt.
 - I pulsanti dell'approvazione (vedi sotto) e **Modifica testo**.
 - **⋯** (Altre azioni), con le azioni che servono più di rado:
   - **Tutti i dettagli**: i dati del frontespizio (vedi sotto).

@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { PHASES } from "@/lib/labels";
 import { guidaHref, guidaHrefForType } from "@/lib/guida";
 import { isOverdue } from "@/lib/document-status";
-import { answersPrompt, stepPrompt } from "@/lib/prompts";
+import { answersPrompt, coherencePrompt, stepPrompt } from "@/lib/prompts";
 import { QUESTION_DOT, QUESTION_STATUS_LABEL, statusOf, type QuestionStatus } from "@/lib/questions";
 import { type MapDoc, type MapType, type MissingType, type NextStep, type Percorso, stepTitle } from "@/lib/percorso";
 import type { StepTurn } from "@/lib/turn";
@@ -157,6 +157,12 @@ export function ProjectMap({
       {/* Da qui in giù tutto il percorso: titolo con la ricerca, stepper, fasi. */}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 className="text-sm font-medium">Fasi e documenti</h2>
+        {/* Con almeno due documenti c'è qualcosa da confrontare. */}
+        {types.reduce((n, t) => n + t.docs.length, 0) > 1 && (
+          <span className="sm:ml-auto">
+            <CopyPromptButton prompt={coherencePrompt(project)} label="Controlla la coerenza" variant="ghost" />
+          </span>
+        )}
         <div className="relative w-full sm:w-64">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
