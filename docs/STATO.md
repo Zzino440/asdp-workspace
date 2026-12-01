@@ -9,7 +9,7 @@
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
 **Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (pulizia di STATO, ROADMAP e TODO con regole nuove e
-skill `pulizia-docs`, ramo `feat/pulizia-stato-2`, non unito; prima: Dashboard per progetto, 0.59.0, in `master`, tag `0.59.0`).
+skill `pulizia-docs`, unita in `master` e pushata; prima: Dashboard per progetto, 0.59.0, in `master`, tag `0.59.0`).
 
 ## Dove siamo
 
