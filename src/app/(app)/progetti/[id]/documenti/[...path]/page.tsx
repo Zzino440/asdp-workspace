@@ -150,6 +150,9 @@ async function DocumentView({
   const consolidated = status.questionsInherited
     ? documents.find((d) => d.document_type === "P1.3" && d.intervention === intervention)
     : undefined;
+  const consolidatedStatuses = consolidated
+    ? Object.fromEntries(((consolidated.questions ?? []) as Question[]).map((q) => [q.id, statusOf(q)]))
+    : undefined;
   const selectedIndex = versions?.findIndex((v) => v.id === query.v) ?? -1;
   // ?da=…: versione più vecchia con cui confrontare quella aperta (di base la precedente).
   const fromIndex = versions?.findIndex((v) => v.id === query.da) ?? -1;
@@ -273,6 +276,7 @@ async function DocumentView({
       ai={ai}
       canApprove={status.canApprove}
       inFlow={inFlow}
+      questionStatuses={consolidatedStatuses}
       gate={gateFor(document.documentType)}
       changesRequested={
         status.changesRequested
@@ -342,7 +346,7 @@ async function DocumentView({
               consolidated
                 ? {
                     href: hrefOf(consolidated.path),
-                    statuses: new Map(((consolidated.questions ?? []) as Question[]).map((q) => [q.id, statusOf(q)])),
+                    statuses: new Map(Object.entries(consolidatedStatuses!)),
                   }
                 : undefined
             }

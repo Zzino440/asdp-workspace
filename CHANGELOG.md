@@ -25,6 +25,25 @@
 
 ## Storia
 
+## [0.59.2] 2026-12-01 — Conteggio delle D[N] dell'Analisi Funzionale dal consolidato
+
+**Autore**: Lorenzo Belli con Claude Code
+
+PATCH: completa la 0.59.1. MCP e Guida invariati.
+
+### Cosa è cambiato
+- UI, pagina documento: nell'Analisi Funzionale (T1.4) anche la riga «Domande» in testa, il link alla prima
+  domanda e i pallini del pannello «Domande» (anche ridotto) usano lo stato delle D[N] nei Requisiti Consolidati,
+  non quello delle copie nella T1.4.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, test unitari (243) e build: ok.
+- Browser in locale su PSW I02 (D1 spuntata nel consolidato): testata «1 aperta · 1 da applicare», pallino di D1
+  nel colore di «da applicare».
+
 ## [0.59.1] 2026-12-01 — D[N] dell'Analisi Funzionale collegate al consolidato
 
 **Autore**: Lorenzo Belli con Claude Code
