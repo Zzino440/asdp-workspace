@@ -9,7 +9,7 @@
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
 **Ultimo aggiornamento**: 2026-12-02 — Lorenzo Belli con Claude Code (0.64.3: errori di Microsoft nella scheda File senza
-barra doppia e con il nome dell'account, unita in `master`, tag `0.64.3`, non pushata; 0.64.2: scheda File con divisore e didascalia
+barra doppia e con il nome dell'account, unita in `master` e pushata, tag `0.64.3`; 0.64.2: scheda File con divisore e didascalia
 di Teams, modale Fathom nei bordi, toast dei prompt copiati, unita in `master` e pushata, tag `0.64.2`; 0.64.1: scheda File con cartelle Teams e file di
 supporto allo stesso livello, unita in `master` e pushata, tag `0.64.1`; 0.64.0: controllo di coerenza tra i documenti, unita in
 `master` e pushata, tag `0.64.0`, con il plugin `asdp` 0.24.0 su `main`, tag `0.24.0`; 0.63.0: sezioni di Amministrazione nella barra laterale, unita in `master` e pushata, tag `0.63.0`; 0.62.0: segnalazioni di problemi dell'app,
@@ -18,7 +18,7 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 
 ## Dove siamo
 
-- **Versione**: `0.64.3` su `master` con tag, non pushata (0.64.2 pushata con tag). La storia di ogni versione è nel CHANGELOG.
+- **Versione**: `0.64.3` su `master`, pushata con tag. La storia di ogni versione è nel CHANGELOG.
 - **Controllo di coerenza (0.64.0, ROADMAP 28)**: skill `asdp:coherence-review` (`draft`) nel plugin `asdp` 0.24.0 su
   `main`. Provata due volte in modalità file su un clone locale di PSW I01: trova le discordanze messe apposta e
   ignora le esche. Aperti: lettura dal connettore MCP non provata; due regole da decidere (ROADMAP 28).
