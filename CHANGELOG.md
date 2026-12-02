@@ -25,6 +25,28 @@
 
 ## Storia
 
+## [0.64.4] 2026-12-02 — Scheda con domanda e risposta sulle D risolte
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Pagina del documento: l'etichetta verde «Risolta · D[N]» apre una scheda con domanda, risposta e versione in
+  cui è stata applicata (dal registro «Domande risolte»). Si apre passando sopra, un clic la tiene aperta, Esc
+  o un clic fuori la chiude; funziona da tastiera e touch. Prima c'era solo il tooltip del browser, su una riga.
+- Pannello «Risolte»: passando su una riga compare la stessa scheda, a sinistra; il clic porta ancora al punto.
+- Confronto tra versioni e «Le tue modifiche nella bozza»: l'etichetta ha domanda e risposta (prima solo «D[N]»).
+- Design system: nuovo componente stock Popover e regola «Scheda di una D risolta» in `DESIGN.md`.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, test unitari (268) e build.
+- Browser, PSW, Architettura T2.2: scheda al passaggio, fissata con un clic, chiusa con Esc, aperta da tastiera;
+  il doppio clic sull'etichetta non apre la modifica; riga del pannello «Risolte» con scheda e salto al punto;
+  larghezza 375px; console senza errori.
+- Non provati nel browser: confronto tra versioni, «Le tue modifiche nella bozza», etichetta con più D.
+
 ## [0.64.3] 2026-12-02 — Scheda File: errori di Microsoft più chiari
 
 **Autore**: Lorenzo Belli con Claude Code

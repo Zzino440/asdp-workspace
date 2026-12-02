@@ -68,8 +68,8 @@ export function tracesOf(body: string): Trace[] {
 
 // Registro "## Domande risolte" in fondo al documento: la skill, quando toglie il blocco di una D[N]
 // applicata, ne lascia una riga | ID | Domanda | Risposta | Applicata in | Versione |.
-export type ResolvedQuestion = { title: string; answer: string };
-const RESOLVED_ROW = /^\|\s*(D\d+)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|/;
+export type ResolvedQuestion = { title: string; answer: string; version?: string };
+const RESOLVED_ROW = /^\|\s*(D\d+)\s*\|\s*([^|]*?)\s*\|\s*([^|]*?)\s*\|(?:[^|]*\|\s*([^|]*?)\s*\|)?/;
 
 export function resolvedOf(body: string): Map<string, ResolvedQuestion> {
   const resolved = new Map<string, ResolvedQuestion>();
@@ -77,7 +77,7 @@ export function resolvedOf(body: string): Map<string, ResolvedQuestion> {
   for (const line of body.split(/\r?\n/)) {
     if (/^#{1,2}\s/.test(line)) inside = /^##\s+Domande risolte\s*$/i.test(line);
     const row = inside && RESOLVED_ROW.exec(line);
-    if (row) resolved.set(row[1], { title: row[2], answer: row[3] });
+    if (row) resolved.set(row[1], { title: row[2], answer: row[3], ...(row[4] && { version: row[4] }) });
   }
   return resolved;
 }

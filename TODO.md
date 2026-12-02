@@ -59,6 +59,11 @@
 - [ ] **Interfaccia**: `confirm` / `prompt` nativi del browser al posto dei Dialog dell'app; informazioni solo nei
   tooltip `title` (invisibili da tastiera e touch); pagina del documento a 1366 px con circa 500 px al testo e
   un'intestazione che va a capo.
+- [ ] **Scheda al posto del tooltip dove c'è informazione per decidere** (come la scheda delle D risolte; al
+  secondo uso estrarre il guscio comune da `resolved-popover.tsx`): motivo delle «Modifiche richieste» nel Percorso
+  (`project-map.tsx`); D aperte nel Percorso e nel pannello «Domande» (titolo, stato, opzione scelta); «cosa è
+  successo» e nota troncati in Segnalazioni e Frizioni (da valutare una riga che si espande); «Da preparare» e team
+  nella tabella Progetti. L'avviso «L'app non ha accesso a questa repo» (`repositories.tsx`) va scritto in chiaro.
 - [ ] **Chiamate di troppo**: `get_project` dell'MCP fa una RPC `document_level` per tipo (circa 14);
   `markDocumentRead` ricalcola tutte le notifiche a ogni apertura di documento, oltre al layout.
 - [ ] **«Passa alla Fase N» non dice cosa non è approvato**: la fase avanza con documenti Completo che non hanno

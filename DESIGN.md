@@ -398,7 +398,15 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
 ### Menu (DropdownMenu, ContextMenu, Select)
 - `popover`, `rounded-lg`, padding 4px, `shadow-md` più anello `foreground` al 10%.
 
+### Scheda di una D risolta (Popover)
+- Popover stock (`popover`, `rounded-lg`, `shadow-md` più anello `foreground` al 10%), largo 320px, padding 12px.
+  Si apre passando sull'etichetta «Risolta · D[N]» nel testo (sotto l'etichetta; un clic la tiene aperta) o su
+  una riga del pannello «Risolte» (a sinistra della riga, così non copre le altre).
+- Per ogni D: pallino 8px `state-approved-border`, «D[N] · Risolta» peso 500 e, a destra, la versione `text-xs`
+  `muted-foreground`; poi «Domanda» e «Risposta» come etichette `text-xs` `muted-foreground` sopra il testo
+  `text-sm` (la risposta peso 500).
+
 ### Altri componenti stock
-- Dialog, Sheet, Switch, Toggle, ToggleGroup, Sonner, Label, Skeleton, Tooltip, Breadcrumb, Separator:
+- Dialog, Sheet, Popover, Switch, Toggle, ToggleGroup, Sonner, Label, Skeleton, Tooltip, Breadcrumb, Separator:
   shadcn senza modifiche di stile.
   Skeleton (`muted` che pulsa) sostituisce il testo «Caricamento…» dove il contenuto arriva in streaming.

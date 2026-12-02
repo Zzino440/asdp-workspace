@@ -25,6 +25,9 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 - **PSW I01, discordanze vere tra i documenti** trovate dalla skill, da sistemare o tenere come casi di prova:
   regione Azure (Requisiti «West Europe», Architettura «Italy North»); permessi Graph (Requisiti «solo delegati»,
   Architettura «applicativi»); conversione planimetrie di Milano (decisa nel Verbale, «da assegnare» in Architettura).
+- **In corso, ramo `feat/scheda-d-risolta` (0.64.4, non committato)**: scheda con domanda e risposta sull'etichetta
+  «Risolta · D[N]» e sulle righe del pannello «Risolte». Resta: riallineare l'artifact del design system
+  (componente Popover e regola «Scheda di una D risolta»).
 - **Resta della 0.63.0**: riallineare l'artifact del design system (sottovoci di
   Amministrazione nella regola della barra laterale).
 - **Resta della 0.62.0**: artifact
@@ -66,6 +69,8 @@ Priorità in [`docs/ROADMAP.md`](ROADMAP.md), idee in `TODO.md`. Qui solo ciò c
 Funzioni in `master` o sul ramo in corso non ancora provate fino in fondo, con la versione tra parentesi. Prove con file e Teams sempre
 su PSW, mai su PFS. Una voce provata si cancella.
 
+- Scheda delle D risolte (0.64.4): nel confronto tra versioni (Cronologia) e in «Le tue modifiche nella bozza»
+  l'etichetta deve aprire la scheda con domanda e risposta; un'etichetta con più D («Risolta · D1, D2») le elenca tutte.
 - Scheda File con i luoghi (0.64.1–0.64.2): con l'account Microsoft collegato, su un progetto con due cartelle Teams
   (es. GRA sul cloud dopo il deploy): luogo attivo, divisore, didascalia di Teams, tabella e passaggio a File di supporto.
 - Errori di Microsoft nella scheda File (0.64.3): su SIMPOA in sviluppo, una sola barra dei luoghi e il nome

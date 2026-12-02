@@ -48,7 +48,7 @@ Chi può annullare una richiesta già approvata?
 
 La skill porta ogni risposta dentro l'elemento a cui si riferisce e lascia una traccia, per esempio `→ risolto da D3`. Le domande senza risposta restano come sono.
 
-Nella pagina del documento i punti con la traccia sono evidenziati in verde con l'etichetta **Risolta · D3** (o **Aggiornato su indicazione utente**), così si vede subito cosa è cambiato rispetto al documento di partenza. Il pannello **Risolte**, sotto le domande, li elenca: un clic porta al punto. Nel PDF e nel Word pubblicati resta la traccia come testo.
+Nella pagina del documento i punti con la traccia sono evidenziati in verde con l'etichetta **Risolta · D3** (o **Aggiornato su indicazione utente**), così si vede subito cosa è cambiato rispetto al documento di partenza. Passando sull'etichetta si apre una scheda con la domanda, la risposta e la versione in cui è stata applicata; un clic la tiene aperta. Il pannello **Risolte**, sotto le domande, li elenca: passando su una riga compare la stessa scheda, un clic porta al punto. Nel PDF e nel Word pubblicati resta la traccia come testo.
 
 > **Nota:** la casella si spunta anche in **Modifica testo**: fai clic sulla casella dell'opzione e poi **Salva**. Chi lavora sui file in Claude Code o in un editor di testo cambia `- [ ]` in `- [x]`. L'Analisi Funzionale non ha caselle: i suoi punti aperti si rispondono nei Requisiti Consolidati.
 
