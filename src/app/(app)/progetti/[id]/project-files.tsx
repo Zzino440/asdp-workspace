@@ -121,6 +121,8 @@ export async function ProjectFiles({
       {action}
     </div>
   );
+  // Errore dentro la pagina già disegnata: la barra dei luoghi c'è già sopra.
+  const notice = (text: string) => <p className="text-sm text-muted-foreground">{text}</p>;
 
   if (!location) {
     return message(
@@ -143,6 +145,8 @@ export async function ProjectFiles({
     | { kind: "search"; results: { item: DriveItem; folder: string }[] };
   let error: string | null = null;
   let account: string | null = null;
+  // Nome dell'account per la riga "Microsoft: … · Scollega", letto a parte: resta anche se i file danno errore.
+  let accountRequest: Promise<string | null> = Promise.resolve(null);
   // null: attività non disponibile; nella vista File manca solo il segno delle novità.
   let activity: FileActivity[] | null = null;
   try {
@@ -153,35 +157,33 @@ export async function ProjectFiles({
         connect("Collega account Microsoft"),
       );
     }
-    // Nome dell'account in parallelo ai file: serve alla riga "Microsoft: … · Scollega".
-    const me = graph<{ displayName: string }>("/me?$select=displayName");
+    accountRequest = graph<{ displayName: string }>("/me?$select=displayName").then(
+      (me) => me.displayName,
+      () => null,
+    );
     const activityRequest = recentActivity(graph, location.drive_id, location.item_id, ACTIVITY_DAYS).catch((e) => {
       // Collegamento scaduto: lo gestisce il catch sotto. Ogni altro errore toglie solo l'attività.
       if (e instanceof MicrosoftError && e.reconnect) throw e;
       return null;
     });
     if (activityView) {
-      [activity, { displayName: account }] = await Promise.all([activityRequest, me]);
+      activity = await activityRequest;
       data = { kind: "search", results: [] };
     } else if (query) {
-      const [results, { displayName }, recent] = await Promise.all([
+      const [results, recent] = await Promise.all([
         searchFolder(graph, location.drive_id, location.item_id, query),
-        me,
         activityRequest,
       ]);
       activity = recent;
       data = { kind: "search", results };
-      account = displayName;
     } else {
-      const [current, items, { displayName }, recent] = await Promise.all([
+      const [current, items, recent] = await Promise.all([
         getItem(graph, location.drive_id, location.item_id, folder),
         listChildren(graph, location.drive_id, location.item_id, folder),
-        me,
         activityRequest,
       ]);
       activity = recent;
       data = { kind: "folder", current, items };
-      account = displayName;
     }
   } catch (e) {
     if (!(e instanceof MicrosoftError)) throw e;
@@ -191,6 +193,7 @@ export async function ProjectFiles({
       ? "Non hai accesso a questa cartella su Teams, oppure è stata spostata. Chiedi al PM di aggiungerti al Team o di ricollegarla."
       : "Microsoft non risponde: riprova tra poco.";
   }
+  account = await accountRequest;
 
   // Contatore della vista Attività (7 giorni) e pallino sulle cartelle con novità dell'ultima ora
   // (la data di una cartella non cambia quando cambia un file al suo interno).
@@ -284,11 +287,11 @@ export async function ProjectFiles({
 
       {activityView ? (
         error ? (
-          message(error)
+          notice(error)
         ) : activity ? (
           <FileActivityList activities={activity} base={base} keep={{ file: location.id }} folderParam="cartella" />
         ) : (
-          message("L'attività di questa cartella non è disponibile ora: riprova tra poco.")
+          notice("L'attività di questa cartella non è disponibile ora: riprova tra poco.")
         )
       ) : (
       <>
@@ -314,7 +317,7 @@ export async function ProjectFiles({
       </p>
 
       {error ? (
-        message(error)
+        notice(error)
       ) : (
         <FileSelection
           key={`${location.id}/${folder}/${query}`}

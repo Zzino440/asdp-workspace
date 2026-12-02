@@ -25,6 +25,25 @@
 
 ## Storia
 
+## [0.64.3] 2026-12-02 — Scheda File: errori di Microsoft più chiari
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Scheda File: quando Microsoft risponde con un errore a pagina già disegnata (per esempio «Non hai accesso a questa
+  cartella su Teams»), sotto compare solo il messaggio; prima la barra dei luoghi si ripeteva sopra il messaggio.
+  Valeva anche per la ricerca e per la vista Attività (difetto presente dalla 0.40.1).
+- Riga «Microsoft: … · Scollega»: il nome dell'account si legge a parte dai file e compare anche quando i file danno
+  errore (prima restava «account collegato»).
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, unit test (268) e build: ok.
+- Non visto nel browser: in locale non si riesce a far rispondere Graph con un errore. Da controllare su SIMPOA in
+  sviluppo (una sola barra dei luoghi, nome dell'account in fondo).
+
 ## [0.64.2] 2026-12-02 — Scheda File più chiara, modale Fathom, toast dei prompt copiati
 
 **Autore**: Lorenzo Belli con Claude Code
