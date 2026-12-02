@@ -65,7 +65,7 @@ export async function SupportFiles({
   params: SupportParams;
   // URL della scheda con la fonte scelta: i link aggiungono solo cartella, ricerca e ordinamento.
   base: string;
-  // Selettore della fonte (Teams | File di supporto), nella riga dei controlli.
+  // Selettore dei luoghi della scheda (cartelle Teams, File di supporto), nella riga dei controlli.
   sources: ReactNode;
 }) {
   const supabase = await createClient();
@@ -194,7 +194,7 @@ export async function SupportFiles({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Una riga di controlli, come in Teams: fonte, File | Attività. */}
+      {/* Una riga di controlli, come in Teams: luoghi, File | Attività. */}
       <div className="flex flex-wrap items-center gap-1 border-b pb-3">
         {sources}
         <div className="ml-auto flex items-center gap-1">
