@@ -25,6 +25,30 @@
 
 ## Storia
 
+## [0.64.1] 2026-12-02 — Scheda File: cartelle Teams e file di supporto allo stesso livello
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Scheda File del progetto: la barra in alto mostra i luoghi uno accanto all'altro, le cartelle Teams nell'ordine
+  di collegamento e poi «File di supporto», con icona (Teams o GitLab) e lo stesso stile per quello aperto. Prima
+  c'erano la fonte (Teams | File di supporto), un divisore e le cartelle Teams solo con più di una collegata.
+  Con una sola cartella compare il suo nome; senza cartelle resta «Teams», che porta a «Collega una cartella».
+  URL invariati (`?file=`, `?fonte=supporto`, `?supporto=`).
+- Barra in alto: nelle schede File, Frizioni, Impostazioni e nei documenti il nome del progetto riporta al suo
+  Percorso.
+- Guida: voce **File** in «Come si usa questa app».
+- Skill di progetto `analisi-opportunita` (`.claude/skills/`), solo per lo sviluppo.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, unit test (268) e build: ok.
+- Browser in locale: PSW in vista Teams (senza account Microsoft) e File di supporto, PFS senza cartelle
+  collegate, link `?supporto=riunioni`, larghezza mobile, console senza errori. Non provato: progetto con due
+  cartelle Teams e tabella dei file di Teams con account Microsoft collegato.
+
 ## [0.64.0] 2026-12-01 — Controllo di coerenza tra i documenti
 
 **Autore**: Lorenzo Belli con Claude Code

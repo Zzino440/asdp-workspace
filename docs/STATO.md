@@ -8,16 +8,15 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-01 — Lorenzo Belli con Claude Code (0.64.0: controllo di coerenza tra i documenti, unita in
+**Ultimo aggiornamento**: 2026-12-02 — Lorenzo Belli con Claude Code (0.64.1: scheda File con cartelle Teams e file di
+supporto allo stesso livello, unita in `master`, tag `0.64.1`, non pushata; 0.64.0: controllo di coerenza tra i documenti, unita in
 `master` e pushata, tag `0.64.0`, con il plugin `asdp` 0.24.0 su `main`, tag `0.24.0`; 0.63.0: sezioni di Amministrazione nella barra laterale, unita in `master` e pushata, tag `0.63.0`; 0.62.0: segnalazioni di problemi dell'app,
 unita in `master` e pushata, tag `0.62.0`; 0.61.1: domande del Percorso come link al punto del documento; 0.61.0: D[N] solo nei Requisiti Consolidati,
 unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `dst-claude-skills`, tag `0.23.0`).
 
 ## Dove siamo
 
-- **Versione**: `0.64.0` su `master`, pushata con tag. La storia di ogni versione è nel CHANGELOG.
-- **Ramo `feat/file-luoghi`** (committato, non unito né pushato): barra della scheda File con le cartelle Teams e File di supporto
-  allo stesso livello, con icona; Guida aggiornata. Da fare al merge: versione (PATCH), CHANGELOG.
+- **Versione**: `0.64.1` su `master` con tag, non pushata (0.64.0 pushata). La storia di ogni versione è nel CHANGELOG.
 - **Controllo di coerenza (0.64.0, ROADMAP 28)**: skill `asdp:coherence-review` (`draft`) nel plugin `asdp` 0.24.0 su
   `main`. Provata due volte in modalità file su un clone locale di PSW I01: trova le discordanze messe apposta e
   ignora le esche. Aperti: lettura dal connettore MCP non provata; due regole da decidere (ROADMAP 28).
@@ -65,6 +64,8 @@ Priorità in [`docs/ROADMAP.md`](ROADMAP.md), idee in `TODO.md`. Qui solo ciò c
 Funzioni in `master` o sul ramo in corso non ancora provate fino in fondo, con la versione tra parentesi. Prove con file e Teams sempre
 su PSW, mai su PFS. Una voce provata si cancella.
 
+- Scheda File con i luoghi (0.64.1): con l'account Microsoft collegato, su un progetto con due cartelle Teams (es. GRA
+  sul cloud dopo il deploy): luogo attivo evidenziato, tabella dei file e passaggio a File di supporto.
 - Controllo di coerenza (0.64.0, plugin 0.24.0): da Claude Desktop con il connettore locale, su PSW, incollare il
   prompt di «Controlla la coerenza» del Percorso: deve partire `asdp:coherence-review` e leggere dal connettore.
 - `report_bug` (0.62.0): da provare da Claude col connettore locale ricollegato (la riga deve comparire in
