@@ -25,6 +25,29 @@
 
 ## Storia
 
+## [0.64.2] 2026-12-02 — Scheda File più chiara, modale Fathom, toast dei prompt copiati
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Scheda File: un divisore separa le cartelle Teams da «File di supporto» nella barra dei luoghi; sotto la barra di
+  una cartella Teams una didascalia dice cosa contiene, come già per i file di supporto.
+- Modale «Importa da Fathom»: con il titolo di una riunione molto lungo lista e pulsanti uscivano dal bordo
+  destro (la colonna della griglia del dialogo si allargava fino al titolo); ora il titolo si tronca.
+- Prompt per Claude: dopo ogni copia (pulsanti «Copia prompt», menu «Chiedi a Claude», link delle D[N]) un toast
+  dice «Prompt copiato: incollalo in una nuova chat di Claude e invia.».
+- Guida: voce **File** in «Come si usa questa app», «Lanciare una skill».
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, unit test (268) e build: ok.
+- Browser: divisore su PSW in locale; correzione della modale Fathom provata sulla modale del cloud aggiungendo la
+  classe a mano (titolo lungo troncato, pulsanti dentro i bordi); toast dopo «Copia prompt per Claude» nel Percorso
+  di PSW (appunti simulati: il pannello del browser non li concede). Non visti: didascalia di Teams (serve un account
+  Microsoft collegato), toast da «Chiedi a Claude» e dalle D[N].
+
 ## [0.64.1] 2026-12-02 — Scheda File: cartelle Teams e file di supporto allo stesso livello
 
 **Autore**: Lorenzo Belli con Claude Code

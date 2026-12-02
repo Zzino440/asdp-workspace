@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GitBranch, Users } from "lucide-react";
@@ -59,18 +59,21 @@ async function Files({ params, searchParams }: { params: Promise<{ id: string }>
   // Selettore solo con più di un luogo: sta a sinistra nella riga dei controlli delle due viste.
   const sources = places.length > 1 && (
     <div className="flex flex-wrap items-center gap-1">
-      {places.map((p) => (
-        <Link
-          key={p.key}
-          href={p.href}
-          scroll={false}
-          aria-current={p.active ? "page" : undefined}
-          title={p.teams ? "Cartella di Teams (SharePoint)" : "File di supporto nella repo documenti su GitLab"}
-          className={buttonVariants({ variant: p.active ? "secondary" : "ghost", size: "sm" })}
-        >
-          {p.teams ? <Users /> : <GitBranch />}
-          {p.label}
-        </Link>
+      {places.map((p, i) => (
+        <Fragment key={p.key}>
+          {/* Divisore tra le cartelle Teams e i file di supporto. */}
+          {!p.teams && i > 0 && <span className="mx-2 h-4 w-px bg-border" aria-hidden />}
+          <Link
+            href={p.href}
+            scroll={false}
+            aria-current={p.active ? "page" : undefined}
+            title={p.teams ? "Cartella di Teams (SharePoint)" : "File di supporto nella repo documenti su GitLab"}
+            className={buttonVariants({ variant: p.active ? "secondary" : "ghost", size: "sm" })}
+          >
+            {p.teams ? <Users /> : <GitBranch />}
+            {p.label}
+          </Link>
+        </Fragment>
       ))}
     </div>
   );
