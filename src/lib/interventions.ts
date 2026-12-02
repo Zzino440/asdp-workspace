@@ -17,10 +17,12 @@ export type Intervention = {
   status: string;
   start_date: string | null;
   end_date: string | null;
+  // «Documenti pronti entro»: la data su cui il Percorso critico misura lo scostamento.
+  docs_due_date?: string | null;
   created_at: string;
 };
 
-export const INTERVENTION_COLUMNS = "id, code, name, nature, current_phase, status, start_date, end_date, created_at";
+export const INTERVENTION_COLUMNS = "id, code, name, nature, current_phase, status, start_date, end_date, docs_due_date, created_at";
 
 const CODE = /^I\d{2,}$/;
 const FOLDER = /^interventi\/(I\d{2,})\//;
