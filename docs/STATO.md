@@ -20,11 +20,16 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 ## Dove siamo
 
 - **Versione**: `0.65.0` su `master`, pushata con tag. La storia di ogni versione è nel CHANGELOG.
-- **In corso, ramo `feat/percorso-critico` (ROADMAP 29, prevista 0.66.0)**: scheda «Percorso critico». Piano
-  approvato da Lorenzo il 2026-12-03, in otto passi: 1 ramo e documenti, 2 calcolo e 3 migrazione fatti (migrazione applicata solo in locale); 2 `src/lib/workdays.ts` e
-  `src/lib/critical-path.ts` con test; 3 migrazione `critical_path` e pgTAP; 4 caricamento, azioni e scheda;
-  5 etichetta «Critico» nel Percorso; 6 `get_project`; 7 Guida, `DESIGN.md`, CHANGELOG, versione; 8 scheda del
-  componente nell'artifact del design system, con l'ok di Lorenzo.
+- **In corso, ramo `feat/percorso-critico` (ROADMAP 29, 0.66.0, non unito né pushato)**: scheda «Percorso critico»
+  scritta per intero: calcolo (`src/lib/workdays.ts`, `src/lib/critical-path.ts`), due migrazioni applicate solo in
+  locale (`critical_path`, `feature_work`), scheda, passo «Sviluppo» per Feature, etichetta «Critico» nel Percorso,
+  `plan` in `get_project`, Guida, `DESIGN.md`. Passano typecheck, lint, test unitari e pgTAP. **Non fatti**: build di
+  produzione e prove nel browser dopo il passo «Sviluppo» (GitLab non raggiungibile il 2026-12-03; elenco in «Da
+  provare»); scheda del componente nell'artifact del design system, con l'ok di Lorenzo. Anteprima:
+  https://claude.ai/artifact/1JqNSr7EWwfe1zyzXeEL49.
+- **Percorso critico, valori da confermare con Lorenzo**: durate predefinite per tipo (`document_types.default_days`:
+  T1.4 8, P1.3 5, T2.2 5, T4.2 4, gli altri 1–3; sviluppo 10 in `critical-path.ts`) e 4 ottobre tra le festività
+  dal 2026 (`workdays.ts`).
 - **Controllo di coerenza (0.64.0, ROADMAP 28)**: skill `asdp:coherence-review` (`draft`) nel plugin `asdp` 0.24.0 su
   `main`. Provata due volte in modalità file su un clone locale di PSW I01: trova le discordanze messe apposta e
   ignora le esche. Aperti: lettura dal connettore MCP non provata; due regole da decidere (ROADMAP 28).
@@ -45,7 +50,7 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 - **Cloud di test**: acceso dal 2026-11-30, 41 migrazioni (ultima `20261201210718_bug_reports`). Vercel
   fa il deploy da `master`; non è stato controllato che il deploy sia quello dell'ultimo push. Dati: solo il
   progetto `1234` e un utente; PSW va ricreato per le prove Teams. Usare solo `asdp-workspace.vercel.app`.
-- **DB locale**: 41 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
+- **DB locale**: 43 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
   `asdp-sandbox/psw/adsp`, Lorenzo PM e TL, intervento I02). `admin@asdp.test` non ha un account Microsoft collegato.
 - **pgTAP**: passano tutti, in CI e in locale anche con i dati oltre il seed.
 - **PSW, file di prova**: in `asdp-sandbox/psw/adsp` intervento I02 restano `PSW-RequirementsConsolidated-TEST.md`
@@ -73,6 +78,13 @@ Priorità in [`docs/ROADMAP.md`](ROADMAP.md), idee in `TODO.md`. Qui solo ciò c
 Funzioni in `master` o sul ramo in corso non ancora provate fino in fondo, con la versione tra parentesi. Prove con file e Teams sempre
 su PSW, mai su PFS. Una voce provata si cancella.
 
+- Percorso critico (0.66.0, ramo `feat/percorso-critico`), su PSW: «Salva piano» dopo aver cambiato una durata
+  (il 2026-12-03 sul server di sviluppo già aperto dava «Cannot read properties of undefined (reading 'apply')» e un
+  errore di idratazione sulle schede: ipotesi non confermata, moduli vecchi lato server; riprovare dopo un riavvio
+  di `pnpm dev`); ricarica e durata salvata; «Registra le date» dello sviluppo; segnare un documento Completo e
+  vedere la barra verde e la fine spostata, poi revocare; I02 con «Attende T2.4 di I01»; etichetta «Critico» nel
+  Percorso; utente senza permesso (niente maniglie né − / +); «Documenti pronti entro» dal form dell'intervento;
+  `get_project` dal connettore locale (`plan` uguale alla scheda); `pnpm build`.
 - Diagrammi Mermaid (0.65.0): in Cronologia e nel confronto tra versioni il diagramma deve disegnarsi; salvare un
   documento con un blocco `mermaid` da «Modifica testo» non deve cambiare il blocco. Sul cloud, dopo il deploy, la T2.2.
 - Scheda delle D risolte (0.64.4): nel confronto tra versioni (Cronologia) e in «Le tue modifiche nella bozza»

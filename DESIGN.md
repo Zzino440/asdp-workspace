@@ -361,6 +361,27 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
 - Un clic isola la fase: nella lista resta solo lei, aperta (`aria-pressed`). Un secondo clic sulla stessa
   fase, o il pulsante ghost `sm` «Mostra tutte le fasi» sotto lo stepper, torna a tutte le fasi.
 
+### Piano a barre (Percorso critico)
+- Card `rounded-xl` con tre parti divise da `border`: catena critica (Badge `primary` in `font-mono` uniti da
+  ChevronRight; Badge `outline` per un passo di un altro intervento), tabella dei passi, legenda `text-xs`
+  `muted-foreground`.
+- Tabella a quattro colonne (passo, durata, margine, asse del tempo), larghezza minima 58rem dentro un riquadro
+  che scorre in orizzontale. Fascia di gruppo su `muted` («Passi comuni», poi una per Feature). Ogni riga è un
+  pulsante alto 56px: hover `muted` al 50%, riga scelta su `accent` (`aria-pressed`).
+- Asse in giorni lavorativi con una tacca `border` al 60% ogni cinque, etichettata con la data in `text-xs`.
+- Barra alta 20px `rounded-sm`: passo fatto `state-approved` con bordo `state-approved-border`; passo critico
+  `primary`; passo con margine `secondary`; passo di un altro intervento solo bordo tratteggiato
+  `muted-foreground`. Il margine è un riquadro tratteggiato `muted-foreground` alto 16px dopo la barra;
+  l'attesa di un altro intervento una linea puntinata `muted-foreground`.
+- Linee verticali: oggi 2px `foreground`; fine prevista 2px tratteggiata `destructive`; «Documenti pronti entro»
+  2px puntinata `foreground` al 60%.
+- Maniglia sul bordo destro delle barre modificabili: area 16×32px con cursore di ridimensionamento e un segno
+  4×12px `rounded-full` (`primary-foreground` sulla barra critica, `foreground` sulle altre). La stessa durata
+  si cambia da tastiera con i pulsanti `outline` `icon` − e + del dettaglio.
+- «Critico» è sempre anche scritto (colonna Margine in `primary` peso 500): il colore da solo non basta.
+- Le schede degli interventi sopra il piano sono link `rounded-xl` su `card`; quella aperta ha bordo e anello
+  `primary`.
+
 ### Gruppo progetto della Dashboard
 - In cima tre riquadri in riga (`grid-cols-3`, gap 12px), a tutta larghezza: `card`, `rounded-lg`, `px-4 py-3`,
   etichetta `text-xs` `muted-foreground` e numero `text-2xl` peso 500. «Tocca a te», «Da approvare», «In attesa

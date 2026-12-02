@@ -50,7 +50,7 @@ export const GUIDA: GuidaPagina[] = [
     file: "percorso-critico",
     sezione: "Inizia qui",
     titolo: "Il percorso critico",
-    sottotitolo: "Quando saranno pronti i documenti di un intervento e quali passi decidono quella data.",
+    sottotitolo: "Quando finisce un intervento e quali passi decidono quella data.",
   },
 
   // Le fasi

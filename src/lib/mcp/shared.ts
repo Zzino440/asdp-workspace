@@ -43,6 +43,7 @@ export const interventionInfo = (i: Intervention) => ({
   status: i.status,
   start_date: i.start_date,
   end_date: i.end_date,
+  docs_due_date: i.docs_due_date ?? null,
 });
 
 // Dati di un documento come li mostra la mappa del Percorso.

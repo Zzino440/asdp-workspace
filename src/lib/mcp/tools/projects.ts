@@ -8,7 +8,8 @@ import { GUIDA, guidaHref } from "@/lib/guida";
 import { defaultIntervention, type Intervention } from "@/lib/interventions";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { derivePath } from "@/lib/percorso";
-import { loadPathInput } from "@/lib/project-steps";
+import { buildPlanModel, planSummary, schedulePlans, stepId } from "@/lib/critical-path";
+import { loadPlanInput } from "@/lib/project-steps";
 import { createProjectWithSetup, loadSetupState, missingSteps, TEAMS_FOLDERS } from "@/lib/workspace";
 import {
   type ClientFor,
@@ -99,7 +100,13 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
         "usare; action create, complete o review = documento di prodotto da rivedere per l'intervento; leads_to = tipo del " +
         "passo della fase attuale che aspetta questo documento, quando next_step è un suo prerequisito), parallel_steps " +
         "(passi di fasi successive che si possono anticipare, senza cambiare la fase dell'intervento) e behind " +
-        "(passi aperti delle fasi precedenti, restano da fare); ogni passo ha requires_missing (tipi da preparare prima). " +
+        "(passi aperti delle fasi precedenti, restano da fare); ogni passo ha requires_missing (tipi da preparare prima) e " +
+        "critical (true = è sulla catena critica: un suo ritardo sposta la fine dell'intervento). plan è il percorso critico " +
+        "dell'intervento, come nella scheda «Percorso critico» dell'app: expected_end (fine calcolata), planned_end (fine " +
+        "prevista dell'intervento), delay_days (giorni lavorativi oltre la fine prevista; negativo = margine; null senza " +
+        "data), documents_ready e documents_due (quando sono pronti i documenti e il traguardo «Documenti pronti entro»), " +
+        "critical_steps (passi senza margine ancora da chiudere; code null = lo sviluppo di una Feature) e " +
+        "default_durations (passi che nessuno ha ancora stimato). Ogni intervento aperto in interventions ha il suo plan. " +
         "Per ogni tipo di documento del framework: fase, " +
         "cartella, skill, scope (prodotto = un file per progetto, rivisto a ogni intervento; intervento = uno per " +
         "intervento), per_feature (un documento per Feature), requires (tipi che devono essere pronti prima), optional (facoltativo per la natura dell'intervento: " +
@@ -123,7 +130,7 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
       if (requested && !interventions.some((i) => i.code === requested))
         return failure(`Intervento ${requested} non trovato: usa list_projects per vedere gli interventi del progetto.`);
       const selected = requested ? interventions.find((i) => i.code === requested)! : defaultIntervention(interventions);
-      const [{ data: info }, { data: members }, { data: repositories }, { data: types }, pathInput, setup, { data: folders }] = await Promise.all([
+      const [{ data: info }, { data: members }, { data: repositories }, { data: types }, planInput, setup, { data: folders }] = await Promise.all([
         supabase
           .from("projects")
           .select(
@@ -137,11 +144,20 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
           .from("document_types")
           .select("code, name, phase, folder, skill_name, per_feature, scope, requires")
           .order("sort_order"),
-        loadPathInput(supabase, id),
+        loadPlanInput(supabase, id),
         loadSetupState(supabase, id),
         supabase.from("project_file_locations").select("label, web_url").eq("project_id", id).order("created_at"),
       ]);
+      const pathInput = planInput.path;
       const steps = derivePath(pathInput, { intervention: selected?.code });
+      // Percorso critico: lo stesso calcolo della scheda dell'app, per ogni intervento.
+      const model = buildPlanModel(planInput);
+      const plans = schedulePlans(model);
+      const planOf = (code: string | undefined) => {
+        const plan = plans.find((p) => p.intervention.code === code);
+        return plan ? planSummary(model, plan) : null;
+      };
+      const critical = new Set(plans.find((p) => p.intervention.code === selected?.code)?.critical ?? []);
       const levels = await Promise.all((types ?? []).map((t) => documentLevel(supabase, id, t.code)));
       const team = (members ?? []).map((m) => {
         const profile = m.profiles as unknown as { full_name: string; email: string } | null;
@@ -162,6 +178,8 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
         document: s.doc ? docInfo(s.doc) : null,
         requires_missing: s.missing.map((m) => m.code),
       });
+      // critical vale per l'intervento descritto: sugli altri la catena critica è in interventions[].plan.
+      const ownStep = (s: NonNullable<typeof next>) => ({ ...step(s), critical: critical.has(stepId(s.code, s.feature)) });
       const nextOf = (i: Intervention) => {
         if (i.status !== "aperto") return undefined;
         const n = i.code === selected?.code ? steps : derivePath(pathInput, { intervention: i.code });
@@ -170,10 +188,15 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
       return text({
         ...info,
         intervention: selected ? interventionInfo(selected) : null,
-        interventions: interventions.map((i) => ({ ...interventionInfo(i), next_step: nextOf(i) })),
-        next_step: next ? { ...step(next), leads_to: goal?.code ?? null } : null,
-        parallel_steps: parallel.map(step),
-        behind: behind.map(step),
+        interventions: interventions.map((i) => ({
+          ...interventionInfo(i),
+          next_step: nextOf(i),
+          plan: i.status === "aperto" ? planOf(i.code) : undefined,
+        })),
+        plan: planOf(selected?.code),
+        next_step: next ? { ...ownStep(next), leads_to: goal?.code ?? null } : null,
+        parallel_steps: parallel.map(ownStep),
+        behind: behind.map(ownStep),
         team,
         my_roles: (members ?? []).find((m) => m.user_id === userId)?.roles ?? [],
         code_repositories: repositories ?? [],

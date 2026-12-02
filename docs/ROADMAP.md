@@ -15,13 +15,17 @@
 
 - **Perché**: il Percorso dice il prossimo passo, non quando finisce l'intervento né quali passi decidono quella data.
 - **Cosa**: scheda «Percorso critico» del progetto, un piano per intervento: passi = documenti ASDP (con le Feature
-  coperte da documenti), dipendenze dal catalogo, durate in giorni lavorativi date da PM o TL (anche trascinando le
-  barre), date reali per i passi fatti. Si salvano solo le durate e la data «Documenti pronti entro»; il resto si
-  calcola in lettura, così la chiusura di un documento aggiorna il piano da sola. Etichetta «Critico» nel Percorso
-  e campi `plan` in `get_project`.
+  coperte da documenti) e, in fondo a ogni Feature, lo «Sviluppo» con inizio e fine segnati a mano; dipendenze dal
+  catalogo, durate in giorni lavorativi date da PM o TL (anche trascinando le barre), date reali per i passi fatti.
+  Si salvano solo durate, date dello sviluppo e «Documenti pronti entro»; il resto si calcola in lettura, così la
+  chiusura di un documento aggiorna il piano da sola. Scostamento sulla fine prevista dell'intervento. Etichetta
+  «Critico» nel Percorso e campi `plan` in `get_project`.
 - **Regola solo del piano**: un passo senza prerequisiti parte dopo quello che lo precede nell'ordine del catalogo.
-- **Fuori**: Dashboard, notifica di sforamento, dipendenze aggiunte dal PM, passo «Sviluppo».
-- **Fatto quando**: il PM vede fine prevista e scostamento di ogni intervento aperto e, chiudendo un documento, il
+- **Stato**: scritta sul ramo `feat/percorso-critico` (0.66.0, non unita). Restano le prove nel browser
+  (`docs/STATO.md`, «Da provare»).
+- **Fuori**: Dashboard, notifica di sforamento, dipendenze aggiunte dal PM.
+- **Poi**: inizio e fine dello sviluppo ricavati da branch e merge request delle repo di codice su GitLab.
+- **Fatto quando**: il PM vede fine calcolata e scostamento di ogni intervento aperto e, chiudendo un documento, il
   piano si sposta senza toccarlo.
 
 ### 5. [ ] Ponte passo → Claude

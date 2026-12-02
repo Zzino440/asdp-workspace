@@ -1,10 +1,10 @@
-Il **Percorso critico** è una scheda del progetto. Per ogni intervento risponde a due domande: quando saranno pronti i documenti, e quali passi decidono quella data. Un giorno in più su un passo critico sposta la fine; gli altri passi hanno un margine.
+Il **Percorso critico** è una scheda del progetto. Per ogni intervento risponde a due domande: quando finisce, e quali passi decidono quella data. Un giorno in più su un passo critico sposta la fine; gli altri passi hanno un margine.
 
-Il piano copre i documenti dell'intervento, dal kickoff ai piani di lavoro delle Feature. Lo sviluppo del codice non è un passo del piano.
+Il piano copre i documenti dell'intervento, dal kickoff ai piani di lavoro delle Feature, e in fondo a ogni Feature lo **Sviluppo**.
 
 ## Leggere il piano
 
-In alto c'è una scheda per ogni intervento aperto, con quattro dati: **Fine prevista**, **Documenti pronti entro**, **Scostamento** e **Passi critici**. Un clic su una scheda apre il piano di quell'intervento.
+In alto c'è una scheda per ogni intervento aperto, con quattro dati: **Fine calcolata** (quella del piano), **Fine prevista** (quella scritta sull'intervento), **Scostamento** tra le due e **Passi critici**. Sotto, quando saranno pronti i documenti. Un clic su una scheda apre il piano di quell'intervento.
 
 Sotto, la **catena critica** elenca in ordine i passi senza margine ancora da chiudere. Poi il piano a barre: una riga per passo, con una fascia **Passi comuni** e una fascia per ogni Feature che ha almeno un documento.
 
@@ -16,7 +16,8 @@ Sotto, la **catena critica** elenca in ordine i passi senza margine ancora da ch
 | Barra tratteggiata, «Di I01» | Documento di prodotto che chiude un altro intervento: qui è solo un'attesa |
 | Linea puntinata | Il passo è fermo ad aspettare quel documento |
 | Linea bianca | Oggi |
-| Linea rossa tratteggiata | La data «Documenti pronti entro» |
+| Linea rossa tratteggiata | La fine prevista dell'intervento |
+| Linea puntinata verticale | La data «Documenti pronti entro» |
 
 Un clic su una riga apre a destra il dettaglio del passo: stato, durata, inizio e fine, fine al più tardi, margine, cosa serve prima e cosa sblocca.
 
@@ -24,13 +25,19 @@ Un clic su una riga apre a destra il dettaglio del passo: stato, durata, inizio 
 
 Le date non si inseriscono: l'app le calcola ogni volta che apri la scheda.
 
-- **Passi fatti**: l'inizio è il primo salvataggio del documento, la fine è quando è stato segnato **Completo**. Se un documento torna In corso (revoca o modifiche richieste), il passo si riapre e vale la chiusura successiva.
+- **Documenti fatti**: l'inizio è il primo salvataggio del documento, la fine è quando è stato segnato **Completo**. Se un documento torna In corso (revoca o modifiche richieste), il passo si riapre e vale la chiusura successiva.
 - **Passi in corso**: l'inizio è reale; la fine è inizio più durata, mai prima di oggi.
 - **Passi da fare**: partono quando sono pronti i passi che servono prima, mai prima di oggi.
 
 Quindi quando un documento viene chiuso, in anticipo o in ritardo, il piano si sposta da solo: non c'è niente da aggiornare a mano.
 
 I giorni sono lavorativi: dal lunedì al venerdì, senza le festività nazionali. Un documento chiuso con un push diretto su GitLab prende come fine il suo ultimo salvataggio; un documento mai passato dall'app risulta fatto con **date non note** e non conta nel ritardo.
+
+## Lo sviluppo
+
+Dopo i documenti di una Feature viene il passo **Sviluppo**. Non è un documento, quindi l'app non sa da sola quando parte e quando finisce: nel dettaglio del passo amministratore, PM o TL scrivono **Iniziato il** e **Finito il** e premono **Registra le date**. Finché non è iniziato si comporta come gli altri passi da fare, con la sua durata (dieci giorni se nessuno l'ha stimata).
+
+Prima che una Feature abbia un documento, c'è un solo passo Sviluppo per la «Prima Feature»: la fine calcolata è un minimo.
 
 ## L'ordine dei passi
 
@@ -51,7 +58,7 @@ Finché non premi **Salva piano** stai solo provando: il piano salvato non cambi
 
 Un passo che nessuno ha stimato ha una **durata predefinita**, diversa per tipo di documento; la scheda dice quanti ne restano.
 
-La data **Documenti pronti entro** si imposta da **Modifica** nel menu **⋯ Intervento** del Percorso. Senza quella data lo scostamento non si calcola. La **Fine prevista** dell'intervento resta la consegna e non entra nel calcolo.
+Lo scostamento si misura sulla **Fine prevista** dell'intervento; senza quella data non si calcola. **Documenti pronti entro** è un traguardo intermedio facoltativo: la scheda dice se i documenti lo rispettano. Entrambe le date si impostano da **Modifica** nel menu **⋯ Intervento** del Percorso.
 
 ## Più interventi insieme
 
@@ -59,4 +66,4 @@ Ogni intervento ha il suo piano. L'unico legame sono i documenti di prodotto (Ar
 
 ## Nel resto dell'app
 
-Nel Percorso i passi sulla catena critica hanno l'etichetta **Critico**. Claude, dal connettore, vede fine prevista, scostamento e passi critici dell'intervento.
+Nel Percorso i documenti sulla catena critica hanno l'etichetta **Critico**. Claude, dal connettore, vede fine prevista, scostamento e passi critici dell'intervento.

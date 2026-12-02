@@ -25,6 +25,42 @@
 
 ## Storia
 
+## [0.66.0] 2026-12-03 — Percorso critico dell'intervento
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Progetto: nuova scheda «Percorso critico». Per ogni intervento aperto mostra fine calcolata, fine prevista,
+  scostamento e passi critici; sotto, la catena critica e un piano a barre con i passi comuni e una fascia per
+  Feature. I passi sono i documenti ASDP e, in fondo a ogni Feature, lo «Sviluppo».
+- Le date si calcolano a ogni lettura: inizio dal primo salvataggio del documento, fine da quando è stato segnato
+  Completo. Un documento chiuso prima o dopo sposta il piano senza toccarlo. Giorni lavorativi, senza le festività
+  nazionali.
+- Amministratore, PM e TL danno le durate trascinando il bordo destro della barra o con − e + nel dettaglio del
+  passo; le modifiche sono una bozza fino a «Salva piano». Dello sviluppo segnano a mano inizio e fine.
+- Più interventi: un documento di prodotto non ancora pronto sta nel piano dell'intervento col codice più basso;
+  gli altri lo aspettano («Attende T2.4 di I01»).
+- Intervento: nuovo campo «Documenti pronti entro», traguardo intermedio del piano.
+- Percorso: etichetta «Critico» sul Prossimo passo e sulle righe dei passi senza margine.
+- MCP `get_project`: `plan` per l'intervento e per ogni intervento aperto, `critical` sui passi,
+  `docs_due_date` sugli interventi; una riga nelle istruzioni del server.
+- Guida: nuova pagina «Il percorso critico», con il «?» della scheda; «Come si usa questa app».
+- Design system: regola «Piano a barre» in `DESIGN.md` (solo token esistenti).
+
+### Migrazioni e configurazione
+- `20261202233255_critical_path`: `document_types.default_days`, `interventions.docs_due_date`, tabella
+  `intervention_step_plans`, vista `document_step_dates`.
+- `20261202234735_feature_work`: tabella `intervention_feature_work`.
+- Applicate solo al DB locale: sul cloud vanno portate con `supabase db push --remote` prima del deploy.
+
+### Test eseguiti
+- Typecheck, lint, test unitari (283), pgTAP delle due migrazioni (17).
+- Browser, PSW, prima del passo «Sviluppo»: la scheda si apre con i dati veri, selezione del passo, − e +,
+  trascinamento della barra con ricalcolo.
+- Non provati: «Salva piano» (sul server di sviluppo aperto dava errore, forse per moduli vecchi lato server),
+  date dello sviluppo, etichetta «Critico» nel Percorso, `get_project`, build di produzione. GitLab non era
+  raggiungibile.
+
 ## [0.65.0] 2026-12-02 — Diagrammi Mermaid disegnati in lettura
 
 **Autore**: Lorenzo Belli con Claude Code

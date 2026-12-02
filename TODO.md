@@ -42,6 +42,12 @@
 
 ## Bug e debiti visti
 
+- [ ] **Percorso critico: le Feature risultano in parallelo anche se le segue la stessa persona** (2026-12-03).
+  Il piano non conosce il carico: serve almeno un avviso «stesso owner su passi sovrapposti».
+- [ ] **Percorso critico: documenti senza eventi hanno «date non note»** (salvati prima del 2026-11-26 o mai
+  passati dall'app). Recupero da fare leggendo i commit di GitLab; un file rinominato perde l'inizio reale.
+- [ ] **Percorso critico: il piano iniziale non resta** (2026-12-03). Cambiando una durata si perde la stima di
+  partenza; il ritardo si misura solo sui passi già stimati quando sono stati chiusi.
 - [ ] **Export PDF e Word: i diagrammi Mermaid escono come codice** (2026-12-02, dalla 0.65.0 in lettura si
   vedono disegnati). Il PDF gira con JavaScript spento per sicurezza (`export/pdf.ts`); Word vuole un'immagine.
 - [ ] **La pagina documento non ricorda l'intervento** (2026-12-01, su PSW in locale): aprendo un documento di I01
