@@ -9,12 +9,23 @@ import { DocumentStateBadge } from "@/components/document-state-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { overrideKey, planDay, planLastDay, type PlanModel, type ScheduledPlan, type ScheduledStep, schedulePlans } from "@/lib/critical-path";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  maxDays,
+  overrideKey,
+  planDay,
+  planLastDay,
+  type PlanModel,
+  type ScheduledPlan,
+  type ScheduledStep,
+  schedulePlans,
+} from "@/lib/critical-path";
 import { NATURE_LABELS } from "@/lib/labels";
-import { saveStepPlans, setDocumentTypeSkipped } from "../actions";
+import { saveFeatureWork, saveStepPlans, setDocumentTypeSkipped, setFeatureWorkDates } from "../actions";
 
 // Scheda Percorso critico: schede degli interventi, catena critica, piano a barre e pannello del
-// passo. Le durate cambiate qui sono una bozza (si prova «cosa succede se») finché non si salva; le
+// passo (documenti e, in fondo a ogni Feature, lo sviluppo). Le durate cambiate qui sono una bozza (si prova «cosa succede se») finché non si salva; le
 // date le ricalcola schedulePlans, lo stesso del server.
 
 const COLUMNS = "grid grid-cols-[18rem_4.5rem_6.5rem_minmax(26rem,1fr)] items-center";
@@ -22,7 +33,8 @@ const COLUMNS = "grid grid-cols-[18rem_4.5rem_6.5rem_minmax(26rem,1fr)] items-ce
 const shortDate = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("it-IT", { day: "numeric", month: "short", timeZone: "UTC" });
 const daysLabel = (n: number) => (n === 1 ? "1 giorno" : `${n} giorni`);
-const stepLabel = (s: Pick<ScheduledStep, "code" | "feature">) => (s.feature ? `${s.code} · ${s.feature}` : s.code);
+const stepLabel = (s: Pick<ScheduledStep, "code" | "feature" | "work" | "name">) =>
+  [s.work ? s.name : s.code, s.feature].filter(Boolean).join(" · ");
 const deltaLabel = (delay: number | null) =>
   delay === null ? "—" : delay > 0 ? `${daysLabel(delay)} oltre` : delay < 0 ? `${daysLabel(-delay)} di margine` : "In linea";
 
@@ -56,7 +68,7 @@ export function CriticalPath({
   // Asse in giorni lavorativi, a blocchi di cinque; fermo mentre si trascina una barra.
   const axis = frozen ?? {
     from: Math.floor(Math.min(iv.start, ...plan.steps.map((s) => s.start)) / 5) * 5,
-    to: (Math.ceil(Math.max(plan.end, iv.due ?? 0, model.today + 1, ...plan.steps.map((s) => s.lateEnd)) / 5) + 1) * 5,
+    to: (Math.ceil(Math.max(plan.end, iv.due ?? 0, iv.docsDue ?? 0, model.today + 1, ...plan.steps.map((s) => s.lateEnd)) / 5) + 1) * 5,
   };
   const span = axis.to - axis.from;
   const left = (x: number) => `${((x - axis.from) / span) * 100}%`;
@@ -65,20 +77,23 @@ export function CriticalPath({
 
   const setDays = (s: ScheduledStep, value: number) => {
     const key = overrideKey(iv.code, s.id);
-    const days = Math.min(60, Math.max(1, value));
+    const days = Math.min(maxDays(s), Math.max(1, value));
     setDraft((d) => (d[key] === days ? d : { ...d, [key]: days }));
   };
 
   const save = () =>
     startTransition(async () => {
       for (const p of plans) {
-        const rows = p.steps
-          .filter((s) => draft[overrideKey(p.intervention.code, s.id)] !== undefined)
-          .map((s) => ({ type_code: s.code, feature: s.feature ?? "", days: s.days }));
-        if (rows.length === 0) continue;
-        const result = await saveStepPlans(p.intervention.id, rows);
-        if (result.error) {
-          toast.error(result.error);
+        const changed = p.steps.filter((s) => draft[overrideKey(p.intervention.code, s.id)] !== undefined);
+        const rows = changed.filter((s) => !s.work).map((s) => ({ type_code: s.code, feature: s.feature ?? "", days: s.days }));
+        const work = changed.filter((s) => s.work).map((s) => ({ feature: s.feature ?? "", days: s.days }));
+        const results = [
+          rows.length > 0 ? await saveStepPlans(p.intervention.id, rows) : null,
+          work.length > 0 ? await saveFeatureWork(p.intervention.id, work) : null,
+        ];
+        const failed = results.find((r) => r?.error);
+        if (failed) {
+          toast.error(failed.error);
           return;
         }
       }
@@ -90,6 +105,14 @@ export function CriticalPath({
     startTransition(async () => {
       const result = await setDocumentTypeSkipped(iv.id, code, skipped);
       if (result.error) toast.error(result.error);
+    });
+
+  const setWorkDates = (s: ScheduledStep, formData: FormData) =>
+    startTransition(async () => {
+      const day = (name: string) => String(formData.get(name) ?? "") || null;
+      const result = await setFeatureWorkDates(iv.id, s.feature ?? "", { started_on: day("started_on"), done_on: day("done_on") });
+      if (result.error) toast.error(result.error);
+      else toast.success("Date dello sviluppo registrate.");
     });
 
   const dragStart = (s: ScheduledStep) => (e: PointerEvent<HTMLSpanElement>) => {
@@ -161,7 +184,7 @@ export function CriticalPath({
         {iv.closed && <li>Intervento chiuso: il piano è in sola lettura.</li>}
         {!iv.closed && iv.due === null && (
           <li>
-            Manca la data «Documenti pronti entro»: senza, lo scostamento non si calcola. Si imposta da «Modifica»
+            Manca la fine prevista dell&apos;intervento: senza, lo scostamento non si calcola. Si imposta da «Modifica»
             dell&apos;intervento, nel Percorso.
           </li>
         )}
@@ -172,7 +195,7 @@ export function CriticalPath({
           </li>
         )}
         {iv.firstFeatureOnly && (
-          <li>Nessuna Feature ha ancora un documento: i passi per Feature valgono per la prima e la fine prevista è un minimo.</li>
+          <li>Nessuna Feature ha ancora un documento: i passi per Feature valgono per la prima e la fine calcolata è un minimo.</li>
         )}
       </ul>
 
@@ -238,11 +261,11 @@ export function CriticalPath({
                       >
                         <span className="flex min-w-0 flex-col gap-1 px-4 py-2">
                           <span className="flex min-w-0 items-center gap-2">
-                            <span className="font-mono text-[13px] text-muted-foreground">{s.code}</span>
+                            {!s.work && <span className="font-mono text-[13px] text-muted-foreground">{s.code}</span>}
                             <span className="truncate">{s.name}</span>
                           </span>
                           <span className="flex items-center gap-2 text-xs whitespace-nowrap text-muted-foreground">
-                            {s.review ? <Badge variant="outline">Da rivedere</Badge> : <DocumentStateBadge state={s.state ?? "Da fare"} />}
+                            <StepState step={s} />
                             {s.wait ? (
                               <span className="truncate text-foreground">
                                 Attende {s.wait.code} di {s.wait.intervention}
@@ -313,6 +336,9 @@ export function CriticalPath({
                             </span>
                           )}
                           <span className="absolute inset-y-0 w-0.5 bg-foreground" style={{ left: left(model.today) }} />
+                          {iv.docsDue !== null && (
+                            <span className="absolute inset-y-0 border-l-2 border-dotted border-foreground/60" style={{ left: left(iv.docsDue) }} />
+                          )}
                           {iv.due !== null && (
                             <span className="absolute inset-y-0 border-l-2 border-dashed border-destructive" style={{ left: left(iv.due) }} />
                           )}
@@ -331,7 +357,8 @@ export function CriticalPath({
               <Legend swatch="h-2.5 w-6 rounded-sm border border-dashed border-muted-foreground" label="Margine, o passo di un altro intervento" />
               <Legend swatch="w-6 border-t-2 border-dotted border-muted-foreground" label="Attesa di un altro intervento" />
               <Legend swatch="h-3.5 w-0.5 bg-foreground" label={`Oggi, ${shortDate(planDay(model, model.today))}`} />
-              <Legend swatch="h-3.5 border-l-2 border-dashed border-destructive" label="Documenti pronti entro" />
+              <Legend swatch="h-3.5 border-l-2 border-dotted border-foreground/60" label="Documenti pronti entro" />
+              <Legend swatch="h-3.5 border-l-2 border-dashed border-destructive" label="Fine prevista dell'intervento" />
             </ul>
 
             {iv.skipped.length > 0 && (
@@ -359,7 +386,7 @@ export function CriticalPath({
                 </span>
                 <h3 className="text-base font-medium">{step.name}</h3>
                 <div className="flex flex-wrap items-center gap-2">
-                  {step.review ? <Badge variant="outline">Da rivedere</Badge> : <DocumentStateBadge state={step.state ?? "Da fare"} />}
+                  <StepState step={step} />
                   {step.who && <span className="text-muted-foreground">{step.who}</span>}
                 </div>
                 {step.href && (
@@ -398,6 +425,29 @@ export function CriticalPath({
 
               <p className={cn("rounded-lg bg-muted p-3", step.critical ? "text-primary" : "text-muted-foreground")}>{stepNote(model, step)}</p>
 
+              {step.work && editable && (
+                // Lo sviluppo non è un documento: inizio e fine li segna a mano chi gestisce l'intervento.
+                <form
+                  key={`${iv.code}-${step.id}-${step.workDates?.started}-${step.workDates?.done}`}
+                  action={(formData) => setWorkDates(step, formData)}
+                  className="flex flex-col gap-3 border-t pt-4"
+                >
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="work-started">Iniziato il</Label>
+                      <Input id="work-started" name="started_on" type="date" defaultValue={step.workDates?.started ?? ""} />
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="work-done">Finito il</Label>
+                      <Input id="work-done" name="done_on" type="date" defaultValue={step.workDates?.done ?? ""} />
+                    </div>
+                  </div>
+                  <Button type="submit" variant="outline" disabled={pending} className="self-start">
+                    Registra le date
+                  </Button>
+                </form>
+              )}
+
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
                 <Fact label={step.status === "todo" ? "Inizio previsto" : "Inizio reale"} value={step.unknownDates ? "—" : shortDate(planDay(model, step.start))} />
                 <Fact label={step.status === "done" ? "Fine reale" : "Fine prevista"} value={step.unknownDates ? "—" : shortDate(planLastDay(model, step.end))} />
@@ -434,6 +484,8 @@ export function CriticalPath({
 
 function stepNote(model: PlanModel, s: ScheduledStep) {
   if (s.owner) return `Documento di prodotto: lo chiude ${s.owner}, qui è solo un'attesa. La durata si cambia nel piano di ${s.owner}.`;
+  if (s.work && s.status === "todo" && !s.wait)
+    return `${s.critical ? "Sul percorso critico. " : ""}Lo sviluppo non è un documento: quando parte e quando finisce si segna qui sotto.`;
   if (s.status === "done") {
     if (s.unknownDates) return "Fatto, ma senza date: non è passato dall'app. Non conta nel ritardo.";
     const end = shortDate(planLastDay(model, s.end));
@@ -465,21 +517,36 @@ function InterventionCard({ projectId, model, plan, current }: { projectId: stri
         {iv.closed && <Badge variant="outline">Chiuso</Badge>}
       </span>
       <span className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-        <Stat label="Fine prevista" value={shortDate(planLastDay(model, plan.end))} />
-        <Stat label="Documenti pronti entro" value={iv.dueDate ? shortDate(iv.dueDate) : "Non impostata"} />
+        <Stat label="Fine calcolata" value={shortDate(planLastDay(model, plan.end))} />
+        <Stat label="Fine prevista" value={iv.dueDate ? shortDate(iv.dueDate) : "Non impostata"} />
         <Stat label="Scostamento" value={deltaLabel(plan.delay)} alert={plan.delay !== null && plan.delay > 0} />
         <Stat label="Passi critici" value={`${plan.critical.length} di ${open} da fare`} />
       </span>
       <span className="text-xs text-muted-foreground">
         {[
+          `Documenti pronti il ${shortDate(planLastDay(model, plan.docsEnd))}${
+            iv.docsDue === null
+              ? ""
+              : plan.docsEnd > iv.docsDue
+                ? `, ${daysLabel(plan.docsEnd - iv.docsDue)} oltre il traguardo del ${shortDate(iv.docsDueDate!)}`
+                : `, entro il traguardo del ${shortDate(iv.docsDueDate!)}`
+          }.`,
           plan.slip > 0 ? `Ritardo accumulato sui passi fatti: ${daysLabel(plan.slip)}.` : null,
           wait ? `Attende ${wait.code} di ${wait.intervention}.` : null,
         ]
           .filter(Boolean)
-          .join(" ") || "Nessun ritardo sui passi fatti."}
+          .join(" ")}
       </span>
     </Link>
   );
+}
+
+// Stato del passo: quello del documento, «Da rivedere» per un documento di prodotto, o quello dello
+// sviluppo (che non ha un frontespizio).
+function StepState({ step }: { step: ScheduledStep }) {
+  if (step.review) return <Badge variant="outline">Da rivedere</Badge>;
+  if (step.work && step.status === "done") return <Badge variant="secondary">Fatto</Badge>;
+  return <DocumentStateBadge state={step.state ?? "Da fare"} />;
 }
 
 function Stat({ label, value, alert }: { label: string; value: string; alert?: boolean }) {

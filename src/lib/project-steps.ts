@@ -69,15 +69,19 @@ export async function loadPathInput(supabase: SupabaseClient, projectId: string)
   };
 }
 
-// Dati del Percorso critico: il Percorso più le durate salvate e le date reali dei documenti.
+// Dati del Percorso critico: il Percorso più le durate salvate, lo sviluppo delle Feature e le date
+// reali dei documenti.
 // Le regole stanno in src/lib/critical-path.ts (buildPlanModel, schedulePlans).
 export async function loadPlanInput(supabase: SupabaseClient, projectId: string): Promise<PlanInput> {
   const path = await loadPathInput(supabase, projectId);
   const ids = path.interventions.map((i) => i.id);
-  const [{ data: defaults }, { data: plans }, { data: dates }] = await Promise.all([
+  const [{ data: defaults }, { data: plans }, { data: work }, { data: dates }] = await Promise.all([
     supabase.from("document_types").select("code, default_days"),
     ids.length > 0
       ? supabase.from("intervention_step_plans").select("intervention_id, type_code, feature, days").in("intervention_id", ids)
+      : { data: [] },
+    ids.length > 0
+      ? supabase.from("intervention_feature_work").select("intervention_id, feature, days, started_on, done_on").in("intervention_id", ids)
       : { data: [] },
     supabase.from("document_step_dates").select("path, started_at, done_at, last_at").eq("project_id", projectId),
   ]);
@@ -85,6 +89,7 @@ export async function loadPlanInput(supabase: SupabaseClient, projectId: string)
     path,
     defaults: Object.fromEntries((defaults ?? []).map((t) => [t.code as string, t.default_days as number])),
     plans: (plans ?? []) as PlanInput["plans"],
+    work: (work ?? []) as PlanInput["work"],
     dates: (dates ?? []) as PlanInput["dates"],
     today: romeDay(),
   };

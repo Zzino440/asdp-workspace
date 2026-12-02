@@ -275,6 +275,53 @@ export async function saveStepPlans(interventionId: string, rows: unknown): Prom
   return { error: null, ok: true };
 }
 
+// Sviluppo di una Feature nel Percorso critico (stessi permessi delle durate): la durata prevista…
+const PLAN_FORBIDDEN = "Solo l'amministratore, il PM o il TL del progetto pianificano lo sviluppo, su un intervento aperto.";
+const featureWorkSchema = z.array(z.object({ feature: z.string(), days: z.number().int().min(1).max(250) })).min(1).max(100);
+
+export async function saveFeatureWork(interventionId: string, rows: unknown): Promise<FormState> {
+  const parsed = featureWorkSchema.safeParse(rows);
+  if (!parsed.success) return { error: "Durate non valide: da 1 a 250 giorni lavorativi." };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims) return { error: "Sessione scaduta: accedi di nuovo." };
+  const { error } = await supabase.from("intervention_feature_work").upsert(
+    parsed.data.map((r) => ({ ...r, intervention_id: interventionId, updated_by: claims.claims.sub, updated_at: new Date().toISOString() })),
+    { onConflict: "intervention_id,feature" },
+  );
+  if (error) return { error: PLAN_FORBIDDEN };
+  refresh();
+  return { error: null, ok: true };
+}
+
+// …e le date di inizio e fine, segnate a mano: l'app non ha un segnale di fine sviluppo.
+const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable();
+
+export async function setFeatureWorkDates(
+  interventionId: string,
+  feature: string,
+  dates: { started_on: string | null; done_on: string | null },
+): Promise<FormState> {
+  const parsed = z.object({ started_on: isoDay, done_on: isoDay }).safeParse(dates);
+  if (!parsed.success) return { error: "Date non valide." };
+  const { started_on, done_on } = parsed.data;
+  if (done_on && (!started_on || done_on < started_on)) return { error: "La fine viene dopo l'inizio: indica prima quando è iniziato." };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims) return { error: "Sessione scaduta: accedi di nuovo." };
+  const { error } = await supabase
+    .from("intervention_feature_work")
+    .upsert(
+      { intervention_id: interventionId, feature, started_on, done_on, updated_by: claims.claims.sub, updated_at: new Date().toISOString() },
+      { onConflict: "intervention_id,feature" },
+    );
+  if (error) return { error: PLAN_FORBIDDEN };
+  refresh();
+  return { error: null, ok: true };
+}
+
 // Nuovo intervento (admin, PM o TL, via RLS): codice successivo all'ultimo, eliminati compresi; parte dalla Fase 0,
 // o dalla 1 se per la sua natura tutti i documenti della Fase 0 sono facoltativi.
 export async function createIntervention(

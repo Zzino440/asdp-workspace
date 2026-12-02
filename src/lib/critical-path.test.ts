@@ -53,6 +53,7 @@ const input = (over: Partial<PlanInput> & { types: PathTypeRow[]; documents?: Pa
   },
   defaults: over.defaults ?? {},
   plans: over.plans ?? [],
+  work: over.work ?? [],
   dates: over.dates ?? [],
   today: over.today ?? "2026-11-09",
 });
@@ -91,11 +92,33 @@ describe("percorso critico", () => {
     });
     const [p] = plan(i);
     // Un documento ancora «Da fare» non è iniziato: il passo aspetta i suoi prerequisiti.
-    expect(p.steps.map((s) => s.id)).toEqual(["T1.4|", "T2.2|", "T4.1|", "T4.2|F01", "T4.2|F02"]);
+    expect(p.steps.map((s) => s.id)).toEqual(["T1.4|", "T2.2|", "T4.1|", "T4.2|F01", "T4.2|F02", "DEV|F01", "DEV|F02"]);
     expect(p.steps.find((s) => s.id === "T4.2|F02")).toMatchObject({ status: "todo", estimated: true, start: 5, end: 11, critical: true });
     expect(p.steps.find((s) => s.id === "T4.2|F01")).toMatchObject({ start: 5, end: 7, float: 4, critical: false });
     expect(p.steps.find((s) => s.id === "T4.1|")).toMatchObject({ start: 2, end: 3, float: 2, critical: false });
     expect(p.steps.find((s) => s.id === "T2.2|")).toMatchObject({ start: 2, end: 5 });
+    // Lo sviluppo chiude ogni Feature: dieci giorni predefiniti dopo i suoi documenti.
+    expect(p.steps.find((s) => s.id === "DEV|F01")).toMatchObject({ work: true, start: 7, end: 17, float: 4, deps: ["T4.2|F01"] });
+    expect(p.steps.find((s) => s.id === "DEV|F02")).toMatchObject({ start: 11, end: 21, critical: true });
+    expect(p).toMatchObject({ end: 21, docsEnd: 11 });
+  });
+
+  it("lo sviluppo di una Feature ha durata e date segnate a mano", () => {
+    const types = [type("T4.1", 4), type("T4.2", 4, ["T4.1"], { per_feature: true })];
+    const i = input({
+      types,
+      today: "2026-11-18",
+      defaults: { "T4.1": 1, "T4.2": 2 },
+      work: [{ intervention_id: "id-I01", feature: "", days: 4, started_on: "2026-11-12", done_on: null }],
+    });
+    // Senza documenti per Feature il passo vale per la prima Feature; iniziato, non finisce prima di oggi.
+    // Qui lo sviluppo è partito prima dei documenti: a decidere la fine sono loro.
+    const [p] = plan(i);
+    expect(p.intervention.firstFeatureOnly).toBe(true);
+    expect(p.steps.at(-1)).toMatchObject({ id: "DEV|", status: "progress", estimated: true, start: 3, end: 8, float: 2 });
+    expect(p.end).toBe(10);
+    const [done] = plan({ ...i, work: [{ ...i.work[0], done_on: "2026-11-17" }] });
+    expect(done.steps.at(-1)).toMatchObject({ status: "done", start: 3, end: 7, delay: 0, critical: false });
   });
 
   it("un facoltativo che manca non è un passo né un prerequisito", () => {
@@ -153,11 +176,11 @@ describe("percorso critico", () => {
     expect(plans[1].end).toBe(5);
   });
 
-  it("una durata provata in pagina sposta il piano; scostamento su «Documenti pronti entro»", () => {
+  it("una durata provata in pagina sposta il piano; scostamento sulla fine dell'intervento", () => {
     const i = input({
       types: chain,
       defaults: { "T0.1a": 2, "T0.1": 2, "P1.3": 2, "T1.4": 2, "T4.1": 2 },
-      interventions: [intervention("I01", { docs_due_date: "2026-11-20" })],
+      interventions: [intervention("I01", { end_date: "2026-11-20", docs_due_date: "2026-11-13" })],
     });
     const model = buildPlanModel(i);
     const [p] = schedulePlans(model);
@@ -166,7 +189,13 @@ describe("percorso critico", () => {
     const [longer] = schedulePlans(model, { [overrideKey("I01", "P1.3|")]: 5 });
     expect(longer.delay).toBe(3);
     expect(longer.steps.find((s) => s.id === "P1.3|")).toMatchObject({ days: 5, estimated: true });
-    expect(planSummary(model, longer)).toMatchObject({ expected_end: "2026-11-25", docs_due: "2026-11-20", delay_days: 3 });
+    expect(planSummary(model, longer)).toMatchObject({
+      expected_end: "2026-11-25",
+      planned_end: "2026-11-20",
+      delay_days: 3,
+      documents_ready: "2026-11-25",
+      documents_due: "2026-11-13",
+    });
   });
 
   it("le festività non sono giorni di lavoro", () => {

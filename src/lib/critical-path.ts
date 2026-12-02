@@ -8,20 +8,30 @@ import { addWorkdays, isWorkday, mondayOf, workdaysBetween } from "./workdays";
 
 // Percorso critico di un intervento: i passi del Percorso (un documento ASDP, o uno per Feature)
 // messi in fila con le dipendenze del catalogo, per sapere quando finisce l'intervento e quali
-// passi decidono quella data. Si salvano solo le durate date da PM o TL
-// (intervention_step_plans) e «Documenti pronti entro»: date, margini e catena critica si
-// calcolano qui a ogni lettura, così un documento chiuso prima sposta il piano da solo.
+// passi decidono quella data. In fondo a ogni Feature c'è il passo «Sviluppo», che non è un
+// documento: così il piano arriva alla consegna. Si salvano solo le durate date da PM o TL
+// (intervention_step_plans), lo sviluppo delle Feature (intervention_feature_work, con le date
+// segnate a mano) e «Documenti pronti entro»: date, margini e catena critica si calcolano qui a
+// ogni lettura, così un documento chiuso prima sposta il piano da solo.
 // Due tempi: buildPlanModel (dal Percorso ai passi, sul server) e schedulePlans (le date, anche nel
 // browser mentre si prova una durata). Niente I/O. Le date sono indici di giorno lavorativo da
 // model.origin (planDay li riporta a un giorno); una fine è esclusa: [start, end).
 
 export type StepDates = { path: string; started_at: string | null; done_at: string | null; last_at: string | null };
 export type StepPlanRow = { intervention_id: string; type_code: string; feature: string; days: number };
+// Sviluppo di una Feature (intervention_feature_work): durata e date segnate a mano da PM o TL.
+export type FeatureWorkRow = { intervention_id: string; feature: string; days: number | null; started_on: string | null; done_on: string | null };
+
+// Passo «Sviluppo»: in fondo a ogni Feature, dopo i suoi documenti. Non è un documento.
+export const WORK_CODE = "DEV";
+export const WORK_DEFAULT_DAYS = 10;
+export const maxDays = (step: { work: boolean }) => (step.work ? 250 : 60);
 export type PlanInput = {
   path: PathInput;
   // document_types.default_days per codice: durata di un passo che nessuno ha ancora stimato.
   defaults: Record<string, number>;
   plans: StepPlanRow[];
+  work: FeatureWorkRow[];
   dates: StepDates[];
   // Oggi in Italia (romeDay()).
   today: string;
@@ -35,6 +45,9 @@ export type PlanSeed = {
   phase: number;
   feature: string | null;
   perFeature: boolean;
+  // Passo «Sviluppo» di una Feature, con le date segnate a mano (workDates).
+  work: boolean;
+  workDates: { started: string | null; done: string | null } | null;
   // done: documenti tutti Completo o Approvato; progress: c'è un documento iniziato e non pronto;
   // todo: da creare o ancora «Da fare» (o documento di prodotto da rivedere, con review).
   status: "done" | "progress" | "todo";
@@ -62,9 +75,12 @@ export type PlanIntervention = {
   nature: string;
   closed: boolean;
   start: number;
-  // «Documenti pronti entro», come fine esclusa, e la stessa data com'è scritta.
+  // Fine prevista dell'intervento (end_date), su cui si misura lo scostamento: come fine esclusa, e
+  // la stessa data com'è scritta. docsDue: «Documenti pronti entro», traguardo intermedio.
   due: number | null;
   dueDate: string | null;
+  docsDue: number | null;
+  docsDueDate: string | null;
   steps: PlanSeed[];
   skipped: { code: string; name: string }[];
   // Nessuna Feature ha ancora un documento: i passi per Feature valgono per la prima, la fine è un minimo.
@@ -92,7 +108,9 @@ export type ScheduledPlan = {
   intervention: PlanIntervention;
   steps: ScheduledStep[];
   end: number;
-  // Giorni lavorativi oltre «Documenti pronti entro» (negativo = margine); null senza data.
+  // Fine dell'ultimo passo documentale (senza lo sviluppo).
+  docsEnd: number;
+  // Giorni lavorativi oltre la fine prevista dell'intervento (negativo = margine); null senza data.
   delay: number | null;
   critical: string[];
   slip: number;
@@ -170,6 +188,8 @@ export function buildPlanModel(input: PlanInput): PlanModel {
             phase: t.phase,
             feature,
             perFeature: t.perFeature,
+            work: false,
+            workDates: null,
             status,
             review,
             state: status === "done" ? (docs.every((d) => d.state === "Approvato") ? "Approvato" : "Completo") : status === "progress" ? (open?.state ?? "Da fare") : null,
@@ -186,6 +206,37 @@ export function buildPlanModel(input: PlanInput): PlanModel {
           });
         }
       }
+      // Sviluppo: un passo per Feature dopo tutti i suoi documenti, con le date che PM o TL segnano a mano.
+      const featureWork = new Map(input.work.filter((w) => w.intervention_id === iv.id).map((w) => [w.feature, w]));
+      for (const feature of active.some((t) => t.perFeature) ? (p.features.length > 0 ? p.features : [null]) : []) {
+        const row = featureWork.get(feature ?? "");
+        const realStart = row?.started_on ? index(row.started_on) : null;
+        const realEnd = row?.done_on ? Math.max(endIndex(row.done_on), (realStart ?? 0) + 1) : null;
+        const status = row?.done_on ? "done" : row?.started_on ? "progress" : "todo";
+        steps.push({
+          id: stepId(WORK_CODE, feature),
+          code: WORK_CODE,
+          name: "Sviluppo",
+          phase: 4,
+          feature,
+          perFeature: true,
+          work: true,
+          workDates: { started: row?.started_on ?? null, done: row?.done_on ?? null },
+          status,
+          review: false,
+          state: status === "done" ? "Fatto" : status === "progress" ? "In corso" : null,
+          href: null,
+          who: null,
+          deadline: null,
+          owner: null,
+          realStart,
+          realEnd,
+          defaultDays: WORK_DEFAULT_DAYS,
+          days: row?.days ?? null,
+          deps: steps.filter((s) => s.perFeature && s.feature === feature).map((s) => s.id),
+          canSkip: false,
+        });
+      }
       const ids = new Set(steps.map((s) => s.id));
       for (const s of steps) s.deps = s.deps.filter((d) => ids.has(d) && d !== s.id);
 
@@ -196,8 +247,10 @@ export function buildPlanModel(input: PlanInput): PlanModel {
         nature: iv.nature,
         closed,
         start,
-        due: iv.docs_due_date ? endIndex(iv.docs_due_date) : null,
-        dueDate: iv.docs_due_date ?? null,
+        due: iv.end_date ? endIndex(iv.end_date) : null,
+        dueDate: iv.end_date,
+        docsDue: iv.docs_due_date ? endIndex(iv.docs_due_date) : null,
+        docsDueDate: iv.docs_due_date ?? null,
         steps,
         skipped: p.mapTypes.filter((t) => t.skipped !== null && t.docs.length === 0).map((t) => ({ code: t.code, name: t.name })),
         firstFeatureOnly: active.some((t) => t.perFeature) && p.features.length === 0,
@@ -285,6 +338,7 @@ export function schedulePlans(model: PlanModel, overrides: Record<string, number
       intervention: iv,
       steps,
       end,
+      docsEnd: Math.max(iv.start, ...own.filter((s) => !s.work).map((s) => s.end)),
       delay: iv.due === null ? null : end - iv.due,
       critical: steps.filter((s) => s.critical).map((s) => s.id),
       slip: own.reduce((sum, s) => sum + (s.delay ?? 0), 0),
@@ -301,9 +355,13 @@ export const planLastDay = (model: Pick<PlanModel, "origin">, end: number) => pl
 export function planSummary(model: PlanModel, plan: ScheduledPlan) {
   return {
     expected_end: planLastDay(model, plan.end),
-    docs_due: plan.intervention.dueDate,
+    planned_end: plan.intervention.dueDate,
     delay_days: plan.delay,
-    critical_steps: plan.steps.filter((s) => s.critical).map((s) => ({ code: s.code, feature: s.feature || null })),
+    documents_ready: planLastDay(model, plan.docsEnd),
+    documents_due: plan.intervention.docsDueDate,
+    critical_steps: plan.steps
+      .filter((s) => s.critical)
+      .map((s) => ({ code: s.work ? null : s.code, name: s.name, feature: s.feature || null })),
     default_durations: plan.defaults,
   };
 }

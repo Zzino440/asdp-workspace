@@ -10,8 +10,9 @@ import { CriticalPath } from "../../critical-path";
 import { loadProject } from "../../project-data";
 import { RememberIntervention } from "../../remember-intervention";
 
-// Scheda Percorso critico: per ogni intervento la catena di passi che decide la data di fine.
-// Le date si calcolano qui a ogni lettura (src/lib/critical-path.ts); si salvano solo le durate.
+// Scheda Percorso critico: per ogni intervento la catena di passi (documenti, poi sviluppo di ogni
+// Feature) che decide la data di fine. Le date si calcolano qui a ogni lettura
+// (src/lib/critical-path.ts); si salvano solo le durate e le date dello sviluppo.
 export default function PercorsoCriticoPage({ params, searchParams }: PageProps<"/progetti/[id]/percorso-critico">) {
   return (
     <Suspense fallback={<ContentSkeleton card />}>
@@ -32,8 +33,9 @@ async function PercorsoCritico({ params, searchParams }: { params: Promise<{ id:
       <RememberIntervention projectId={id} code={picked.code} syncUrl />
       <div className="flex items-center gap-2">
         <p className="max-w-3xl text-sm text-muted-foreground">
-          La catena di passi che decide quando sono pronti i documenti di un intervento. I passi fatti hanno le date
-          reali; ai passi da fare si dà una durata in giorni lavorativi, trascinando la fine della barra o dal pannello.
+          La catena di passi che decide quando finisce un intervento: i documenti e, per ogni Feature, lo sviluppo.
+          I passi fatti hanno le date reali; ai passi da fare si dà una durata in giorni lavorativi, trascinando la
+          fine della barra o dal pannello.
         </p>
         <PageHelp page="percorso-critico" />
       </div>

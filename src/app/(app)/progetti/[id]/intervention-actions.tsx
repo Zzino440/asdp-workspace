@@ -131,7 +131,7 @@ export function InterventionDialog({
             <Label htmlFor="intervention-docs-due">Documenti pronti entro</Label>
             <Input id="intervention-docs-due" name="docs_due_date" type="date" defaultValue={intervention?.docs_due_date ?? ""} />
             <p className="text-xs text-muted-foreground">
-              La data su cui il Percorso critico misura lo scostamento. La fine prevista resta la consegna.
+              Traguardo intermedio nel Percorso critico. Lo scostamento si misura sulla fine prevista.
             </p>
           </div>
           {state.error && <p className="text-sm text-destructive">{state.error}</p>}
