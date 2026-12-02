@@ -12,7 +12,7 @@ import { saveDocumentAction } from "./actions";
 import { AnswerQuestionDialog } from "./answer-question";
 import { ApprovalActions } from "./approval-actions";
 import { isOverdue } from "@/lib/document-status";
-import { CopyPromptButton } from "../copy-prompt-button";
+import { CopyPromptButton, copyPrompt } from "../copy-prompt-button";
 import { DocumentDetails, toText } from "./document-details";
 import { type DocumentMore, DocumentMoreMenu } from "./document-more-menu";
 import { DocumentOutline } from "./document-outline";
@@ -446,12 +446,7 @@ export function DocumentWorkspace(props: {
     const button = (event.target as HTMLElement).closest<HTMLElement>("[data-copy-prompt]");
     if (!button) return;
     const prompt = button.dataset.copyPrompt!;
-    // Senza permesso sugli appunti (browser o pagina non sicura) il testo si copia a mano.
-    const ok = await navigator.clipboard.writeText(prompt).then(
-      () => true,
-      () => false,
-    );
-    if (!ok) return window.prompt("Copia il prompt e incollalo in Claude:", prompt);
+    if (!(await copyPrompt(prompt))) return;
     const label = button.textContent;
     button.textContent = "Prompt copiato";
     setTimeout(() => (button.textContent = label), 1500);
