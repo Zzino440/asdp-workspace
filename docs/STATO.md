@@ -9,14 +9,16 @@
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
 **Ultimo aggiornamento**: 2026-12-02 — Lorenzo Belli con Claude Code (0.64.1: scheda File con cartelle Teams e file di
-supporto allo stesso livello, unita in `master`, tag `0.64.1`, non pushata; 0.64.0: controllo di coerenza tra i documenti, unita in
+supporto allo stesso livello, unita in `master` e pushata, tag `0.64.1` solo in locale; 0.64.0: controllo di coerenza tra i documenti, unita in
 `master` e pushata, tag `0.64.0`, con il plugin `asdp` 0.24.0 su `main`, tag `0.24.0`; 0.63.0: sezioni di Amministrazione nella barra laterale, unita in `master` e pushata, tag `0.63.0`; 0.62.0: segnalazioni di problemi dell'app,
 unita in `master` e pushata, tag `0.62.0`; 0.61.1: domande del Percorso come link al punto del documento; 0.61.0: D[N] solo nei Requisiti Consolidati,
 unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `dst-claude-skills`, tag `0.23.0`).
 
 ## Dove siamo
 
-- **Versione**: `0.64.1` su `master` con tag, non pushata (0.64.0 pushata). La storia di ogni versione è nel CHANGELOG.
+- **Versione**: `0.64.1` su `master`, pushata; tag `0.64.1` solo in locale. La storia di ogni versione è nel CHANGELOG.
+- **Ramo `feat/file-luoghi-ritocchi`** (non committato): scheda File, divisore tra cartelle Teams e File di supporto
+  e didascalia sotto la barra di Teams; modale Fathom che usciva dai bordi con titoli lunghi. Al merge: 0.64.2 e CHANGELOG.
 - **Controllo di coerenza (0.64.0, ROADMAP 28)**: skill `asdp:coherence-review` (`draft`) nel plugin `asdp` 0.24.0 su
   `main`. Provata due volte in modalità file su un clone locale di PSW I01: trova le discordanze messe apposta e
   ignora le esche. Aperti: lettura dal connettore MCP non provata; due regole da decidere (ROADMAP 28).

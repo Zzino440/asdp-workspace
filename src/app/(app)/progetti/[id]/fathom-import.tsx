@@ -178,7 +178,8 @@ export function FathomImport({
           )}
 
           {view?.status === "ready" && (
-            <div className="flex flex-col gap-3">
+            // min-w-0: la colonna della griglia del dialogo non si allarga fino ai titoli lunghi, che si troncano.
+            <div className="flex min-w-0 flex-col gap-3">
               {view.meetings.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Nessuna riunione registrata negli ultimi 30 giorni.</p>
               ) : (

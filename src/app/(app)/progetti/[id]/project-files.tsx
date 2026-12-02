@@ -308,6 +308,11 @@ export async function ProjectFiles({
         </a>
       </div>
 
+      <p className="text-sm text-muted-foreground">
+        File del cliente nella cartella del canale Teams del progetto, su SharePoint: input, verbali, governance e
+        consegne, con le copie pubblicate dei documenti ASDP approvati. Vedi solo i file a cui hai accesso su Teams.
+      </p>
+
       {error ? (
         message(error)
       ) : (
