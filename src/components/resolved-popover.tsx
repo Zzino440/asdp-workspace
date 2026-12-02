@@ -8,11 +8,7 @@ export type ResolvedItem = { id: string } & Partial<ResolvedQuestion>;
 
 // Scheda di una o più D risolte: domanda, risposta e versione dal registro "Domande risolte". Si
 // apre passando sull'elemento (le altre proprietà vanno al trigger) e resta aperta con un clic.
-export function ResolvedPopover({
-  items,
-  side,
-  ...trigger
-}: { items: ResolvedItem[]; side?: ComponentProps<typeof PopoverContent>["side"] } & ComponentProps<typeof PopoverTrigger>) {
+export function ResolvedPopover({ items, ...trigger }: { items: ResolvedItem[] } & ComponentProps<typeof PopoverTrigger>) {
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
   return (
@@ -30,7 +26,7 @@ export function ResolvedPopover({
       }}
     >
       <PopoverTrigger openOnHover delay={150} {...trigger} />
-      <PopoverContent side={side} className="w-80 gap-4 p-3">
+      <PopoverContent className="w-80 gap-4 p-3">
         {items.map((item) => (
           <div key={item.id} className="flex flex-col gap-2">
             <div className="flex items-center gap-2">

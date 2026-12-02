@@ -37,7 +37,6 @@ import {
   type QuestionStatus,
 } from "@/lib/questions";
 import { Markdown } from "@/components/markdown";
-import { ResolvedPopover } from "@/components/resolved-popover";
 
 const OUTLINE_COLLAPSED_KEY = "asdp:indice-ridotto";
 // Gruppi del pannello di destra: le domande aperte e l'indice in vista, le risolte (storia) chiuse.
@@ -595,21 +594,15 @@ export function DocumentWorkspace(props: {
                       >
                         <ChevronRight aria-hidden className={cn("size-4 transition-transform", open && "rotate-90")} />
                       </button>
-                      {/* Passando sopra, la scheda con domanda e risposta; il clic resta il salto al punto. */}
-                      <ResolvedPopover
-                        items={g.ids.map((id) => ({ id, ...register.get(id) }))}
-                        side="left"
-                        nativeButton={false}
-                        render={<a href="#" />}
-                        onClick={(e) => {
-                          e.preventBaseUIHandler();
-                          goToTrace(e, g.points[0].index);
-                        }}
+                      <a
+                        href="#"
+                        onClick={(e) => goToTrace(e, g.points[0].index)}
+                        title={label}
                         className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-foreground"
                       >
                         <span aria-hidden className="size-2 shrink-0 rounded-full bg-(--state-approved-border)" />
                         <span className="truncate">{label}</span>
-                      </ResolvedPopover>
+                      </a>
                     </div>
                     {open && (
                       <ul className="ml-5 flex flex-col gap-0.5">

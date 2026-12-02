@@ -25,8 +25,9 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 - **PSW I01, discordanze vere tra i documenti** trovate dalla skill, da sistemare o tenere come casi di prova:
   regione Azure (Requisiti «West Europe», Architettura «Italy North»); permessi Graph (Requisiti «solo delegati»,
   Architettura «applicativi»); conversione planimetrie di Milano (decisa nel Verbale, «da assegnare» in Architettura).
-- **In corso, ramo `feat/scheda-d-risolta` (0.64.4, non committato)**: scheda con domanda e risposta sull'etichetta
-  «Risolta · D[N]» e sulle righe del pannello «Risolte». Resta: riallineare l'artifact del design system
+- **In corso, ramo `feat/scheda-d-risolta` (0.64.4, non unito)**: scheda con domanda e risposta sull'etichetta
+  «Risolta · D[N]» nel testo; nel pannello «Risolte» resta il tooltip (decisione di Lorenzo: la scheda intralcia
+  la navigazione). Resta: riallineare l'artifact del design system
   (componente Popover e regola «Scheda di una D risolta»).
 - **Resta della 0.63.0**: riallineare l'artifact del design system (sottovoci di
   Amministrazione nella regola della barra laterale).

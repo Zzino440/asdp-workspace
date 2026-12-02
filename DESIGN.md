@@ -400,8 +400,8 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
 
 ### Scheda di una D risolta (Popover)
 - Popover stock (`popover`, `rounded-lg`, `shadow-md` più anello `foreground` al 10%), largo 320px, padding 12px.
-  Si apre passando sull'etichetta «Risolta · D[N]» nel testo (sotto l'etichetta; un clic la tiene aperta) o su
-  una riga del pannello «Risolte» (a sinistra della riga, così non copre le altre).
+  Si apre passando sull'etichetta «Risolta · D[N]» nel testo; un clic la tiene aperta. Le righe del pannello
+  «Risolte» non la usano: lì coprirebbe le righe vicine.
 - Per ogni D: pallino 8px `state-approved-border`, «D[N] · Risolta» peso 500 e, a destra, la versione `text-xs`
   `muted-foreground`; poi «Domanda» e «Risposta» come etichette `text-xs` `muted-foreground` sopra il testo
   `text-sm` (la risposta peso 500).
