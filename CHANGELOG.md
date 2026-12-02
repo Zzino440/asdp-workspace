@@ -25,6 +25,30 @@
 
 ## Storia
 
+## [0.65.0] 2026-12-02 — Diagrammi Mermaid disegnati in lettura
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Pagina del documento, Cronologia e Guida: un blocco `mermaid` (flowchart della T2.2, classi e sequenza della
+  T2.7) si vede come diagramma, con i colori del tema. «Codice», sotto il diagramma, mostra il testo. Con una
+  sintassi sbagliata resta il codice con una riga di errore. Su schermi stretti il diagramma scorre nel riquadro.
+- Modifica testo: i blocchi di codice hanno il riquadro come in lettura e l'etichetta del linguaggio; il diagramma
+  non si disegna in modifica.
+- Nuova dipendenza `mermaid` 12, scaricata solo dalle pagine che hanno un diagramma.
+- Guida: «Come si usa questa app», pagina del documento.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, test unitari (268) e build.
+- Browser, PSW, Architettura T2.2: diagramma in lettura, «Codice» apre e chiude, larghezza 375px, riquadro ed
+  etichetta in Modifica testo, console senza errori. Blocchi di prova in una pagina della Guida (poi tolti):
+  diagramma delle classi, di sequenza, sintassi sbagliata, blocco di codice normale.
+- Build di produzione (porta 4101): diagramma in 1,8 s dal caricamento; nessun codice mermaid tra i file della Dashboard.
+- Non provati: Cronologia e confronto tra versioni, salvataggio di un documento con un blocco mermaid.
+
 ## [0.64.4] 2026-12-02 — Scheda con domanda e risposta sulle D risolte
 
 **Autore**: Lorenzo Belli con Claude Code

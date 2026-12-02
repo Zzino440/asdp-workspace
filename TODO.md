@@ -42,6 +42,8 @@
 
 ## Bug e debiti visti
 
+- [ ] **Export PDF e Word: i diagrammi Mermaid escono come codice** (2026-12-02, dalla 0.65.0 in lettura si
+  vedono disegnati). Il PDF gira con JavaScript spento per sicurezza (`export/pdf.ts`); Word vuole un'immagine.
 - [ ] **La pagina documento non ricorda l'intervento** (2026-12-01, su PSW in locale): aprendo un documento di I01
   il cookie `asdp-intervento-<progetto>` resta I02, anche se la pagina monta `RememberIntervention`. Effetto: un
   documento di prodotto (Architettura) mostra nell'elenco a sinistra l'ultimo intervento aperto dal Percorso, non

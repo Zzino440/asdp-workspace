@@ -201,6 +201,8 @@ Accanto al titolo, secondo lo stato del documento e i tuoi permessi:
 
 Se il documento ha un file collegato, per esempio la tabella delle User Story del Backlog, un pulsante lo apre.
 
+Un diagramma scritto in Mermaid, come «Componenti e flussi» dell'[Architettura](/guida/t2-2) o il modello del [Progetto di dettaglio](/guida/t2-7), si vede disegnato. **Codice**, sotto il diagramma, mostra il testo da cui nasce. In **Modifica testo** e nei file esportati in PDF e Word resta il testo.
+
 ### Modifica del testo
 
 **Modifica testo**, o un doppio clic su un paragrafo, apre un editor visuale nella stessa pagina, nel punto in cui stavi leggendo. Mentre scrivi resta in vista una barra sola: a sinistra gli strumenti di formato, a destra la nota sulla modifica (facoltativa), **Annulla** per uscire senza salvare e **Salva** (o Ctrl+S). I dati sotto il titolo e le altre azioni tornano quando esci dalla modifica. Ogni salvataggio crea una nuova versione. Modificare il testo di un documento Approvato lo riporta In corso: va approvato di nuovo.

@@ -1,6 +1,7 @@
 import type { Nodes, Root, RootContent } from "mdast";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { MermaidDiagram } from "@/components/mermaid-diagram";
 import { ResolvedPopover, type ResolvedItem } from "@/components/resolved-popover";
 import {
   QUESTION,
@@ -239,9 +240,15 @@ const components: Components = {
   blockquote: (props) => <blockquote className="my-3 border-l-2 pl-4 text-muted-foreground" {...props} />,
   a: (props) => <a className="text-primary underline-offset-4 hover:underline" {...props} />,
   code: (props) => <code className="rounded bg-muted px-1 font-mono text-sm" {...props} />,
-  pre: (props) => (
-    <pre className="my-3 overflow-x-auto rounded-md bg-muted p-3 text-sm [&>code]:bg-transparent [&>code]:p-0" {...props} />
-  ),
+  pre: (props) => {
+    // Blocco ```mermaid: il diagramma al posto del codice.
+    const code = props.node?.children[0];
+    if (code?.type === "element" && (code.properties.className as string[] | undefined)?.includes("language-mermaid")) {
+      const text = code.children.map((child) => (child.type === "text" ? child.value : "")).join("");
+      return <MermaidDiagram code={text.trimEnd()} data-block={code.properties.dataBlock as number} />;
+    }
+    return <pre className="my-3 overflow-x-auto rounded-md bg-muted p-3 text-sm [&>code]:bg-transparent [&>code]:p-0" {...props} />;
+  },
   hr: () =><hr className="my-6 border-border" />,
   table: (props) => (
     <div className="my-4 overflow-x-auto">
