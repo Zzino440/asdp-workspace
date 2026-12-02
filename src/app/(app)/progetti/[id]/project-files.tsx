@@ -42,6 +42,8 @@ export type FilesParams = {
   vista?: string;
 };
 
+export type FileLocation = { id: string; label: string; drive_id: string; item_id: string; web_url: string };
+
 type SortKey = "nome" | "modificato" | "dimensione";
 
 // Cartelle sempre prima dei file; dentro ciascun gruppo l'ordine scelto.
@@ -78,23 +80,22 @@ export async function ProjectFiles({
   projectId,
   canManage,
   params,
+  location,
   sources,
 }: {
   projectId: string;
   canManage: boolean;
   params: FilesParams;
-  // Selettore Teams | File di supporto della scheda: sta a sinistra nella riga dei controlli.
+  // Cartella scelta tra quelle collegate (la sceglie la pagina); null se non ce n'è nessuna.
+  location: FileLocation | null;
+  // Selettore dei luoghi della scheda (cartelle Teams, File di supporto): a sinistra nella riga dei controlli.
   sources?: React.ReactNode;
 }) {
   const supabase = await createClient();
-  const [{ data: locations }, { data: publications }] = await Promise.all([
-    supabase
-      .from("project_file_locations")
-      .select("id, label, drive_id, item_id, web_url")
-      .eq("project_id", projectId)
-      .order("created_at"),
-    supabase.from("document_publications").select("path, document_type, items").eq("project_id", projectId),
-  ]);
+  const { data: publications } = await supabase
+    .from("document_publications")
+    .select("path, document_type, items")
+    .eq("project_id", projectId);
   // File pubblicati da un documento ASDP: dalla riga si torna alla pagina del documento.
   const documentOf = new Map<string, { href: string; type: string | null }>();
   for (const p of publications ?? []) {
@@ -121,7 +122,7 @@ export async function ProjectFiles({
     </div>
   );
 
-  if (!locations?.length) {
+  if (!location) {
     return message(
       "Nessuna cartella di Teams collegata a questo progetto.",
       canManage && (
@@ -132,7 +133,6 @@ export async function ProjectFiles({
     );
   }
 
-  const location = locations.find((l) => l.id === params.file) ?? locations[0];
   const folder = params.cartella ?? "";
   const query = params.cerca?.trim() ?? "";
   const activityView = params.vista === "attivita";
@@ -252,23 +252,9 @@ export async function ProjectFiles({
         </Alert>
       )}
 
-      {/* Una riga di controlli: fonte, cartelle collegate (solo se più di una: con una sola il
-          nome sta già nel percorso sotto), File | Attività. */}
+      {/* Una riga di controlli: luoghi della scheda a sinistra, File | Attività a destra. */}
       <div className="flex flex-wrap items-center gap-1 border-b pb-3">
         {sources}
-        {sources && locations.length > 1 && <span className="mx-2 h-4 w-px bg-border" aria-hidden />}
-        {locations.length > 1 &&
-          locations.map((l) => (
-            <Link
-              key={l.id}
-              href={href({ file: l.id, vista: params.vista })}
-              scroll={false}
-              aria-current={l.id === location.id ? "page" : undefined}
-              className={buttonVariants({ variant: l.id === location.id ? "outline" : "ghost", size: "sm" })}
-            >
-              {l.label}
-            </Link>
-          ))}
         {/* File | Attività della cartella scelta */}
         <div className="ml-auto flex items-center gap-1">
           <Link

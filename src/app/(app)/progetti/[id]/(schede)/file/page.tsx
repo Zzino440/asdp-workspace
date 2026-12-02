@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GitBranch, Users } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { microsoftEnabled } from "@/lib/microsoft";
+import { createClient } from "@/lib/supabase/server";
 import { loadProject } from "../../project-data";
 import { type FilesParams, ProjectFiles } from "../../project-files";
 import { ContentSkeleton } from "@/components/skeletons";
@@ -32,25 +34,44 @@ async function Files({ params, searchParams }: { params: Promise<{ id: string }>
   const support = gitlab && (!teams || query.fonte === "supporto" || query.supporto !== undefined);
   const base = `/progetti/${id}/file`;
 
-  // Selettore della fonte, solo con entrambe: sta nella riga dei controlli di ProjectFiles e SupportFiles.
-  const sources = teams && gitlab && (
-    <div className="flex items-center gap-1">
-      <Link
-        href={base}
-        scroll={false}
-        aria-current={!support ? "page" : undefined}
-        className={buttonVariants({ variant: support ? "ghost" : "secondary", size: "sm" })}
-      >
-        Teams
-      </Link>
-      <Link
-        href={`${base}?fonte=supporto`}
-        scroll={false}
-        aria-current={support ? "page" : undefined}
-        className={buttonVariants({ variant: support ? "secondary" : "ghost", size: "sm" })}
-      >
-        File di supporto
-      </Link>
+  const supabase = await createClient();
+  const { data: locations } = teams
+    ? await supabase
+        .from("project_file_locations")
+        .select("id, label, drive_id, item_id, web_url")
+        .eq("project_id", id)
+        .order("created_at")
+    : { data: null };
+  const current = support ? null : (locations?.find((l) => l.id === query.file) ?? locations?.[0] ?? null);
+
+  // Luoghi della scheda, tutti allo stesso livello: le cartelle Teams nell'ordine di collegamento
+  // (o «Teams» se non ce n'è una, per arrivare a «Collega»), poi i file di supporto.
+  const places = [
+    ...(teams
+      ? locations?.length
+        ? locations.map((l) => ({ key: l.id, label: l.label, href: `${base}?file=${l.id}`, active: l.id === current?.id, teams: true }))
+        : [{ key: "teams", label: "Teams", href: base, active: !support, teams: true }]
+      : []),
+    ...(gitlab
+      ? [{ key: "supporto", label: "File di supporto", href: `${base}?fonte=supporto`, active: support, teams: false }]
+      : []),
+  ];
+  // Selettore solo con più di un luogo: sta a sinistra nella riga dei controlli delle due viste.
+  const sources = places.length > 1 && (
+    <div className="flex flex-wrap items-center gap-1">
+      {places.map((p) => (
+        <Link
+          key={p.key}
+          href={p.href}
+          scroll={false}
+          aria-current={p.active ? "page" : undefined}
+          title={p.teams ? "Cartella di Teams (SharePoint)" : "File di supporto nella repo documenti su GitLab"}
+          className={buttonVariants({ variant: p.active ? "secondary" : "ghost", size: "sm" })}
+        >
+          {p.teams ? <Users /> : <GitBranch />}
+          {p.label}
+        </Link>
+      ))}
     </div>
   );
 
@@ -65,6 +86,12 @@ async function Files({ params, searchParams }: { params: Promise<{ id: string }>
       sources={sources}
     />
   ) : (
-    <ProjectFiles projectId={id} canManage={canManage} params={query} sources={sources} />
+    <ProjectFiles
+      projectId={id}
+      canManage={canManage}
+      params={query}
+      location={current}
+      sources={sources}
+    />
   );
 }

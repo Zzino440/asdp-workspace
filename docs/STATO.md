@@ -16,6 +16,8 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 ## Dove siamo
 
 - **Versione**: `0.64.0` su `master`, pushata con tag. La storia di ogni versione è nel CHANGELOG.
+- **Ramo `feat/file-luoghi`** (non committato): barra della scheda File con le cartelle Teams e File di supporto
+  allo stesso livello, con icona; Guida aggiornata. Da fare al merge: versione (PATCH), CHANGELOG.
 - **Controllo di coerenza (0.64.0, ROADMAP 28)**: skill `asdp:coherence-review` (`draft`) nel plugin `asdp` 0.24.0 su
   `main`. Provata due volte in modalità file su un clone locale di PSW I01: trova le discordanze messe apposta e
   ignora le esche. Aperti: lettura dal connettore MCP non provata; due regole da decidere (ROADMAP 28).
