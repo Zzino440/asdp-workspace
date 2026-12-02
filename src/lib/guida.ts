@@ -45,6 +45,13 @@ export const GUIDA: GuidaPagina[] = [
     titolo: "Il percorso in 5 fasi",
     sottotitolo: "Le fasi, i documenti che producono e l'ordine in cui si fanno.",
   },
+  {
+    slug: "percorso-critico",
+    file: "percorso-critico",
+    sezione: "Inizia qui",
+    titolo: "Il percorso critico",
+    sottotitolo: "Quando saranno pronti i documenti di un intervento e quali passi decidono quella data.",
+  },
 
   // Le fasi
   {
@@ -399,6 +406,7 @@ export const GUIDA_AIUTO = {
   progetti: { slug: "come-usare-app", heading: "Elenco progetti" },
   "nuovo-progetto": { slug: "come-usare-app", heading: "Creare e preparare un progetto" },
   progetto: { slug: "come-usare-app", heading: "Pagina del progetto" },
+  "percorso-critico": { slug: "percorso-critico", heading: "Leggere il piano" },
   documento: { slug: "come-usare-app", heading: "Pagina del documento" },
   approvazioni: { slug: "gate", heading: "La pagina Approvazioni" },
   frizioni: { slug: "frizioni", heading: "Rivedere le frizioni" },

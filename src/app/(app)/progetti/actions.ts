@@ -244,7 +244,36 @@ const interventionSchema = z.object({
   nature: z.enum(["greenfield", "evolutiva"]),
   start_date: optional,
   end_date: optional,
+  docs_due_date: optional,
 });
+
+// Durate dei passi del Percorso critico (admin, PM o TL su un intervento aperto, via RLS): una riga
+// per passo, tipo di documento ed eventuale Feature.
+const stepPlansSchema = z
+  .array(z.object({ type_code: z.string().min(1), feature: z.string(), days: z.number().int().min(1).max(60) }))
+  .min(1)
+  .max(200);
+
+export async function saveStepPlans(interventionId: string, rows: unknown): Promise<FormState> {
+  const parsed = stepPlansSchema.safeParse(rows);
+  if (!parsed.success) return { error: "Durate non valide: da 1 a 60 giorni lavorativi." };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims) return { error: "Sessione scaduta: accedi di nuovo." };
+  const { error } = await supabase.from("intervention_step_plans").upsert(
+    parsed.data.map((r) => ({
+      ...r,
+      intervention_id: interventionId,
+      updated_by: claims.claims.sub,
+      updated_at: new Date().toISOString(),
+    })),
+    { onConflict: "intervention_id,type_code,feature" },
+  );
+  if (error) return { error: "Solo l'amministratore, il PM o il TL del progetto danno le durate, su un intervento aperto." };
+  refresh();
+  return { error: null, ok: true };
+}
 
 // Nuovo intervento (admin, PM o TL, via RLS): codice successivo all'ultimo, eliminati compresi; parte dalla Fase 0,
 // o dalla 1 se per la sua natura tutti i documenti della Fase 0 sono facoltativi.

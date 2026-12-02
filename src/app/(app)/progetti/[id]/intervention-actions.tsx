@@ -29,7 +29,15 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { NATURE_LABELS } from "@/lib/labels";
 
-type Editable = { id: string; code: string; name: string; nature: string; start_date: string | null; end_date: string | null };
+type Editable = {
+  id: string;
+  code: string;
+  name: string;
+  nature: string;
+  start_date: string | null;
+  end_date: string | null;
+  docs_due_date?: string | null;
+};
 type State = FormState & { code?: string };
 
 const natureItems = Object.entries(NATURE_LABELS).map(([value, label]) => ({ value, label }));
@@ -118,6 +126,13 @@ export function InterventionDialog({
               <Label htmlFor="intervention-end">Fine prevista</Label>
               <Input id="intervention-end" name="end_date" type="date" defaultValue={intervention?.end_date ?? ""} />
             </div>
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="intervention-docs-due">Documenti pronti entro</Label>
+            <Input id="intervention-docs-due" name="docs_due_date" type="date" defaultValue={intervention?.docs_due_date ?? ""} />
+            <p className="text-xs text-muted-foreground">
+              La data su cui il Percorso critico misura lo scostamento. La fine prevista resta la consegna.
+            </p>
           </div>
           {state.error && <p className="text-sm text-destructive">{state.error}</p>}
           <Button type="submit" disabled={pending} className="self-end">

@@ -6,6 +6,7 @@ import { cn } from "cn";
 
 const TABS = [
   { segment: null, label: "Percorso", path: "" },
+  { segment: "percorso-critico", label: "Percorso critico", path: "/percorso-critico" },
   { segment: "file", label: "File", path: "/file" },
   { segment: "frizioni", label: "Frizioni", path: "/frizioni" },
   { segment: "impostazioni", label: "Impostazioni", path: "/impostazioni" },
