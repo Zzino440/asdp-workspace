@@ -18,6 +18,8 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 ## Dove siamo
 
 - **Versione**: `0.64.2` su `master`, pushata con tag (anche `0.64.1`). La storia di ogni versione è nel CHANGELOG.
+- **Ramo `feat/file-errori-teams`** (committato, non unito): scheda File, errore di Microsoft senza barra dei luoghi doppia
+  e nome dell'account anche con l'errore. Non visto nel browser (serve un errore di Graph). Al merge: 0.64.3 e CHANGELOG.
 - **Controllo di coerenza (0.64.0, ROADMAP 28)**: skill `asdp:coherence-review` (`draft`) nel plugin `asdp` 0.24.0 su
   `main`. Provata due volte in modalità file su un clone locale di PSW I01: trova le discordanze messe apposta e
   ignora le esche. Aperti: lettura dal connettore MCP non provata; due regole da decidere (ROADMAP 28).
