@@ -53,6 +53,8 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 - **DB locale**: 43 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
   `asdp-sandbox/psw/adsp`, Lorenzo PM e TL, intervento I02). `admin@asdp.test` non ha un account Microsoft collegato.
 - **pgTAP**: passano tutti, in CI e in locale anche con i dati oltre il seed.
+  Il 2026-12-03 in locale `intervention_rules.test.sql` fallisce (243 su 244): PFS I01 è alla Fase 0 nel DB locale,
+  il test lo vuole alla Fase 2 del seed. Non dipende dal ramo `feat/percorso-critico`.
 - **PSW, file di prova**: in `asdp-sandbox/psw/adsp` intervento I02 restano `PSW-RequirementsConsolidated-TEST.md`
   (D2 aperta) e `PSW-FunctionalAnalysis-TEST.md` (punti aperti nel formato senza caselle); da eliminare quando non servono.
 - **Rami**: lo sviluppo parte da `master` su un ramo `feat/` proprio; quelli già uniti si eliminano
