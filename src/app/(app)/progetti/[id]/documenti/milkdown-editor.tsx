@@ -623,6 +623,9 @@ const EDITOR_STYLES = [
   "[&_li_p]:my-0 [&_li_p]:leading-[inherit] [&_td_p]:leading-[inherit] [&_th_p]:leading-[inherit]",
   "[&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground",
   "[&_a]:text-primary [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-sm",
+  "[&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-md [&_pre]:bg-muted [&_pre]:p-3 [&_pre]:text-sm [&_pre>code]:bg-transparent [&_pre>code]:p-0",
+  // Linguaggio del blocco di codice (es. mermaid) sopra il testo.
+  "[&_pre:not([data-language=''])]:before:mb-2 [&_pre:not([data-language=''])]:before:block [&_pre:not([data-language=''])]:before:font-mono [&_pre:not([data-language=''])]:before:text-xs [&_pre:not([data-language=''])]:before:text-muted-foreground [&_pre:not([data-language=''])]:before:content-[attr(data-language)]",
   "[&_li[data-item-type=task]]:-ml-6 [&_li[data-item-type=task]]:flex [&_li[data-item-type=task]]:list-none [&_li[data-item-type=task]]:items-baseline [&_li[data-item-type=task]]:gap-2",
   "[&_li[data-item-type=task]>div]:min-w-0 [&_li[data-item-type=task]>div]:flex-1",
   "[&_hr]:my-6 [&_hr]:border-border",

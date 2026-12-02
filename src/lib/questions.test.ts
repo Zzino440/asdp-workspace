@@ -73,7 +73,7 @@ describe("tracesOf", () => {
 });
 
 describe("resolvedOf", () => {
-  it("legge domanda e risposta dal registro Domande risolte, e solo da lì", () => {
+  it("legge domanda, risposta e versione dal registro Domande risolte, e solo da lì", () => {
     const doc = `| D9 | Fuori registro | No | §1 | v0.1 |
 
 ## Domande risolte
@@ -82,10 +82,12 @@ describe("resolvedOf", () => {
 |---|---|---|---|---|
 | D1 | Regione Azure | Italy North (Milano) | §1, ADR-003 | v0.2 |
 | D3 | Login | SSO aziendale | §5 | v0.3 |
+| D4 | Lingua | Italiano |
 `;
     expect([...resolvedOf(doc)]).toEqual([
-      ["D1", { title: "Regione Azure", answer: "Italy North (Milano)" }],
-      ["D3", { title: "Login", answer: "SSO aziendale" }],
+      ["D1", { title: "Regione Azure", answer: "Italy North (Milano)", version: "v0.2" }],
+      ["D3", { title: "Login", answer: "SSO aziendale", version: "v0.3" }],
+      ["D4", { title: "Lingua", answer: "Italiano" }],
     ]);
   });
 });

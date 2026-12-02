@@ -935,7 +935,7 @@ export function DocumentWorkspace(props: {
               {mine.length === 0 && "Nessuna differenza da riportare."}
               {mine.map((block, i) => (
                 <div key={i} className="rounded-md border p-2 text-foreground">
-                  <Markdown>{block}</Markdown>
+                  <Markdown resolved={register}>{block}</Markdown>
                 </div>
               ))}
             </AlertDescription>
@@ -1008,7 +1008,7 @@ export function DocumentWorkspace(props: {
                   onDoubleClick={(e) => {
                     const target = e.target as HTMLElement;
                     const block = target.closest<HTMLElement>("[data-block]");
-                    if (!props.canEdit || !block || target.closest("[data-copy-prompt], [data-answer-question]")) return;
+                    if (!props.canEdit || !block || target.closest("[data-copy-prompt], [data-answer-question], [data-trace]")) return;
                     window.getSelection()?.removeAllRanges();
                     startEditing(null, { x: e.clientX, y: e.clientY, block });
                   }}

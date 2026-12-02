@@ -30,7 +30,7 @@ import { loadPathInput } from "@/lib/project-steps";
 import { meetingsIn } from "@/lib/meeting-file";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { answersPrompt, changesPrompt, coherencePrompt, reviewPrompt, stepPrompt } from "@/lib/prompts";
-import { questionsOf, statusOf } from "@/lib/questions";
+import { questionsOf, resolvedOf, statusOf } from "@/lib/questions";
 import { ProductReview } from "../product-review";
 import { RestoreVersion } from "../restore-version";
 import { createClient } from "@/lib/supabase/server";
@@ -707,6 +707,8 @@ function ChangesView({ before, after }: { before: VersionContent; after: Version
   const keys = [...new Set([...Object.keys(before.frontMatter), ...Object.keys(after.frontMatter)])];
   const fields = keys.filter((key) => fieldText(before.frontMatter[key]) !== fieldText(after.frontMatter[key]));
   const unix = (text: string | null) => (text ?? "").replace(/\r\n/g, "\n");
+  // Domanda e risposta delle D risolte, per le etichette nei blocchi: dal registro della versione nuova.
+  const resolved = resolvedOf(after.body ?? "");
   // Blocchi di fila dello stesso tipo, con la sezione (ultimo titolo) in cui cade ogni modifica.
   const groups: { kind: BlockDiff["kind"]; blocks: string[]; section: string | null }[] = [];
   let section: string | null = null;
@@ -747,7 +749,7 @@ function ChangesView({ before, after }: { before: VersionContent; after: Version
                 {group.blocks.length} {group.blocks.length === 1 ? "blocco invariato" : "blocchi invariati"}
               </summary>
               <div className="opacity-70">
-                <Markdown>{group.blocks.join("\n\n")}</Markdown>
+                <Markdown resolved={resolved}>{group.blocks.join("\n\n")}</Markdown>
               </div>
             </details>
           ) : (
@@ -767,7 +769,7 @@ function ChangesView({ before, after }: { before: VersionContent; after: Version
                       : "border-destructive bg-destructive/10 text-muted-foreground line-through decoration-destructive/50",
                   )}
                 >
-                  <Markdown>{block}</Markdown>
+                  <Markdown resolved={resolved}>{block}</Markdown>
                 </div>
               ))}
             </div>

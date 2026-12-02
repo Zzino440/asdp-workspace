@@ -1,6 +1,6 @@
 {
   "name": "asdp-workspace",
-  "version": "0.64.3",
+  "version": "0.65.0",
   "private": true,
   "scripts": {
     "dev": "next dev -p 4100 -H 127.0.0.1",
@@ -27,6 +27,7 @@
     "fflate": "^0.8.3",
     "lucide-react": "^1.77.0",
     "mcp-handler": "2.4.0",
+    "mermaid": "^12.4.1",
     "next": "16.4.6",
     "pptxgenjs": "^4.0.1",
     "puppeteer-core": "^25.19.0",

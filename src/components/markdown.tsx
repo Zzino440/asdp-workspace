@@ -1,11 +1,12 @@
 import type { Nodes, Root, RootContent } from "mdast";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { MermaidDiagram } from "@/components/mermaid-diagram";
+import { ResolvedPopover, type ResolvedItem } from "@/components/resolved-popover";
 import {
   QUESTION,
   QUESTION_STATUS_LABEL,
   questionsOf,
-  resolvedLabel,
   resolvedOf,
   TRACE,
   traceIds,
@@ -147,7 +148,7 @@ function remarkOpenPoints(statuses: Map<string, QuestionStatus>, answersPrompt?:
 // un'etichetta verde (lo stato dopo "Risposta da applicare") e il blocco che la contiene prende la
 // tinta. Il blocco è il più vicino (paragrafo, anche in un blockquote, o cella); un paragrafo di
 // una voce d'elenco evidenzia la voce. data-trace sta sull'etichetta: una per traccia, nell'ordine
-// di tracesOf, per il salto dal pannello. Il tooltip dell'etichetta dice domanda e risposta, dal
+// di tracesOf, per il salto dal pannello. L'etichetta apre una scheda con domanda e risposta, dal
 // registro "Domande risolte".
 const TRACE_TINT = {
   listItem: "rounded-md bg-(--state-approved)/30 px-1",
@@ -185,7 +186,10 @@ function remarkTraces(resolved: Map<string, ResolvedQuestion>) {
             hName: "span",
             hProperties: {
               dataTrace: true,
-              title: ids.map((id) => resolvedLabel(id, resolved.get(id))).join("\n") || undefined,
+              // Con almeno una D nel registro l'etichetta apre la scheda (components.span).
+              dataResolved: ids.some((id) => resolved.has(id))
+                ? JSON.stringify(ids.map((id) => ({ id, ...resolved.get(id) })))
+                : undefined,
               className: [
                 "ml-1.5 rounded px-1.5 py-0.5 align-middle text-xs font-medium whitespace-nowrap bg-(--state-approved) text-(--state-approved-foreground)",
               ],
@@ -236,9 +240,15 @@ const components: Components = {
   blockquote: (props) => <blockquote className="my-3 border-l-2 pl-4 text-muted-foreground" {...props} />,
   a: (props) => <a className="text-primary underline-offset-4 hover:underline" {...props} />,
   code: (props) => <code className="rounded bg-muted px-1 font-mono text-sm" {...props} />,
-  pre: (props) => (
-    <pre className="my-3 overflow-x-auto rounded-md bg-muted p-3 text-sm [&>code]:bg-transparent [&>code]:p-0" {...props} />
-  ),
+  pre: (props) => {
+    // Blocco ```mermaid: il diagramma al posto del codice.
+    const code = props.node?.children[0];
+    if (code?.type === "element" && (code.properties.className as string[] | undefined)?.includes("language-mermaid")) {
+      const text = code.children.map((child) => (child.type === "text" ? child.value : "")).join("");
+      return <MermaidDiagram code={text.trimEnd()} data-block={code.properties.dataBlock as number} />;
+    }
+    return <pre className="my-3 overflow-x-auto rounded-md bg-muted p-3 text-sm [&>code]:bg-transparent [&>code]:p-0" {...props} />;
+  },
   hr: () =><hr className="my-6 border-border" />,
   table: (props) => (
     <div className="my-4 overflow-x-auto">
@@ -247,20 +257,33 @@ const components: Components = {
   ),
   th: (props) => <th className="border border-border bg-muted px-2 py-1 text-left font-medium" {...props} />,
   td: (props) => <td className="border border-border px-2 py-1 align-top" {...props} />,
+  span: ({ node, ...props }) => {
+    const resolved = node?.properties.dataResolved;
+    return typeof resolved === "string" ? (
+      <ResolvedPopover items={JSON.parse(resolved) as ResolvedItem[]} data-trace className={`cursor-pointer ${props.className}`}>
+        {props.children}
+      </ResolvedPopover>
+    ) : (
+      <span {...props} />
+    );
+  },
 };
 
+// resolved: il registro "Domande risolte" quando children è solo un pezzo del documento.
 export function Markdown({
   children,
   answersPrompt,
   answerable,
+  resolved,
 }: {
   children: string;
   answersPrompt?: string;
   answerable?: boolean;
+  resolved?: Map<string, ResolvedQuestion>;
 }) {
   const statuses = new Map(questionsOf(children).map((q) => [q.id, q.status ?? "aperta"]));
   return (
-    <ReactMarkdown remarkPlugins={[remarkGfm, remarkLineBreaks, remarkOpenPoints(statuses, answersPrompt, answerable), [remarkTraces, resolvedOf(children)]]} components={components}>
+    <ReactMarkdown remarkPlugins={[remarkGfm, remarkLineBreaks, remarkOpenPoints(statuses, answersPrompt, answerable), [remarkTraces, resolved ?? resolvedOf(children)]]} components={components}>
       {children}
     </ReactMarkdown>
   );

@@ -8,7 +8,8 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-02 — Lorenzo Belli con Claude Code (0.64.3: errori di Microsoft nella scheda File senza
+**Ultimo aggiornamento**: 2026-12-03 — Lorenzo Belli con Claude Code (0.65.0: diagrammi Mermaid disegnati in
+lettura, con la 0.64.4 (scheda delle D risolte), unita in `master` e pushata, tag `0.65.0`; 0.64.3: errori di Microsoft nella scheda File senza
 barra doppia e con il nome dell'account, unita in `master` e pushata, tag `0.64.3`; 0.64.2: scheda File con divisore e didascalia
 di Teams, modale Fathom nei bordi, toast dei prompt copiati, unita in `master` e pushata, tag `0.64.2`; 0.64.1: scheda File con cartelle Teams e file di
 supporto allo stesso livello, unita in `master` e pushata, tag `0.64.1`; 0.64.0: controllo di coerenza tra i documenti, unita in
@@ -18,13 +19,14 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 
 ## Dove siamo
 
-- **Versione**: `0.64.3` su `master`, pushata con tag. La storia di ogni versione è nel CHANGELOG.
+- **Versione**: `0.65.0` su `master`, pushata con tag. La storia di ogni versione è nel CHANGELOG.
 - **Controllo di coerenza (0.64.0, ROADMAP 28)**: skill `asdp:coherence-review` (`draft`) nel plugin `asdp` 0.24.0 su
   `main`. Provata due volte in modalità file su un clone locale di PSW I01: trova le discordanze messe apposta e
   ignora le esche. Aperti: lettura dal connettore MCP non provata; due regole da decidere (ROADMAP 28).
 - **PSW I01, discordanze vere tra i documenti** trovate dalla skill, da sistemare o tenere come casi di prova:
   regione Azure (Requisiti «West Europe», Architettura «Italy North»); permessi Graph (Requisiti «solo delegati»,
   Architettura «applicativi»); conversione planimetrie di Milano (decisa nel Verbale, «da assegnare» in Architettura).
+- **Pannello «Risolte»**: resta il tooltip, senza scheda (decisione di Lorenzo: la scheda intralcia la navigazione).
 - **Resta della 0.63.0**: riallineare l'artifact del design system (sottovoci di
   Amministrazione nella regola della barra laterale).
 - **Resta della 0.62.0**: artifact
@@ -66,6 +68,10 @@ Priorità in [`docs/ROADMAP.md`](ROADMAP.md), idee in `TODO.md`. Qui solo ciò c
 Funzioni in `master` o sul ramo in corso non ancora provate fino in fondo, con la versione tra parentesi. Prove con file e Teams sempre
 su PSW, mai su PFS. Una voce provata si cancella.
 
+- Diagrammi Mermaid (0.65.0): in Cronologia e nel confronto tra versioni il diagramma deve disegnarsi; salvare un
+  documento con un blocco `mermaid` da «Modifica testo» non deve cambiare il blocco. Sul cloud, dopo il deploy, la T2.2.
+- Scheda delle D risolte (0.64.4): nel confronto tra versioni (Cronologia) e in «Le tue modifiche nella bozza»
+  l'etichetta deve aprire la scheda con domanda e risposta; un'etichetta con più D («Risolta · D1, D2») le elenca tutte.
 - Scheda File con i luoghi (0.64.1–0.64.2): con l'account Microsoft collegato, su un progetto con due cartelle Teams
   (es. GRA sul cloud dopo il deploy): luogo attivo, divisore, didascalia di Teams, tabella e passaggio a File di supporto.
 - Errori di Microsoft nella scheda File (0.64.3): su SIMPOA in sviluppo, una sola barra dei luoghi e il nome

@@ -42,6 +42,8 @@
 
 ## Bug e debiti visti
 
+- [ ] **Export PDF e Word: i diagrammi Mermaid escono come codice** (2026-12-02, dalla 0.65.0 in lettura si
+  vedono disegnati). Il PDF gira con JavaScript spento per sicurezza (`export/pdf.ts`); Word vuole un'immagine.
 - [ ] **La pagina documento non ricorda l'intervento** (2026-12-01, su PSW in locale): aprendo un documento di I01
   il cookie `asdp-intervento-<progetto>` resta I02, anche se la pagina monta `RememberIntervention`. Effetto: un
   documento di prodotto (Architettura) mostra nell'elenco a sinistra l'ultimo intervento aperto dal Percorso, non
@@ -59,6 +61,11 @@
 - [ ] **Interfaccia**: `confirm` / `prompt` nativi del browser al posto dei Dialog dell'app; informazioni solo nei
   tooltip `title` (invisibili da tastiera e touch); pagina del documento a 1366 px con circa 500 px al testo e
   un'intestazione che va a capo.
+- [ ] **Scheda al posto del tooltip dove c'è informazione per decidere** (come la scheda delle D risolte; al
+  secondo uso estrarre il guscio comune da `resolved-popover.tsx`): motivo delle «Modifiche richieste» nel Percorso
+  (`project-map.tsx`); D aperte nel Percorso e nel pannello «Domande» (titolo, stato, opzione scelta); «cosa è
+  successo» e nota troncati in Segnalazioni e Frizioni (da valutare una riga che si espande); «Da preparare» e team
+  nella tabella Progetti. L'avviso «L'app non ha accesso a questa repo» (`repositories.tsx`) va scritto in chiaro.
 - [ ] **Chiamate di troppo**: `get_project` dell'MCP fa una RPC `document_level` per tipo (circa 14);
   `markDocumentRead` ricalcola tutte le notifiche a ogni apertura di documento, oltre al layout.
 - [ ] **«Passa alla Fase N» non dice cosa non è approvato**: la fase avanza con documenti Completo che non hanno
