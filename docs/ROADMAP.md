@@ -9,6 +9,21 @@
 
 ## Da fare
 
+### 29. [ ] Percorso critico dell'intervento
+
+*Decisa con Lorenzo il 2026-12-03. Anteprima: https://claude.ai/artifact/1JqNSr7EWwfe1zyzXeEL49.*
+
+- **Perché**: il Percorso dice il prossimo passo, non quando finisce l'intervento né quali passi decidono quella data.
+- **Cosa**: scheda «Percorso critico» del progetto, un piano per intervento: passi = documenti ASDP (con le Feature
+  coperte da documenti), dipendenze dal catalogo, durate in giorni lavorativi date da PM o TL (anche trascinando le
+  barre), date reali per i passi fatti. Si salvano solo le durate e la data «Documenti pronti entro»; il resto si
+  calcola in lettura, così la chiusura di un documento aggiorna il piano da sola. Etichetta «Critico» nel Percorso
+  e campi `plan` in `get_project`.
+- **Regola solo del piano**: un passo senza prerequisiti parte dopo quello che lo precede nell'ordine del catalogo.
+- **Fuori**: Dashboard, notifica di sforamento, dipendenze aggiunte dal PM, passo «Sviluppo».
+- **Fatto quando**: il PM vede fine prevista e scostamento di ogni intervento aperto e, chiudendo un documento, il
+  piano si sposta senza toccarlo.
+
 ### 5. [ ] Ponte passo → Claude
 
 *Milestone 2f.*

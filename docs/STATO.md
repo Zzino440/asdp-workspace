@@ -20,6 +20,11 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 ## Dove siamo
 
 - **Versione**: `0.65.0` su `master`, pushata con tag. La storia di ogni versione è nel CHANGELOG.
+- **In corso, ramo `feat/percorso-critico` (ROADMAP 29, prevista 0.66.0)**: scheda «Percorso critico». Piano
+  approvato da Lorenzo il 2026-12-03, in otto passi: 1 ramo e documenti (fatto); 2 `src/lib/workdays.ts` e
+  `src/lib/critical-path.ts` con test; 3 migrazione `critical_path` e pgTAP; 4 caricamento, azioni e scheda;
+  5 etichetta «Critico» nel Percorso; 6 `get_project`; 7 Guida, `DESIGN.md`, CHANGELOG, versione; 8 scheda del
+  componente nell'artifact del design system, con l'ok di Lorenzo.
 - **Controllo di coerenza (0.64.0, ROADMAP 28)**: skill `asdp:coherence-review` (`draft`) nel plugin `asdp` 0.24.0 su
   `main`. Provata due volte in modalità file su un clone locale di PSW I01: trova le discordanze messe apposta e
   ignora le esche. Aperti: lettura dal connettore MCP non provata; due regole da decidere (ROADMAP 28).
