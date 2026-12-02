@@ -2,8 +2,9 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { interventionCookie, pickIntervention } from "@/lib/interventions";
 import { meetingsIn } from "@/lib/meeting-file";
+import { buildPlanModel, schedulePlans } from "@/lib/critical-path";
 import { derivePath, type Percorso, type percorsoActions } from "@/lib/percorso";
-import { loadPathInput } from "@/lib/project-steps";
+import { loadPlanInput } from "@/lib/project-steps";
 import { createClient } from "@/lib/supabase/server";
 import { ProjectMap } from "./project-map";
 
@@ -12,13 +13,14 @@ import { ProjectMap } from "./project-map";
 // Intervento e fase della scheda sono quelli del risultato (intervention, phase).
 export const loadPercorso = cache(async (projectId: string, fromUrl?: string) => {
   const supabase = await createClient();
-  const [input, { data: claims }, jar] = await Promise.all([
-    loadPathInput(supabase, projectId),
-    supabase.auth.getClaims(),
-    cookies(),
-  ]);
-  const picked = pickIntervention(input.interventions, fromUrl, jar.get(interventionCookie(projectId))?.value);
-  return derivePath(input, { intervention: picked?.code, userId: claims?.claims.sub });
+  const [plan, { data: claims }, jar] = await Promise.all([loadPlanInput(supabase, projectId), supabase.auth.getClaims(), cookies()]);
+  const picked = pickIntervention(plan.path.interventions, fromUrl, jar.get(interventionCookie(projectId))?.value);
+  const scheduled = schedulePlans(buildPlanModel(plan)).find((p) => p.intervention.code === picked?.code);
+  return {
+    ...derivePath(plan.path, { intervention: picked?.code, userId: claims?.claims.sub }),
+    // Passi documentali sulla catena critica dell'intervento (scheda Percorso critico).
+    critical: scheduled?.steps.filter((s) => s.critical && !s.work).map((s) => s.id) ?? [],
+  };
 });
 
 // Mappa del percorso ASDP dell'intervento scelto.
@@ -31,7 +33,7 @@ export function DocumentList({
 }: {
   initialPhase: number | null;
   project: { code: string; teams: boolean; many: boolean; docsRoot: string };
-  steps: Percorso;
+  steps: Percorso & { critical: string[] };
   actions: ReturnType<typeof percorsoActions>;
   isAdmin: boolean;
 }) {
@@ -53,6 +55,7 @@ export function DocumentList({
         many: project.many,
         intervention: intervention ? { id: intervention.id, code: intervention.code, name: intervention.name } : null,
         canSkip: actions.skip,
+        critical: steps.critical,
       }}
       currentPhase={phase}
       types={mapTypes}

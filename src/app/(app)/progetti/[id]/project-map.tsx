@@ -14,9 +14,10 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from "@/components/ui/input";
 import { PHASES } from "@/lib/labels";
 import { guidaHref, guidaHrefForType } from "@/lib/guida";
-import { isOverdue } from "@/lib/document-status";
+import { isDone, isOverdue } from "@/lib/document-status";
 import { answersPrompt, coherencePrompt, stepPrompt } from "@/lib/prompts";
 import { QUESTION_DOT, QUESTION_STATUS_LABEL, statusOf, type QuestionStatus } from "@/lib/questions";
+import { stepId } from "@/lib/critical-path";
 import { type MapDoc, type MapType, type MissingType, type NextStep, type Percorso, stepTitle } from "@/lib/percorso";
 import type { StepTurn } from "@/lib/turn";
 import { PhaseChangeButton } from "./advance-phase";
@@ -33,6 +34,8 @@ type ProjectInfo = {
   many: boolean;
   // Admin o PM su un intervento aperto: «Non serve in questo intervento» e «Ripristina».
   canSkip: boolean;
+  // Passi sulla catena critica dell'intervento (stepId di src/lib/critical-path.ts): etichetta «Critico».
+  critical: string[];
 };
 
 // Colore del pallino di un documento: i token --state-* del frontespizio.
@@ -402,6 +405,7 @@ function NextStepCard({
         <span className="flex flex-wrap items-center gap-2 text-xs font-medium text-primary">
           Prossimo passo · {where}
           {turn?.mine && <Badge>Tocca a te</Badge>}
+          {project.critical.includes(stepId(next.code, next.feature)) && <Badge variant="outline">Critico</Badge>}
         </span>
         <span className="text-lg font-medium">
           {stepTitle(next)}
@@ -664,6 +668,7 @@ function TypeItems({
             ) : (
               type.optional && <Badge variant="outline">Facoltativo</Badge>
             )}
+            {project.critical.includes(stepId(type.code, feature)) && <Badge variant="outline">Critico</Badge>}
           </span>
           <span className="text-xs text-muted-foreground">
             {type.skipped
@@ -691,7 +696,12 @@ function TypeItems({
   }
   return docs.map((d) => (
     <li key={d.path}>
-      <DocRow doc={d} name={type.name} product={type.scope === "prodotto"} />
+      <DocRow
+        doc={d}
+        name={type.name}
+        product={type.scope === "prodotto"}
+        critical={!isDone(d) && project.critical.includes(stepId(type.code, feature))}
+      />
       {type.pendingReview && (
         <p className="px-4 pb-2.5 text-xs text-primary">
           Da rivedere per {project.intervention?.code}: aggiornalo o conferma «Nessuna modifica» nella pagina del documento.
@@ -702,7 +712,7 @@ function TypeItems({
   ));
 }
 
-function DocRow({ doc, name, product }: { doc: MapDoc; name: string; product?: boolean }) {
+function DocRow({ doc, name, product, critical }: { doc: MapDoc; name: string; product?: boolean; critical?: boolean }) {
   const overdue = isOverdue(doc.deadline, doc.state);
   const count = (status: QuestionStatus) => doc.questions.filter((q) => statusOf(q) === status).length;
   const open = count("aperta");
@@ -715,6 +725,7 @@ function DocRow({ doc, name, product }: { doc: MapDoc; name: string; product?: b
         <span className="flex min-w-0 items-center gap-2">
           <span className="truncate font-medium">{name}</span>
           {product && <Badge variant="outline">Prodotto</Badge>}
+          {critical && <Badge variant="outline">Critico</Badge>}
         </span>
         {doc.title !== name && <span className="truncate text-xs text-muted-foreground">{doc.title}</span>}
         {(doc.owner || doc.deadline || doc.questions.length > 0) && (
