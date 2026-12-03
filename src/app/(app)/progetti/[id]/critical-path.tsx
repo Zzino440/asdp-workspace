@@ -641,13 +641,14 @@ export function CriticalPath({
             <div
               ref={bar}
               className="overflow-x-auto"
+              style={{ marginLeft: `${FIXED_REM}rem` }}
               onScroll={(e) => {
                 if (body.current) body.current.scrollLeft = e.currentTarget.scrollLeft;
               }}
             >
               <div
-                className={cn("h-px", scale === null && "min-w-[58rem]")}
-                style={scale === null ? undefined : { width: `calc(${FIXED_REM}rem + ${span * scale}px)` }}
+                className={cn("h-px", scale === null && "min-w-[29rem]")}
+                style={scale === null ? undefined : { width: `${span * scale}px` }}
               />
             </div>
             <ul className="flex flex-wrap gap-x-6 gap-y-2 px-4 py-3 text-xs text-muted-foreground">
