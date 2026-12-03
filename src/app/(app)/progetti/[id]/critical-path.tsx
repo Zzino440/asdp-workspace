@@ -32,6 +32,7 @@ import {
   schedulePlans,
 } from "@/lib/critical-path";
 import { NATURE_LABELS } from "@/lib/labels";
+import { mondayOf } from "@/lib/workdays";
 import { saveFeatureWork, saveStepPlans, setDocumentTypeSkipped, setFeatureWorkDates } from "../actions";
 
 // Scheda Percorso critico: schede degli interventi, catena critica, piano a barre e pannello del
@@ -114,8 +115,25 @@ export function CriticalPath({
   const fit = available / span;
   // Mai sotto «Tutto il piano»: il calendario non diventa più stretto della vista.
   const scale = view === 0 ? null : zoom === "fit" ? fit : Math.max(fit, zoom ?? (fit * 5 >= 44 ? fit : WEEK_PPD));
-  const tick = scale === null ? 5 : ([5, 10, 20, 40, 80, 160].find((n) => n * scale >= 48) ?? 160);
-  const ticks = Array.from({ length: Math.ceil(span / tick) }, (_, i) => axis.from + i * tick);
+  // L'asse non ha sabato, domenica e festivi. Le tacche stanno sul primo giorno lavorativo della
+  // settimana (dopo il weekend), una ogni 1, 2, 4… settimane; un festivo infrasettimanale ha la sua
+  // linea tratteggiata, solo con una tacca a settimana. Larghezza contata su settimane di 4 giorni
+  // (una con un festivo), così le date non si sovrappongono.
+  const { weeks, holidays } = useMemo(() => {
+    const weeks: number[] = [];
+    const holidays: number[] = [];
+    // Il giorno 0 è il primo lavorativo della settimana dell'origine (un lunedì).
+    for (let i = Math.max(0, axis.from); i < axis.to; i++) {
+      const day = planDay(model, i);
+      const prev = planDay(model, i - 1);
+      if (i === 0 || mondayOf(day) !== mondayOf(prev)) weeks.push(i);
+      else if (Date.parse(day) - Date.parse(prev) > 86_400_000) holidays.push(i);
+    }
+    return { weeks, holidays };
+  }, [model, axis.from, axis.to]);
+  const every = scale === null ? 1 : ([1, 2, 4, 8, 16, 32].find((n) => n * 4 * scale >= 48) ?? 32);
+  const ticks = weeks.filter((_, i) => i % every === 0);
+  const showHolidays = scale !== null && every === 1;
   const grid = { gridTemplateColumns: `18rem 4.5rem 6.5rem ${scale === null ? "minmax(26rem,1fr)" : `${span * scale}px`}` };
 
   const zoomAt = (next: number, anchor = available / 2) => {
@@ -473,13 +491,21 @@ export function CriticalPath({
 
             {/* Le date stanno fuori dal calendario che scorre e ne seguono lo scorrimento orizzontale. */}
             <div ref={head} className="overflow-hidden border-b">
-              <div className={cn("grid items-center text-sm font-medium text-muted-foreground", scale === null && "min-w-[58rem]")} style={grid}>
+              {/* Larga quanto le righe sotto: altrimenti le colonne ferme escono con la griglia. */}
+              <div
+                className={cn("grid items-center text-sm font-medium text-muted-foreground", scale === null && "min-w-[58rem]")}
+                style={scale === null ? grid : { ...grid, width: `calc(${FIXED_REM}rem + ${span * scale}px)` }}
+              >
                 <span className={cn(pinned && STICKY[0], "bg-card px-4 py-2.5")}>Passo</span>
                 <span className={cn(pinned && STICKY[1], "bg-card px-2 py-2.5")}>Durata</span>
                 <span className={cn(pinned && STICKY[2], "bg-card px-2 py-2.5")}>Margine</span>
                 <span className="relative block h-9">
                   {ticks.map((t) => (
-                    <span key={t} className="absolute top-2.5 pl-1.5 text-xs font-normal whitespace-nowrap" style={{ left: left(t) }}>
+                    <span
+                      key={t}
+                      className="absolute inset-y-0 border-l-2 border-border pt-2.5 pl-1.5 text-xs font-normal whitespace-nowrap"
+                      style={{ left: left(t) }}
+                    >
                       {shortDate(planDay(model, t))}
                     </span>
                   ))}
@@ -570,8 +596,12 @@ export function CriticalPath({
                         </span>
                         <span className={cn("relative block h-14 overflow-hidden", scale !== null && "cursor-grab")}>
                           {ticks.map((t) => (
-                            <span key={t} className="absolute inset-y-0 border-l border-border/60" style={{ left: left(t) }} />
+                            <span key={t} className="absolute inset-y-0 border-l-2 border-border" style={{ left: left(t) }} />
                           ))}
+                          {showHolidays &&
+                            holidays.map((h) => (
+                              <span key={`h${h}`} className="absolute inset-y-0 border-l border-dashed border-border" style={{ left: left(h) }} />
+                            ))}
                           {s.wait && (
                             <span
                               className="absolute top-1/2 border-t-2 border-dotted border-muted-foreground"
@@ -657,6 +687,8 @@ export function CriticalPath({
               <Legend swatch="h-2.5 w-6 rounded-sm bg-secondary" label="Passo con margine" />
               <Legend swatch="h-2.5 w-6 rounded-sm border border-dashed border-muted-foreground" label="Margine, o passo di un altro intervento" />
               <Legend swatch="w-6 border-t-2 border-dotted border-muted-foreground" label="Attesa di un altro intervento" />
+              <Legend swatch="h-3.5 border-l-2 border-border" label="Inizio settimana, dopo il weekend" />
+              <Legend swatch="h-3.5 border-l border-dashed border-border" label="Festivo" />
               <Legend swatch="h-3.5 w-0.5 bg-foreground" label={`Oggi, ${shortDate(planDay(model, model.today))}`} />
               <Legend swatch="h-3.5 border-l-2 border-dotted border-foreground/60" label="Documenti pronti entro" />
               <Legend swatch="h-3.5 border-l-2 border-dashed border-destructive" label="Fine prevista dell'intervento" />

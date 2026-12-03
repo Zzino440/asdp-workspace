@@ -18,6 +18,8 @@ Sotto, la **catena critica** elenca in ordine i passi senza margine ancora da ch
 | Linea bianca | Oggi |
 | Linea rossa tratteggiata | La fine prevista dell'intervento |
 | Linea puntinata verticale | La data «Documenti pronti entro» |
+| Linea verticale con la data | L'inizio di una settimana: il calendario conta solo i giorni lavorativi, quindi prima della linea ci sono sabato e domenica e una barra che la attraversa li salta (un passo di 3 giorni che parte giovedì finisce lunedì). Allontanando lo zoom resta una linea ogni 2, 4… settimane |
+| Linea verticale tratteggiata | Un festivo infrasettimanale, saltato come il weekend. Si vede quando c'è una linea per ogni settimana |
 
 ### Muoversi nel piano
 
