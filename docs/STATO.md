@@ -32,6 +32,9 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
   sotto la riga (niente più pannello a destra), niente testo introduttivo. Provata nel browser su PFS e PSW; manca
   la prova su un intervento lungo (vista iniziale a settimane). `DESIGN.md` allineato; l'artifact del design
   system no (insieme alla scheda del componente).
+- **Percorso critico, interruttore (ramo `feat/percorso-critico-3`, 0.67.0)**: `app_settings.critical_path_enabled`
+  (migrazione solo in locale), switch in Amministrazione → Impostazioni; spento nasconde scheda, «Critico», «Documenti
+  pronti entro» e `plan` di `get_project`. Committato, non pushato.
 - **Percorso critico, valori da confermare con Lorenzo**: durate predefinite per tipo (`document_types.default_days`:
   T1.4 8, P1.3 5, T2.2 5, T4.2 4, gli altri 1–3; sviluppo 10 in `critical-path.ts`) e 4 ottobre tra le festività
   dal 2026 (`workdays.ts`).

@@ -69,6 +69,13 @@ export async function loadPathInput(supabase: SupabaseClient, projectId: string)
   };
 }
 
+// Interruttore del Percorso critico (app_settings, Amministrazione → Impostazioni): spento, niente
+// scheda, etichette «Critico» né piano in get_project.
+export async function criticalPathEnabled(supabase: SupabaseClient) {
+  const { data } = await supabase.from("app_settings").select("critical_path_enabled").maybeSingle();
+  return data?.critical_path_enabled !== false;
+}
+
 // Dati del Percorso critico: il Percorso più le durate salvate, lo sviluppo delle Feature e le date
 // reali dei documenti.
 // Le regole stanno in src/lib/critical-path.ts (buildPlanModel, schedulePlans).

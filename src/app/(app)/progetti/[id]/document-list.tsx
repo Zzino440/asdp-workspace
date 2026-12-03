@@ -4,7 +4,7 @@ import { interventionCookie, pickIntervention } from "@/lib/interventions";
 import { meetingsIn } from "@/lib/meeting-file";
 import { buildPlanModel, schedulePlans } from "@/lib/critical-path";
 import { derivePath, type Percorso, type percorsoActions } from "@/lib/percorso";
-import { loadPlanInput } from "@/lib/project-steps";
+import { criticalPathEnabled, loadPathInput, loadPlanInput } from "@/lib/project-steps";
 import { createClient } from "@/lib/supabase/server";
 import { ProjectMap } from "./project-map";
 
@@ -13,11 +13,15 @@ import { ProjectMap } from "./project-map";
 // Intervento e fase della scheda sono quelli del risultato (intervention, phase).
 export const loadPercorso = cache(async (projectId: string, fromUrl?: string) => {
   const supabase = await createClient();
-  const [plan, { data: claims }, jar] = await Promise.all([loadPlanInput(supabase, projectId), supabase.auth.getClaims(), cookies()]);
-  const picked = pickIntervention(plan.path.interventions, fromUrl, jar.get(interventionCookie(projectId))?.value);
-  const scheduled = schedulePlans(buildPlanModel(plan)).find((p) => p.intervention.code === picked?.code);
+  const [criticalPath, { data: claims }, jar] = await Promise.all([criticalPathEnabled(supabase), supabase.auth.getClaims(), cookies()]);
+  // Percorso critico spento (Amministrazione → Impostazioni): basta il Percorso, senza piano.
+  const plan = criticalPath ? await loadPlanInput(supabase, projectId) : null;
+  const path = plan?.path ?? (await loadPathInput(supabase, projectId));
+  const picked = pickIntervention(path.interventions, fromUrl, jar.get(interventionCookie(projectId))?.value);
+  const scheduled = plan ? schedulePlans(buildPlanModel(plan)).find((p) => p.intervention.code === picked?.code) : undefined;
   return {
-    ...derivePath(plan.path, { intervention: picked?.code, userId: claims?.claims.sub }),
+    ...derivePath(path, { intervention: picked?.code, userId: claims?.claims.sub }),
+    criticalPath,
     // Passi documentali sulla catena critica dell'intervento (scheda Percorso critico).
     critical: scheduled?.steps.filter((s) => s.critical && !s.work).map((s) => s.id) ?? [],
   };
@@ -33,7 +37,7 @@ export function DocumentList({
 }: {
   initialPhase: number | null;
   project: { code: string; teams: boolean; many: boolean; docsRoot: string };
-  steps: Percorso & { critical: string[] };
+  steps: Percorso & { critical: string[]; criticalPath: boolean };
   actions: ReturnType<typeof percorsoActions>;
   isAdmin: boolean;
 }) {

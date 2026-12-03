@@ -15,11 +15,22 @@ const TABS = [
 // Schede del progetto; la scheda attiva è il segmento sotto il layout (null = Percorso).
 // L'intervento scelto (?intervento=I02) passa da una scheda all'altra, così tornando al Percorso
 // non si finisce sull'intervento di default.
-export function ProjectTabs({ projectId, files, settings }: { projectId: string; files: boolean; settings: boolean }) {
+export function ProjectTabs({
+  projectId,
+  files,
+  settings,
+  criticalPath,
+}: {
+  projectId: string;
+  files: boolean;
+  settings: boolean;
+  criticalPath: boolean;
+}) {
   const segment = useSelectedLayoutSegment();
   const intervention = useSearchParams().get("intervento");
   const query = intervention && /^I\d{2,}$/.test(intervention) ? `?intervento=${intervention}` : "";
-  const tabs = TABS.filter((t) => (t.segment === "file" ? files : t.segment === "impostazioni" ? settings : true));
+  const show = { file: files, impostazioni: settings, "percorso-critico": criticalPath } as Record<string, boolean>;
+  const tabs = TABS.filter((t) => t.segment === null || show[t.segment]);
 
   return (
     <nav aria-label="Sezioni del progetto" className="flex gap-6 border-b">

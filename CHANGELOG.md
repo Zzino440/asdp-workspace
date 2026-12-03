@@ -25,6 +25,29 @@
 
 ## Storia
 
+## [0.67.0] 2026-12-03 — Interruttore del Percorso critico
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Amministrazione → Impostazioni: nuovo interruttore «Percorso critico», acceso di default. Spento, spariscono la
+  scheda (il link diretto dà 404), le etichette «Critico» nel Percorso e il campo «Documenti pronti entro» del
+  dialog dell'intervento; durate e date salvate restano.
+- MCP `get_project`: con l'interruttore spento `plan` è null e i passi non hanno `critical`; descrizione del tool e
+  riga delle istruzioni del server aggiornate.
+- Guida: «Il percorso critico», «Come si usa questa app».
+
+### Migrazioni e configurazione
+- `20261203100000_critical_path_setting`: `app_settings.critical_path_enabled` (default true). Solo DB locale.
+
+### Test eseguiti
+- Typecheck, lint, test unitari (283), build, pgTAP `app_settings` (5). `intervention_rules.test.sql` fallisce
+  anche senza questa modifica (regola delle fasi sul DB locale), da guardare a parte.
+- Browser, PSW: spento → niente scheda, `/percorso-critico` dà «Pagina non trovata», dialog dell'intervento senza
+  «Documenti pronti entro»; riacceso → la scheda torna.
+- Non provati: etichetta «Critico» spenta su un passo critico vero (PSW non ne mostrava), `get_project` dal
+  connettore.
+
 ## [0.66.0] 2026-12-03 — Percorso critico dell'intervento
 
 **Autore**: Lorenzo Belli con Claude Code

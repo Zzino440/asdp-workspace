@@ -75,3 +75,5 @@ Ogni intervento ha il suo piano. L'unico legame sono i documenti di prodotto (Ar
 ## Nel resto dell'app
 
 Nel Percorso i documenti sulla catena critica hanno l'etichetta **Critico**. Claude, dal connettore, vede fine prevista, scostamento e passi critici dell'intervento.
+
+L'amministratore può spegnere il Percorso critico in **Amministrazione → Impostazioni**: spariscono la scheda, le etichette **Critico**, il campo **Documenti pronti entro** e il piano che vede Claude. Durate e date salvate restano e tornano quando lo riaccende.

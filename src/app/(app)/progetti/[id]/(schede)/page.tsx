@@ -91,6 +91,7 @@ async function Percorso({
               interventions={interventions}
               selected={intervention}
               actions={actions}
+              criticalPath={steps.criticalPath}
               openSteps={steps.open.map((s) => (s.feature ? `${s.code} ${s.feature}` : s.code))}
             />
           </Suspense>

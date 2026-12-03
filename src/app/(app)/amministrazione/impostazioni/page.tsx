@@ -4,7 +4,7 @@ import { CardsSkeleton } from "@/components/skeletons";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { aiConfigured } from "@/lib/ai";
 import { createClient } from "@/lib/supabase/server";
-import { AiSwitch } from "./ai-switch";
+import { SettingSwitch } from "./setting-switch";
 
 export const metadata = { title: "Impostazioni" };
 
@@ -12,7 +12,7 @@ export default function ImpostazioniPage() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">Impostazioni</h1>
-      <Suspense fallback={<CardsSkeleton count={1} />}>
+      <Suspense fallback={<CardsSkeleton count={2} />}>
         <Settings />
       </Suspense>
     </div>
@@ -24,10 +24,11 @@ async function Settings() {
   const { data: isAdmin } = await supabase.rpc("is_admin");
   if (!isAdmin) notFound();
 
-  const { data } = await supabase.from("app_settings").select("ai_enabled").maybeSingle();
+  const { data } = await supabase.from("app_settings").select("ai_enabled, critical_path_enabled").maybeSingle();
   const configured = aiConfigured();
 
   return (
+    <>
     <Card>
       <CardHeader>
         <CardTitle>Funzioni AI</CardTitle>
@@ -37,9 +38,21 @@ async function Settings() {
             : "Manca la chiave del provider AI (GOOGLE_GENERATIVE_AI_API_KEY) in questo ambiente: le funzioni AI restano spente."}
         </CardDescription>
         <CardAction>
-          <AiSwitch checked={Boolean(data?.ai_enabled)} disabled={!configured} />
+          <SettingSwitch setting="ai" checked={Boolean(data?.ai_enabled)} disabled={!configured} />
         </CardAction>
       </CardHeader>
     </Card>
+    <Card>
+      <CardHeader>
+        <CardTitle>Percorso critico</CardTitle>
+        <CardDescription>
+          Scheda Percorso critico dei progetti, etichette «Critico» nel Percorso e piano dell&apos;intervento per Claude. Spento, sparisce tutto; durate e date salvate restano.
+        </CardDescription>
+        <CardAction>
+          <SettingSwitch setting="criticalPath" checked={data?.critical_path_enabled !== false} />
+        </CardAction>
+      </CardHeader>
+    </Card>
+    </>
   );
 }

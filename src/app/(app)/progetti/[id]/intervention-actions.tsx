@@ -51,9 +51,12 @@ export function InterventionDialog({
   intervention,
   open: controlled,
   onOpenChange,
+  docsDue = true,
 }: {
   projectId: string;
   intervention?: Editable;
+  // false con il Percorso critico spento: il traguardo resta salvato ma non si mostra.
+  docsDue?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
@@ -127,13 +130,17 @@ export function InterventionDialog({
               <Input id="intervention-end" name="end_date" type="date" defaultValue={intervention?.end_date ?? ""} />
             </div>
           </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="intervention-docs-due">Documenti pronti entro</Label>
-            <Input id="intervention-docs-due" name="docs_due_date" type="date" defaultValue={intervention?.docs_due_date ?? ""} />
-            <p className="text-xs text-muted-foreground">
-              Traguardo intermedio nel Percorso critico. Lo scostamento si misura sulla fine prevista.
-            </p>
-          </div>
+          {docsDue ? (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="intervention-docs-due">Documenti pronti entro</Label>
+              <Input id="intervention-docs-due" name="docs_due_date" type="date" defaultValue={intervention?.docs_due_date ?? ""} />
+              <p className="text-xs text-muted-foreground">
+                Traguardo intermedio nel Percorso critico. Lo scostamento si misura sulla fine prevista.
+              </p>
+            </div>
+          ) : (
+            <input type="hidden" name="docs_due_date" value={intervention?.docs_due_date ?? ""} />
+          )}
           {state.error && <p className="text-sm text-destructive">{state.error}</p>}
           <Button type="submit" disabled={pending} className="self-end">
             {pending ? "Salvataggio…" : intervention ? "Salva" : "Apri intervento"}
@@ -307,9 +314,11 @@ export function InterventionMenu({
   canDelete,
   openSteps,
   documents,
+  docsDue,
 }: {
   projectId: string;
   intervention: MenuIntervention;
+  docsDue?: boolean;
   canEdit: boolean;
   canBack: boolean;
   canDelete: boolean;
@@ -364,6 +373,7 @@ export function InterventionMenu({
         <InterventionDialog
           projectId={projectId}
           intervention={intervention}
+          docsDue={docsDue}
           open={dialog === "edit"}
           onOpenChange={show("edit")}
         />

@@ -14,12 +14,15 @@ export async function InterventionBar({
   interventions,
   selected,
   actions,
+  criticalPath,
   openSteps,
 }: {
   projectId: string;
   interventions: Intervention[];
   selected: Intervention;
   actions: ReturnType<typeof percorsoActions>;
+  // Percorso critico acceso: il dialog mostra «Documenti pronti entro».
+  criticalPath: boolean;
   // Passi aperti dell'intervento, per l'avviso di Chiudi intervento.
   openSteps: string[];
 }) {
@@ -62,7 +65,7 @@ export async function InterventionBar({
         )}
       </div>
       <div className="flex items-center gap-1">
-        {actions.edit && <InterventionDialog projectId={projectId} />}
+        {actions.edit && <InterventionDialog projectId={projectId} docsDue={criticalPath} />}
         <InterventionMenu
           projectId={projectId}
           intervention={selected}
@@ -71,6 +74,7 @@ export async function InterventionBar({
           canDelete={actions.delete}
           openSteps={openSteps}
           documents={documents ?? 0}
+          docsDue={criticalPath}
         />
       </div>
     </div>

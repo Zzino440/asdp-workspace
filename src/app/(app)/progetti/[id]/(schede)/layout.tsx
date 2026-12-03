@@ -3,6 +3,8 @@ import { PageHelp } from "@/components/page-help";
 import { Badge } from "@/components/ui/badge";
 import { PROJECT_STATUS_LABELS } from "@/lib/labels";
 import { microsoftEnabled } from "@/lib/microsoft";
+import { criticalPathEnabled } from "@/lib/project-steps";
+import { createClient } from "@/lib/supabase/server";
 import { loadProject } from "../project-data";
 import { ProjectMenu } from "../project-menu";
 import { ProjectTabs } from "../project-tabs";
@@ -42,7 +44,7 @@ function projectDates(start: string | null, end: string | null) {
 // Solo dati del progetto: l'intervento (selettore, natura, fase, azioni) sta nel Percorso.
 async function Header({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { project, canManage } = await loadProject(id);
+  const [{ project, canManage }, criticalPath] = await Promise.all([loadProject(id), createClient().then(criticalPathEnabled)]);
   const dates = projectDates(project.start_date, project.end_date);
 
   return (
@@ -64,7 +66,7 @@ async function Header({ params }: { params: Promise<{ id: string }> }) {
         )}
       </div>
       <Suspense fallback={null}>
-        <ProjectTabs projectId={project.id} files={microsoftEnabled() || Boolean(project.gitlab_project_path)} settings={canManage} />
+        <ProjectTabs projectId={project.id} files={microsoftEnabled() || Boolean(project.gitlab_project_path)} settings={canManage} criticalPath={criticalPath} />
       </Suspense>
     </StickyHeader>
   );
