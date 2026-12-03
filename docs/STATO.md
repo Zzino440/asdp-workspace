@@ -27,7 +27,7 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
   produzione e prove nel browser dopo il passo «Sviluppo» (GitLab non raggiungibile il 2026-12-03; elenco in «Da
   provare»); scheda del componente nell'artifact del design system, con l'ok di Lorenzo. Anteprima:
   https://claude.ai/artifact/1JqNSr7EWwfe1zyzXeEL49.
-- **Percorso critico, navigazione del piano (ramo `feat/percorso-critico-2`, non committata)**: scala fissa con zoom
+- **Percorso critico, navigazione del piano (ramo `feat/percorso-critico-2`, committata, non pushata)**: scala fissa con zoom
   (− / +, Ctrl+rotella, «Tutto il piano», «Oggi»), manina sul calendario, colonne Passo/Durata/Margine ferme da
   26rem di calendario in su, catena + comandi + date fissi in alto, Salva/Ripristina nella barra dei comandi (via il
   riquadro «Stai provando…»). Provata nel browser su PFS; manca la prova su un intervento lungo (vista iniziale a
