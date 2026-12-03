@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  Fragment,
   type PointerEvent,
+  type ReactNode,
   useEffect,
   useEffectEvent,
   useLayoutEffect,
@@ -59,12 +61,14 @@ export function CriticalPath({
   selected,
   canEdit,
   canSkip,
+  help,
 }: {
   projectId: string;
   model: PlanModel;
   selected: string;
   canEdit: boolean;
   canSkip: boolean;
+  help: ReactNode;
 }) {
   const [draft, setDraft] = useState<Record<string, number>>({});
   const [picked, setPicked] = useState<Record<string, string>>({});
@@ -86,7 +90,8 @@ export function CriticalPath({
   const iv = plan.intervention;
   const editable = canEdit && !iv.closed;
   const dirty = Object.keys(draft).length > 0;
-  const step = plan.steps.find((s) => s.id === picked[iv.code]) ?? plan.steps.find((s) => s.critical) ?? plan.steps[0] ?? null;
+  // Passo aperto: il suo dettaglio sta sotto la riga; un secondo clic lo chiude.
+  const step = plan.steps.find((s) => s.id === picked[iv.code]) ?? null;
   const byId = new Map(plan.steps.map((s) => [s.id, s]));
 
   // Asse in giorni lavorativi, a blocchi di cinque; fermo mentre si trascina una barra.
@@ -258,17 +263,128 @@ export function CriticalPath({
 
   const chain = plan.steps.filter((s) => s.critical);
 
-  return (
-    <div className="flex flex-col gap-6">
-      <nav aria-label="Interventi" className="grid gap-4 lg:grid-cols-2">
-        {plans
-          .filter((p) => !p.intervention.closed || p.intervention.code === iv.code)
-          .map((p) => (
-            <InterventionCard key={p.intervention.code} projectId={projectId} model={model} plan={p} current={p === plan} />
-          ))}
-      </nav>
+  // Striscia degli interventi con le cifre di quello aperto: in cima al piano, sempre in vista.
+  const strip = (
+    <div className="flex flex-col gap-2 border-b px-4 py-3">
+      <div className="flex items-start gap-2">
+        <nav aria-label="Interventi" className="flex flex-1 flex-wrap gap-2">
+          {plans
+            .filter((p) => !p.intervention.closed || p.intervention.code === iv.code)
+            .map((p) => (
+              <InterventionPill key={p.intervention.code} projectId={projectId} plan={p} current={p === plan} />
+            ))}
+        </nav>
+        {help}
+      </div>
+      <InterventionStats model={model} plan={plan} />
+    </div>
+  );
 
-      <ul className="flex flex-col gap-1 text-sm text-muted-foreground empty:hidden">
+  // Dettaglio del passo aperto, sotto la sua riga: chi e stato, durata, date, legami.
+  const detail = (step: ScheduledStep) => (
+    <div className="grid gap-x-6 gap-y-4 p-4 text-sm md:grid-cols-2 xl:grid-cols-4">
+      <div className="flex flex-col gap-2">
+        <span className="font-mono text-[13px] text-muted-foreground">
+          {iv.code} · {stepLabel(step)}
+        </span>
+        <h3 className="font-medium">{step.name}</h3>
+        <div className="flex flex-wrap items-center gap-2">
+          <StepState step={step} />
+          {step.who && <span className="text-muted-foreground">{step.who}</span>}
+        </div>
+        {step.href && (
+          <Link href={step.href} className="text-primary hover:underline">
+            Apri il documento
+          </Link>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        {step.status === "done" || step.owner ? (
+          <>
+            <span className="text-xs text-muted-foreground">{step.owner ? "Durata" : "Durata reale"}</span>
+            <span className="font-medium">{step.unknownDates ? "Non nota" : `${daysLabel(step.end - step.start)} lavorativi`}</span>
+            {!step.owner && step.estimated && <span className="text-muted-foreground">Pianificati: {daysLabel(step.days)}</span>}
+          </>
+        ) : (
+          <>
+            <span className="text-xs text-muted-foreground">Durata prevista, giorni lavorativi</span>
+            <div className="flex items-center gap-2">
+              {editable && (
+                <Button variant="outline" size="icon-sm" aria-label="Un giorno in meno" onClick={() => setDays(step, step.days - 1)}>
+                  <Minus />
+                </Button>
+              )}
+              <span className="min-w-8 text-center text-lg font-medium">{step.days}</span>
+              {editable && (
+                <Button variant="outline" size="icon-sm" aria-label="Un giorno in più" onClick={() => setDays(step, step.days + 1)}>
+                  <Plus />
+                </Button>
+              )}
+            </div>
+            {!step.estimated && <span className="text-xs text-muted-foreground">Durata predefinita: nessuno l&apos;ha ancora stimata.</span>}
+          </>
+        )}
+        <p className={cn("text-xs", step.critical ? "text-primary" : "text-muted-foreground")}>{stepNote(model, step)}</p>
+        {step.work && editable && (
+          // Lo sviluppo non è un documento: inizio e fine li segna a mano chi gestisce l'intervento.
+          <form
+            key={`${iv.code}-${step.id}-${step.workDates?.started}-${step.workDates?.done}`}
+            action={(formData) => setWorkDates(step, formData)}
+            className="flex flex-col gap-2"
+          >
+            <div className="grid grid-cols-2 gap-2">
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="work-started">Iniziato il</Label>
+                <Input id="work-started" name="started_on" type="date" defaultValue={step.workDates?.started ?? ""} />
+              </div>
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="work-done">Finito il</Label>
+                <Input id="work-done" name="done_on" type="date" defaultValue={step.workDates?.done ?? ""} />
+              </div>
+            </div>
+            <Button type="submit" variant="outline" size="sm" disabled={pending} className="self-start">
+              Registra le date
+            </Button>
+          </form>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
+          <Fact label={step.status === "todo" ? "Inizio previsto" : "Inizio reale"} value={step.unknownDates ? "—" : shortDate(planDay(model, step.start))} />
+          <Fact label={step.status === "done" ? "Fine reale" : "Fine prevista"} value={step.unknownDates ? "—" : shortDate(planLastDay(model, step.end))} />
+          <Fact label="Fine al più tardi" value={step.status === "done" || step.owner ? "—" : shortDate(planLastDay(model, step.lateEnd))} />
+          <Fact label="Margine" value={step.status === "done" || step.owner ? "—" : step.critical ? "Nessuno" : daysLabel(step.float)} />
+        </dl>
+        {step.deadline && step.deadline !== planLastDay(model, step.end) && (
+          <p className="text-xs text-muted-foreground">
+            Scadenza scritta nel documento: {shortDate(step.deadline)}
+            {step.deadline < planLastDay(model, step.end) ? ", prima della fine prevista." : "."}
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <StepList
+          title="Prima servono"
+          empty="Nessun prerequisito"
+          steps={step.deps.flatMap((d) => byId.get(d) ?? [])}
+          extra={(s) => (s.owner ? ` (nel piano di ${s.owner})` : "")}
+        />
+        <StepList title="Sblocca" empty="Nessun passo successivo" steps={step.unlocks.flatMap((d) => byId.get(d) ?? [])} />
+        {canSkip && !iv.closed && step.canSkip && (
+          <Button variant="outline" size="sm" onClick={() => skip(step.code, true)} disabled={pending} className="self-start">
+            Non serve in questo intervento
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-1 text-xs text-muted-foreground empty:hidden">
         {iv.closed && <li>Intervento chiuso: il piano è in sola lettura.</li>}
         {!iv.closed && iv.due === null && (
           <li>
@@ -288,113 +404,116 @@ export function CriticalPath({
       </ul>
 
       {plan.steps.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nessun passo in questo intervento.</p>
+        <section aria-label="Piano dei passi" className="rounded-xl border bg-card">
+          {strip}
+          <p className="p-4 text-sm text-muted-foreground">Nessun passo in questo intervento.</p>
+        </section>
       ) : (
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-          <section aria-label="Piano dei passi" className="flex min-w-0 flex-col overflow-clip rounded-xl border bg-card">
-            {/* Catena, comandi e date restano in vista sotto l'intestazione del progetto. */}
-            <div className="sticky top-(--project-header-h) z-10 bg-card">
-              <div className="flex flex-col gap-2 border-b p-4">
-                <h2 className="text-xs text-muted-foreground">Catena critica di {iv.code}, passi ancora da chiudere</h2>
-                {chain.length === 0 ? (
-                  <p className="text-sm">Tutti i passi sono chiusi.</p>
-                ) : (
-                  <ol className="flex flex-wrap items-center gap-2">
-                    {chain.map((s, i) => (
-                      <li key={s.id} className="flex items-center gap-2">
-                        {s.wait && (
-                          <>
-                            <Badge variant="outline" className="font-mono">
-                              {s.wait.intervention} · {s.wait.code}
-                            </Badge>
-                            <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />
-                          </>
-                        )}
-                        <Badge className="font-mono">{stepLabel(s)}</Badge>
-                        {i < chain.length - 1 && <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />}
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2">
-                <Button variant="outline" size="icon-sm" aria-label="Riduci lo zoom" onClick={() => zoomAt((scale ?? fit) / 1.5)}>
-                  <Minus />
-                </Button>
-                <Button variant="outline" size="icon-sm" aria-label="Aumenta lo zoom" onClick={() => zoomAt((scale ?? fit) * 1.5)}>
-                  <Plus />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    pendingScroll.current = offset;
-                    setZoom("fit");
-                  }}
-                >
-                  Tutto il piano
-                </Button>
-                <Button variant="outline" size="sm" onClick={toToday}>
-                  Oggi
-                </Button>
-                {dirty && (
-                  <span className="ml-auto flex gap-2">
-                    <Button variant="ghost" size="sm" onClick={() => setDraft({})} disabled={pending}>
-                      Ripristina
-                    </Button>
-                    <Button size="sm" onClick={save} disabled={pending}>
-                      {pending ? "Salvataggio…" : "Salva piano"}
-                    </Button>
-                  </span>
-                )}
-              </div>
-
-              {/* Le date stanno fuori dal calendario che scorre e ne seguono lo scorrimento orizzontale. */}
-              <div ref={head} className="overflow-hidden border-b">
-                <div className={cn("grid items-center text-sm font-medium text-muted-foreground", scale === null && "min-w-[58rem]")} style={grid}>
-                  <span className={cn(pinned && STICKY[0], "bg-card px-4 py-2.5")}>Passo</span>
-                  <span className={cn(pinned && STICKY[1], "bg-card px-2 py-2.5")}>Durata</span>
-                  <span className={cn(pinned && STICKY[2], "bg-card px-2 py-2.5")}>Margine</span>
-                  <span className="relative block h-9">
-                    {ticks.map((t) => (
-                      <span key={t} className="absolute top-2.5 pl-1.5 text-xs font-normal whitespace-nowrap" style={{ left: left(t) }}>
-                        {shortDate(planDay(model, t))}
-                      </span>
-                    ))}
-                  </span>
-                </div>
-              </div>
+        <section aria-label="Piano dei passi" className="flex min-w-0 flex-col overflow-clip rounded-xl border bg-card">
+          {/* Interventi, catena, comandi e date restano in vista sotto l'intestazione del progetto. */}
+          <div className="sticky top-(--project-header-h) z-10 bg-card">
+            {strip}
+            <div className="flex flex-col gap-2 border-b p-4">
+              <h2 className="text-xs text-muted-foreground">Catena critica di {iv.code}, passi ancora da chiudere</h2>
+              {chain.length === 0 ? (
+                <p className="text-sm">Tutti i passi sono chiusi.</p>
+              ) : (
+                <ol className="flex flex-wrap items-center gap-2">
+                  {chain.map((s, i) => (
+                    <li key={s.id} className="flex items-center gap-2">
+                      {s.wait && (
+                        <>
+                          <Badge variant="outline" className="font-mono">
+                            {s.wait.intervention} · {s.wait.code}
+                          </Badge>
+                          <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />
+                        </>
+                      )}
+                      <Badge className="font-mono">{stepLabel(s)}</Badge>
+                      {i < chain.length - 1 && <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />}
+                    </li>
+                  ))}
+                </ol>
+              )}
             </div>
 
-            <div
-              ref={body}
-              className={cn("overflow-x-auto", panning && "cursor-grabbing select-none [&_*]:cursor-grabbing")}
-              onScroll={(e) => {
-                if (head.current) head.current.scrollLeft = e.currentTarget.scrollLeft;
-              }}
-              onPointerDown={panStart}
-              onPointerMove={panMove}
-              onPointerUp={panEnd}
-              onPointerCancel={panEnd}
-            >
-              <div className={cn(scale === null && "min-w-[58rem]")} style={scale === null ? undefined : { width: `calc(${FIXED_REM}rem + ${span * scale}px)` }}>
-                {groups.map((g) => (
-                  <div key={g.key}>
-                    <div className="bg-muted">
-                      <div className="sticky left-0 flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2" style={view ? { width: view } : undefined}>
-                        <span className="text-sm font-medium">{g.label}</span>
-                        {g.meta && (
-                          <span className={cn("ml-auto text-xs", g.critical ? "text-primary" : "text-muted-foreground")}>{g.meta}</span>
-                        )}
-                      </div>
+            <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2">
+              <Button variant="outline" size="icon-sm" aria-label="Riduci lo zoom" onClick={() => zoomAt((scale ?? fit) / 1.5)}>
+                <Minus />
+              </Button>
+              <Button variant="outline" size="icon-sm" aria-label="Aumenta lo zoom" onClick={() => zoomAt((scale ?? fit) * 1.5)}>
+                <Plus />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  pendingScroll.current = offset;
+                  setZoom("fit");
+                }}
+              >
+                Tutto il piano
+              </Button>
+              <Button variant="outline" size="sm" onClick={toToday}>
+                Oggi
+              </Button>
+              {dirty && (
+                <span className="ml-auto flex gap-2">
+                  <Button variant="ghost" size="sm" onClick={() => setDraft({})} disabled={pending}>
+                    Ripristina
+                  </Button>
+                  <Button size="sm" onClick={save} disabled={pending}>
+                    {pending ? "Salvataggio…" : "Salva piano"}
+                  </Button>
+                </span>
+              )}
+            </div>
+
+            {/* Le date stanno fuori dal calendario che scorre e ne seguono lo scorrimento orizzontale. */}
+            <div ref={head} className="overflow-hidden border-b">
+              <div className={cn("grid items-center text-sm font-medium text-muted-foreground", scale === null && "min-w-[58rem]")} style={grid}>
+                <span className={cn(pinned && STICKY[0], "bg-card px-4 py-2.5")}>Passo</span>
+                <span className={cn(pinned && STICKY[1], "bg-card px-2 py-2.5")}>Durata</span>
+                <span className={cn(pinned && STICKY[2], "bg-card px-2 py-2.5")}>Margine</span>
+                <span className="relative block h-9">
+                  {ticks.map((t) => (
+                    <span key={t} className="absolute top-2.5 pl-1.5 text-xs font-normal whitespace-nowrap" style={{ left: left(t) }}>
+                      {shortDate(planDay(model, t))}
+                    </span>
+                  ))}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div
+            ref={body}
+            className={cn("overflow-x-auto", panning && "cursor-grabbing select-none [&_*]:cursor-grabbing")}
+            onScroll={(e) => {
+              if (head.current) head.current.scrollLeft = e.currentTarget.scrollLeft;
+            }}
+            onPointerDown={panStart}
+            onPointerMove={panMove}
+            onPointerUp={panEnd}
+            onPointerCancel={panEnd}
+          >
+            <div className={cn(scale === null && "min-w-[58rem]")} style={scale === null ? undefined : { width: `calc(${FIXED_REM}rem + ${span * scale}px)` }}>
+              {groups.map((g) => (
+                <div key={g.key}>
+                  <div className="bg-muted">
+                    <div className="sticky left-0 flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2" style={view ? { width: view } : undefined}>
+                      <span className="text-sm font-medium">{g.label}</span>
+                      {g.meta && (
+                        <span className={cn("ml-auto text-xs", g.critical ? "text-primary" : "text-muted-foreground")}>{g.meta}</span>
+                      )}
                     </div>
-                    {g.steps.map((s) => (
+                  </div>
+                  {g.steps.map((s) => (
+                    <Fragment key={s.id}>
                       <button
-                        key={s.id}
                         type="button"
-                        aria-pressed={s === step}
-                        onClick={() => setPicked((p) => ({ ...p, [iv.code]: s.id }))}
+                        aria-expanded={s === step}
+                        onClick={() => setPicked((p) => ({ ...p, [iv.code]: p[iv.code] === s.id ? "" : s.id }))}
                         className={cn(
                           "group grid w-full items-center border-t text-left text-sm hover:bg-muted/50",
                           s === step && "bg-accent hover:bg-accent",
@@ -495,139 +614,48 @@ export function CriticalPath({
                           )}
                         </span>
                       </button>
-                    ))}
-                  </div>
-                ))}
-              </div>
+                      {s === step && (
+                        // Il dettaglio resta nella parte visibile anche quando il calendario è scorso.
+                        <div className="border-t bg-background" onPointerDown={(e) => e.stopPropagation()}>
+                          <div className="sticky left-0" style={view ? { width: view } : undefined}>
+                            {detail(s)}
+                          </div>
+                        </div>
+                      )}
+                    </Fragment>
+                  ))}
+                </div>
+              ))}
             </div>
+          </div>
 
-            <ul className="flex flex-wrap gap-x-6 gap-y-2 border-t px-4 py-3 text-xs text-muted-foreground">
-              <Legend swatch="h-2.5 w-6 rounded-sm border border-(--state-approved-border) bg-(--state-approved)" label="Fatto, date reali" />
-              <Legend swatch="h-2.5 w-6 rounded-sm bg-primary" label="Passo critico" />
-              <Legend swatch="h-2.5 w-6 rounded-sm bg-secondary" label="Passo con margine" />
-              <Legend swatch="h-2.5 w-6 rounded-sm border border-dashed border-muted-foreground" label="Margine, o passo di un altro intervento" />
-              <Legend swatch="w-6 border-t-2 border-dotted border-muted-foreground" label="Attesa di un altro intervento" />
-              <Legend swatch="h-3.5 w-0.5 bg-foreground" label={`Oggi, ${shortDate(planDay(model, model.today))}`} />
-              <Legend swatch="h-3.5 border-l-2 border-dotted border-foreground/60" label="Documenti pronti entro" />
-              <Legend swatch="h-3.5 border-l-2 border-dashed border-destructive" label="Fine prevista dell'intervento" />
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 border-t px-4 py-3 text-xs text-muted-foreground">
+            <Legend swatch="h-2.5 w-6 rounded-sm border border-(--state-approved-border) bg-(--state-approved)" label="Fatto, date reali" />
+            <Legend swatch="h-2.5 w-6 rounded-sm bg-primary" label="Passo critico" />
+            <Legend swatch="h-2.5 w-6 rounded-sm bg-secondary" label="Passo con margine" />
+            <Legend swatch="h-2.5 w-6 rounded-sm border border-dashed border-muted-foreground" label="Margine, o passo di un altro intervento" />
+            <Legend swatch="w-6 border-t-2 border-dotted border-muted-foreground" label="Attesa di un altro intervento" />
+            <Legend swatch="h-3.5 w-0.5 bg-foreground" label={`Oggi, ${shortDate(planDay(model, model.today))}`} />
+            <Legend swatch="h-3.5 border-l-2 border-dotted border-foreground/60" label="Documenti pronti entro" />
+            <Legend swatch="h-3.5 border-l-2 border-dashed border-destructive" label="Fine prevista dell'intervento" />
+          </ul>
+
+          {iv.skipped.length > 0 && (
+            <ul className="flex flex-col gap-1 border-t px-4 py-3 text-sm text-muted-foreground">
+              {iv.skipped.map((t) => (
+                <li key={t.code} className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[13px]">{t.code}</span>
+                  <span>{t.name}: non serve in questo intervento, fuori dal piano.</span>
+                  {canSkip && !iv.closed && (
+                    <Button variant="ghost" size="xs" onClick={() => skip(t.code, false)} disabled={pending}>
+                      Ripristina
+                    </Button>
+                  )}
+                </li>
+              ))}
             </ul>
-
-            {iv.skipped.length > 0 && (
-              <ul className="flex flex-col gap-1 border-t px-4 py-3 text-sm text-muted-foreground">
-                {iv.skipped.map((t) => (
-                  <li key={t.code} className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[13px]">{t.code}</span>
-                    <span>{t.name}: non serve in questo intervento, fuori dal piano.</span>
-                    {canSkip && !iv.closed && (
-                      <Button variant="ghost" size="xs" onClick={() => skip(t.code, false)} disabled={pending}>
-                        Ripristina
-                      </Button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          {step && (
-            <aside aria-label="Dettaglio del passo" className="flex flex-col gap-4 rounded-xl border bg-card p-4 text-sm">
-              <div className="flex flex-col gap-2">
-                <span className="font-mono text-[13px] text-muted-foreground">
-                  {iv.code} · {stepLabel(step)}
-                </span>
-                <h3 className="text-base font-medium">{step.name}</h3>
-                <div className="flex flex-wrap items-center gap-2">
-                  <StepState step={step} />
-                  {step.who && <span className="text-muted-foreground">{step.who}</span>}
-                </div>
-                {step.href && (
-                  <Link href={step.href} className="text-primary hover:underline">
-                    Apri il documento
-                  </Link>
-                )}
-              </div>
-
-              {step.status === "done" || step.owner ? (
-                <div className="flex flex-col gap-1">
-                  <span className="font-medium">{step.owner ? "Durata" : "Durata reale"}</span>
-                  <span className="text-2xl font-medium">{step.unknownDates ? "Non nota" : `${daysLabel(step.end - step.start)} lavorativi`}</span>
-                  {!step.owner && step.estimated && <span className="text-muted-foreground">Pianificati: {daysLabel(step.days)}</span>}
-                </div>
-              ) : (
-                <div className="flex flex-col gap-2">
-                  <span className="font-medium">Durata prevista</span>
-                  <div className="flex items-center gap-2">
-                    {editable && (
-                      <Button variant="outline" size="icon" aria-label="Un giorno in meno" onClick={() => setDays(step, step.days - 1)}>
-                        <Minus />
-                      </Button>
-                    )}
-                    <span className="min-w-10 text-center text-2xl font-medium">{step.days}</span>
-                    {editable && (
-                      <Button variant="outline" size="icon" aria-label="Un giorno in più" onClick={() => setDays(step, step.days + 1)}>
-                        <Plus />
-                      </Button>
-                    )}
-                    <span className="text-muted-foreground">giorni lavorativi</span>
-                  </div>
-                  {!step.estimated && <span className="text-xs text-muted-foreground">Durata predefinita: nessuno l&apos;ha ancora stimata.</span>}
-                </div>
-              )}
-
-              <p className={cn("rounded-lg bg-muted p-3", step.critical ? "text-primary" : "text-muted-foreground")}>{stepNote(model, step)}</p>
-
-              {step.work && editable && (
-                // Lo sviluppo non è un documento: inizio e fine li segna a mano chi gestisce l'intervento.
-                <form
-                  key={`${iv.code}-${step.id}-${step.workDates?.started}-${step.workDates?.done}`}
-                  action={(formData) => setWorkDates(step, formData)}
-                  className="flex flex-col gap-3 border-t pt-4"
-                >
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="flex flex-col gap-2">
-                      <Label htmlFor="work-started">Iniziato il</Label>
-                      <Input id="work-started" name="started_on" type="date" defaultValue={step.workDates?.started ?? ""} />
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      <Label htmlFor="work-done">Finito il</Label>
-                      <Input id="work-done" name="done_on" type="date" defaultValue={step.workDates?.done ?? ""} />
-                    </div>
-                  </div>
-                  <Button type="submit" variant="outline" disabled={pending} className="self-start">
-                    Registra le date
-                  </Button>
-                </form>
-              )}
-
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
-                <Fact label={step.status === "todo" ? "Inizio previsto" : "Inizio reale"} value={step.unknownDates ? "—" : shortDate(planDay(model, step.start))} />
-                <Fact label={step.status === "done" ? "Fine reale" : "Fine prevista"} value={step.unknownDates ? "—" : shortDate(planLastDay(model, step.end))} />
-                <Fact label="Fine al più tardi" value={step.status === "done" || step.owner ? "—" : shortDate(planLastDay(model, step.lateEnd))} />
-                <Fact label="Margine" value={step.status === "done" || step.owner ? "—" : step.critical ? "Nessuno" : daysLabel(step.float)} />
-              </dl>
-              {step.deadline && step.deadline !== planLastDay(model, step.end) && (
-                <p className="text-xs text-muted-foreground">
-                  Scadenza scritta nel documento: {shortDate(step.deadline)}
-                  {step.deadline < planLastDay(model, step.end) ? ", prima della fine prevista." : "."}
-                </p>
-              )}
-
-              <StepList
-                title="Prima servono"
-                empty="Nessun prerequisito"
-                steps={step.deps.flatMap((d) => byId.get(d) ?? [])}
-                extra={(s) => (s.owner ? ` (nel piano di ${s.owner})` : "")}
-              />
-              <StepList title="Sblocca" empty="Nessun passo successivo" steps={step.unlocks.flatMap((d) => byId.get(d) ?? [])} />
-
-              {canSkip && !iv.closed && step.canSkip && (
-                <Button variant="outline" onClick={() => skip(step.code, true)} disabled={pending} className="self-start">
-                  Non serve in questo intervento
-                </Button>
-              )}
-            </aside>
           )}
-        </div>
+        </section>
       )}
     </div>
   );
@@ -650,29 +678,41 @@ function stepNote(model: PlanModel, s: ScheduledStep) {
   return `Può slittare di ${daysLabel(s.float)} senza spostare la fine prevista.`;
 }
 
-function InterventionCard({ projectId, model, plan, current }: { projectId: string; model: PlanModel; plan: ScheduledPlan; current: boolean }) {
+// Intervento nella striscia in alto: codice, nome, natura e scostamento; un clic apre il suo piano.
+function InterventionPill({ projectId, plan, current }: { projectId: string; plan: ScheduledPlan; current: boolean }) {
   const iv = plan.intervention;
-  const open = plan.steps.filter((s) => s.status !== "done" && !s.owner).length;
-  const wait = plan.steps.find((s) => s.critical && s.wait)?.wait;
   return (
     <Link
       href={`/progetti/${projectId}/percorso-critico?intervento=${iv.code}`}
       scroll={false}
       aria-current={current ? "page" : undefined}
-      className={cn("flex flex-col gap-3 rounded-xl border bg-card p-4 hover:bg-muted/50", current && "border-primary ring-1 ring-primary")}
+      className={cn(
+        "flex items-center gap-2 rounded-full border px-3 py-1 text-sm hover:bg-muted/50",
+        current && "border-primary ring-1 ring-primary",
+      )}
     >
-      <span className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[13px]">{iv.code}</span>
-        <span className="text-base font-medium">{iv.name}</span>
-        <Badge variant="secondary">{NATURE_LABELS[iv.nature] ?? iv.nature}</Badge>
-        {iv.closed && <Badge variant="outline">Chiuso</Badge>}
-      </span>
-      <span className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-        <Stat label="Fine calcolata" value={shortDate(planLastDay(model, plan.end))} />
-        <Stat label="Fine prevista" value={iv.dueDate ? shortDate(iv.dueDate) : "Non impostata"} />
-        <Stat label="Scostamento" value={deltaLabel(plan.delay)} alert={plan.delay !== null && plan.delay > 0} />
-        <Stat label="Passi critici" value={`${plan.critical.length} di ${open} da fare`} />
-      </span>
+      <span className="font-mono text-[13px]">{iv.code}</span>
+      <span className="font-medium">{iv.name}</span>
+      <Badge variant="secondary">{NATURE_LABELS[iv.nature] ?? iv.nature}</Badge>
+      {iv.closed && <Badge variant="outline">Chiuso</Badge>}
+      {plan.delay !== null && (
+        <span className={cn("text-xs", plan.delay > 0 ? "text-destructive" : "text-muted-foreground")}>{deltaLabel(plan.delay)}</span>
+      )}
+    </Link>
+  );
+}
+
+// Le cifre dell'intervento aperto, su una riga sotto la striscia.
+function InterventionStats({ model, plan }: { model: PlanModel; plan: ScheduledPlan }) {
+  const iv = plan.intervention;
+  const open = plan.steps.filter((s) => s.status !== "done" && !s.owner).length;
+  const wait = plan.steps.find((s) => s.critical && s.wait)?.wait;
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm">
+      <Stat label="Fine calcolata" value={shortDate(planLastDay(model, plan.end))} />
+      <Stat label="Fine prevista" value={iv.dueDate ? shortDate(iv.dueDate) : "Non impostata"} />
+      <Stat label="Scostamento" value={deltaLabel(plan.delay)} alert={plan.delay !== null && plan.delay > 0} />
+      <Stat label="Passi critici" value={`${plan.critical.length} di ${open} da fare`} />
       <span className="text-xs text-muted-foreground">
         {[
           `Documenti pronti il ${shortDate(planLastDay(model, plan.docsEnd))}${
@@ -688,7 +728,7 @@ function InterventionCard({ projectId, model, plan, current }: { projectId: stri
           .filter(Boolean)
           .join(" ")}
       </span>
-    </Link>
+    </div>
   );
 }
 
@@ -702,7 +742,7 @@ function StepState({ step }: { step: ScheduledStep }) {
 
 function Stat({ label, value, alert }: { label: string; value: string; alert?: boolean }) {
   return (
-    <span className="flex flex-col gap-0.5">
+    <span className="flex items-baseline gap-1.5">
       <span className="text-xs text-muted-foreground">{label}</span>
       <span className={cn("font-medium", alert && "text-destructive")}>{value}</span>
     </span>
@@ -739,8 +779,8 @@ function StepList({
   extra?: (s: ScheduledStep) => string;
 }) {
   return (
-    <div className="flex flex-col gap-2 border-t pt-4">
-      <span className="font-medium">{title}</span>
+    <div className="flex flex-col gap-1">
+      <span className="text-xs text-muted-foreground">{title}</span>
       {steps.length === 0 && <span className="text-muted-foreground">{empty}</span>}
       {steps.map((s) => (
         <span key={s.id} className="flex items-baseline gap-2">

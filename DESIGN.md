@@ -362,13 +362,29 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
   fase, o il pulsante ghost `sm` «Mostra tutte le fasi» sotto lo stepper, torna a tutte le fasi.
 
 ### Piano a barre (Percorso critico)
-- Card `rounded-xl` con tre parti divise da `border`: catena critica (Badge `primary` in `font-mono` uniti da
-  ChevronRight; Badge `outline` per un passo di un altro intervento), tabella dei passi, legenda `text-xs`
-  `muted-foreground`.
-- Tabella a quattro colonne (passo, durata, margine, asse del tempo), larghezza minima 58rem dentro un riquadro
-  che scorre in orizzontale. Fascia di gruppo su `muted` («Passi comuni», poi una per Feature). Ogni riga è un
-  pulsante alto 56px: hover `muted` al 50%, riga scelta su `accent` (`aria-pressed`).
-- Asse in giorni lavorativi con una tacca `border` al 60% ogni cinque, etichettata con la data in `text-xs`.
+- Card `rounded-xl` a tutta larghezza. In cima una parte fissa (`sticky` sotto l'intestazione del progetto, su
+  `card`), divisa da `border`: striscia degli interventi, catena critica (Badge `primary` in `font-mono` uniti da
+  ChevronRight; Badge `outline` per un passo di un altro intervento), barra dei comandi, riga delle date. Sotto,
+  la tabella dei passi e la legenda `text-xs` `muted-foreground`.
+- Striscia degli interventi: un link `rounded-full` con bordo per intervento (codice `font-mono`, nome peso 500,
+  Badge `secondary` della natura, scostamento `text-xs`, `destructive` se in ritardo); quello aperto ha bordo e
+  anello `primary`. A destra l'aiuto «?». Sotto, in riga, i quattro dati dell'intervento (etichetta `text-xs`
+  `muted-foreground`, valore peso 500) e la frase sui documenti in `text-xs`.
+- Barra dei comandi: `outline` `icon-sm` − e + per lo zoom, `outline` `sm` «Tutto il piano» e «Oggi»; con
+  durate non salvate, a destra, `ghost` «Ripristina» e «Salva piano».
+- Tabella a quattro colonne (passo 18rem, durata 4.5rem, margine 6.5rem, asse del tempo largo giorni × scala).
+  Le prime tre restano ferme (`sticky`, fondo opaco, bordo destro sulla terza) quando al calendario restano
+  almeno 26rem; sotto scorrono con lui. La riga delle date sta nella parte fissa e segue lo scorrimento
+  orizzontale. Fascia di gruppo su `muted` («Passi comuni», poi una per Feature). Ogni riga è un pulsante alto
+  56px: hover `muted` al 50%, riga aperta su `accent` (`aria-expanded`).
+- Il calendario si trascina (cursore `grab`, `grabbing` mentre si sposta); Ctrl/⌘ + rotella fa lo zoom.
+- Asse in giorni lavorativi: la tacca `border` al 60% cade ogni 5, 10, 20, 40… giorni, la più fitta con almeno
+  48px tra due tacche, etichettata con la data in `text-xs`. Scala da 2 a 40px al giorno; all'apertura tutto il
+  piano se una settimana ha almeno 44px, altrimenti 10px al giorno con oggi in vista.
+- Dettaglio del passo: sotto la riga aperta, su `background` con `border` sopra, largo quanto la parte visibile
+  del piano. Quattro colonne da 1280px (`xl`), due da 768px: passo e stato; durata con − e + `outline`
+  `icon-sm`, nota `text-xs` (`primary` se critico) e date dello sviluppo; date del passo; «Prima servono» e
+  «Sblocca» con etichetta `text-xs` `muted-foreground`.
 - Barra alta 20px `rounded-sm`: passo fatto `state-approved` con bordo `state-approved-border`; passo critico
   `primary`; passo con margine `secondary`; passo di un altro intervento solo bordo tratteggiato
   `muted-foreground`. Il margine è un riquadro tratteggiato `muted-foreground` alto 16px dopo la barra;
@@ -379,8 +395,6 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
   4×12px `rounded-full` (`primary-foreground` sulla barra critica, `foreground` sulle altre). La stessa durata
   si cambia da tastiera con i pulsanti `outline` `icon` − e + del dettaglio.
 - «Critico» è sempre anche scritto (colonna Margine in `primary` peso 500): il colore da solo non basta.
-- Le schede degli interventi sopra il piano sono link `rounded-xl` su `card`; quella aperta ha bordo e anello
-  `primary`.
 
 ### Gruppo progetto della Dashboard
 - In cima tre riquadri in riga (`grid-cols-3`, gap 12px), a tutta larghezza: `card`, `rounded-lg`, `px-4 py-3`,

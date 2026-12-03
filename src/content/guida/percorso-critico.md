@@ -4,7 +4,7 @@ Il piano copre i documenti dell'intervento, dal kickoff ai piani di lavoro delle
 
 ## Leggere il piano
 
-In alto c'è una scheda per ogni intervento aperto, con quattro dati: **Fine calcolata** (quella del piano), **Fine prevista** (quella scritta sull'intervento), **Scostamento** tra le due e **Passi critici**. Sotto, quando saranno pronti i documenti. Un clic su una scheda apre il piano di quell'intervento.
+In alto c'è una striscia con un'etichetta per ogni intervento aperto: codice, nome, natura e scostamento. Un clic su un'etichetta apre il piano di quell'intervento. Sotto, i quattro dati dell'intervento aperto: **Fine calcolata** (quella del piano), **Fine prevista** (quella scritta sull'intervento), **Scostamento** tra le due e **Passi critici**, poi quando saranno pronti i documenti.
 
 Sotto, la **catena critica** elenca in ordine i passi senza margine ancora da chiudere. Poi il piano a barre: una riga per passo, con una fascia **Passi comuni** e una fascia per ogni Feature che ha almeno un documento.
 
@@ -21,11 +21,11 @@ Sotto, la **catena critica** elenca in ordine i passi senza margine ancora da ch
 
 ### Muoversi nel piano
 
-Catena critica, comandi e date restano in vista mentre scorri la pagina. Per muoverti nel tempo trascina il calendario con il mouse (il cursore diventa una manina), oppure scorri in orizzontale con il trackpad o con Maiusc + rotella. Le colonne Passo, Durata e Margine restano ferme.
+Interventi, catena critica, comandi e date restano in vista mentre scorri la pagina. Per muoverti nel tempo trascina il calendario con il mouse (il cursore diventa una manina), oppure scorri in orizzontale con il trackpad o con Maiusc + rotella. Le colonne Passo, Durata e Margine restano ferme.
 
 Per lo zoom usa **−** e **+** sopra le date, oppure Ctrl (⌘ su Mac) + rotella sul calendario. **Tutto il piano** mostra l'intervento intero, **Oggi** porta in vista la linea di oggi. All'apertura vedi tutto il piano se le date restano leggibili; su un intervento lungo il piano si apre a settimane, con oggi in vista.
 
-Un clic su una riga apre a destra il dettaglio del passo: stato, durata, inizio e fine, fine al più tardi, margine, cosa serve prima e cosa sblocca.
+Un clic su una riga apre sotto di lei il dettaglio del passo: stato, durata, inizio e fine, fine al più tardi, margine, cosa serve prima e cosa sblocca. Un secondo clic sulla stessa riga lo chiude.
 
 ## Da dove vengono le date
 
