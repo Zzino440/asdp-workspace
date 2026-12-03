@@ -19,6 +19,12 @@ Sotto, la **catena critica** elenca in ordine i passi senza margine ancora da ch
 | Linea rossa tratteggiata | La fine prevista dell'intervento |
 | Linea puntinata verticale | La data «Documenti pronti entro» |
 
+### Muoversi nel piano
+
+Catena critica, comandi e date restano in vista mentre scorri la pagina. Per muoverti nel tempo trascina il calendario con il mouse (il cursore diventa una manina), oppure scorri in orizzontale con il trackpad o con Maiusc + rotella. Le colonne Passo, Durata e Margine restano ferme.
+
+Per lo zoom usa **−** e **+** sopra le date, oppure Ctrl (⌘ su Mac) + rotella sul calendario. **Tutto il piano** mostra l'intervento intero, **Oggi** porta in vista la linea di oggi. All'apertura vedi tutto il piano se le date restano leggibili; su un intervento lungo il piano si apre a settimane, con oggi in vista.
+
 Un clic su una riga apre a destra il dettaglio del passo: stato, durata, inizio e fine, fine al più tardi, margine, cosa serve prima e cosa sblocca.
 
 ## Da dove vengono le date
@@ -51,10 +57,10 @@ Le Feature procedono in parallelo: il piano non sa se le segue la stessa persona
 
 Amministratore, PM e TL danno a ogni passo ancora da chiudere una durata in giorni lavorativi, in due modi:
 
-- trascinando il bordo destro della barra;
+- trascinando il bordo destro della barra (trascinando il resto del calendario sposti solo la vista);
 - con **−** e **+** nel dettaglio del passo.
 
-Finché non premi **Salva piano** stai solo provando: il piano salvato non cambia, e **Ripristina** annulla le prove. Serve a vedere cosa succede accorciando o allungando un passo.
+Quando cambi una durata, sopra le date compaiono **Salva piano** e **Ripristina**. Finché non premi **Salva piano** stai solo provando: il piano salvato non cambia, e **Ripristina** annulla le prove. Serve a vedere cosa succede accorciando o allungando un passo.
 
 Un passo che nessuno ha stimato ha una **durata predefinita**, diversa per tipo di documento; la scheda dice quanti ne restano.
 

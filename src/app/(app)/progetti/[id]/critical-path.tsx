@@ -1,12 +1,20 @@
 "use client";
 
-import { type PointerEvent, useMemo, useRef, useState, useTransition } from "react";
+import {
+  type PointerEvent,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import Link from "next/link";
 import { ChevronRight, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "cn";
 import { DocumentStateBadge } from "@/components/document-state-badge";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,7 +36,14 @@ import { saveFeatureWork, saveStepPlans, setDocumentTypeSkipped, setFeatureWorkD
 // passo (documenti e, in fondo a ogni Feature, lo sviluppo). Le durate cambiate qui sono una bozza (si prova «cosa succede se») finché non si salva; le
 // date le ricalcola schedulePlans, lo stesso del server.
 
-const COLUMNS = "grid grid-cols-[18rem_4.5rem_6.5rem_minmax(26rem,1fr)] items-center";
+// Colonne Passo, Durata e Margine: ferme mentre il calendario scorre (29rem in tutto).
+const FIXED_REM = 29;
+const STICKY = ["sticky left-0 z-[1]", "sticky left-[18rem] z-[1]", "sticky left-[22.5rem] z-[1] border-r"];
+const ROW_BG = "bg-card group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]";
+// Scala in px per giorno lavorativo; sotto le 44 px a settimana le date si sovrappongono.
+const MIN_PPD = 2;
+const MAX_PPD = 40;
+const WEEK_PPD = 10;
 
 const shortDate = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("it-IT", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -56,6 +71,15 @@ export function CriticalPath({
   const [frozen, setFrozen] = useState<{ from: number; to: number } | null>(null);
   const [pending, startTransition] = useTransition();
   const drag = useRef<{ key: string; x: number; days: number; px: number } | null>(null);
+  const [zoom, setZoom] = useState<number | "fit" | null>(null);
+  const [view, setView] = useState(0);
+  const [remPx, setRemPx] = useState(16);
+  const [panning, setPanning] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLDivElement>(null);
+  const pan = useRef<{ x: number; scroll: number; moved: boolean; id: number } | null>(null);
+  const pendingScroll = useRef<number | null>(null);
+  const viewed = useRef(false);
 
   const plans = useMemo(() => schedulePlans(model, draft), [model, draft]);
   const plan = plans.find((p) => p.intervention.code === selected) ?? plans[0];
@@ -73,7 +97,87 @@ export function CriticalPath({
   const span = axis.to - axis.from;
   const left = (x: number) => `${((x - axis.from) / span) * 100}%`;
   const width = (length: number) => `${(length / span) * 100}%`;
-  const ticks = Array.from({ length: span / 5 }, (_, i) => axis.from + i * 5);
+
+  // Scala: «fit» = tutto il piano nella larghezza; null = vista iniziale, tutto il piano se le
+  // date restano leggibili, altrimenti settimane. Prima di misurare la larghezza vale il layout fluido.
+  // Le colonne restano ferme solo se al calendario restano almeno 26rem; sotto scorrono con lui.
+  const fixedPx = FIXED_REM * remPx;
+  const pinned = view - fixedPx >= 26 * remPx;
+  const offset = pinned ? 0 : fixedPx;
+  const available = Math.max(1, pinned ? view - fixedPx : view);
+  const fit = available / span;
+  const scale = view === 0 ? null : zoom === "fit" ? fit : (zoom ?? (fit * 5 >= 44 ? fit : WEEK_PPD));
+  const tick = scale === null ? 5 : ([5, 10, 20, 40, 80, 160].find((n) => n * scale >= 48) ?? 160);
+  const ticks = Array.from({ length: Math.ceil(span / tick) }, (_, i) => axis.from + i * tick);
+  const grid = { gridTemplateColumns: `18rem 4.5rem 6.5rem ${scale === null ? "minmax(26rem,1fr)" : `${span * scale}px`}` };
+
+  const zoomAt = (next: number, anchor = available / 2) => {
+    if (scale === null || !body.current) return;
+    const value = Math.min(MAX_PPD, Math.max(MIN_PPD, next));
+    pendingScroll.current = ((body.current.scrollLeft + anchor - offset) / scale) * value + offset - anchor;
+    setZoom(value);
+  };
+  const toToday = () => {
+    if (scale !== null && body.current) body.current.scrollLeft = offset + (model.today - axis.from) * scale - available / 3;
+  };
+  const onWheel = useEffectEvent((e: WheelEvent) => {
+    if (!(e.ctrlKey || e.metaKey) || !body.current) return;
+    e.preventDefault();
+    zoomAt((scale ?? fit) * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - body.current.getBoundingClientRect().left - (pinned ? fixedPx : 0));
+  });
+  const onFirstView = useEffectEvent(() => {
+    if (zoom === null && fit * 5 < 44) toToday();
+  });
+
+  const hasSteps = plan.steps.length > 0;
+  useEffect(() => {
+    const el = body.current;
+    if (!el) return;
+    setRemPx(parseFloat(getComputedStyle(document.documentElement).fontSize));
+    const observer = new ResizeObserver(() => setView(el.clientWidth));
+    observer.observe(el);
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("wheel", onWheel);
+    };
+  }, [hasSteps]);
+  useEffect(() => {
+    if (view > 0 && !viewed.current) {
+      viewed.current = true;
+      onFirstView();
+    }
+  }, [view]);
+  useLayoutEffect(() => {
+    if (pendingScroll.current !== null && body.current) {
+      body.current.scrollLeft = pendingScroll.current;
+      pendingScroll.current = null;
+    }
+  });
+
+  // Manina: si trascina lo sfondo del calendario; sotto i 4 px è un clic sulla riga.
+  const panStart = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || scale === null) return;
+    const x = e.clientX - e.currentTarget.getBoundingClientRect().left;
+    if (pinned ? x < fixedPx : x + e.currentTarget.scrollLeft < fixedPx) return;
+    pan.current = { x: e.clientX, scroll: e.currentTarget.scrollLeft, moved: false, id: e.pointerId };
+  };
+  const panMove = (e: PointerEvent<HTMLDivElement>) => {
+    const p = pan.current;
+    if (!p) return;
+    const dx = e.clientX - p.x;
+    if (!p.moved && Math.abs(dx) <= 4) return;
+    e.currentTarget.scrollLeft = p.scroll - dx;
+    if (!p.moved) {
+      p.moved = true;
+      setPanning(true);
+      e.currentTarget.setPointerCapture(p.id);
+    }
+  };
+  const panEnd = () => {
+    pan.current = null;
+    setPanning(false);
+  };
 
   const setDays = (s: ScheduledStep, value: number) => {
     const key = overrideKey(iv.code, s.id);
@@ -116,6 +220,7 @@ export function CriticalPath({
     });
 
   const dragStart = (s: ScheduledStep) => (e: PointerEvent<HTMLSpanElement>) => {
+    e.stopPropagation(); // la maniglia cambia la durata, non sposta il calendario
     const track = e.currentTarget.parentElement!.getBoundingClientRect().width;
     drag.current = { key: s.id, x: e.clientX, days: s.days, px: track / span };
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -155,23 +260,6 @@ export function CriticalPath({
 
   return (
     <div className="flex flex-col gap-6">
-      {dirty && (
-        // Resta in vista sotto l'intestazione del progetto: le durate si provano più in basso.
-        <Alert className="sticky top-[calc(var(--project-header-h)+0.5rem)] z-10">
-          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
-            <span>Stai provando delle durate: il piano salvato non è cambiato.</span>
-            <span className="flex gap-2">
-              <Button variant="ghost" onClick={() => setDraft({})} disabled={pending}>
-                Ripristina
-              </Button>
-              <Button onClick={save} disabled={pending}>
-                {pending ? "Salvataggio…" : "Salva piano"}
-              </Button>
-            </span>
-          </AlertDescription>
-        </Alert>
-      )}
-
       <nav aria-label="Interventi" className="grid gap-4 lg:grid-cols-2">
         {plans
           .filter((p) => !p.intervention.closed || p.intervention.code === iv.code)
@@ -203,37 +291,71 @@ export function CriticalPath({
         <p className="text-sm text-muted-foreground">Nessun passo in questo intervento.</p>
       ) : (
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-          <section aria-label="Piano dei passi" className="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card">
-            <div className="flex flex-col gap-2 border-b p-4">
-              <h2 className="text-xs text-muted-foreground">Catena critica di {iv.code}, passi ancora da chiudere</h2>
-              {chain.length === 0 ? (
-                <p className="text-sm">Tutti i passi sono chiusi.</p>
-              ) : (
-                <ol className="flex flex-wrap items-center gap-2">
-                  {chain.map((s, i) => (
-                    <li key={s.id} className="flex items-center gap-2">
-                      {s.wait && (
-                        <>
-                          <Badge variant="outline" className="font-mono">
-                            {s.wait.intervention} · {s.wait.code}
-                          </Badge>
-                          <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />
-                        </>
-                      )}
-                      <Badge className="font-mono">{stepLabel(s)}</Badge>
-                      {i < chain.length - 1 && <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />}
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </div>
+          <section aria-label="Piano dei passi" className="flex min-w-0 flex-col overflow-clip rounded-xl border bg-card">
+            {/* Catena, comandi e date restano in vista sotto l'intestazione del progetto. */}
+            <div className="sticky top-(--project-header-h) z-10 bg-card">
+              <div className="flex flex-col gap-2 border-b p-4">
+                <h2 className="text-xs text-muted-foreground">Catena critica di {iv.code}, passi ancora da chiudere</h2>
+                {chain.length === 0 ? (
+                  <p className="text-sm">Tutti i passi sono chiusi.</p>
+                ) : (
+                  <ol className="flex flex-wrap items-center gap-2">
+                    {chain.map((s, i) => (
+                      <li key={s.id} className="flex items-center gap-2">
+                        {s.wait && (
+                          <>
+                            <Badge variant="outline" className="font-mono">
+                              {s.wait.intervention} · {s.wait.code}
+                            </Badge>
+                            <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />
+                          </>
+                        )}
+                        <Badge className="font-mono">{stepLabel(s)}</Badge>
+                        {i < chain.length - 1 && <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
 
-            <div className="overflow-x-auto">
-              <div className="min-w-[58rem]">
-                <div className={cn(COLUMNS, "border-b text-sm font-medium text-muted-foreground")}>
-                  <span className="px-4 py-2.5">Passo</span>
-                  <span className="px-2 py-2.5">Durata</span>
-                  <span className="px-2 py-2.5">Margine</span>
+              <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2">
+                <Button variant="outline" size="icon-sm" aria-label="Riduci lo zoom" onClick={() => zoomAt((scale ?? fit) / 1.5)}>
+                  <Minus />
+                </Button>
+                <Button variant="outline" size="icon-sm" aria-label="Aumenta lo zoom" onClick={() => zoomAt((scale ?? fit) * 1.5)}>
+                  <Plus />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    pendingScroll.current = offset;
+                    setZoom("fit");
+                  }}
+                >
+                  Tutto il piano
+                </Button>
+                <Button variant="outline" size="sm" onClick={toToday}>
+                  Oggi
+                </Button>
+                {dirty && (
+                  <span className="ml-auto flex gap-2">
+                    <Button variant="ghost" size="sm" onClick={() => setDraft({})} disabled={pending}>
+                      Ripristina
+                    </Button>
+                    <Button size="sm" onClick={save} disabled={pending}>
+                      {pending ? "Salvataggio…" : "Salva piano"}
+                    </Button>
+                  </span>
+                )}
+              </div>
+
+              {/* Le date stanno fuori dal calendario che scorre e ne seguono lo scorrimento orizzontale. */}
+              <div ref={head} className="overflow-hidden border-b">
+                <div className={cn("grid items-center text-sm font-medium text-muted-foreground", scale === null && "min-w-[58rem]")} style={grid}>
+                  <span className={cn(pinned && STICKY[0], "bg-card px-4 py-2.5")}>Passo</span>
+                  <span className={cn(pinned && STICKY[1], "bg-card px-2 py-2.5")}>Durata</span>
+                  <span className={cn(pinned && STICKY[2], "bg-card px-2 py-2.5")}>Margine</span>
                   <span className="relative block h-9">
                     {ticks.map((t) => (
                       <span key={t} className="absolute top-2.5 pl-1.5 text-xs font-normal whitespace-nowrap" style={{ left: left(t) }}>
@@ -242,14 +364,30 @@ export function CriticalPath({
                     ))}
                   </span>
                 </div>
+              </div>
+            </div>
 
+            <div
+              ref={body}
+              className={cn("overflow-x-auto", panning && "cursor-grabbing select-none [&_*]:cursor-grabbing")}
+              onScroll={(e) => {
+                if (head.current) head.current.scrollLeft = e.currentTarget.scrollLeft;
+              }}
+              onPointerDown={panStart}
+              onPointerMove={panMove}
+              onPointerUp={panEnd}
+              onPointerCancel={panEnd}
+            >
+              <div className={cn(scale === null && "min-w-[58rem]")} style={scale === null ? undefined : { width: `calc(${FIXED_REM}rem + ${span * scale}px)` }}>
                 {groups.map((g) => (
                   <div key={g.key}>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-muted px-4 py-2">
-                      <span className="text-sm font-medium">{g.label}</span>
-                      {g.meta && (
-                        <span className={cn("ml-auto text-xs", g.critical ? "text-primary" : "text-muted-foreground")}>{g.meta}</span>
-                      )}
+                    <div className="bg-muted">
+                      <div className="sticky left-0 flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2" style={view ? { width: view } : undefined}>
+                        <span className="text-sm font-medium">{g.label}</span>
+                        {g.meta && (
+                          <span className={cn("ml-auto text-xs", g.critical ? "text-primary" : "text-muted-foreground")}>{g.meta}</span>
+                        )}
+                      </div>
                     </div>
                     {g.steps.map((s) => (
                       <button
@@ -257,9 +395,13 @@ export function CriticalPath({
                         type="button"
                         aria-pressed={s === step}
                         onClick={() => setPicked((p) => ({ ...p, [iv.code]: s.id }))}
-                        className={cn(COLUMNS, "w-full border-b text-left text-sm last:border-b-0 hover:bg-muted/50", s === step && "bg-accent hover:bg-accent")}
+                        className={cn(
+                          "group grid w-full items-center border-t text-left text-sm hover:bg-muted/50",
+                          s === step && "bg-accent hover:bg-accent",
+                        )}
+                        style={grid}
                       >
-                        <span className="flex min-w-0 flex-col gap-1 px-4 py-2">
+                        <span className={cn(pinned && STICKY[0], "flex min-w-0 flex-col justify-center gap-1 self-stretch px-4 py-2", s === step ? "bg-accent" : ROW_BG)}>
                           <span className="flex min-w-0 items-center gap-2">
                             {!s.work && <span className="font-mono text-[13px] text-muted-foreground">{s.code}</span>}
                             <span className="truncate">{s.name}</span>
@@ -279,8 +421,17 @@ export function CriticalPath({
                             )}
                           </span>
                         </span>
-                        <span className="px-2">{s.owner || s.unknownDates ? "—" : `${s.status === "done" ? s.end - s.start : s.days} g`}</span>
-                        <span className={cn("px-2", s.critical ? "font-medium text-primary" : "text-muted-foreground")}>
+                        <span className={cn(pinned && STICKY[1], "flex items-center self-stretch px-2", s === step ? "bg-accent" : ROW_BG)}>
+                          {s.owner || s.unknownDates ? "—" : `${s.status === "done" ? s.end - s.start : s.days} g`}
+                        </span>
+                        <span
+                          className={cn(
+                            pinned && STICKY[2],
+                            "flex items-center self-stretch px-2",
+                            s === step ? "bg-accent" : ROW_BG,
+                            s.critical ? "font-medium text-primary" : "text-muted-foreground",
+                          )}
+                        >
                           {s.status === "done"
                             ? s.delay !== null && s.delay > 0
                               ? `Fatto +${s.delay} g`
@@ -291,7 +442,7 @@ export function CriticalPath({
                                 ? "Critico"
                                 : `${s.float} g`}
                         </span>
-                        <span className="relative block h-14 overflow-hidden">
+                        <span className={cn("relative block h-14 overflow-hidden", scale !== null && "cursor-grab")}>
                           {ticks.map((t) => (
                             <span key={t} className="absolute inset-y-0 border-l border-border/60" style={{ left: left(t) }} />
                           ))}
