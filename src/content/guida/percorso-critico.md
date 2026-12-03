@@ -21,7 +21,7 @@ Sotto, la **catena critica** elenca in ordine i passi senza margine ancora da ch
 
 ### Muoversi nel piano
 
-Interventi, catena critica, comandi e date restano in vista mentre scorri la pagina. Per muoverti nel tempo trascina il calendario con il mouse (il cursore diventa una manina), oppure scorri in orizzontale con il trackpad o con Maiusc + rotella. Le colonne Passo, Durata e Margine restano ferme.
+Interventi, catena critica, comandi e date restano in vista mentre scorri la pagina. Per muoverti nel tempo trascina il calendario con il mouse (il cursore diventa una manina), oppure scorri in orizzontale con il trackpad, con Maiusc + rotella o con la barra di scorrimento in fondo, che resta in vista insieme alla legenda. Le colonne Passo, Durata e Margine restano ferme.
 
 Per lo zoom usa **−** e **+** sopra le date, oppure Ctrl (⌘ su Mac) + rotella sul calendario. **Tutto il piano** mostra l'intervento intero, **Oggi** porta in vista la linea di oggi. All'apertura vedi tutto il piano se le date restano leggibili; su un intervento lungo il piano si apre a settimane, con oggi in vista.
 

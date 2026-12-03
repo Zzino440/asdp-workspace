@@ -81,6 +81,7 @@ export function CriticalPath({
   const [panning, setPanning] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const pan = useRef<{ x: number; scroll: number; moved: boolean; id: number } | null>(null);
   const pendingScroll = useRef<number | null>(null);
   const viewed = useRef(false);
@@ -111,14 +112,15 @@ export function CriticalPath({
   const offset = pinned ? 0 : fixedPx;
   const available = Math.max(1, pinned ? view - fixedPx : view);
   const fit = available / span;
-  const scale = view === 0 ? null : zoom === "fit" ? fit : (zoom ?? (fit * 5 >= 44 ? fit : WEEK_PPD));
+  // Mai sotto «Tutto il piano»: il calendario non diventa più stretto della vista.
+  const scale = view === 0 ? null : zoom === "fit" ? fit : Math.max(fit, zoom ?? (fit * 5 >= 44 ? fit : WEEK_PPD));
   const tick = scale === null ? 5 : ([5, 10, 20, 40, 80, 160].find((n) => n * scale >= 48) ?? 160);
   const ticks = Array.from({ length: Math.ceil(span / tick) }, (_, i) => axis.from + i * tick);
   const grid = { gridTemplateColumns: `18rem 4.5rem 6.5rem ${scale === null ? "minmax(26rem,1fr)" : `${span * scale}px`}` };
 
   const zoomAt = (next: number, anchor = available / 2) => {
     if (scale === null || !body.current) return;
-    const value = Math.min(MAX_PPD, Math.max(MIN_PPD, next));
+    const value = Math.max(fit, Math.min(MAX_PPD, Math.max(MIN_PPD, next)));
     pendingScroll.current = ((body.current.scrollLeft + anchor - offset) / scale) * value + offset - anchor;
     setZoom(value);
   };
@@ -488,9 +490,14 @@ export function CriticalPath({
 
           <div
             ref={body}
-            className={cn("overflow-x-auto", panning && "cursor-grabbing select-none [&_*]:cursor-grabbing")}
+            // La barra di scorrimento visibile è quella in fondo, fissa con la legenda.
+            className={cn(
+              "overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+              panning && "cursor-grabbing select-none [&_*]:cursor-grabbing",
+            )}
             onScroll={(e) => {
               if (head.current) head.current.scrollLeft = e.currentTarget.scrollLeft;
+              if (bar.current) bar.current.scrollLeft = e.currentTarget.scrollLeft;
             }}
             onPointerDown={panStart}
             onPointerMove={panMove}
@@ -629,16 +636,31 @@ export function CriticalPath({
             </div>
           </div>
 
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 border-t px-4 py-3 text-xs text-muted-foreground">
-            <Legend swatch="h-2.5 w-6 rounded-sm border border-(--state-approved-border) bg-(--state-approved)" label="Fatto, date reali" />
-            <Legend swatch="h-2.5 w-6 rounded-sm bg-primary" label="Passo critico" />
-            <Legend swatch="h-2.5 w-6 rounded-sm bg-secondary" label="Passo con margine" />
-            <Legend swatch="h-2.5 w-6 rounded-sm border border-dashed border-muted-foreground" label="Margine, o passo di un altro intervento" />
-            <Legend swatch="w-6 border-t-2 border-dotted border-muted-foreground" label="Attesa di un altro intervento" />
-            <Legend swatch="h-3.5 w-0.5 bg-foreground" label={`Oggi, ${shortDate(planDay(model, model.today))}`} />
-            <Legend swatch="h-3.5 border-l-2 border-dotted border-foreground/60" label="Documenti pronti entro" />
-            <Legend swatch="h-3.5 border-l-2 border-dashed border-destructive" label="Fine prevista dell'intervento" />
-          </ul>
+          {/* Barra di scorrimento e legenda restano in vista in fondo allo schermo. */}
+          <div className="sticky bottom-0 z-10 border-t bg-card">
+            <div
+              ref={bar}
+              className="overflow-x-auto"
+              onScroll={(e) => {
+                if (body.current) body.current.scrollLeft = e.currentTarget.scrollLeft;
+              }}
+            >
+              <div
+                className={cn("h-px", scale === null && "min-w-[58rem]")}
+                style={scale === null ? undefined : { width: `calc(${FIXED_REM}rem + ${span * scale}px)` }}
+              />
+            </div>
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 px-4 py-3 text-xs text-muted-foreground">
+              <Legend swatch="h-2.5 w-6 rounded-sm border border-(--state-approved-border) bg-(--state-approved)" label="Fatto, date reali" />
+              <Legend swatch="h-2.5 w-6 rounded-sm bg-primary" label="Passo critico" />
+              <Legend swatch="h-2.5 w-6 rounded-sm bg-secondary" label="Passo con margine" />
+              <Legend swatch="h-2.5 w-6 rounded-sm border border-dashed border-muted-foreground" label="Margine, o passo di un altro intervento" />
+              <Legend swatch="w-6 border-t-2 border-dotted border-muted-foreground" label="Attesa di un altro intervento" />
+              <Legend swatch="h-3.5 w-0.5 bg-foreground" label={`Oggi, ${shortDate(planDay(model, model.today))}`} />
+              <Legend swatch="h-3.5 border-l-2 border-dotted border-foreground/60" label="Documenti pronti entro" />
+              <Legend swatch="h-3.5 border-l-2 border-dashed border-destructive" label="Fine prevista dell'intervento" />
+            </ul>
+          </div>
 
           {iv.skipped.length > 0 && (
             <ul className="flex flex-col gap-1 border-t px-4 py-3 text-sm text-muted-foreground">

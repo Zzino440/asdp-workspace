@@ -365,7 +365,8 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
 - Card `rounded-xl` a tutta larghezza. In cima una parte fissa (`sticky` sotto l'intestazione del progetto, su
   `card`), divisa da `border`: striscia degli interventi, catena critica (Badge `primary` in `font-mono` uniti da
   ChevronRight; Badge `outline` per un passo di un altro intervento), barra dei comandi, riga delle date. Sotto,
-  la tabella dei passi e la legenda `text-xs` `muted-foreground`.
+  la tabella dei passi e, fissa in fondo allo schermo (`sticky` su `card`, `border-t`), la barra di scorrimento
+  orizzontale con la legenda `text-xs` `muted-foreground`: la barra propria della tabella è nascosta.
 - Striscia degli interventi: un link `rounded-full` con bordo per intervento (codice `font-mono`, nome peso 500,
   Badge `secondary` della natura, scostamento `text-xs`, `destructive` se in ritardo); quello aperto ha bordo e
   anello `primary`. A destra l'aiuto «?». Sotto, in riga, i quattro dati dell'intervento (etichetta `text-xs`
@@ -379,7 +380,8 @@ Fonte: `src/components/ui/` (shadcn su Base UI, senza `asChild`; per un link si 
   56px: hover `muted` al 50%, riga aperta su `accent` (`aria-expanded`).
 - Il calendario si trascina (cursore `grab`, `grabbing` mentre si sposta); Ctrl/⌘ + rotella fa lo zoom.
 - Asse in giorni lavorativi: la tacca `border` al 60% cade ogni 5, 10, 20, 40… giorni, la più fitta con almeno
-  48px tra due tacche, etichettata con la data in `text-xs`. Scala da 2 a 40px al giorno; all'apertura tutto il
+  48px tra due tacche, etichettata con la data in `text-xs`. Scala da 2 a 40px al giorno, mai sotto quella di «Tutto il piano» (il calendario non è mai più stretto della
+  vista); all'apertura tutto il
   piano se una settimana ha almeno 44px, altrimenti 10px al giorno con oggi in vista.
 - Dettaglio del passo: sotto la riga aperta, su `background` con `border` sopra, largo quanto la parte visibile
   del piano. Quattro colonne da 1280px (`xl`), due da 768px: passo e stato; durata con − e + `outline`
