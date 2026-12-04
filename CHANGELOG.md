@@ -25,15 +25,14 @@
 
 ## Storia
 
-## [0.69.0] 2026-12-04 — Feature dal backlog approvato e lettura da iceScrum
+## [0.69.0] 2026-12-04 — Feature dal backlog approvato, lettura da iceScrum, T4.3 facoltativi
 
 **Autore**: Lorenzo Belli con Claude Code
 
 ### Cosa è cambiato
 - Percorso e Percorso critico: dopo l'approvazione del backlog (gate G1) le Feature dell'intervento sono tutte
   quelle del CSV del backlog, più quelle che hanno già un documento. Prima erano solo quelle con un documento.
-  Effetti: la Fase 4 attende Analisi Tecnica, Piano di lavoro e Task + Scaffold di ogni Feature, quindi
-  l'avanzamento scende e la fase è completa quando lo sono tutte; il Percorso critico ha lo Sviluppo di ogni
+  Effetti: la Fase 4 attende l'Analisi Tecnica di ogni Feature, quindi l'avanzamento scende e la fase è completa quando lo sono tutte; il Percorso critico ha lo Sviluppo di ogni
   Feature e la fine calcolata vale per tutto l'intervento. Lo stesso in lista Progetti, Dashboard e `get_project`.
 - Lettura da iceScrum (sola lettura, con il token personale di chi guarda; stato, sprint e stime si cambiano in
   iceScrum):
@@ -51,11 +50,18 @@
   riga nuova nelle istruzioni del server.
 - La lettura passa da un tipo comune (`src/lib/tracker.ts`) con un adattatore per strumento (`projects.tracker_kind`,
   oggi solo iceScrum): un altro strumento di PM aggiunge il suo adattatore, senza toccare le schermate.
-- Guida: «Percorso», «Percorso critico», «Backlog», «Fase 4», «Come si usa questa app», Glossario.
+- Piano di lavoro (T4.3-INDEX) e Task + Scaffold (T4.3-part) sono facoltativi anche nei greenfield, non solo
+  saltabili dal PM: nel Percorso hanno l'etichetta «Facoltativo» e, finché mancano, non sono il prossimo passo,
+  non sono arretrati, non contano nell'avanzamento e non entrano nel Percorso critico. Senza piano il G2 approva
+  la sola Analisi Tecnica; il G3 c'è solo per le storie con il loro Task + Scaffold. Skill allineate nel plugin
+  `asdp` 0.24.1.
+- Guida: «Percorso», «Percorso critico», «Backlog», «Fase 4», «Gate», «T4.3-INDEX», «T4.3-part», «Come si usa
+  questa app», Glossario.
 
 ### Migrazioni e configurazione
 - Migrazione `20261204154745_document_features.sql`: `documents.features`, compilata dall'indice per il CSV del
   backlog. Per i backlog già approvati serve «Reindicizza da GitLab» sul progetto.
+- Migrazione `20261204161910_delivery_t4_3_optional.sql`: T4.3-INDEX e T4.3-part facoltativi per entrambe le nature.
 
 ### Test eseguiti
 - `tsc --noEmit`, `pnpm lint`: ok. `pnpm test`: 304 test, di cui 5 nuovi (Feature prima e dopo il G1, intervento
@@ -63,6 +69,8 @@
 - Altri 8 test sulla lettura: adattatore iceScrum (conteggi per Feature e intervento dal tag, Feature finita, sprint
   in corso), unione con le date a mano, giorni rimasti dello sprint, Sviluppo che non parte prima dello sprint né
   dei documenti. In tutto 312 test; `pnpm build` ok.
+- T4.3 facoltativi: test pgTAP del catalogo aggiornato; `tsc`, lint, 313 test e `pnpm build` ok. Non visto nel
+  Percorso del browser (nessun progetto locale con una Feature in Fase 4 e l'Analisi Tecnica).
 - pgTAP: passano tutti tranne `intervention_rules`, che in locale fallisce per i dati fuori dal seed, come prima.
 - Browser, su PSW I01 in locale dopo «Reindicizza da GitLab»: il Percorso mostra F01, F05 e F08 (prima solo F05),
   nessun arretrato nuovo; il Percorso critico ha lo Sviluppo di ogni Feature.
