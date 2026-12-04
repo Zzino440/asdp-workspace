@@ -78,6 +78,9 @@
   a copia, 5 copie per applicare 6 D[N]). `update_document` vuole tutto il file anche per poche righe e
   `read_document` restituisce sempre `content` intero. Servono sostituzioni «vecchio → nuovo testo» con
   `last_commit_id` e una lettura leggera (solo `questions` e `last_commit_id`, o una sezione).
+- [ ] **Invio a iceScrum: manca il `check` del framework** (T4.1 «Variazioni di scope»): confronto in sola
+  lettura tra il CSV congelato e iceScrum. Dopo l'invio; disegno in `docs/INTEGRAZIONE-ICESCRUM.md`, «Passi
+  successivi», A punto 3.
 - [ ] **«Passa alla Fase N» non dice cosa non è approvato**: la fase avanza con documenti Completo che non hanno
   passato il gate, e la finestra di conferma non li elenca (`advance-phase.tsx`).
 - [ ] **T1.4: conteggio delle domande del consolidato** (2026-12-01): la riga «N domande dei Requisiti Consolidati
