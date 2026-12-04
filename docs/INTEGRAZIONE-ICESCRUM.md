@@ -68,6 +68,11 @@ Autenticazione: header `x-icescrum-token`, token personale dal profilo iceScrum.
   Accepted e non si pianifica: chi invia così stima e pianifica poi in iceScrum.
 - **Sprint**: il numero del CSV è l'ordine dello sprint nella release scelta nel dialogo. Sprint che non
   esiste nella release o storia senza stima → resta nel backlog, segnalata nell'esito.
+- **Ordine di creazione**: una storia si crea e si pianifica dopo quella da cui dipende (la prima dipendenza,
+  quella che va in `dependsOn`); il resto segue l'ordine del CSV. In iceScrum l'ordine nello sprint è quello di
+  pianificazione, e all'attivazione dello sprint le storie vanno in corso in quell'ordine: una storia messa prima
+  della sua dipendenza fa rifiutare l'attivazione (400 «invalid dependsOn», visto su `ASDPTEST` il 2026-12-04).
+  Vale per le storie create nello stesso invio.
 - **Dipendenze**: secondo giro, dopo aver creato e pianificato tutte le storie (il CSV ha dipendenze in
   avanti, es. F01-US01 → F05-US01). Le note le elencano tutte; la prima va anche in `dependsOn`. iceScrum la
   rifiuta se la storia da cui si dipende è rimasta in uno stato precedente (es. senza stima o senza sprint):
@@ -183,7 +188,7 @@ Dashboard e la cache, da decidere con i tempi misurati.
   Attivato lo sprint 1 (`POST …/sprint/{id}/activate`): lo sprint passa a `state` 2 e le sue storie a In progress
   con `inProgressDate`; `POST …/story/{id}/done` porta la storia a Done con `doneDate`. L'attivazione è rifiutata
   (400 «invalid dependsOn») se una storia dello sprint dipende da un'altra dello stesso sprint che viene dopo
-  nell'ordine: vedi `TODO.md`.
+  nell'ordine: dalla 0.69.0 l'invio crea le storie in ordine di dipendenza.
 - **Da verificare**: tempo di `GET …/story` su un progetto grande.
 - **Da decidere**: token personale (ognuno vede ciò che vede in iceScrum) o token di servizio (vista uguale per
   tutti). Lo sprint in corso in Dashboard viene dopo questa scelta: è una lettura dal vivo su tutti i progetti.

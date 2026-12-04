@@ -44,6 +44,9 @@
     Non iniziato, parte dal più tardo tra fine dei documenti e inizio del primo sprint e dura dal primo all'ultimo
     sprint; le Feature senza storie, o con storie non iniziate e fuori dagli sprint, restano con le date a mano. Se iceScrum non risponde la pagina si apre con le
     date a mano e un avviso.
+- Invio a iceScrum: le storie si creano e si pianificano in ordine di dipendenza, non più nell'ordine del CSV.
+  Prima una storia poteva finire nello sprint davanti a quella da cui dipende, e iceScrum rifiutava l'attivazione
+  dello sprint («invalid dependsOn»).
 - MCP: `get_project` restituisce `development` (sprint in corso e storie per Feature) e `development_note`; una
   riga nuova nelle istruzioni del server.
 - La lettura passa da un tipo comune (`src/lib/tracker.ts`) con un adattatore per strumento (`projects.tracker_kind`,
@@ -69,6 +72,8 @@
 - Poi, attivato lo sprint 1 su `ASDPTEST` e segnata fatta una storia: intestazione «Sprint 1 · 1 di 3 storie fatte ·
   8 giorni lavorativi rimasti»; nel Percorso critico lo Sviluppo di F01 e F05 è «In corso» dal 4 dicembre, con fine
   al 16 dicembre (sprint 1) e al 13 gennaio (sprint 3), quello di F08 «Da fare» dal 14 al 27 gennaio (sprint 4).
+- Ordine di dipendenza nell'invio: un test nuovo sul backlog di PSW (F05-US01 prima di F01-US01, ogni storia dopo la
+  sua dipendenza, ciclo che non blocca); 313 test. Non provato con un invio vero e l'attivazione dello sprint.
 - Non provati: Feature con storie fuori dagli sprint, utente senza token, iceScrum che non risponde, `get_project`
   dal connettore. Sono in `docs/STATO.md`, «Da provare».
 

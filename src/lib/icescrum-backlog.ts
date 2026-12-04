@@ -185,6 +185,25 @@ export type ExportPlan = { features: PlannedFeature[]; stories: PlannedStory[]; 
 const cut = (name: string) => name.slice(0, NAME_MAX);
 const list = (ids: string[]) => ids.join(", ");
 
+// Ordine di creazione: una storia viene dopo quella da cui dipende, il resto resta nell'ordine del CSV.
+// In iceScrum l'ordine nello sprint è quello in cui le storie vengono pianificate, e all'attivazione
+// dello sprint le storie vanno in corso in quell'ordine: una storia che precede la sua dipendenza
+// la fa rifiutare (400 «invalid dependsOn»). Un ciclo di dipendenze si lascia com'è.
+function byDependencies(stories: PlannedStory[]) {
+  const byId = new Map(stories.map((story) => [story.usId, story]));
+  const seen = new Set<string>();
+  const ordered: PlannedStory[] = [];
+  const visit = (story: PlannedStory) => {
+    if (seen.has(story.usId)) return;
+    seen.add(story.usId);
+    const dependency = story.dependsOn ? byId.get(story.dependsOn) : undefined;
+    if (dependency) visit(dependency);
+    ordered.push(story);
+  };
+  stories.forEach(visit);
+  return ordered;
+}
+
 // Piano dell'invio (l'anteprima, il `plan` del framework): cosa creare, cosa saltare, in quale sprint
 // va ogni storia e gli avvisi. Non scrive nulla.
 export function planExport(rows: BacklogRow[], intervention: string, ice: IceState): ExportPlan {
@@ -266,7 +285,7 @@ export function planExport(rows: BacklogRow[], intervention: string, ice: IceSta
       `Già in iceScrum ma da completare lì (un invio precedente si è fermato a metà): ${list(incomplete)}.`,
   ].filter((warning): warning is string => Boolean(warning));
 
-  return { features: [...features.values()], stories, skipped, warnings };
+  return { features: [...features.values()], stories: byDependencies(stories), skipped, warnings };
 }
 
 // Riporta icescrum_id e icescrum_uid nel CSV: cambia solo gli ultimi due campi delle righe indicate,

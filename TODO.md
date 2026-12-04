@@ -81,10 +81,6 @@
 - [ ] **Invio a iceScrum: manca il `check` del framework** (T4.1 «Variazioni di scope»): confronto in sola
   lettura tra il CSV congelato e iceScrum. Dopo l'invio; disegno in `docs/INTEGRAZIONE-ICESCRUM.md`, «Passi
   successivi», A punto 3.
-- [ ] **Invio a iceScrum: una dipendenza può bloccare l'attivazione dello sprint** (visto il 2026-12-04 su
-  `ASDPTEST`): F01-US01 dipende da F05-US01, stesso sprint ma dopo nell'ordine; all'attivazione iceScrum porta le
-  storie in corso una alla volta e rifiuta con 400 «invalid dependsOn». Per attivare si è tolta e rimessa la
-  dipendenza a mano. L'invio dovrebbe ordinare le storie dello sprint secondo le dipendenze, o avvisare in anteprima.
 - [ ] **Feature uscita dallo scope dopo il G1**: le Feature dell'intervento vengono dal CSV del backlog approvato,
   che è congelato; una Feature tolta resta nel Percorso e nel Percorso critico e tiene aperta la Fase 4. Serve un
   «Non si fa in questo intervento» per Feature, come quello dei tipi di documento.

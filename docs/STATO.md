@@ -91,6 +91,9 @@ su PSW, mai su PFS. Una voce provata si cancella.
   ritrovati dal tag); invio delle 18 storie intere; un intervento I02 (provato solo con i test unitari). Dopo i
   commit `7d7917c` e `cc23fc8` (menu dei progetti, storie per sprint nell'anteprima) tsc, lint, test e build non sono
   stati rilanciati. Poi pulizia di `ASDPTEST` e del CSV di PSW, con l'ok di Lorenzo.
+- Ordine di dipendenza nell'invio a iceScrum (0.69.0): inviare storie nuove con una dipendenza «in avanti» nello
+  stesso sprint (come F01-US01 → F05-US01) e attivare lo sprint in iceScrum: non deve dare «invalid dependsOn».
+  Serve uno sprint non attivo di `ASDPTEST` e storie nuove nel CSV di PSW, con l'ok di Lorenzo.
 - Lettura da iceScrum (0.69.0, ramo `feat/icescrum-integration-project`), su PSW I01 verso `ASDPTEST`: una Feature
   con storie fuori dagli sprint (resta con «Registra le date»: su PSW sono tutte pianificate, provato solo con i
   test); utente senza token («Collega iceScrum» e avviso nel Percorso critico); `ICESCRUM_URL` sbagliato (pagina che
