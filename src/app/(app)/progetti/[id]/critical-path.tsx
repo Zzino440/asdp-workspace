@@ -90,6 +90,9 @@ export function CriticalPath({
   const bar = useRef<HTMLDivElement>(null);
   const pan = useRef<{ x: number; scroll: number; moved: boolean; id: number } | null>(null);
   const pendingScroll = useRef<number | null>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const bottom = useRef<HTMLDivElement>(null);
+  const opened = useRef<HTMLDivElement>(null);
   const viewed = useRef(false);
 
   const plans = useMemo(() => schedulePlans(model, draft), [model, draft]);
@@ -178,6 +181,16 @@ export function CriticalPath({
       onFirstView();
     }
   }, [view]);
+  // Il dettaglio appena aperto si porta in vista, tra le parti ferme in alto e in basso.
+  useEffect(() => {
+    const el = opened.current;
+    if (!el || !top.current || !bottom.current) return;
+    const r = el.getBoundingClientRect();
+    const above = top.current.getBoundingClientRect().bottom;
+    const below = bottom.current.getBoundingClientRect().top;
+    const dy = r.bottom > below ? Math.min(r.bottom - below, r.top - above) : r.top < above ? r.top - above : 0;
+    if (dy !== 0) window.scrollBy({ top: dy });
+  }, [step?.id]);
   useLayoutEffect(() => {
     if (pendingScroll.current !== null && body.current) {
       body.current.scrollLeft = pendingScroll.current;
@@ -455,7 +468,7 @@ export function CriticalPath({
       ) : (
         <section aria-label="Piano dei passi" className="flex min-w-0 flex-col overflow-clip rounded-xl border bg-card">
           {/* Interventi, catena, comandi e date restano in vista sotto l'intestazione del progetto. */}
-          <div className="sticky top-(--project-header-h) z-10 bg-card">
+          <div ref={top} className="sticky top-(--project-header-h) z-10 bg-card">
             {strip}
             <div className="flex flex-col gap-2 border-b p-4">
               <h2 className="text-xs text-muted-foreground">Catena critica di {iv.code}, passi ancora da chiudere</h2>
@@ -590,6 +603,8 @@ export function CriticalPath({
                               </span>
                             ) : s.owner ? (
                               <span className="truncate">Nel piano di {s.owner}</span>
+                            ) : sprintStart(s) !== null ? (
+                              <span className="truncate">Dal primo sprint, {shortDate(planDay(model, s.start))}</span>
                             ) : s.status !== "done" && !s.estimated ? (
                               <span className="truncate">Durata predefinita</span>
                             ) : (
@@ -678,7 +693,7 @@ export function CriticalPath({
                       </button>
                       {s === step && (
                         // Il dettaglio resta nella parte visibile anche quando il calendario è scorso.
-                        <div className="border-t bg-background" onPointerDown={(e) => e.stopPropagation()}>
+                        <div ref={opened} className="border-t bg-background" onPointerDown={(e) => e.stopPropagation()}>
                           <div className="sticky left-0" style={view ? { width: view } : undefined}>
                             {detail(s)}
                           </div>
@@ -692,7 +707,7 @@ export function CriticalPath({
           </div>
 
           {/* Barra di scorrimento e legenda restano in vista in fondo allo schermo. */}
-          <div className="sticky bottom-0 z-10 border-t bg-card">
+          <div ref={bottom} className="sticky bottom-0 z-10 border-t bg-card">
             <div
               ref={bar}
               className="overflow-x-auto"
@@ -741,10 +756,18 @@ export function CriticalPath({
   );
 }
 
+// Sviluppo da fare che parte con il primo sprint delle sue storie, non appena pronti i documenti.
+const sprintStart = (s: ScheduledStep) => (s.status === "todo" && s.notBefore !== null && s.start === s.notBefore ? s.start : null);
+
 function stepNote(model: PlanModel, s: ScheduledStep) {
   if (s.owner) return `Documento di prodotto: lo chiude ${s.owner}, qui è solo un'attesa. La durata si cambia nel piano di ${s.owner}.`;
-  if (s.work && s.status === "todo" && !s.wait)
+  if (s.work && s.status === "todo" && !s.wait && !s.tracked)
     return `${s.critical ? "Sul percorso critico. " : ""}Lo sviluppo non è un documento: quando parte e quando finisce si segna qui sotto.`;
+  const sprint = sprintStart(s);
+  if (sprint !== null)
+    return `Parte il ${shortDate(planDay(model, sprint))}, con il primo sprint delle sue storie. ${
+      s.critical ? "Sul percorso critico: ogni giorno in più sposta la fine prevista." : `Può slittare di ${daysLabel(s.float)} senza spostare la fine prevista.`
+    }`;
   if (s.status === "done") {
     if (s.unknownDates) return "Fatto, ma senza date: non è passato dall'app. Non conta nel ritardo.";
     const end = shortDate(planLastDay(model, s.end));

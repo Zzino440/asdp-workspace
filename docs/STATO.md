@@ -31,11 +31,10 @@ migrazioni sul cloud).
   `ICESCRUM_TOKEN` (token personale di Lorenzo, usato solo dagli script di prova) va tolto a prove finite.
 - **Percorso critico (0.66.0–0.67.0, in `master`)**: `DESIGN.md` allineato; l'artifact del design system no (scheda
   del componente «Piano a barre»), con l'ok di Lorenzo. Manca la prova su un intervento lungo (vista a settimane).
-- **Percorso critico, UX (ramo `feat/percorso-critico-ux`, non committato)**: il trascinamento di una barra non apre
-  più il dettaglio della riga (provato nel browser su PSW). Analisi 2026-12-04, scelti da Lorenzo: spazio fisso e
-  larghezze (variante consigliata «zona ferma compatta», prototipo fuori dal repo, scelta non ancora fatta) e i
-  difetti del dettaglio (frase contraddittoria con iceScrum, attesa dello sprint non spiegata, dettaglio che si apre
-  sotto la legenda). Versione e CHANGELOG da fare prima del merge.
+- **Percorso critico, bug UX (ramo `feat/percorso-critico-ux`)**: trascinamento senza apertura del dettaglio (in
+  `511a9ce`, commit misto con STATO e Vercel, ereditato anche da `feat/backlog-interactive`), frase iceScrum, attesa
+  del primo sprint («Dal primo sprint, …») e dettaglio portato in vista. Provati nel browser su PSW I01. Versione e
+  CHANGELOG da fare prima del merge. Restano da decidere spazio fisso e larghezze (consigliata «zona ferma compatta»).
 - **Percorso critico, valori da confermare con Lorenzo**: durate predefinite per tipo (`document_types.default_days`:
   T1.4 8, P1.3 5, T2.2 5, T4.2 4, gli altri 1–3; sviluppo 10 in `critical-path.ts`) e 4 ottobre tra le festività
   dal 2026 (`workdays.ts`).
