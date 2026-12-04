@@ -121,6 +121,17 @@ describe("percorso critico", () => {
     expect(done.steps.at(-1)).toMatchObject({ status: "done", start: 3, end: 7, delay: 0, critical: false });
   });
 
+  it("dopo il gate G1 il piano ha ogni Feature del backlog, anche senza documenti", () => {
+    const types = [type("T4.1", 4), type("T4.2", 4, ["T4.1"], { per_feature: true })];
+    const documents = [
+      doc("asdp/backlog/T4.1-BACKLOG.md", "T4.1", "Approvato"),
+      { ...doc("asdp/backlog/T4.1-BACKLOG.csv", "T4.1", ""), features: [{ code: "F01", name: "Uno" }, { code: "F02", name: "Due" }] },
+    ];
+    const [p] = plan(input({ types, documents, defaults: { "T4.2": 2 } }));
+    expect(p.intervention.firstFeatureOnly).toBe(false);
+    expect(p.steps.filter((s) => s.status !== "done").map((s) => s.id)).toEqual(["T4.2|F01", "T4.2|F02", "DEV|F01", "DEV|F02"]);
+  });
+
   it("un facoltativo che manca non è un passo né un prerequisito", () => {
     const types = [type("T1.4", 1), type("T2.2", 2, ["T1.4"], { optional_for: ["evolutiva"] }), type("T2.4", 2), type("T4.2", 4, ["T2.2"])];
     const [p] = plan(input({ types, interventions: [intervention("I01", { nature: "evolutiva" })], defaults: { "T1.4": 2, "T2.4": 1, "T4.2": 1 } }));

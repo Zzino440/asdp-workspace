@@ -115,6 +115,8 @@ export type PathDocRow = {
   intervention: string | null;
   front_matter: unknown;
   questions?: unknown;
+  // Feature del backlog [{ code, name }]: solo sul CSV della T4.1 (documents.features).
+  features?: unknown;
 };
 export type PathInput = {
   projectId: string;
@@ -230,12 +232,20 @@ export function derivePath(input: PathInput, options: { intervention?: string; u
         (!d.document_type || !catalog.has(d.document_type) || !d.path.endsWith(".md")),
     )
     .map(withAttachments);
-  const features = [...new Set(mapTypes.filter((t) => t.perFeature).flatMap((t) => t.docs.map((d) => d.feature ?? "")))].sort();
+  // Feature dell'intervento: quelle con almeno un documento per-feature e, dopo il gate G1, tutte
+  // quelle del CSV del backlog (il backlog Approvato è la base congelata).
+  const states = new Map(documents.map((d) => [d.path, (d.front_matter as { stato?: unknown } | null)?.stato]));
+  const backlogFeatures = documents
+    .filter((d) => Array.isArray(d.features) && states.get(parents.get(d.path) ?? "") === "Approvato")
+    .flatMap((d) => (d.features as { code: string }[]).map((f) => f.code));
+  const features = [
+    ...new Set([...backlogFeatures, ...mapTypes.filter((t) => t.perFeature).flatMap((t) => t.docs.map((d) => d.feature ?? ""))]),
+  ].sort();
 
   // Passi aperti in ordine sort_order: un tipo che manca o ha un documento non Completo/Approvato.
   // Un tipo facoltativo che manca non è un passo aperto; se lo si crea, vale come gli altri.
-  // I tipi per-feature si valutano Feature per Feature (le Feature sono quelle con almeno un
-  // documento per-feature); senza Feature, il tipo vale come passo per la prima Feature.
+  // I tipi per-feature si valutano Feature per Feature; senza Feature, il tipo vale come passo per
+  // la prima Feature.
   const open: NextStep[] = [];
   for (const type of mapTypes) {
     if (type.optional && type.docs.length === 0) continue;

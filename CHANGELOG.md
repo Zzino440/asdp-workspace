@@ -25,6 +25,28 @@
 
 ## Storia
 
+## [0.69.0] 2026-12-04 — Feature dal backlog approvato
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Percorso e Percorso critico: dopo l'approvazione del backlog (gate G1) le Feature dell'intervento sono tutte
+  quelle del CSV del backlog, più quelle che hanno già un documento. Prima erano solo quelle con un documento.
+  Effetti: la Fase 4 attende Analisi Tecnica, Piano di lavoro e Task + Scaffold di ogni Feature, quindi
+  l'avanzamento scende e la fase è completa quando lo sono tutte; il Percorso critico ha lo Sviluppo di ogni
+  Feature e la fine calcolata vale per tutto l'intervento. Lo stesso in lista Progetti, Dashboard e `get_project`.
+- Guida: «Percorso», «Percorso critico», «Backlog», «Fase 4».
+
+### Migrazioni e configurazione
+- Migrazione `20261204154745_document_features.sql`: `documents.features`, compilata dall'indice per il CSV del
+  backlog. Per i backlog già approvati serve «Reindicizza da GitLab» sul progetto.
+
+### Test eseguiti
+- `tsc --noEmit`, `pnpm lint`: ok. `pnpm test`: 304 test, di cui 5 nuovi (Feature prima e dopo il G1, intervento
+  I02, CSV senza elenco, piano con ogni Feature del backlog).
+- Browser, su PSW I01 in locale dopo «Reindicizza da GitLab»: il Percorso mostra F01, F05 e F08 (prima solo F05),
+  nessun arretrato nuovo; il Percorso critico ha lo Sviluppo di ogni Feature.
+
 ## [0.68.0] 2026-12-04 — Invio del backlog a iceScrum
 
 **Autore**: Lorenzo Belli con Claude Code

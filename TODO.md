@@ -81,6 +81,9 @@
 - [ ] **Invio a iceScrum: manca il `check` del framework** (T4.1 «Variazioni di scope»): confronto in sola
   lettura tra il CSV congelato e iceScrum. Dopo l'invio; disegno in `docs/INTEGRAZIONE-ICESCRUM.md`, «Passi
   successivi», A punto 3.
+- [ ] **Feature uscita dallo scope dopo il G1**: le Feature dell'intervento vengono dal CSV del backlog approvato,
+  che è congelato; una Feature tolta resta nel Percorso e nel Percorso critico e tiene aperta la Fase 4. Serve un
+  «Non si fa in questo intervento» per Feature, come quello dei tipi di documento.
 - [ ] **«Passa alla Fase N» non dice cosa non è approvato**: la fase avanza con documenti Completo che non hanno
   passato il gate, e la finestra di conferma non li elenca (`advance-phase.tsx`).
 - [ ] **T1.4: conteggio delle domande del consolidato** (2026-12-01): la riga «N domande dei Requisiti Consolidati

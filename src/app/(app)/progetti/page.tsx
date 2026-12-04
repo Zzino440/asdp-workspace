@@ -76,6 +76,7 @@ type Doc = {
   path: string;
   document_type: string | null;
   intervention: string | null;
+  features: unknown;
   stato: string | null;
   scadenza: string | null;
 };
@@ -115,7 +116,7 @@ async function Projects() {
       readAll<Doc>((from, to) =>
         supabase
           .from("documents")
-          .select("project_id, path, document_type, intervention, stato:front_matter->>stato, scadenza:front_matter->>scadenza")
+          .select("project_id, path, document_type, intervention, features, stato:front_matter->>stato, scadenza:front_matter->>scadenza")
           .order("project_id")
           .order("path")
           .range(from, to),

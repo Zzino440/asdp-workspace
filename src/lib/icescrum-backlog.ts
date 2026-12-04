@@ -104,6 +104,16 @@ export function parseBacklog(text: string): { rows: BacklogRow[] } | { error: st
   return { rows: rows.filter((row) => row.usId) };
 }
 
+// Feature del CSV in ordine di codice, per l'indice dei documenti (documents.features); null se
+// l'intestazione non è quella dello Schema v1.0.
+export function backlogFeatures(text: string) {
+  const parsed = parseBacklog(text);
+  if ("error" in parsed) return null;
+  const names = new Map<string, string>();
+  for (const row of parsed.rows) if (row.featureId && !names.has(row.featureId)) names.set(row.featureId, row.featureName);
+  return [...names].sort(([a], [b]) => a.localeCompare(b)).map(([code, name]) => ({ code, name }));
+}
+
 // Ogni intervento ha il suo CSV e gli ID ripartono da F01-US01: verso iceScrum l'intervento entra
 // nella chiave da I02 in poi, come nei percorsi dei documenti (I01 alla radice).
 export const iceKey = (intervention: string, id: string) => (intervention === FIRST_INTERVENTION ? id : `${intervention}-${id}`);

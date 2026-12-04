@@ -8,21 +8,25 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-04 — Lorenzo Belli con Claude Code (0.68.0 sul ramo `feat/icescrum-backlog`: invio del
-backlog a iceScrum, non unita; 0.67.0 in `master`, pushata con tag: Percorso critico con il suo interruttore).
+**Ultimo aggiornamento**: 2026-12-04 — Lorenzo Belli con Claude Code (0.69.0 in corso sul ramo
+`feat/icescrum-integration-project`: Feature dal backlog approvato fatte, lettura da iceScrum da scrivere; 0.68.0 in
+`master` in locale, senza tag).
 
 ## Dove siamo
 
-- **Versione**: `0.67.0` su `master`, pushata con tag. La storia di ogni versione è nel CHANGELOG.
-- **In corso, ramo `feat/icescrum-backlog` (ROADMAP 30, 0.68.0, pushato, non unito)**: invio del
-  backlog a iceScrum scritto per intero: migrazioni `icescrum` e `tracker` (solo in locale; la seconda rinomina il
-  codice del progetto in `projects.tracker_project_key` e aggiunge `tracker_kind`), client (`src/lib/icescrum.ts`),
-  regole pure con test (`src/lib/icescrum-backlog.ts`), servizio (`src/lib/documents/icescrum.ts`), dialogo sul CSV,
-  campo «Progetto iceScrum», interruttore in Amministrazione → Impostazioni (spento di default), Guida. Disegno ed
-  esiti delle prove sull'API in `docs/INTEGRAZIONE-ICESCRUM.md`. Invio provato nel browser (CHANGELOG 0.68.0); le
-  prove rimaste sono in «Da provare». Fuori da questo ramo: i «Passi successivi» del documento e il `check` (`TODO.md`).
-  Il passo A (lettura) è ridisegnato: un tipo di lettura uguale per ogni strumento di PM, un adattatore per
-  strumento scelto dal `tracker_kind`, date dello sviluppo dallo strumento quando c'è.
+- **Versione**: `0.68.0` su `master` (invio del backlog a iceScrum). La storia di ogni versione è nel CHANGELOG.
+- **In corso, ramo `feat/icescrum-integration-project` (ROADMAP 30, 0.69.0)**: piano approvato da Lorenzo il
+  2026-12-04, in sei passi; il disegno è in `docs/INTEGRAZIONE-ICESCRUM.md`, passo A.
+  - Fatto (passo 0): dopo il gate G1 le Feature dell'intervento vengono dal CSV del backlog approvato
+    (`documents.features`, compilata dall'indice; regola in `src/lib/percorso.ts`). Provato nel browser su PSW I01
+    dopo «Reindicizza da GitLab»: F01, F05, F08 nel Percorso e nel Percorso critico.
+  - Da fare, in ordine: tipo comune `src/lib/tracker.ts` e adattatore `src/lib/icescrum-status.ts` con test;
+    `critical-path.ts` (`tracked`, `notBefore`) e `loadTracker` in `loadPlanInput`; interfaccia (stato delle storie
+    per Feature nel Percorso, «Date da iceScrum» nel Percorso critico, sprint in corso e «Collega iceScrum»
+    nell'intestazione); `development` in `get_project`; Guida e docs.
+  - Decisioni: token personale; niente Dashboard; Sviluppo non iniziato = non prima dei documenti né del primo
+    sprint, durata dal primo all'ultimo sprint; con lo strumento collegato le date non si modificano a mano.
+  - Da vedere con Lorenzo: con molte Feature «Puoi anticipare» nel Percorso elenca una riga per Feature.
 - **iceScrum, ambiente di prova**: progetto `ASDPTEST` su `https://icescrum.dstech.info/icescrum`, Release 1 con 6
   sprint. Contiene 3 Feature e 7 storie create dalle prove nel browser; il CSV T4.1 di PSW I01 è ridotto a 7 righe (con
   la Feature di prova F08) e ha i loro ID. Pulizia di entrambi solo con l'ok di Lorenzo. In `.env.local` servono
@@ -50,11 +54,11 @@ backlog a iceScrum, non unita; 0.67.0 in `master`, pushata con tag: Percorso cri
   codice: dalla 0.60.0 vale anche per gli inviti sul cloud.
 - **Resta della 0.59.0**: riallineare l'artifact del design system a `DESIGN.md` («Gruppo progetto della
   Dashboard» e stato a icona in «Stati dei documenti»), con l'ok di Lorenzo.
-- **Cloud di test**: acceso dal 2026-11-30, 44 migrazioni (ultima `20261203100000_critical_path_setting`, spinte il
-  2026-12-04: senza, il deploy di `master` 0.67.0 dava interventi vuoti in `get_project`/`get_my_work`). Vercel
+- **Cloud di test**: acceso dal 2026-11-30, 46 migrazioni (ultima `20261204152906_tracker`, spinte il
+  2026-12-04). Vercel
   fa il deploy da `master`; non è stato controllato che il deploy sia quello dell'ultimo push. Dati: solo il
   progetto `1234` e un utente; PSW va ricreato per le prove Teams. Usare solo `asdp-workspace.vercel.app`.
-- **DB locale**: 46 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
+- **DB locale**: 47 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
   `asdp-sandbox/psw/adsp`, Lorenzo PM e TL, intervento I02). `admin@asdp.test` non ha un account Microsoft collegato.
 - **pgTAP**: passano tutti, in CI e in locale anche con i dati oltre il seed.
   Il 2026-12-03 in locale `intervention_rules.test.sql` fallisce (anche il 2026-12-04): PFS I01 è alla Fase 0 nel DB locale,
@@ -135,10 +139,11 @@ su PSW, mai su PFS. Una voce provata si cancella.
 - **Riunioni da Fathom** (solo quando l'analisi GDPR le copre): **`FATHOM_TOKEN_KEY`**, generata e messa su
   Vercel come `MICROSOFT_TOKEN_KEY`. Senza la variabile la funzione resta nascosta. Non va cambiata dopo: con
   una chiave nuova ognuno deve reinserire la sua chiave API Fathom.
-- **iceScrum** (dalla 0.68.0, dopo l'unione in `master`): migrazioni `20261204143333_icescrum` e
-  `20261204152906_tracker` (`supabase db push --remote`); su Vercel `ICESCRUM_URL` (`https://icescrum.dstech.info/icescrum`) e **`ICESCRUM_TOKEN_KEY`** come
+- **iceScrum** (dalla 0.68.0; migrazioni già sul cloud dal 2026-12-04): su Vercel `ICESCRUM_URL` (`https://icescrum.dstech.info/icescrum`) e **`ICESCRUM_TOKEN_KEY`** come
   "Sensitive", chiave nuova diversa da quella locale e da non cambiare dopo (altrimenti ognuno reinserisce il
   token); poi accendere l'interruttore «iceScrum» in Amministrazione → Impostazioni.
+- **Feature dal backlog** (dalla 0.69.0, dopo l'unione): migrazione `20261204154745_document_features`, poi
+  «Reindicizza da GitLab» su ogni progetto con un backlog approvato.
 - **PDF dell'export** su Vercel (Chromium).
 
 ## Rischi e problemi aperti

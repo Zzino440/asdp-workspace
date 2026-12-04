@@ -28,7 +28,7 @@ Ogni documento si produce con una skill dedicata: la trovi nella pagina del docu
 5. **Contesto Tecnico (T2.4).** Si ricava dal codice esistente; in un progetto nuovo, dall'Architettura.
    **Progetto di dettaglio (T2.7)**, uno per riga della mappa degli approfondimenti: facoltativo, si fa solo se la mappa ha righe, prima della prima Feature correlata.
 6. **Risk Register (T3.1).** Usa Analisi Funzionale e Architettura.
-7. **Backlog (T4.1).** Deriva le User Story dall'Analisi Funzionale e si approva al gate G1.
+7. **Backlog (T4.1).** Deriva le User Story dall'Analisi Funzionale e si approva al gate G1. Da quel momento il Percorso mostra in Fase 4 tutte le Feature del CSV del backlog, ognuna con i suoi documenti da preparare: la fase è completa quando lo sono tutte.
 8. **Per ogni Feature che entra in sprint:**
    1. Analisi Tecnica (T4.2);
    2. Piano di lavoro (T4.3-INDEX);

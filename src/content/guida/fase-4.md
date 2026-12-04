@@ -58,7 +58,7 @@ Chi esegue riceve il piano e il file della sua User Story. Fa prima i task di fo
 - [ ] Storie inviate a iceScrum con **Invia a iceScrum**, ID nel CSV, baseline congelata
 - [ ] [Frizioni](/guida/frizioni) della fase riviste dal PM
 
-**Per ogni Feature entrata in sprint**
+**Per ogni Feature entrata in sprint** (dopo il G1 il Percorso le elenca tutte, dal CSV del backlog)
 
 - [ ] Analisi Tecnica con invarianti precise e punti aperti chiusi
 - [ ] Piano di lavoro senza cicli, fondamenta e checkpoint definiti

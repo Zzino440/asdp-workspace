@@ -6,7 +6,7 @@ Il piano copre i documenti dell'intervento, dal kickoff ai piani di lavoro delle
 
 In alto c'è una striscia con un'etichetta per ogni intervento aperto: codice, nome, natura e scostamento. Un clic su un'etichetta apre il piano di quell'intervento. Sotto, i quattro dati dell'intervento aperto: **Fine calcolata** (quella del piano), **Fine prevista** (quella scritta sull'intervento), **Scostamento** tra le due e **Passi critici**, poi quando saranno pronti i documenti.
 
-Sotto, la **catena critica** elenca in ordine i passi senza margine ancora da chiudere. Poi il piano a barre: una riga per passo, con una fascia **Passi comuni** e una fascia per ogni Feature che ha almeno un documento.
+Sotto, la **catena critica** elenca in ordine i passi senza margine ancora da chiudere. Poi il piano a barre: una riga per passo, con una fascia **Passi comuni** e una fascia per ogni Feature: dopo l'approvazione del backlog (gate G1) tutte quelle del CSV del backlog, prima solo quelle che hanno già un documento.
 
 | Nel piano | Significato |
 |---|---|
@@ -45,7 +45,7 @@ I giorni sono lavorativi: dal lunedì al venerdì, senza le festività nazionali
 
 Dopo i documenti di una Feature viene il passo **Sviluppo**. Non è un documento, quindi l'app non sa da sola quando parte e quando finisce: nel dettaglio del passo amministratore, PM o TL scrivono **Iniziato il** e **Finito il** e premono **Registra le date**. Finché non è iniziato si comporta come gli altri passi da fare, con la sua durata (dieci giorni se nessuno l'ha stimata).
 
-Prima che una Feature abbia un documento, c'è un solo passo Sviluppo per la «Prima Feature»: la fine calcolata è un minimo.
+Finché il backlog non è approvato e nessuna Feature ha un documento, c'è un solo passo Sviluppo per la «Prima Feature»: la fine calcolata è un minimo. Con il backlog approvato il piano ha i documenti e lo Sviluppo di ogni Feature del CSV, e la fine calcolata vale per tutto l'intervento.
 
 ## L'ordine dei passi
 
