@@ -50,7 +50,16 @@
   non cambiare dopo). Senza, l'interruttore resta disattivato.
 
 ### Test eseguiti
-- DA COMPLETARE
+- `tsc --noEmit`, `pnpm lint`, `pnpm build`: ok. `pnpm test`: 299 test, di cui 16 nuovi sulle regole dell'invio (caso
+  PSW I01 con 7 Feature e 18 storie, intervento I02, stima in giorni, intestazione sbagliata, storie senza stima o
+  sprint, titoli doppi, secondo invio, invio interrotto, CSV riscritto identico tranne gli ID).
+- pgTAP: `icescrum_accounts` (3) e `app_settings` (6) passano; `intervention_rules` fallisce in locale per i dati
+  fuori dal seed, come prima di questa versione.
+- API di iceScrum provata su `ASDPTEST` con script (dati di prova creati ed eliminati): esiti nella tabella di
+  `docs/INTEGRAZIONE-ICESCRUM.md`.
+- Browser, su PSW in locale: interruttore in Amministrazione → Impostazioni, campo «Progetto iceScrum» salvato,
+  messaggio senza progetto impostato, richiesta del token. **Non ancora provati**: anteprima, invio verso `ASDPTEST`,
+  ritorno degli ID nel CSV, secondo invio (`docs/STATO.md`, «Da provare»).
 
 ## [0.67.0] 2026-12-03 — Interruttore del Percorso critico
 

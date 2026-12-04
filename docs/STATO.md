@@ -79,8 +79,8 @@ Funzioni in `master` o sul ramo in corso non ancora provate fino in fondo, con l
 su PSW, mai su PFS. Una voce provata si cancella.
 
 - Invio a iceScrum (0.68.0, ramo `feat/icescrum-backlog`), su PSW I01 verso `ASDPTEST`, come `admin@asdp.test`:
-  interruttore in Amministrazione → Impostazioni (disattivato senza variabili; spento: niente pulsante né campo);
-  «Progetto iceScrum» nelle Impostazioni del progetto; collegare il token (lo incolla Lorenzo); anteprima (7 Feature,
+  interruttore spento (niente pulsante né campo, azione rifiutata) e disattivato senza variabili;
+  collegare il token (lo incolla Lorenzo; «Progetto iceScrum» di PSW è già `ASDPTEST`); anteprima (7 Feature,
   18 storie, avviso sulle dipendenze multiple); invio e controllo in iceScrum (sprint 1–5); CSV con gli ID; secondo
   invio senza creazioni; utente AF senza pulsante; intestazione del CSV cambiata; una storia senza stima. Poi pulizia
   di `ASDPTEST` e degli ID nel CSV di PSW, con l'ok di Lorenzo.

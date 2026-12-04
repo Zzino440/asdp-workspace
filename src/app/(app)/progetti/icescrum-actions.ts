@@ -30,8 +30,11 @@ const MESSAGES: Partial<Record<BacklogExportError["code"], string>> = {
 // Errore in parole; il token da reinserire è un caso a parte (not_connected, invalid_token).
 function message(error: unknown, fallback: string) {
   if (error instanceof BacklogExportError) return MESSAGES[error.code] ?? fallback;
-  if (error instanceof IceScrumError) return "iceScrum non risponde: riprova tra poco.";
+  // 404 su una chiamata che esiste sempre: l'indirizzo configurato non è quello dell'API di iceScrum.
+  if (error instanceof IceScrumError && error.status === 404)
+    return "A questo indirizzo iceScrum non risponde: va controllato ICESCRUM_URL nell'ambiente dell'app (l'indirizzo di iceScrum, senza /ws).";
   console.error(error);
+  if (error instanceof IceScrumError) return "iceScrum non risponde: riprova tra poco.";
   return fallback;
 }
 
