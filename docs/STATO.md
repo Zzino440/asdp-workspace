@@ -24,7 +24,8 @@
     sette con il backlog intero); ogni apertura di Percorso e Percorso critico aspetta due letture da iceScrum
     (al massimo 8 secondi), senza cache.
 - **iceScrum, ambiente di prova**: progetto `ASDPTEST` su `https://icescrum.dstech.info/icescrum`, Release 1 con 6
-  sprint. Contiene 3 Feature e 7 storie create dalle prove nel browser; il CSV T4.1 di PSW I01 è ridotto a 7 righe (con
+  sprint. Contiene 3 Feature e 7 storie create dalle prove nel browser; dal 2026-12-04 lo sprint 1 è attivo, con
+  F01-US01 e F01-US02 in corso e F05-US01 fatta (prova della lettura); il CSV T4.1 di PSW I01 è ridotto a 7 righe (con
   la Feature di prova F08) e ha i loro ID. Pulizia di entrambi solo con l'ok di Lorenzo. In `.env.local` servono
   `ICESCRUM_URL` (con `/icescrum` in fondo) e `ICESCRUM_TOKEN_KEY`;
   `ICESCRUM_TOKEN` (token personale di Lorenzo, usato solo dagli script di prova) va tolto a prove finite.
@@ -90,13 +91,11 @@ su PSW, mai su PFS. Una voce provata si cancella.
   ritrovati dal tag); invio delle 18 storie intere; un intervento I02 (provato solo con i test unitari). Dopo i
   commit `7d7917c` e `cc23fc8` (menu dei progetti, storie per sprint nell'anteprima) tsc, lint, test e build non sono
   stati rilanciati. Poi pulizia di `ASDPTEST` e del CSV di PSW, con l'ok di Lorenzo.
-- Lettura da iceScrum (0.69.0, ramo `feat/icescrum-integration-project`), su PSW I01 verso `ASDPTEST`: attivare
-  uno sprint e mettere una storia in corso e una fatta (scrittura su `ASDPTEST`, con l'ok di Lorenzo), poi
-  ricaricare: sprint e giorni rimasti nell'intestazione, conteggi nel Percorso, Sviluppo «In corso» nel Percorso
-  critico con le date di iceScrum; una Feature con storie fuori dagli sprint (resta con «Registra le date»: su
-  PSW sono tutte pianificate, provato solo con i test); utente senza token («Collega iceScrum» e avviso nel Percorso critico);
-  `ICESCRUM_URL` sbagliato (pagina che si apre con l'avviso); interruttore spento e PFS identici a prima;
-  `get_project` dal connettore locale (`development` uguale alla scheda).
+- Lettura da iceScrum (0.69.0, ramo `feat/icescrum-integration-project`), su PSW I01 verso `ASDPTEST`: una Feature
+  con storie fuori dagli sprint (resta con «Registra le date»: su PSW sono tutte pianificate, provato solo con i
+  test); utente senza token («Collega iceScrum» e avviso nel Percorso critico); `ICESCRUM_URL` sbagliato (pagina che
+  si apre con l'avviso); interruttore spento e PFS identici a prima; `get_project` dal connettore locale
+  (`development` uguale alla scheda).
 - Percorso critico (0.66.0, in `master`), su PSW: «Salva piano» dopo aver cambiato una durata
   (il 2026-12-03 sul server di sviluppo già aperto dava «Cannot read properties of undefined (reading 'apply')» e un
   errore di idratazione sulle schede: ipotesi non confermata, moduli vecchi lato server; riprovare dopo un riavvio

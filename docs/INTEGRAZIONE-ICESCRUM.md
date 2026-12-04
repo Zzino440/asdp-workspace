@@ -180,6 +180,10 @@ Dashboard e la cache, da decidere con i tempi misurati.
 - **Verificato su `ASDPTEST`** (2026-12-04, sola lettura): lo sprint ha `startDate`, `endDate`, `state`,
   `stories_ids`; la storia ha `state`, `feature` (id e nome), `parentSprint`, `inProgressDate`, `doneDate`,
   `effort`.
+  Attivato lo sprint 1 (`POST …/sprint/{id}/activate`): lo sprint passa a `state` 2 e le sue storie a In progress
+  con `inProgressDate`; `POST …/story/{id}/done` porta la storia a Done con `doneDate`. L'attivazione è rifiutata
+  (400 «invalid dependsOn») se una storia dello sprint dipende da un'altra dello stesso sprint che viene dopo
+  nell'ordine: vedi `TODO.md`.
 - **Da verificare**: tempo di `GET …/story` su un progetto grande.
 - **Da decidere**: token personale (ognuno vede ciò che vede in iceScrum) o token di servizio (vista uguale per
   tutti). Lo sprint in corso in Dashboard viene dopo questa scelta: è una lettura dal vivo su tutti i progetti.

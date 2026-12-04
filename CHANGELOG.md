@@ -66,8 +66,11 @@
 - Browser, su PSW I01 verso `ASDPTEST` con il token collegato: 2, 3 e 2 storie da fare sulle tre Feature, come in
   iceScrum; intestazione «Nessuno sprint in corso» con il link; nel Percorso critico lo Sviluppo di una Feature con
   storie dice «Date e durata vengono dalle storie e dagli sprint di iceScrum», senza − / + né «Registra le date».
-- Non provati: sprint in corso e storie in corso o fatte (su `ASDPTEST` nessuno sprint è attivo), utente senza
-  token, iceScrum che non risponde, `get_project` dal connettore. Sono in `docs/STATO.md`, «Da provare».
+- Poi, attivato lo sprint 1 su `ASDPTEST` e segnata fatta una storia: intestazione «Sprint 1 · 1 di 3 storie fatte ·
+  8 giorni lavorativi rimasti»; nel Percorso critico lo Sviluppo di F01 e F05 è «In corso» dal 4 dicembre, con fine
+  al 16 dicembre (sprint 1) e al 13 gennaio (sprint 3), quello di F08 «Da fare» dal 14 al 27 gennaio (sprint 4).
+- Non provati: Feature con storie fuori dagli sprint, utente senza token, iceScrum che non risponde, `get_project`
+  dal connettore. Sono in `docs/STATO.md`, «Da provare».
 
 ## [0.68.0] 2026-12-04 — Invio del backlog a iceScrum
 
