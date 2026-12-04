@@ -15,8 +15,6 @@ migrazioni sul cloud).
 
 - **Versione**: `0.69.0` su `master` (Feature dal backlog approvato, lettura da iceScrum, T4.3 facoltativi). La
   storia di ogni versione è nel CHANGELOG. 0.68.0 non ha tag.
-- **Ramo `feat/skill-rilascio`** (non unito): skill di progetto `/rilascio` (commit, push, merge in `master`,
-  migrazioni sul cloud, tag, deploy). Mai provata: il primo giro può essere proprio su questo ramo (senza bump).
 - **iceScrum (ROADMAP 30)**: invio e lettura in `master` (disegno in `docs/INTEGRAZIONE-ICESCRUM.md`, passo A).
   Restano le prove in «Da provare»; poi `check`, Dashboard e passo B, su un ramo `feat/` nuovo.
   - Decisioni: token personale; niente Dashboard; Sviluppo non iniziato = non prima dei documenti né del primo
