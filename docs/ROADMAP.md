@@ -17,10 +17,11 @@
   strumento previsto (`asdp-backlog`) non esiste.
 - **Cosa**: «Invia a iceScrum» dal CSV del backlog approvato (anteprima e invio, il `plan` e l'`apply` del
   framework), con il token personale di chi invia; interruttore dell'integrazione in Amministrazione → Impostazioni.
-- **Stato**: invio in `master` (0.68.0). Sul ramo `feat/icescrum-integration-project` (0.69.0) Feature dal backlog approvato e lettura (passo A). Resta la prova nel browser su PSW verso
-  `ASDPTEST` (`docs/STATO.md`, «Da provare»).
-- **Poi** (nel documento, «Passi successivi»): A. lettura da iceScrum (stato delle storie nel Percorso, date dello
-  sviluppo nel Percorso critico, `check` contro il CSV congelato); B. task in iceScrum via MCP dopo il gate G3.
+- **Stato**: invio in `master` (0.68.0). Sul ramo `feat/icescrum-integration-project` (0.69.0, non unito): Feature
+  dal backlog approvato e lettura da iceScrum (sprint in corso, storie per Feature, date dello Sviluppo,
+  `get_project`). Prove rimaste in `docs/STATO.md`, «Da provare».
+- **Poi** (nel documento, «Passi successivi»): `check` contro il CSV congelato e sprint in corso in Dashboard
+  (passo A); B. task in iceScrum via MCP dopo il gate G3.
 - **Fatto quando**: su PSW I01 il PM invia e in `ASDPTEST` trova 7 Feature e 18 storie negli sprint 1–5, il CSV ha
   gli ID e un secondo invio non crea niente.
 

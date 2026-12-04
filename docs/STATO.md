@@ -8,25 +8,21 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-04 — Lorenzo Belli con Claude Code (0.69.0 in corso sul ramo
-`feat/icescrum-integration-project`: Feature dal backlog approvato fatte, lettura da iceScrum da scrivere; 0.68.0 in
+**Ultimo aggiornamento**: 2026-12-04 — Lorenzo Belli con Claude Code (0.69.0 sul ramo
+`feat/icescrum-integration-project`, non unito: Feature dal backlog approvato e lettura da iceScrum; 0.68.0 in
 `master` in locale, senza tag).
 
 ## Dove siamo
 
 - **Versione**: `0.68.0` su `master` (invio del backlog a iceScrum). La storia di ogni versione è nel CHANGELOG.
-- **In corso, ramo `feat/icescrum-integration-project` (ROADMAP 30, 0.69.0)**: piano approvato da Lorenzo il
-  2026-12-04, in sei passi; il disegno è in `docs/INTEGRAZIONE-ICESCRUM.md`, passo A.
-  - Fatto (passo 0): dopo il gate G1 le Feature dell'intervento vengono dal CSV del backlog approvato
-    (`documents.features`, compilata dall'indice; regola in `src/lib/percorso.ts`). Provato nel browser su PSW I01
-    dopo «Reindicizza da GitLab»: F01, F05, F08 nel Percorso e nel Percorso critico.
-  - Da fare, in ordine: tipo comune `src/lib/tracker.ts` e adattatore `src/lib/icescrum-status.ts` con test;
-    `critical-path.ts` (`tracked`, `notBefore`) e `loadTracker` in `loadPlanInput`; interfaccia (stato delle storie
-    per Feature nel Percorso, «Date da iceScrum» nel Percorso critico, sprint in corso e «Collega iceScrum»
-    nell'intestazione); `development` in `get_project`; Guida e docs.
+- **In corso, ramo `feat/icescrum-integration-project` (ROADMAP 30, 0.69.0, non pushato)**: scritto per intero il
+  piano approvato da Lorenzo il 2026-12-04 (CHANGELOG 0.69.0; disegno in `docs/INTEGRAZIONE-ICESCRUM.md`, passo A).
+  Restano le prove in «Da provare»; poi `check`, Dashboard e passo B.
   - Decisioni: token personale; niente Dashboard; Sviluppo non iniziato = non prima dei documenti né del primo
     sprint, durata dal primo all'ultimo sprint; con lo strumento collegato le date non si modificano a mano.
-  - Da vedere con Lorenzo: con molte Feature «Puoi anticipare» nel Percorso elenca una riga per Feature.
+  - Da vedere con Lorenzo: dopo il G1 «Puoi anticipare» nel Percorso elenca una riga per Feature (tre su PSW,
+    sette con il backlog intero); ogni apertura di Percorso e Percorso critico aspetta due letture da iceScrum
+    (al massimo 8 secondi), senza cache.
 - **iceScrum, ambiente di prova**: progetto `ASDPTEST` su `https://icescrum.dstech.info/icescrum`, Release 1 con 6
   sprint. Contiene 3 Feature e 7 storie create dalle prove nel browser; il CSV T4.1 di PSW I01 è ridotto a 7 righe (con
   la Feature di prova F08) e ha i loro ID. Pulizia di entrambi solo con l'ok di Lorenzo. In `.env.local` servono
@@ -94,6 +90,12 @@ su PSW, mai su PFS. Una voce provata si cancella.
   ritrovati dal tag); invio delle 18 storie intere; un intervento I02 (provato solo con i test unitari). Dopo i
   commit `7d7917c` e `cc23fc8` (menu dei progetti, storie per sprint nell'anteprima) tsc, lint, test e build non sono
   stati rilanciati. Poi pulizia di `ASDPTEST` e del CSV di PSW, con l'ok di Lorenzo.
+- Lettura da iceScrum (0.69.0, ramo `feat/icescrum-integration-project`), su PSW I01 verso `ASDPTEST`: attivare
+  uno sprint e mettere una storia in corso e una fatta (scrittura su `ASDPTEST`, con l'ok di Lorenzo), poi
+  ricaricare: sprint e giorni rimasti nell'intestazione, conteggi nel Percorso, Sviluppo «In corso» nel Percorso
+  critico con le date di iceScrum; utente senza token («Collega iceScrum» e avviso nel Percorso critico);
+  `ICESCRUM_URL` sbagliato (pagina che si apre con l'avviso); interruttore spento e PFS identici a prima;
+  `get_project` dal connettore locale (`development` uguale alla scheda).
 - Percorso critico (0.66.0, in `master`), su PSW: «Salva piano» dopo aver cambiato una durata
   (il 2026-12-03 sul server di sviluppo già aperto dava «Cannot read properties of undefined (reading 'apply')» e un
   errore di idratazione sulle schede: ipotesi non confermata, moduli vecchi lato server; riprovare dopo un riavvio

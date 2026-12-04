@@ -76,13 +76,13 @@ Il canale Teams si crea in un Team che esiste già, con le cartelle Input client
 
 ## Pagina del progetto
 
-Accanto al nome del progetto ci sono codice, stato, cliente e, se fissate in **Impostazioni**, le date del progetto; sotto, la descrizione. Poi ci sono cinque schede:
+Accanto al nome del progetto ci sono codice, stato, cliente e, se fissate in **Impostazioni**, le date del progetto; sotto, la descrizione. Se il progetto ha un **Progetto iceScrum**, sotto c'è anche lo **sprint in corso**: storie fatte sul totale, giorni lavorativi rimasti e il link **Apri iceScrum**. L'app lo legge con il tuo token di iceScrum: se non l'hai ancora collegato trovi lì **Collega iceScrum**. Board, stato delle storie e pianificazione restano in iceScrum. Poi ci sono cinque schede:
 
 - **Percorso**: la mappa dei documenti al centro; a destra l'area di lavoro, il team e i collegamenti (repo su GitLab, cartelle Teams, come collegare Claude).
 - **Percorso critico**: per ogni intervento, quando finisce e quali passi decidono quella data (vedi [Il percorso critico](/guida/percorso-critico)). Non c'è se l'amministratore l'ha spento.
 - **File**: i file della cartella Teams del progetto, dove disponibile, e i **File di supporto** della repo documenti (vedi sotto). In alto una riga elenca, uno accanto all'altro, le cartelle Teams collegate e, dopo un divisore, **File di supporto**: un clic apre quello che ti serve. A destra **File** e **Attività** scelgono cosa vedere del luogo aperto.
 - **Frizioni**: dove il metodo non ha retto, segnalato da persone e da Claude; il PM le rivede (vedi [Frizioni del framework](/guida/frizioni)).
-- **Impostazioni** (amministratore e PM): dati del progetto, team, repository e cartelle Teams. Natura e fase stanno sugli interventi, nel Percorso. Se l'amministratore ha acceso l'integrazione con iceScrum, qui c'è anche **Progetto iceScrum**: il progetto a cui inviare il backlog (vedi [Inviare il backlog a iceScrum](/guida/t4-1)).
+- **Impostazioni** (amministratore e PM): dati del progetto, team, repository e cartelle Teams. Natura e fase stanno sugli interventi, nel Percorso. Se l'amministratore ha acceso l'integrazione con iceScrum, qui c'è anche **Progetto iceScrum**: il progetto a cui inviare il backlog e da cui l'app legge sprint e stato delle storie (vedi [Inviare il backlog a iceScrum](/guida/t4-1)).
 
 Il **Percorso** è la mappa dei documenti dell'intervento scelto.
 
@@ -118,6 +118,8 @@ Se documenti di fasi precedenti non sono pronti, sotto il riquadro compare un av
 ### Le fasi
 
 Accanto al titolo **Fasi e documenti**, quando l'intervento ha almeno due documenti, **Controlla la coerenza** copia la richiesta per far rileggere a Claude i documenti dell'intervento e trovare dove non concordano (vedi [Controllare la coerenza](/guida/controllo-coerenza)).
+
+In Fase 4, dopo l'invio del backlog a iceScrum, la riga di ogni Feature dice quante storie sono **da fare, in corso e fatte**, come in iceScrum in quel momento; aprendo la Feature trovi il link per vederla lì. Contano le storie inviate dall'app (con il tag `dst:`), non quelle inserite a mano in iceScrum.
 
 Sopra la lista, una riga fissa riassume le cinque fasi. Per ogni fase una barra si riempie con i documenti pronti su quelli attesi ("1/2 pronti"); sotto, un'etichetta dice cosa c'è da sapere:
 

@@ -139,6 +139,12 @@ Amministrazione → Impostazioni (`icescrumEnabled`).
 
 ### A. Lettura da iceScrum
 
+**Stato (0.69.0)**: fatti i punti 1–4, con il token personale: tipo comune `src/lib/tracker.ts`, adattatore
+`src/lib/icescrum-status.ts`, lettura `src/lib/documents/tracker.ts` (`loadTracker`, dentro `loadPlanInput`). Prima
+è servito che le Feature dell'intervento venissero dal CSV del backlog approvato (`documents.features`), altrimenti
+le storie di una Feature senza documenti non avevano una riga. Restano il punto 5 (`check`, in `TODO.md`), la
+Dashboard e la cache, da decidere con i tempi misurati.
+
 - **Perché**: dopo il G1 iceScrum comanda su stato e sprint, e l'app non sa a che punto è lo sviluppo di una
   Feature.
 - **Un dato, un posto solo**: dai documenti a iceScrum si crea (backlog, task); da iceScrum all'app si legge

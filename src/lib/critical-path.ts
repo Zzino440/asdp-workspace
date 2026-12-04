@@ -20,7 +20,17 @@ import { addWorkdays, isWorkday, mondayOf, workdaysBetween } from "./workdays";
 export type StepDates = { path: string; started_at: string | null; done_at: string | null; last_at: string | null };
 export type StepPlanRow = { intervention_id: string; type_code: string; feature: string; days: number };
 // Sviluppo di una Feature (intervention_feature_work): durata e date segnate a mano da PM o TL.
-export type FeatureWorkRow = { intervention_id: string; feature: string; days: number | null; started_on: string | null; done_on: string | null };
+// tracked: la riga viene dallo strumento di PM del progetto (src/lib/tracker.ts) e nell'app non si
+// modifica; planned_start: inizio del primo sprint, prima del quale lo sviluppo non parte.
+export type FeatureWorkRow = {
+  intervention_id: string;
+  feature: string;
+  days: number | null;
+  started_on: string | null;
+  done_on: string | null;
+  tracked?: boolean;
+  planned_start?: string | null;
+};
 
 // Passo «Sviluppo»: in fondo a ogni Feature, dopo i suoi documenti. Non è un documento.
 export const WORK_CODE = "DEV";
@@ -48,6 +58,10 @@ export type PlanSeed = {
   // Passo «Sviluppo» di una Feature, con le date segnate a mano (workDates).
   work: boolean;
   workDates: { started: string | null; done: string | null } | null;
+  // Sviluppo letto dallo strumento di PM: date e durata non si modificano nell'app.
+  tracked: boolean;
+  // Sviluppo non iniziato: non parte prima di questo giorno (inizio del primo sprint).
+  notBefore: number | null;
   // done: documenti tutti Completo o Approvato; progress: c'è un documento iniziato e non pronto;
   // todo: da creare o ancora «Da fare» (o documento di prodotto da rivedere, con review).
   status: "done" | "progress" | "todo";
@@ -190,6 +204,8 @@ export function buildPlanModel(input: PlanInput): PlanModel {
             perFeature: t.perFeature,
             work: false,
             workDates: null,
+            tracked: false,
+            notBefore: null,
             status,
             review,
             state: status === "done" ? (docs.every((d) => d.state === "Approvato") ? "Approvato" : "Completo") : status === "progress" ? (open?.state ?? "Da fare") : null,
@@ -222,6 +238,8 @@ export function buildPlanModel(input: PlanInput): PlanModel {
           perFeature: true,
           work: true,
           workDates: { started: row?.started_on ?? null, done: row?.done_on ?? null },
+          tracked: Boolean(row?.tracked),
+          notBefore: status === "todo" && row?.planned_start ? index(row.planned_start) : null,
           status,
           review: false,
           state: status === "done" ? "Fatto" : status === "progress" ? "In corso" : null,
@@ -291,17 +309,17 @@ export function schedulePlans(model: PlanModel, overrides: Record<string, number
         step = { ...base, start, end, unknownDates: seed.realEnd === null, delay: known && seed.days !== null ? end - start - seed.days : null };
       } else if (seed.status === "progress") {
         const start = seed.realStart ?? Math.min(Math.max(iv.start, ...deps.map((d) => d.end)), model.today);
-        step = { ...base, start, end: Math.max(start + days, model.today + 1), editable: !iv.closed };
+        step = { ...base, start, end: Math.max(start + days, model.today + 1), editable: !iv.closed && !seed.tracked };
       } else {
         const own = Math.max(floor, ...deps.filter((d) => !d.owner).map((d) => d.end));
         const waited = deps.filter((d) => d.owner).sort((a, b) => b.end - a.end)[0];
-        const start = Math.max(own, waited?.end ?? 0);
+        const start = Math.max(own, waited?.end ?? 0, seed.notBefore ?? 0);
         step = {
           ...base,
           start,
           end: start + days,
-          wait: waited && start > own ? { intervention: waited.owner!, code: waited.code, from: own, until: start } : null,
-          editable: !iv.closed,
+          wait: waited && waited.end > own ? { intervention: waited.owner!, code: waited.code, from: own, until: waited.end } : null,
+          editable: !iv.closed && !seed.tracked,
         };
       }
       out.set(id, step);

@@ -62,6 +62,7 @@ export function CriticalPath({
   selected,
   canEdit,
   canSkip,
+  tracker,
   help,
 }: {
   projectId: string;
@@ -69,6 +70,8 @@ export function CriticalPath({
   selected: string;
   canEdit: boolean;
   canSkip: boolean;
+  // Strumento di PM del progetto: nome, indirizzo e, se la lettura non è riuscita, perché.
+  tracker: { tool: string; url: string | null; notice: string | null } | null;
   help: ReactNode;
 }) {
   const [draft, setDraft] = useState<Record<string, number>>({});
@@ -330,13 +333,13 @@ export function CriticalPath({
           <>
             <span className="text-xs text-muted-foreground">Durata prevista, giorni lavorativi</span>
             <div className="flex items-center gap-2">
-              {editable && (
+              {editable && !step.tracked && (
                 <Button variant="outline" size="icon-sm" aria-label="Un giorno in meno" onClick={() => setDays(step, step.days - 1)}>
                   <Minus />
                 </Button>
               )}
               <span className="min-w-8 text-center text-lg font-medium">{step.days}</span>
-              {editable && (
+              {editable && !step.tracked && (
                 <Button variant="outline" size="icon-sm" aria-label="Un giorno in più" onClick={() => setDays(step, step.days + 1)}>
                   <Plus />
                 </Button>
@@ -346,7 +349,17 @@ export function CriticalPath({
           </>
         )}
         <p className={cn("text-xs", step.critical ? "text-primary" : "text-muted-foreground")}>{stepNote(model, step)}</p>
-        {step.work && editable && (
+        {step.tracked && tracker && (
+          <p className="text-xs text-muted-foreground">
+            Date e durata vengono dalle storie e dagli sprint di {tracker.tool}: si cambiano lì.{" "}
+            {tracker.url && (
+              <a href={tracker.url} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                Apri {tracker.tool}
+              </a>
+            )}
+          </p>
+        )}
+        {step.work && editable && !step.tracked && (
           // Lo sviluppo non è un documento: inizio e fine li segna a mano chi gestisce l'intervento.
           <form
             key={`${iv.code}-${step.id}-${step.workDates?.started}-${step.workDates?.done}`}
@@ -418,6 +431,7 @@ export function CriticalPath({
             l&apos;ha stimata.
           </li>
         )}
+        {tracker?.notice && <li>{tracker.notice}</li>}
         {iv.firstFeatureOnly && (
           <li>Nessuna Feature ha ancora un documento: i passi per Feature valgono per la prima e la fine calcolata è un minimo.</li>
         )}

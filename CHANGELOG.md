@@ -25,7 +25,7 @@
 
 ## Storia
 
-## [0.69.0] 2026-12-04 — Feature dal backlog approvato
+## [0.69.0] 2026-12-04 — Feature dal backlog approvato e lettura da iceScrum
 
 **Autore**: Lorenzo Belli con Claude Code
 
@@ -35,7 +35,20 @@
   Effetti: la Fase 4 attende Analisi Tecnica, Piano di lavoro e Task + Scaffold di ogni Feature, quindi
   l'avanzamento scende e la fase è completa quando lo sono tutte; il Percorso critico ha lo Sviluppo di ogni
   Feature e la fine calcolata vale per tutto l'intervento. Lo stesso in lista Progetti, Dashboard e `get_project`.
-- Guida: «Percorso», «Percorso critico», «Backlog», «Fase 4».
+- Lettura da iceScrum (sola lettura, con il token personale di chi guarda; stato, sprint e stime si cambiano in
+  iceScrum):
+  - intestazione del progetto: sprint in corso con storie fatte sul totale, giorni lavorativi rimasti e link; chi
+    non ha collegato il token trova «Collega iceScrum»;
+  - Percorso, Fase 4: per ogni Feature le storie da fare, in corso e fatte, con il link alla Feature in iceScrum;
+  - Percorso critico: lo Sviluppo di una Feature che in iceScrum ha storie viene da lì e non si modifica a mano.
+    Non iniziato, parte dal più tardo tra fine dei documenti e inizio del primo sprint e dura dal primo all'ultimo
+    sprint; le Feature senza storie restano con le date a mano. Se iceScrum non risponde la pagina si apre con le
+    date a mano e un avviso.
+- MCP: `get_project` restituisce `development` (sprint in corso e storie per Feature) e `development_note`; una
+  riga nuova nelle istruzioni del server.
+- La lettura passa da un tipo comune (`src/lib/tracker.ts`) con un adattatore per strumento (`projects.tracker_kind`,
+  oggi solo iceScrum): un altro strumento di PM aggiunge il suo adattatore, senza toccare le schermate.
+- Guida: «Percorso», «Percorso critico», «Backlog», «Fase 4», «Come si usa questa app», Glossario.
 
 ### Migrazioni e configurazione
 - Migrazione `20261204154745_document_features.sql`: `documents.features`, compilata dall'indice per il CSV del
@@ -44,8 +57,17 @@
 ### Test eseguiti
 - `tsc --noEmit`, `pnpm lint`: ok. `pnpm test`: 304 test, di cui 5 nuovi (Feature prima e dopo il G1, intervento
   I02, CSV senza elenco, piano con ogni Feature del backlog).
+- Altri 8 test sulla lettura: adattatore iceScrum (conteggi per Feature e intervento dal tag, Feature finita, sprint
+  in corso), unione con le date a mano, giorni rimasti dello sprint, Sviluppo che non parte prima dello sprint né
+  dei documenti. In tutto 312 test; `pnpm build` ok.
+- pgTAP: passano tutti tranne `intervention_rules`, che in locale fallisce per i dati fuori dal seed, come prima.
 - Browser, su PSW I01 in locale dopo «Reindicizza da GitLab»: il Percorso mostra F01, F05 e F08 (prima solo F05),
   nessun arretrato nuovo; il Percorso critico ha lo Sviluppo di ogni Feature.
+- Browser, su PSW I01 verso `ASDPTEST` con il token collegato: 2, 3 e 2 storie da fare sulle tre Feature, come in
+  iceScrum; intestazione «Nessuno sprint in corso» con il link; nel Percorso critico lo Sviluppo di una Feature con
+  storie dice «Date e durata vengono dalle storie e dagli sprint di iceScrum», senza − / + né «Registra le date».
+- Non provati: sprint in corso e storie in corso o fatte (su `ASDPTEST` nessuno sprint è attivo), utente senza
+  token, iceScrum che non risponde, `get_project` dal connettore. Sono in `docs/STATO.md`, «Da provare».
 
 ## [0.68.0] 2026-12-04 — Invio del backlog a iceScrum
 

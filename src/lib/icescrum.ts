@@ -36,7 +36,7 @@ export class IceScrumError extends Error {
 export type IceScrum = ReturnType<typeof icescrumWithToken>;
 
 // Chiamate a iceScrum con un token. Il token non entra mai in messaggi d'errore o log.
-export function icescrumWithToken(token: string) {
+export function icescrumWithToken(token: string, timeout = 30_000) {
   const api = `${process.env.ICESCRUM_URL?.replace(/\/+$/, "")}/ws`;
   return async <T>(method: "GET" | "POST" | "PUT", path: string, body?: unknown) => {
     const response = await fetch(`${api}${path}`, {
@@ -44,7 +44,7 @@ export function icescrumWithToken(token: string) {
       headers: { "x-icescrum-token": token, "Content-Type": "application/json", Accept: "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(timeout),
     });
     if (!response.ok) {
       const errors = await response.json().catch(() => null);
@@ -54,12 +54,13 @@ export function icescrumWithToken(token: string) {
   };
 }
 
-// Client iceScrum dell'utente; null se non ha collegato il token.
-export async function icescrumClient(supabase: SupabaseClient) {
+// Client iceScrum dell'utente; null se non ha collegato il token. timeout: più corto per le letture
+// che una pagina aspetta.
+export async function icescrumClient(supabase: SupabaseClient, timeout?: number) {
   const { data } = await supabase.from("icescrum_accounts").select("token").maybeSingle();
   if (!data) return null;
   try {
-    return icescrumWithToken(openToken(data.token, process.env.ICESCRUM_TOKEN_KEY));
+    return icescrumWithToken(openToken(data.token, process.env.ICESCRUM_TOKEN_KEY), timeout);
   } catch {
     // ICESCRUM_TOKEN_KEY è cambiata: il token salvato non si legge più, va inserito di nuovo.
     return null;
@@ -95,8 +96,21 @@ export type IceStory = {
   state: number;
   tags: string[];
   permalink: string;
+  // Campi letti per lo stato dello sviluppo (src/lib/icescrum-status.ts); date ISO con l'ora.
+  feature?: { id: number; name: string; permalink: string } | null;
+  parentSprint?: { id: number } | null;
+  inProgressDate?: string | null;
+  doneDate?: string | null;
 };
-export type IceSprint = { id: number; orderNumber: number; parentRelease: { id: number } };
+// state: 1 da fare, 2 in corso, 3 chiuso. startDate ed endDate sono giorni (ISO con l'ora a zero).
+export type IceSprint = {
+  id: number;
+  orderNumber: number;
+  parentRelease: { id: number };
+  state?: number;
+  startDate?: string;
+  endDate?: string;
+};
 // state: 1 da fare, 2 in corso, 3 chiusa.
 export type IceRelease = { id: number; name: string; state: number; orderNumber: number };
 

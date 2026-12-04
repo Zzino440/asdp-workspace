@@ -45,6 +45,8 @@ I giorni sono lavorativi: dal lunedì al venerdì, senza le festività nazionali
 
 Dopo i documenti di una Feature viene il passo **Sviluppo**. Non è un documento, quindi l'app non sa da sola quando parte e quando finisce: nel dettaglio del passo amministratore, PM o TL scrivono **Iniziato il** e **Finito il** e premono **Registra le date**. Finché non è iniziato si comporta come gli altri passi da fare, con la sua durata (dieci giorni se nessuno l'ha stimata).
 
+Se il progetto ha un **Progetto iceScrum** e hai collegato il tuo token, lo Sviluppo di una Feature che in iceScrum ha storie si legge da lì e nell'app non si modifica: niente **Registra le date** né durata da cambiare. Inizia quando la prima storia va in corso e finisce quando tutte le storie sono fatte. Finché non è iniziato, parte dal più tardo tra la fine dei documenti della Feature e l'inizio del suo primo sprint, e dura dal primo all'ultimo sprint delle sue storie: se i documenti tardano, la fine si sposta anche se in iceScrum nessuno ha ripianificato. Una Feature senza storie in iceScrum, o con storie non ancora messe in uno sprint, resta con le date o la durata a mano. Se non hai collegato il token, o iceScrum non risponde, un avviso in cima lo dice e valgono le date a mano.
+
 Finché il backlog non è approvato e nessuna Feature ha un documento, c'è un solo passo Sviluppo per la «Prima Feature»: la fine calcolata è un minimo. Con il backlog approvato il piano ha i documenti e lo Sviluppo di ogni Feature del CSV, e la fine calcolata vale per tutto l'intervento.
 
 ## L'ordine dei passi

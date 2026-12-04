@@ -118,6 +118,14 @@ export function backlogFeatures(text: string) {
 // nella chiave da I02 in poi, come nei percorsi dei documenti (I01 alla radice).
 export const iceKey = (intervention: string, id: string) => (intervention === FIRST_INTERVENTION ? id : `${intervention}-${id}`);
 export const storyTag = (intervention: string, usId: string) => `dst:${iceKey(intervention, usId)}`;
+// Il contrario di storyTag: intervento e Feature di una storia dai suoi tag; null se non viene dal backlog.
+export function storyOrigin(tags: string[]) {
+  for (const tag of tags) {
+    const match = /^dst:(?:(I\d+)-)?(F\d+)-US\d+$/.exec(tag);
+    if (match) return { intervention: match[1] ?? FIRST_INTERVENTION, feature: match[2] };
+  }
+  return null;
+}
 
 export const storyDescription = (row: BacklogRow) => `Come ${row.asA}\nvoglio ${row.iWant}\nper ${row.soThat}`;
 
