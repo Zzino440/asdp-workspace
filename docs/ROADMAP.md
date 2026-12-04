@@ -25,6 +25,33 @@
 - **Fatto quando**: su PSW I01 il PM invia e in `ASDPTEST` trova 7 Feature e 18 storie negli sprint 1–5, il CSV ha
   gli ID e un secondo invio non crea niente.
 
+### 31. [ ] Backlog nell'app: vista e pianificazione
+
+*Decisa con Lorenzo il 2026-12-04, dopo la 30. Ramo `feat/` suo.*
+
+- **Perché**: lo Schema v1.0 del CSV vuole `stima`, `unita_stima` e `sprint` compilati dal team e dal PM, mai
+  dall'IA, e il gate G1 li chiede; oggi nell'app il CSV è solo lettura e l'unica via è chiedere a Claude o
+  lavorare il CSV in Excel.
+- **Cosa**:
+  - vista del CSV: storie raggruppate per Feature, «come… voglio… per…» ricomposto, filtri (Feature, sprint,
+    senza stima, senza sprint); riepilogo per sprint (storie, stima totale, avvisi: SP e gg mescolati, più
+    storie a rischio di disegno nello stesso sprint, dipendenza pianificata dopo chi ne dipende); «Pronto per
+    G1» con quello che manca per il gate;
+  - modifica nell'app delle sole colonne umane (`stima`, `unita_stima`, `sprint`, `stato_dor`): pannello per
+    storia e «Assegna allo sprint N» sulle righe selezionate; shadcn stock, niente griglia stile Excel;
+  - salvataggio: un commit per salvataggio via `src/lib/documents/` → patch per `us_id` che lascia intatti i
+    byte non toccati (come `writeBackIds`) → `saveDocument`; se il file è cambiato si riapplica sull'ultima
+    versione e si dà conflitto solo sulla stessa cella;
+  - regola nel service layer (`planSave` per il CSV T4.1, vale anche per MCP): una riga con `icescrum_id` non si
+    modifica più, il ritorno degli ID resta esente; intestazione Schema v1.0 obbligatoria. Bump e CHANGELOG.
+- **Fuori**: colonne derivate dall'IA (`titolo`, `as_a…`, `uc_ref`, `moscow`, `complessita`, `dipende_da`), che
+  restano alla skill; `note` (va in iceScrum); xlsx dedicato; storie in tabelle Supabase. Le note sulle storie
+  per Claude sono la voce 21, con ancora `us_id`.
+- **Da decidere poi**: se l'approvazione G1 registra il commit del CSV approvato.
+- **Guida**: `t4-1.md` («Inviare il backlog» punto 2, «Errori tipici»), `fase-4.md`, `gate.md`.
+- **Fatto quando**: su PSW I01 il PM mette stima e sprint dall'app, il commit è su GitLab, l'anteprima di
+  iceScrum non segnala più storie senza stima, e `update_document` su una riga già inviata viene rifiutato.
+
 ### 5. [ ] Ponte passo → Claude
 
 *Milestone 2f.*
