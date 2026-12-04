@@ -46,6 +46,7 @@ Keep the three files short (rules also in each file's header):
 | RLS tests (pgTAP, local Supabase) | `pnpm exec supabase test db` |
 | Unit tests (Vitest, pure modules in `src/lib/`) | `pnpm test` |
 | New migration | `pnpm exec supabase migration new <name>` |
+| Release the current `feat/` branch: checks, version and CHANGELOG, commit, push, merge into `master`, cloud migrations, tag, deploy check (project skill `.claude/skills/rilascio/`, manual only) | `/rilascio` |
 
 Run typecheck, lint, unit tests and build before declaring a change done, and check the Guida
 (rule below).
