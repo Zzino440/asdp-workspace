@@ -85,7 +85,8 @@ Autenticazione: header `x-icescrum-token`, token personale dal profilo iceScrum.
 
 ## Modifiche
 
-1. **Migrazione** `supabase/migrations/<data>_icescrum.sql`: `projects.icescrum_project_key text`;
+1. **Migrazione** `supabase/migrations/<data>_icescrum.sql`: `projects.icescrum_project_key text` (rinominata
+   `tracker_project_key`, con `tracker_kind`, dalla migrazione `<data>_tracker.sql`);
    `icescrum_accounts` (`user_id`, `token` cifrato, `updated_at`), RLS solo la propria riga, come
    `20261130011406_fathom_accounts.sql`; `app_settings.icescrum_enabled` (spento di default). pgTAP in
    `supabase/tests/database/icescrum_accounts.test.sql` e `app_settings.test.sql`.
@@ -140,23 +141,47 @@ Amministrazione → Impostazioni (`icescrumEnabled`).
 
 - **Perché**: dopo il G1 iceScrum comanda su stato e sprint, e l'app non sa a che punto è lo sviluppo di una
   Feature.
+- **Un dato, un posto solo**: dai documenti a iceScrum si crea (backlog, task); da iceScrum all'app si legge
+  (stato, sprint, date). Nessun campo si modifica da tutti e due i lati, così non serve una sincronizzazione nei
+  due sensi. Board dello sprint, cambio di stato, pianificazione, stima, burndown e velocity restano in iceScrum,
+  con un link dall'app.
 - **Cosa**, in quest'ordine:
-  1. stato delle storie per Feature nel Percorso (quante pianificate, in corso, fatte), con il link alla storia;
-  2. inizio e fine dello «Sviluppo» nel Percorso critico ricavati dagli sprint delle storie della Feature (oggi
-     si segnano a mano, `feature_work`);
-  3. scostamento dalla baseline: confronto tra il CSV congelato e iceScrum (storie aggiunte, tolte, spostate di
+  1. stato delle storie per Feature nel Percorso (quante da fare, in corso, fatte), con il link alla storia;
+  2. sprint in corso nella scheda del progetto: storie fatte sul totale e giorni rimasti;
+  3. inizio e fine dello «Sviluppo» nel Percorso critico ricavati dalle storie della Feature (oggi si segnano a
+     mano, `feature_work`);
+  4. gli stessi dati in `get_project` dell'MCP;
+  5. scostamento dalla baseline: confronto tra il CSV congelato e iceScrum (storie aggiunte, tolte, spostate di
      sprint, stima cambiata). È l'`asdp-backlog check` del framework: l'esito si propone per la sezione
      «Variazioni di scope» della T4.1, non si scrive da solo.
-- **Come**: `GET …/story` e `GET …/sprint` (già provate), funzioni di sola lettura in
-  `src/lib/documents/icescrum.ts`. Si legge dal vivo a ogni apertura, con una cache breve: niente copia in
-  Supabase. Chi non ha collegato il token vede l'invito a collegarlo.
-- **Da verificare**: date degli sprint nella risposta di `GET …/sprint`; tempo di `GET …/story` su un progetto
-  grande.
+- **Forma: lettura uguale per ogni strumento.** Lo strumento di PM può cambiare (DR-007 è in bozza) e ne
+  basteranno due o tre: il progetto dice quale usa (`projects.tracker_kind`, oggi solo `icescrum`, e
+  `tracker_project_key`). Ogni strumento ha un adattatore di sola lettura che restituisce lo stesso tipo:
+  - per Feature: storie da fare, in corso e fatte; inizio e fine dello sviluppo (possono mancare); link;
+  - sprint in corso: storie fatte sul totale e data di fine (può mancare: non tutti gli strumenti hanno sprint).
+
+  Il tipo entra nel loader che alimenta il piano (`PlanInput.work` di `src/lib/critical-path.ts`), così scheda
+  «Percorso critico», Percorso e `get_project` restano uguali tra loro. Niente registro né sistema a plugin: una
+  funzione che sceglie l'adattatore dal `tracker_kind`. L'invio resta scritto per strumento (la sequenza accetta,
+  stima, pianifica di iceScrum non vale altrove), come le tabelle dei token (`icescrum_accounts`) e
+  l'interruttore (`icescrum_enabled`).
+- **Precedenza**: con uno strumento collegato al progetto le date dello sviluppo si leggono da lì e nell'app non
+  si modificano; le date a mano (`feature_work`) valgono solo senza strumento, o per una Feature di cui lo
+  strumento non ha date.
+- **Come**: `GET …/story` e `GET …/sprint`, funzioni di sola lettura in `src/lib/documents/`. Si legge dal vivo a
+  ogni apertura, con una cache breve: niente copia in Supabase. Chi non ha collegato il token vede l'invito a
+  collegarlo.
+- **Verificato su `ASDPTEST`** (2026-12-04, sola lettura): lo sprint ha `startDate`, `endDate`, `state`,
+  `stories_ids`; la storia ha `state`, `feature` (id e nome), `parentSprint`, `inProgressDate`, `doneDate`,
+  `effort`.
+- **Da verificare**: tempo di `GET …/story` su un progetto grande.
 - **Da decidere**: token personale (ognuno vede ciò che vede in iceScrum) o token di servizio (vista uguale per
-  tutti); per il punto 2, quale fonte per le date dello sviluppo: gli sprint di iceScrum o branch e merge request
-  di GitLab; se portare lo stato delle storie anche in `get_project` dell'MCP.
+  tutti). Lo sprint in corso in Dashboard viene dopo questa scelta: è una lettura dal vivo su tutti i progetti.
+  Altre fonti possibili per le date dello sviluppo: branch e merge request di GitLab; Jira o Azure, con la
+  mappatura da verificare sulla loro API.
 - **Fatto quando**: su PSW I01, dopo l'invio, il Percorso mostra per ogni Feature lo stato delle storie uguale a
-  quello di `ASDPTEST`; spostata una storia in iceScrum, ricaricando l'app si vede.
+  quello di `ASDPTEST`; spostata una storia in iceScrum, ricaricando l'app si vede; nel Percorso critico lo
+  «Sviluppo» di una Feature con storie pianificate ha le date dei suoi sprint e non si modifica a mano.
 
 ### B. Task in iceScrum via MCP
 

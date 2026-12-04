@@ -165,7 +165,7 @@ const projectUpdateSchema = z.object({
   framework_version: z.string().trim().min(1),
   gitlab_project_path: z.string().trim().optional(),
   // Il campo c'è solo con l'integrazione iceScrum accesa: se manca, la colonna non si tocca.
-  icescrum_project_key: z.string().trim().max(100).optional().transform((v) => (v === undefined ? undefined : v || null)),
+  tracker_project_key: z.string().trim().max(100).optional().transform((v) => (v === undefined ? undefined : v || null)),
   ...detailsSchema,
 });
 
@@ -178,7 +178,14 @@ export async function updateProject(projectId: string, _prev: FormState, formDat
   const { gitlab_project_path: docsPath, ...fields } = parsed.data;
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("projects").update(fields).eq("id", projectId).select("id, gitlab_project_path").single();
+  // Lo strumento di PM è iceScrum finché è l'unico: segue il codice del progetto.
+  const tracker = fields.tracker_project_key === undefined ? {} : { tracker_kind: fields.tracker_project_key ? "icescrum" : null };
+  const { data, error } = await supabase
+    .from("projects")
+    .update({ ...fields, ...tracker })
+    .eq("id", projectId)
+    .select("id, gitlab_project_path")
+    .single();
   if (error?.code === "23514") return { error: "La fine prevista non può venire prima dell'inizio." };
   if (!data) return { error: "Non hai i permessi per modificare questo progetto." };
 

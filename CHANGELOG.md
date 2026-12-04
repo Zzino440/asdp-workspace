@@ -47,6 +47,8 @@
 ### Migrazioni e configurazione
 - Migrazione `20261204143333_icescrum.sql`: `projects.icescrum_project_key`, tabella `icescrum_accounts` (RLS: solo
   la propria riga), `app_settings.icescrum_enabled`.
+- Migrazione `20261204152906_tracker.sql`: la colonna diventa `projects.tracker_project_key`, con
+  `projects.tracker_kind` (oggi solo `icescrum`), per poter leggere in futuro da un altro strumento di PM.
 - Variabili nuove: `ICESCRUM_URL` (indirizzo di iceScrum) e `ICESCRUM_TOKEN_KEY` (chiave per cifrare i token, da
   non cambiare dopo). Senza, l'interruttore resta disattivato.
 

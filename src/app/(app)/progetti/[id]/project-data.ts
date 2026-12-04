@@ -14,7 +14,7 @@ export const loadProject = cache(async (id: string) => {
       supabase
         .from("projects")
         .select(
-          "id, code, name, client, nature, status, current_phase, framework_version, gitlab_project_path, gitlab_branch, docs_root, description, start_date, end_date, icescrum_project_key",
+          "id, code, name, client, nature, status, current_phase, framework_version, gitlab_project_path, gitlab_branch, docs_root, description, start_date, end_date, tracker_project_key",
         )
         .eq("id", id)
         .maybeSingle(),

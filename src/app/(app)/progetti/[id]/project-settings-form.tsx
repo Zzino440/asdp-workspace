@@ -20,7 +20,7 @@ type Project = {
   description: string | null;
   start_date: string | null;
   end_date: string | null;
-  icescrum_project_key: string | null;
+  tracker_project_key: string | null;
 };
 
 const initialState: FormState = { error: null };
@@ -44,7 +44,7 @@ export function ProjectSettingsForm({
   icescrum: boolean;
   icescrumProjects: { pkey: string; name: string }[] | null;
 }) {
-  const current = project.icescrum_project_key ?? "";
+  const current = project.tracker_project_key ?? "";
   const icescrumItems = icescrumProjects && [
     { value: "", label: "Nessuno" },
     // Il progetto già impostato resta scelto anche se l'utente non ne fa parte.
@@ -79,7 +79,7 @@ export function ProjectSettingsForm({
       {icescrum &&
         (icescrumItems ? (
           <SelectField
-            name="icescrum_project_key"
+            name="tracker_project_key"
             label="Progetto iceScrum"
             items={icescrumItems}
             defaultValue={current}
@@ -87,7 +87,7 @@ export function ProjectSettingsForm({
           />
         ) : (
           <Field
-            id="icescrum_project_key"
+            id="tracker_project_key"
             label="Progetto iceScrum"
             defaultValue={current}
             maxLength={100}

@@ -69,7 +69,7 @@ async function loadExport(supabase: SupabaseClient, input: { projectId: string; 
       .eq("project_id", input.projectId)
       .eq("path", input.path.replace(/\.csv$/, ".md"))
       .maybeSingle(),
-    supabase.from("projects").select("icescrum_project_key").eq("id", input.projectId).maybeSingle(),
+    supabase.from("projects").select("tracker_kind, tracker_project_key").eq("id", input.projectId).maybeSingle(),
     supabase.rpc("is_admin"),
     supabase.rpc("has_project_role", { p_project_id: input.projectId, p_roles: ["pm"] }),
     documentLevel(supabase, input.projectId, BACKLOG_TYPE),
@@ -78,7 +78,7 @@ async function loadExport(supabase: SupabaseClient, input: { projectId: string; 
     throw new BacklogExportError("not_found");
   if (!(isAdmin || isPm) || (level !== "edit" && level !== "approve")) throw new BacklogExportError("forbidden");
   if ((parent?.front_matter as { stato?: string } | null)?.stato !== "Approvato") throw new BacklogExportError("not_approved");
-  const pkey = (project.icescrum_project_key as string | null)?.trim();
+  const pkey = project.tracker_kind === "icescrum" ? (project.tracker_project_key as string | null)?.trim() : null;
   if (!pkey) throw new BacklogExportError("no_project_key");
 
   const ice = await icescrumClient(supabase);
