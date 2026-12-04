@@ -31,6 +31,11 @@ migrazioni sul cloud).
   `ICESCRUM_TOKEN` (token personale di Lorenzo, usato solo dagli script di prova) va tolto a prove finite.
 - **Percorso critico (0.66.0–0.67.0, in `master`)**: `DESIGN.md` allineato; l'artifact del design system no (scheda
   del componente «Piano a barre»), con l'ok di Lorenzo. Manca la prova su un intervento lungo (vista a settimane).
+- **Percorso critico, UX (ramo `feat/percorso-critico-ux`, non committato)**: il trascinamento di una barra non apre
+  più il dettaglio della riga (provato nel browser su PSW). Analisi 2026-12-04, scelti da Lorenzo: spazio fisso e
+  larghezze (variante consigliata «zona ferma compatta», prototipo fuori dal repo, scelta non ancora fatta) e i
+  difetti del dettaglio (frase contraddittoria con iceScrum, attesa dello sprint non spiegata, dettaglio che si apre
+  sotto la legenda). Versione e CHANGELOG da fare prima del merge.
 - **Percorso critico, valori da confermare con Lorenzo**: durate predefinite per tipo (`document_types.default_days`:
   T1.4 8, P1.3 5, T2.2 5, T4.2 4, gli altri 1–3; sviluppo 10 in `critical-path.ts`) e 4 ottobre tra le festività
   dal 2026 (`workdays.ts`).
@@ -55,10 +60,10 @@ migrazioni sul cloud).
   2026-12-04, prima del push di `master` 0.69.0). Nessun backlog sul cloud: «Reindicizza da GitLab» non serve. Vercel
   fa il deploy da `master`; non è stato controllato che il deploy sia quello dell'ultimo push. Dati: solo il
   progetto `1234` e un utente; PSW va ricreato per le prove Teams. Usare solo `asdp-workspace.vercel.app`.
-- **Vercel Hobby, Functions Storage all'80% (2026-12-04)**: la occupano i ~60 deployment READY conservati (~130 MB
-  l'uno). Ramo `feat/vercel-build-ignorato`: `ignoreCommand` in `vercel.json` salta la build se cambiano solo `docs/`,
-  i `.md` della radice o `.claude/` (la Guida in `src/content/guida` fa ancora build). Restano a mano: cancellare i
-  deployment vecchi e impostare la Deployment Retention Policy (l'MCP Vercel non lo fa, la CLI non è installata).
+- **Vercel Hobby, Functions Storage all'80% (2026-12-04)**: la occupavano i deployment READY conservati (~130 MB
+  l'uno). Cancellati il 2026-12-04 con la CLI (116), restano gli ultimi 5 READY. Ramo `feat/vercel-build-ignorato`:
+  `ignoreCommand` in `vercel.json` salta la build se cambiano solo `docs/`, i `.md` della radice o `.claude/` (la
+  Guida in `src/content/guida` fa ancora build). Resta a mano: Deployment Retention Policy dalla dashboard.
 - **DB locale**: 48 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
   `asdp-sandbox/psw/adsp`, Lorenzo PM e TL, intervento I02). `admin@asdp.test` non ha un account Microsoft collegato.
 - **pgTAP**: passano tutti, in CI e in locale anche con i dati oltre il seed.

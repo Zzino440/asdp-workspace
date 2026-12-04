@@ -2,6 +2,7 @@
 
 import {
   Fragment,
+  type MouseEvent,
   type PointerEvent,
   type ReactNode,
   useEffect,
@@ -78,7 +79,8 @@ export function CriticalPath({
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [frozen, setFrozen] = useState<{ from: number; to: number } | null>(null);
   const [pending, startTransition] = useTransition();
-  const drag = useRef<{ key: string; x: number; days: number; px: number } | null>(null);
+  const drag = useRef<{ key: string; x: number; days: number; px: number; moved: boolean } | null>(null);
+  const dragged = useRef(false);
   const [zoom, setZoom] = useState<number | "fit" | null>(null);
   const [view, setView] = useState(0);
   const [remPx, setRemPx] = useState(16);
@@ -250,17 +252,25 @@ export function CriticalPath({
   const dragStart = (s: ScheduledStep) => (e: PointerEvent<HTMLSpanElement>) => {
     e.stopPropagation(); // la maniglia cambia la durata, non sposta il calendario
     const track = e.currentTarget.parentElement!.getBoundingClientRect().width;
-    drag.current = { key: s.id, x: e.clientX, days: s.days, px: track / span };
+    drag.current = { key: s.id, x: e.clientX, days: s.days, px: track / span, moved: false };
     e.currentTarget.setPointerCapture(e.pointerId);
     setFrozen(axis);
   };
   const dragMove = (s: ScheduledStep) => (e: PointerEvent<HTMLSpanElement>) => {
     const d = drag.current;
-    if (d?.key === s.id) setDays(s, d.days + Math.round((e.clientX - d.x) / d.px));
+    if (d?.key !== s.id) return;
+    if (Math.abs(e.clientX - d.x) > 4) d.moved = true;
+    setDays(s, d.days + Math.round((e.clientX - d.x) / d.px));
   };
   const dragEnd = () => {
+    dragged.current = drag.current?.moved ?? false;
     drag.current = null;
     setFrozen(null);
+  };
+  // Il clic che segue un trascinamento non apre né chiude il dettaglio della riga.
+  const dragClick = (e: MouseEvent<HTMLSpanElement>) => {
+    if (dragged.current) e.stopPropagation();
+    dragged.current = false;
   };
 
   const features = [...new Set(plan.steps.filter((s) => s.perFeature).map((s) => s.feature ?? ""))];
@@ -649,6 +659,7 @@ export function CriticalPath({
                               onPointerMove={dragMove(s)}
                               onPointerUp={dragEnd}
                               onPointerCancel={dragEnd}
+                              onClick={dragClick}
                               title="Trascina per cambiare la durata"
                               className="absolute top-1/2 flex h-8 w-4 -translate-x-3.5 -translate-y-1/2 cursor-ew-resize touch-none items-center justify-center"
                               style={{ left: left(s.end) }}
