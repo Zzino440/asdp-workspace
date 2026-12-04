@@ -36,7 +36,8 @@
   sprint, tag `dst:<us_id>` e prima dipendenza; alla fine riporta `icescrum_id` e `icescrum_uid` nel CSV con un
   commit a nome dell'utente. Solo creazione: un secondo invio crea solo ciò che manca. Dal secondo intervento
   l'intervento entra in tag e nome della Feature.
-- Impostazioni del progetto: campo «Progetto iceScrum».
+- Impostazioni del progetto: campo «Progetto iceScrum». Chi ha collegato il token lo sceglie da un menu con i suoi
+  progetti in iceScrum; gli altri scrivono il codice.
 - Amministrazione → Impostazioni: interruttore «iceScrum», spento di default; vale per tutta l'integrazione.
   Spento, spariscono pulsante e campo e il servizio rifiuta; token e codici dei progetti restano.
 - Guida: «Backlog» (nuova sezione «Inviare il backlog a iceScrum»), «Fase 4», «Come si usa questa app», Glossario.

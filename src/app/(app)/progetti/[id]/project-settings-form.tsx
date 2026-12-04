@@ -31,7 +31,26 @@ const statusItems = toItems(PROJECT_STATUS_LABELS);
 // repo documenti la cambia solo l'admin (si verifica e si reindicizza); branch e cartella no. Natura e
 // fase sono degli interventi: si gestiscono nella scheda Percorso.
 // icescrum: l'integrazione è accesa (Amministrazione → Impostazioni); spenta, il campo non c'è.
-export function ProjectSettingsForm({ project, isAdmin, icescrum }: { project: Project; isAdmin: boolean; icescrum: boolean }) {
+// icescrumProjects: i progetti iceScrum dell'utente, se ha collegato il token; altrimenti null e il
+// codice si scrive a mano.
+export function ProjectSettingsForm({
+  project,
+  isAdmin,
+  icescrum,
+  icescrumProjects,
+}: {
+  project: Project;
+  isAdmin: boolean;
+  icescrum: boolean;
+  icescrumProjects: { pkey: string; name: string }[] | null;
+}) {
+  const current = project.icescrum_project_key ?? "";
+  const icescrumItems = icescrumProjects && [
+    { value: "", label: "Nessuno" },
+    // Il progetto già impostato resta scelto anche se l'utente non ne fa parte.
+    ...(current && !icescrumProjects.some((p) => p.pkey === current) ? [{ value: current, label: current }] : []),
+    ...icescrumProjects.map((p) => ({ value: p.pkey, label: `${p.name} (${p.pkey})` })),
+  ];
   const [state, formAction, pending] = useActionState(
     (prev: FormState, formData: FormData) => updateProject(project.id, prev, formData),
     initialState,
@@ -57,15 +76,24 @@ export function ProjectSettingsForm({ project, isAdmin, icescrum }: { project: P
       />
       <Field id="start_date" label="Inizio previsto" type="date" defaultValue={project.start_date ?? ""} />
       <Field id="end_date" label="Fine prevista" type="date" defaultValue={project.end_date ?? ""} />
-      {icescrum && (
-        <Field
-          id="icescrum_project_key"
-          label="Progetto iceScrum"
-          defaultValue={project.icescrum_project_key ?? ""}
-          maxLength={100}
-          hint="Codice del progetto in iceScrum (es. ASDPTEST): lì arriva il backlog con «Invia a iceScrum»."
-        />
-      )}
+      {icescrum &&
+        (icescrumItems ? (
+          <SelectField
+            name="icescrum_project_key"
+            label="Progetto iceScrum"
+            items={icescrumItems}
+            defaultValue={current}
+            hint="Lì arriva il backlog con «Invia a iceScrum». L'elenco è quello dei tuoi progetti in iceScrum."
+          />
+        ) : (
+          <Field
+            id="icescrum_project_key"
+            label="Progetto iceScrum"
+            defaultValue={current}
+            maxLength={100}
+            hint="Codice del progetto in iceScrum (es. ASDPTEST): lì arriva il backlog con «Invia a iceScrum». Dopo aver collegato il tuo token da «Invia a iceScrum» qui lo scegli da un elenco."
+          />
+        ))}
       <div className="flex flex-col gap-2 sm:col-span-2 xl:col-span-3">
         <Label htmlFor="description">Descrizione</Label>
         <Textarea id="description" name="description" rows={3} defaultValue={project.description ?? ""} />

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { icescrumEnabled } from "@/lib/icescrum";
+import { icescrumClient, icescrumEnabled, listMyProjects } from "@/lib/icescrum";
 import { graphClient, microsoftEnabled, teamOfDrive } from "@/lib/microsoft";
 import { createClient } from "@/lib/supabase/server";
 import { gitlabCreationEnabled, teamMemberSuggestions } from "@/lib/workspace";
@@ -44,13 +44,21 @@ async function Settings({
     supabase.rpc("can_create_projects"),
     icescrumEnabled(supabase),
   ]);
+  // Progetti iceScrum dell'utente, per il menu «Progetto iceScrum»; null se non ha collegato il token o
+  // iceScrum non risponde: resta il campo di testo.
+  const icescrumProjects = icescrum
+    ? await icescrumClient(supabase)
+        .then((ice) => (ice ? listMyProjects(ice) : null))
+        .then((projects) => projects?.map(({ pkey, name }) => ({ pkey, name })) ?? null)
+        .catch(() => null)
+    : null;
   // Team da proporre: quello appena scelto (?membri=) o quello della prima cartella collegata.
   const suggested = membri || folders?.length ? await suggestions(membri ?? null, folders?.[0]?.drive_id ?? null) : null;
 
   return (
     <div className="flex max-w-5xl flex-col divide-y divide-border">
       <Section id="generale" title="Generale" description="Dati del progetto e repo dei documenti ASDP.">
-        <ProjectSettingsForm project={project} isAdmin={isAdmin} icescrum={icescrum} />
+        <ProjectSettingsForm project={project} isAdmin={isAdmin} icescrum={icescrum} icescrumProjects={icescrumProjects} />
       </Section>
 
       <Section id="team" title="Team" description="I ruoli decidono chi modifica e chi approva ogni documento.">

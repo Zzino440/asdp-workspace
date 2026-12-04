@@ -102,7 +102,10 @@ export type IceRelease = { id: number; name: string; state: number; orderNumber:
 
 const project = (pkey: string) => `/project/${encodeURIComponent(pkey)}`;
 
-export const listFeatures = (ice: IceScrum, pkey: string) => ice<IceFeature[]>("GET", `${project(pkey)}/feature`);
+// Progetti iceScrum di cui l'utente fa parte: per scegliere «Progetto iceScrum» nelle Impostazioni.
+export const listMyProjects = (ice: IceScrum) => ice<{ pkey: string; name: string }[]>("GET", "/project/user");
+
+export const listFeatures =(ice: IceScrum, pkey: string) => ice<IceFeature[]>("GET", `${project(pkey)}/feature`);
 export const listStories = (ice: IceScrum, pkey: string) => ice<IceStory[]>("GET", `${project(pkey)}/story`);
 export const listSprints = (ice: IceScrum, pkey: string) => ice<IceSprint[]>("GET", `${project(pkey)}/sprint`);
 export const listReleases = (ice: IceScrum, pkey: string) => ice<IceRelease[]>("GET", `${project(pkey)}/release`);

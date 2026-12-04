@@ -35,6 +35,7 @@ su GitLab ha `icescrum_id` e `icescrum_uid` compilati; un secondo invio non crea
 | Sprint della release | `GET …/sprint` (`parentRelease`, `orderNumber`) | per mappare il numero del CSV |
 | Elenco storie | `GET …/story` (con `tags`) | per ritrovare le storie già inviate |
 | Verifica del token | `GET /ws/user/current` | 200 `{user, roles}`; 401 senza token |
+| Progetti dell'utente | `GET /ws/project/user` | elenco con `pkey` e `name` (per il menu «Progetto iceScrum»); `GET /ws/project` dà invece tutti i progetti del server |
 | Feature e release | `GET …/feature`, `GET …/release` | elenchi; la release ha `id`, `name`, `state`, `orderNumber` |
 | Stima fuori serie | `effort` 4 e 0.5 | accettati tutti e due |
 | Pianificare con dipendenza | `plan` su una storia che ha già `dependsOn` verso una non pianificata | 400: per questo si pianifica prima e le dipendenze si mettono dopo |
@@ -104,7 +105,9 @@ Autenticazione: header `x-icescrum-token`, token personale dal profilo iceScrum.
    - pagina del CSV (`src/app/(app)/progetti/[id]/documenti/[...path]/page.tsx`, accanto a «Scarica»):
      pulsante «Invia a iceScrum» e dialogo: collega il token se manca (come Fathom), release da scegliere,
      anteprima, «Invia», esito con link alle storie;
-   - Impostazioni del progetto: campo «Progetto iceScrum» (codice, es. `ASDPTEST`);
+   - Impostazioni del progetto: campo «Progetto iceScrum» (codice, es. `ASDPTEST`); con il token collegato è
+     un menu con i progetti iceScrum dell'utente. La scelta sta qui e non nel dialogo d'invio: un progetto ASDP
+     ha un solo progetto iceScrum;
    - Amministrazione → Impostazioni: scheda «iceScrum» con l'interruttore (disattivato se mancano le variabili).
 6. **Guida**: `t4-1.md` («Dopo», e via la nota «ancora da realizzare»), `fase-4.md` (checklist e nota
    finale), pagina delle impostazioni del progetto.
