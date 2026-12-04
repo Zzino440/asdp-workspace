@@ -169,6 +169,7 @@ src/lib/document-status.ts  document state rules (edit/approve, approval steps, 
 src/lib/gitlab.ts         GitLab REST client (server-only, GITLAB_URL / GITLAB_TOKEN)
 src/lib/documents/        document service layer shared by UI and MCP
 src/lib/fathom.ts         Fathom API client (server-only, per-user API key, feature on with FATHOM_TOKEN_KEY)
+src/lib/icescrum.ts       iceScrum API client (server-only, per-user token; on with ICESCRUM_URL + ICESCRUM_TOKEN_KEY and the admin switch); backlog export rules in icescrum-backlog.ts (pure)
 src/lib/workspace.ts      project setup: GitLab group and repos, Teams channel, setup checklist state
 src/lib/mcp/              MCP server: tools/ one file per area (thin adapters over src/lib/documents/),
                           shared.ts (helpers, READ/WRITE/DELETE annotations: every tool needs one), instructions.ts, errors.ts

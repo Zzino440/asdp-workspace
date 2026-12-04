@@ -9,24 +9,20 @@
 
 ## Da fare
 
-### 29. [ ] Percorso critico dell'intervento
+### 30. [ ] iceScrum: invio del backlog, poi lettura e task
 
-*Decisa con Lorenzo il 2026-12-03. Anteprima: https://claude.ai/artifact/1JqNSr7EWwfe1zyzXeEL49.*
+*Decisa con Lorenzo il 2026-12-04. Disegno: `docs/INTEGRAZIONE-ICESCRUM.md`.*
 
-- **Perché**: il Percorso dice il prossimo passo, non quando finisce l'intervento né quali passi decidono quella data.
-- **Cosa**: scheda «Percorso critico» del progetto, un piano per intervento: passi = documenti ASDP (con le Feature
-  coperte da documenti) e, in fondo a ogni Feature, lo «Sviluppo» con inizio e fine segnati a mano; dipendenze dal
-  catalogo, durate in giorni lavorativi date da PM o TL (anche trascinando le barre), date reali per i passi fatti.
-  Si salvano solo durate, date dello sviluppo e «Documenti pronti entro»; il resto si calcola in lettura, così la
-  chiusura di un documento aggiorna il piano da sola. Scostamento sulla fine prevista dell'intervento. Etichetta
-  «Critico» nel Percorso e campi `plan` in `get_project`.
-- **Regola solo del piano**: un passo senza prerequisiti parte dopo quello che lo precede nell'ordine del catalogo.
-- **Stato**: scritta sul ramo `feat/percorso-critico` (0.66.0, non unita). Restano le prove nel browser
-  (`docs/STATO.md`, «Da provare»).
-- **Fuori**: Dashboard, notifica di sforamento, dipendenze aggiunte dal PM.
-- **Poi**: inizio e fine dello sviluppo ricavati da branch e merge request delle repo di codice su GitLab.
-- **Fatto quando**: il PM vede fine calcolata e scostamento di ogni intervento aperto e, chiudendo un documento, il
-  piano si sposta senza toccarlo.
+- **Perché**: dopo il gate G1 il framework vuole le User Story in iceScrum con gli ID riportati nel CSV; lo
+  strumento previsto (`asdp-backlog`) non esiste.
+- **Cosa**: «Invia a iceScrum» dal CSV del backlog approvato (anteprima e invio, il `plan` e l'`apply` del
+  framework), con il token personale di chi invia; interruttore dell'integrazione in Amministrazione → Impostazioni.
+- **Stato**: scritta sul ramo `feat/icescrum-backlog` (0.68.0, non unita). Resta la prova nel browser su PSW verso
+  `ASDPTEST` (`docs/STATO.md`, «Da provare»).
+- **Poi** (nel documento, «Passi successivi»): A. lettura da iceScrum (stato delle storie nel Percorso, date dello
+  sviluppo nel Percorso critico, `check` contro il CSV congelato); B. task in iceScrum via MCP dopo il gate G3.
+- **Fatto quando**: su PSW I01 il PM invia e in `ASDPTEST` trova 7 Feature e 18 storie negli sprint 1–5, il CSV ha
+  gli ID e un secondo invio non crea niente.
 
 ### 5. [ ] Ponte passo → Claude
 

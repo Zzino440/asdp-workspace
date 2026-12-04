@@ -145,7 +145,7 @@ Amministrazione → Impostazioni (`icescrumEnabled`).
   grande.
 - **Da decidere**: token personale (ognuno vede ciò che vede in iceScrum) o token di servizio (vista uguale per
   tutti); per il punto 2, quale fonte per le date dello sviluppo: gli sprint di iceScrum o branch e merge request
-  di GitLab (ROADMAP 29, «Poi»); se portare lo stato delle storie anche in `get_project` dell'MCP.
+  di GitLab; se portare lo stato delle storie anche in `get_project` dell'MCP.
 - **Fatto quando**: su PSW I01, dopo l'invio, il Percorso mostra per ogni Feature lo stato delle storie uguale a
   quello di `ASDPTEST`; spostata una storia in iceScrum, ricaricando l'app si vede.
 

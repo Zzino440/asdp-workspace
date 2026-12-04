@@ -8,33 +8,23 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-03 — Lorenzo Belli con Claude Code (0.65.0: diagrammi Mermaid disegnati in
-lettura, con la 0.64.4 (scheda delle D risolte), unita in `master` e pushata, tag `0.65.0`; 0.64.3: errori di Microsoft nella scheda File senza
-barra doppia e con il nome dell'account, unita in `master` e pushata, tag `0.64.3`; 0.64.2: scheda File con divisore e didascalia
-di Teams, modale Fathom nei bordi, toast dei prompt copiati, unita in `master` e pushata, tag `0.64.2`; 0.64.1: scheda File con cartelle Teams e file di
-supporto allo stesso livello, unita in `master` e pushata, tag `0.64.1`; 0.64.0: controllo di coerenza tra i documenti, unita in
-`master` e pushata, tag `0.64.0`, con il plugin `asdp` 0.24.0 su `main`, tag `0.24.0`; 0.63.0: sezioni di Amministrazione nella barra laterale, unita in `master` e pushata, tag `0.63.0`; 0.62.0: segnalazioni di problemi dell'app,
-unita in `master` e pushata, tag `0.62.0`; 0.61.1: domande del Percorso come link al punto del documento; 0.61.0: D[N] solo nei Requisiti Consolidati,
-unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `dst-claude-skills`, tag `0.23.0`).
+**Ultimo aggiornamento**: 2026-12-04 — Lorenzo Belli con Claude Code (0.68.0 sul ramo `feat/icescrum-backlog`: invio del
+backlog a iceScrum, non unita; 0.67.0 in `master`, pushata con tag: Percorso critico con il suo interruttore).
 
 ## Dove siamo
 
-- **Versione**: `0.65.0` su `master`, pushata con tag. La storia di ogni versione è nel CHANGELOG.
-- **In corso, ramo `feat/percorso-critico` (ROADMAP 29, 0.66.0, non unito né pushato)**: scheda «Percorso critico»
-  scritta per intero: calcolo (`src/lib/workdays.ts`, `src/lib/critical-path.ts`), due migrazioni applicate solo in
-  locale (`critical_path`, `feature_work`), scheda, passo «Sviluppo» per Feature, etichetta «Critico» nel Percorso,
-  `plan` in `get_project`, Guida, `DESIGN.md`. Passano typecheck, lint, test unitari e pgTAP. **Non fatti**: build di
-  produzione e prove nel browser dopo il passo «Sviluppo» (GitLab non raggiungibile il 2026-12-03; elenco in «Da
-  provare»); scheda del componente nell'artifact del design system, con l'ok di Lorenzo. Anteprima:
-  https://claude.ai/artifact/1JqNSr7EWwfe1zyzXeEL49.
-- **Percorso critico, navigazione del piano (ramo `feat/percorso-critico-2`)**: scala fissa con zoom e manina,
-  colonne ferme, parte fissa in alto con striscia degli interventi, catena, comandi e date; dettaglio del passo
-  sotto la riga (niente più pannello a destra), niente testo introduttivo. Provata nel browser su PFS e PSW; manca
-  la prova su un intervento lungo (vista iniziale a settimane). `DESIGN.md` allineato; l'artifact del design
-  system no (insieme alla scheda del componente).
-- **Percorso critico, interruttore (ramo `feat/percorso-critico-3`, 0.67.0)**: `app_settings.critical_path_enabled`
-  (migrazione solo in locale), switch in Amministrazione → Impostazioni; spento nasconde scheda, «Critico», «Documenti
-  pronti entro» e `plan` di `get_project`. Committato, non pushato.
+- **Versione**: `0.67.0` su `master`, pushata con tag. La storia di ogni versione è nel CHANGELOG.
+- **In corso, ramo `feat/icescrum-backlog` (ROADMAP 30, 0.68.0, commit locali, non unito né pushato)**: invio del
+  backlog a iceScrum scritto per intero: migrazione `icescrum` (solo in locale), client (`src/lib/icescrum.ts`),
+  regole pure con test (`src/lib/icescrum-backlog.ts`), servizio (`src/lib/documents/icescrum.ts`), dialogo sul CSV,
+  campo «Progetto iceScrum», interruttore in Amministrazione → Impostazioni (spento di default), Guida. Disegno ed
+  esiti delle prove sull'API in `docs/INTEGRAZIONE-ICESCRUM.md`. **Non fatta**: la prova nel browser (elenco in «Da
+  provare»). Fuori da questo ramo: i «Passi successivi» del documento e il `check` (`TODO.md`).
+- **iceScrum, ambiente di prova**: progetto `ASDPTEST` su `https://icescrum.dstech.info/icescrum`, Release 1 con 6
+  sprint, vuoto dopo le prove sull'API. In `.env.local` servono `ICESCRUM_URL` e `ICESCRUM_TOKEN_KEY`;
+  `ICESCRUM_TOKEN` (token personale di Lorenzo, usato solo dagli script di prova) va tolto a prove finite.
+- **Percorso critico (0.66.0–0.67.0, in `master`)**: `DESIGN.md` allineato; l'artifact del design system no (scheda
+  del componente «Piano a barre»), con l'ok di Lorenzo. Manca la prova su un intervento lungo (vista a settimane).
 - **Percorso critico, valori da confermare con Lorenzo**: durate predefinite per tipo (`document_types.default_days`:
   T1.4 8, P1.3 5, T2.2 5, T4.2 4, gli altri 1–3; sviluppo 10 in `critical-path.ts`) e 4 ottobre tra le festività
   dal 2026 (`workdays.ts`).
@@ -58,11 +48,11 @@ unita in `master` e pushata, tag `0.61.0`; plugin `asdp` 0.23.0 sul `main` di `d
 - **Cloud di test**: acceso dal 2026-11-30, 41 migrazioni (ultima `20261201210718_bug_reports`). Vercel
   fa il deploy da `master`; non è stato controllato che il deploy sia quello dell'ultimo push. Dati: solo il
   progetto `1234` e un utente; PSW va ricreato per le prove Teams. Usare solo `asdp-workspace.vercel.app`.
-- **DB locale**: 43 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
+- **DB locale**: 45 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
   `asdp-sandbox/psw/adsp`, Lorenzo PM e TL, intervento I02). `admin@asdp.test` non ha un account Microsoft collegato.
 - **pgTAP**: passano tutti, in CI e in locale anche con i dati oltre il seed.
-  Il 2026-12-03 in locale `intervention_rules.test.sql` fallisce (243 su 244): PFS I01 è alla Fase 0 nel DB locale,
-  il test lo vuole alla Fase 2 del seed. Non dipende dal ramo `feat/percorso-critico`.
+  Il 2026-12-03 in locale `intervention_rules.test.sql` fallisce (anche il 2026-12-04): PFS I01 è alla Fase 0 nel DB locale,
+  il test lo vuole alla Fase 2 del seed. Non dipende dai rami in corso.
 - **PSW, file di prova**: in `asdp-sandbox/psw/adsp` intervento I02 restano `PSW-RequirementsConsolidated-TEST.md`
   (D2 aperta) e `PSW-FunctionalAnalysis-TEST.md` (punti aperti nel formato senza caselle); da eliminare quando non servono.
 - **Rami**: lo sviluppo parte da `master` su un ramo `feat/` proprio; quelli già uniti si eliminano
@@ -88,7 +78,13 @@ Priorità in [`docs/ROADMAP.md`](ROADMAP.md), idee in `TODO.md`. Qui solo ciò c
 Funzioni in `master` o sul ramo in corso non ancora provate fino in fondo, con la versione tra parentesi. Prove con file e Teams sempre
 su PSW, mai su PFS. Una voce provata si cancella.
 
-- Percorso critico (0.66.0, ramo `feat/percorso-critico`), su PSW: «Salva piano» dopo aver cambiato una durata
+- Invio a iceScrum (0.68.0, ramo `feat/icescrum-backlog`), su PSW I01 verso `ASDPTEST`, come `admin@asdp.test`:
+  interruttore in Amministrazione → Impostazioni (disattivato senza variabili; spento: niente pulsante né campo);
+  «Progetto iceScrum» nelle Impostazioni del progetto; collegare il token (lo incolla Lorenzo); anteprima (7 Feature,
+  18 storie, avviso sulle dipendenze multiple); invio e controllo in iceScrum (sprint 1–5); CSV con gli ID; secondo
+  invio senza creazioni; utente AF senza pulsante; intestazione del CSV cambiata; una storia senza stima. Poi pulizia
+  di `ASDPTEST` e degli ID nel CSV di PSW, con l'ok di Lorenzo.
+- Percorso critico (0.66.0, in `master`), su PSW: «Salva piano» dopo aver cambiato una durata
   (il 2026-12-03 sul server di sviluppo già aperto dava «Cannot read properties of undefined (reading 'apply')» e un
   errore di idratazione sulle schede: ipotesi non confermata, moduli vecchi lato server; riprovare dopo un riavvio
   di `pnpm dev`); ricarica e durata salvata; «Registra le date» dello sviluppo; segnare un documento Completo e
@@ -133,6 +129,10 @@ su PSW, mai su PFS. Una voce provata si cancella.
 - **Riunioni da Fathom** (solo quando l'analisi GDPR le copre): **`FATHOM_TOKEN_KEY`**, generata e messa su
   Vercel come `MICROSOFT_TOKEN_KEY`. Senza la variabile la funzione resta nascosta. Non va cambiata dopo: con
   una chiave nuova ognuno deve reinserire la sua chiave API Fathom.
+- **iceScrum** (dalla 0.68.0, dopo l'unione in `master`): migrazione `20261204143333_icescrum` (`supabase db push
+  --remote`); su Vercel `ICESCRUM_URL` (`https://icescrum.dstech.info/icescrum`) e **`ICESCRUM_TOKEN_KEY`** come
+  "Sensitive", chiave nuova diversa da quella locale e da non cambiare dopo (altrimenti ognuno reinserisce il
+  token); poi accendere l'interruttore «iceScrum» in Amministrazione → Impostazioni.
 - **PDF dell'export** su Vercel (Chromium).
 
 ## Rischi e problemi aperti

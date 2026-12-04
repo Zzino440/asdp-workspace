@@ -25,6 +25,33 @@
 
 ## Storia
 
+## [0.68.0] 2026-12-04 — Invio del backlog a iceScrum
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Pagina del CSV del backlog (T4.1): pulsante «Invia a iceScrum» per amministratore e PM, con il backlog Approvato.
+  Il dialogo collega il token personale di iceScrum (salvato cifrato), fa scegliere la release, mostra l'anteprima
+  (Feature e storie da creare, storie saltate, avvisi) e invia: Feature con il codice nel nome, storie con stima,
+  sprint, tag `dst:<us_id>` e prima dipendenza; alla fine riporta `icescrum_id` e `icescrum_uid` nel CSV con un
+  commit a nome dell'utente. Solo creazione: un secondo invio crea solo ciò che manca. Dal secondo intervento
+  l'intervento entra in tag e nome della Feature.
+- Impostazioni del progetto: campo «Progetto iceScrum».
+- Amministrazione → Impostazioni: interruttore «iceScrum», spento di default; vale per tutta l'integrazione.
+  Spento, spariscono pulsante e campo e il servizio rifiuta; token e codici dei progetti restano.
+- Guida: «Backlog» (nuova sezione «Inviare il backlog a iceScrum»), «Fase 4», «Come si usa questa app», Glossario.
+- Disegno e prove sull'API in `docs/INTEGRAZIONE-ICESCRUM.md`. Il `check` del framework (confronto tra CSV congelato
+  e iceScrum) non c'è: è in `TODO.md`.
+
+### Migrazioni e configurazione
+- Migrazione `20261204143333_icescrum.sql`: `projects.icescrum_project_key`, tabella `icescrum_accounts` (RLS: solo
+  la propria riga), `app_settings.icescrum_enabled`.
+- Variabili nuove: `ICESCRUM_URL` (indirizzo di iceScrum) e `ICESCRUM_TOKEN_KEY` (chiave per cifrare i token, da
+  non cambiare dopo). Senza, l'interruttore resta disattivato.
+
+### Test eseguiti
+- DA COMPLETARE
+
 ## [0.67.0] 2026-12-03 — Interruttore del Percorso critico
 
 **Autore**: Lorenzo Belli con Claude Code
