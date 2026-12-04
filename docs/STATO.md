@@ -55,6 +55,10 @@ migrazioni sul cloud).
   2026-12-04, prima del push di `master` 0.69.0). Nessun backlog sul cloud: «Reindicizza da GitLab» non serve. Vercel
   fa il deploy da `master`; non è stato controllato che il deploy sia quello dell'ultimo push. Dati: solo il
   progetto `1234` e un utente; PSW va ricreato per le prove Teams. Usare solo `asdp-workspace.vercel.app`.
+- **Vercel Hobby, Functions Storage all'80% (2026-12-04)**: la occupano i ~60 deployment READY conservati (~130 MB
+  l'uno). Ramo `feat/vercel-build-ignorato`: `ignoreCommand` in `vercel.json` salta la build se cambiano solo `docs/`,
+  i `.md` della radice o `.claude/` (la Guida in `src/content/guida` fa ancora build). Restano a mano: cancellare i
+  deployment vecchi e impostare la Deployment Retention Policy (l'MCP Vercel non lo fa, la CLI non è installata).
 - **DB locale**: 48 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
   `asdp-sandbox/psw/adsp`, Lorenzo PM e TL, intervento I02). `admin@asdp.test` non ha un account Microsoft collegato.
 - **pgTAP**: passano tutti, in CI e in locale anche con i dati oltre il seed.
