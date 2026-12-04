@@ -118,8 +118,9 @@ export type BacklogPreview = {
   releaseId: number | null;
   featuresToCreate: string[];
   storiesToCreate: number;
-  // Di quelle da creare, quante finiscono in uno sprint.
-  storiesPlanned: number;
+  // Di quelle da creare, quante vanno in ogni sprint (numero dello sprint nella release); le altre
+  // restano nel backlog di iceScrum.
+  storiesBySprint: { sprint: number; stories: number }[];
   skipped: number;
   // Di quelle saltate, quante sono in iceScrum ma senza ID nel CSV: l'invio riporta solo gli ID.
   idsToWriteBack: number;
@@ -132,13 +133,17 @@ export async function previewBacklogExport(
   input: { projectId: string; path: string; releaseId?: number | null },
 ): Promise<BacklogPreview> {
   const { pkey, releases, releaseId, plan } = await loadExport(supabase, input);
+  const bySprint = new Map<number, number>();
+  for (const story of plan.stories)
+    if (story.sprintId !== null && story.sprintNumber !== null)
+      bySprint.set(story.sprintNumber, (bySprint.get(story.sprintNumber) ?? 0) + 1);
   return {
     projectKey: pkey,
     releases: releases.map(({ id, name }) => ({ id, name })),
     releaseId,
     featuresToCreate: plan.features.filter((feature) => feature.existingId === null).map((feature) => feature.name),
     storiesToCreate: plan.stories.length,
-    storiesPlanned: plan.stories.filter((story) => story.sprintId !== null).length,
+    storiesBySprint: [...bySprint].sort((a, b) => a[0] - b[0]).map(([sprint, stories]) => ({ sprint, stories })),
     skipped: plan.skipped.length,
     idsToWriteBack: plan.skipped.filter((story) => story.reason === "tag").length,
     warnings: releases.length ? plan.warnings : ["Il progetto iceScrum non ha release aperte: le storie restano nel backlog.", ...plan.warnings],

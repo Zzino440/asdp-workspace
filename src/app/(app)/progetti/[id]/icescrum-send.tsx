@@ -79,7 +79,9 @@ export function IceScrumSend({ projectId, path }: { projectId: string; path: str
 
   const needsToken = view?.status === "disconnected" || view?.status === "invalid_token";
   const preview = view?.status === "ready" ? view.preview : null;
-  const nothing = preview !== null && preview.storiesToCreate === 0 && preview.idsToWriteBack === 0;
+  // Storie da creare che non finiscono in uno sprint (senza stima, senza sprint o sprint che non c'è).
+  const unplanned = preview ? preview.storiesToCreate - preview.storiesBySprint.reduce((sum, s) => sum + s.stories, 0) : 0;
+  const nothing =preview !== null && preview.storiesToCreate === 0 && preview.idsToWriteBack === 0;
 
   return (
     <>
@@ -187,8 +189,14 @@ export function IceScrumSend({ projectId, path }: { projectId: string; path: str
                     <ul className="flex flex-col gap-1 text-sm">
                       {preview.storiesToCreate > 0 && (
                         <li>
-                          Crea {count(preview.storiesToCreate, "storia", "storie")}, di cui {preview.storiesPlanned} in uno
-                          sprint.
+                          Crea {count(preview.storiesToCreate, "storia", "storie")}:{" "}
+                          {[
+                            ...preview.storiesBySprint.map((s) => `${s.stories} nello sprint ${s.sprint}`),
+                            unplanned > 0 && `${unplanned === 1 ? "1 resta" : `${unplanned} restano`} nel backlog`,
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
+                          .
                         </li>
                       )}
                       {preview.featuresToCreate.length > 0 && (
