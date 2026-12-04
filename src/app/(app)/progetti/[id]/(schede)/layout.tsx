@@ -10,6 +10,7 @@ import { ProjectMenu } from "../project-menu";
 import { ProjectTabs } from "../project-tabs";
 import { HeaderSkeleton } from "@/components/skeletons";
 import { StickyHeader } from "../sticky-header";
+import { TrackerStatus } from "../tracker-status";
 
 // Titolo della scheda del browser: «Portale Fornitori · PFS».
 export async function generateMetadata({ params }: LayoutProps<"/progetti/[id]">) {
@@ -64,6 +65,10 @@ async function Header({ params }: { params: Promise<{ id: string }> }) {
         {project.description && (
           <p className="line-clamp-2 max-w-3xl text-sm text-muted-foreground">{project.description}</p>
         )}
+        {/* Sprint in corso nello strumento di PM: lettura a parte, per non rallentare l'intestazione. */}
+        <Suspense fallback={null}>
+          <TrackerStatus projectId={project.id} />
+        </Suspense>
       </div>
       <Suspense fallback={null}>
         <ProjectTabs projectId={project.id} files={microsoftEnabled() || Boolean(project.gitlab_project_path)} settings={canManage} criticalPath={criticalPath} />

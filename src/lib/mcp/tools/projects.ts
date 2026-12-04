@@ -9,6 +9,7 @@ import { defaultIntervention, type Intervention } from "@/lib/interventions";
 import { microsoftEnabled } from "@/lib/microsoft";
 import { derivePath } from "@/lib/percorso";
 import { buildPlanModel, planSummary, schedulePlans, stepId } from "@/lib/critical-path";
+import { sprintDaysLeft, TRACKER_LABELS } from "@/lib/tracker";
 import { criticalPathEnabled, loadPlanInput } from "@/lib/project-steps";
 import { createProjectWithSetup, loadSetupState, missingSteps, TEAMS_FOLDERS } from "@/lib/workspace";
 import {
@@ -108,6 +109,12 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
         "critical_steps (passi senza margine ancora da chiudere; code null = lo sviluppo di una Feature) e " +
         "default_durations (passi che nessuno ha ancora stimato). Ogni intervento aperto in interventions ha il suo plan. " +
         "Se l'amministratore ha spento il Percorso critico, plan è null e i passi non hanno critical. " +
+        "development è lo stato dello sviluppo dell'intervento letto dallo strumento di PM del progetto (iceScrum), con il " +
+        "token che l'utente ha collegato nell'app: source, url, sprint (sprint in corso: name, start, end, stories_done, " +
+        "stories_total, workdays_left; null se nessuno è in corso) e features (per Feature: stories_todo, stories_doing, " +
+        "stories_done, started_on, done_on, planned_start e planned_end dagli sprint, url). È null se il progetto non ha uno " +
+        "strumento, se l'utente non ha collegato il token o se lo strumento non risponde: development_note dice quale. " +
+        "Dopo l'approvazione del backlog (gate G1) le Feature dell'intervento sono tutte quelle del CSV del backlog, anche senza documenti. " +
         "Per ogni tipo di documento del framework: fase, " +
         "cartella, skill, scope (prodotto = un file per progetto, rivisto a ogni intervento; intervento = uno per " +
         "intervento), per_feature (un documento per Feature), requires (tipi che devono essere pronti prima), optional (facoltativo per la natura dell'intervento: " +
@@ -151,6 +158,43 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
         criticalPathEnabled(supabase),
       ]);
       const pathInput = planInput.path;
+      const { tracker } = planInput;
+      const tool = tracker.status === "none" ? null : TRACKER_LABELS[tracker.status === "ok" ? tracker.data.kind : tracker.kind];
+      // Stato dello sviluppo dell'intervento descritto, come nell'intestazione e nel Percorso dell'app.
+      const development =
+        tracker.status === "ok"
+          ? {
+              source: tool,
+              url: tracker.data.url,
+              sprint: tracker.data.sprint && {
+                name: tracker.data.sprint.name,
+                start: tracker.data.sprint.start,
+                end: tracker.data.sprint.end,
+                stories_done: tracker.data.sprint.done,
+                stories_total: tracker.data.sprint.total,
+                workdays_left: sprintDaysLeft(tracker.data.sprint, planInput.today),
+              },
+              features: tracker.data.features
+                .filter((f) => f.intervention === selected?.code)
+                .map((f) => ({
+                  feature: f.feature,
+                  stories_todo: f.todo,
+                  stories_doing: f.doing,
+                  stories_done: f.done,
+                  started_on: f.started_on,
+                  done_on: f.done_on,
+                  planned_start: f.planned_start,
+                  planned_end: f.planned_end,
+                  url: f.url,
+                })),
+            }
+          : null;
+      const developmentNote =
+        tracker.status === "not_connected"
+          ? `L'utente non ha collegato ${tool}: lo fa nell'app, dall'intestazione del progetto («Collega ${tool}»).`
+          : tracker.status === "error"
+            ? `${tool} non risponde o non dà all'utente accesso al progetto.`
+            : undefined;
       const steps = derivePath(pathInput, { intervention: selected?.code });
       // Percorso critico: lo stesso calcolo della scheda dell'app, per ogni intervento.
       const model = buildPlanModel(planInput);
@@ -198,6 +242,8 @@ export function registerProjectTools(server: McpServer, clientFor: ClientFor) {
           plan: i.status === "aperto" ? planOf(i.code) : undefined,
         })),
         plan: planOf(selected?.code),
+        development,
+        development_note: developmentNote,
         next_step: next ? { ...ownStep(next), leads_to: goal?.code ?? null } : null,
         parallel_steps: parallel.map(ownStep),
         behind: behind.map(ownStep),

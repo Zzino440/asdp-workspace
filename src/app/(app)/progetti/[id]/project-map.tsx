@@ -36,6 +36,12 @@ type ProjectInfo = {
   canSkip: boolean;
   // Passi sulla catena critica dell'intervento (stepId di src/lib/critical-path.ts): etichetta «Critico».
   critical: string[];
+  // Storie di ogni Feature nello strumento di PM del progetto; null se non c'è o non si legge.
+  stories: ProjectStories | null;
+};
+export type ProjectStories = {
+  tool: string;
+  features: Record<string, { todo: number; doing: number; done: number; url: string | null }>;
 };
 
 // Colore del pallino di un documento: i token --state-* del frontespizio.
@@ -585,6 +591,7 @@ function FeatureGroup({
 }) {
   const [isOpen, setIsOpen] = useState(initialOpen);
   const { feature, rows } = group;
+  const stories = project.stories?.features[feature];
   return (
     <div>
       <button
@@ -599,6 +606,11 @@ function FeatureGroup({
           <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
         )}
         <span className="shrink-0 font-medium">{feature ? `Feature ${feature}` : "Senza Feature"}</span>
+        {stories && (
+          <span className="shrink-0 text-xs text-muted-foreground" title={`Storie in ${project.stories!.tool}`}>
+            Storie: {stories.todo} da fare · {stories.doing} in corso · {stories.done} fatte
+          </span>
+        )}
         <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {rows.map(({ type: t, docs }) => (
             <span key={t.code} className="flex items-center gap-1" title={t.name}>
@@ -621,6 +633,14 @@ function FeatureGroup({
           </span>
         </span>
       </button>
+      {isOpen && stories?.url && (
+        <p className="border-t border-border py-2 pl-10 pr-4 text-xs text-muted-foreground">
+          Stato e sprint delle storie si gestiscono in {project.stories!.tool}.{" "}
+          <a href={stories.url} target="_blank" rel="noreferrer" className="text-primary hover:underline">
+            Apri la Feature in {project.stories!.tool}
+          </a>
+        </p>
+      )}
       {isOpen && (
         <ul className="divide-y divide-border border-t border-border pl-6">
           {rows.map(({ type: t, docs, missing }) => (

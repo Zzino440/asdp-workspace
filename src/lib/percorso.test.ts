@@ -428,6 +428,53 @@ describe("derivePath", () => {
     expect(p.phases[1].features).toEqual([]);
   });
 
+  describe("Feature dal backlog approvato", () => {
+    const types = [
+      row("T4.1", 4),
+      row("T4.2", 4, { per_feature: true, requires: ["T4.1"] }),
+      row("T4.3", 4, { per_feature: true, requires: ["T4.2"] }),
+    ];
+    const csv = (path: string, codes: string[], inIntervention = "I01") => ({
+      ...file(path, "T4.1", null, inIntervention),
+      features: codes.map((code) => ({ code, name: code })),
+    });
+    const backlog = (stato: string) => [
+      file("asdp/backlog/T4.1-BACKLOG.md", "T4.1", stato),
+      csv("asdp/backlog/T4.1-BACKLOG.csv", ["F01", "F02", "F03"]),
+      file("asdp/delivery/F05/T4.2-F05.md", "T4.2", "In corso"),
+    ];
+    const at4 = [intervention("I01", { current_phase: 4 })];
+
+    it("prima del gate G1 le Feature sono solo quelle con documenti", () => {
+      expect(derivePath(input({ types, documents: backlog("Completo"), interventions: at4 })).features).toEqual(["F05"]);
+    });
+
+    it("dopo il gate G1 sono quelle del CSV più quelle con documenti", () => {
+      const p = derivePath(input({ types, documents: backlog("Approvato"), interventions: at4 }));
+      expect(p.features).toEqual(["F01", "F02", "F03", "F05"]);
+      expect(p.phases[4]).toMatchObject({ expected: 9, ready: 1, done: false });
+      // Le Feature non iniziate sono passi aperti della fase, non arretrati.
+      expect(p.behind).toEqual([]);
+      expect(p.next).toMatchObject({ code: "T4.2", feature: "F01", action: "create" });
+      expect(p.open.filter((s) => s.code === "T4.2").map((s) => s.feature)).toEqual(["F01", "F02", "F03", "F05"]);
+    });
+
+    it("ogni intervento ha le Feature del suo CSV", () => {
+      const documents = [
+        ...backlog("Approvato"),
+        file("asdp/interventi/I02/backlog/T4.1-BACKLOG.md", "T4.1", "Approvato", "I02"),
+        csv("asdp/interventi/I02/backlog/T4.1-BACKLOG.csv", ["F01"], "I02"),
+      ];
+      const p = derivePath(input({ types, documents, interventions: [...at4, intervention("I02")] }), { intervention: "I02" });
+      expect(p.features).toEqual(["F01"]);
+    });
+
+    it("un CSV senza elenco (intestazione non valida) lascia la regola dei documenti", () => {
+      const documents = backlog("Approvato").map((d) => ("features" in d ? { ...d, features: null } : d));
+      expect(derivePath(input({ types, documents, interventions: at4 })).features).toEqual(["F05"]);
+    });
+  });
+
   it("prerequisiti del tipo e menu «Non serve»", () => {
     const p = derivePath(
       input({

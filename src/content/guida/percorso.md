@@ -28,13 +28,13 @@ Ogni documento si produce con una skill dedicata: la trovi nella pagina del docu
 5. **Contesto Tecnico (T2.4).** Si ricava dal codice esistente; in un progetto nuovo, dall'Architettura.
    **Progetto di dettaglio (T2.7)**, uno per riga della mappa degli approfondimenti: facoltativo, si fa solo se la mappa ha righe, prima della prima Feature correlata.
 6. **Risk Register (T3.1).** Usa Analisi Funzionale e Architettura.
-7. **Backlog (T4.1).** Deriva le User Story dall'Analisi Funzionale e si approva al gate G1.
+7. **Backlog (T4.1).** Deriva le User Story dall'Analisi Funzionale e si approva al gate G1. Da quel momento il Percorso mostra in Fase 4 tutte le Feature del CSV del backlog, ognuna con i suoi documenti da preparare: la fase è completa quando lo sono tutte.
 8. **Per ogni Feature che entra in sprint:**
    1. Analisi Tecnica (T4.2);
-   2. Piano di lavoro (T4.3-INDEX);
-   3. gate **G2**: T4.2 e piano si approvano insieme, nella stessa seduta;
-   4. Task + Scaffold (T4.3-part), una User Story alla volta;
-   5. gate **G3** per ogni User Story.
+   2. Piano di lavoro (T4.3-INDEX), facoltativo;
+   3. gate **G2**: T4.2 e piano, se c'è, si approvano insieme, nella stessa seduta;
+   4. Task + Scaffold (T4.3-part), facoltativo, una User Story alla volta;
+   5. gate **G3** per ogni User Story che ha il suo Task + Scaffold.
 9. **Sviluppo** della User Story.
 
 Questo è l'**ordine consigliato**: è quello che l'app propone come Prossimo passo. I [gate](/guida/gate) sono spiegati nella pagina dedicata.
@@ -72,7 +72,8 @@ La **natura** dell'intervento (Greenfield o Evolutiva: per I01 si sceglie alla c
 | [T2.4 Contesto Tecnico](/guida/t2-4) | Obbligatorio | Obbligatorio, dal codice esistente; documento di prodotto: dopo I01 si rivede o si conferma |
 | [T2.7 Progetto di dettaglio](/guida/t2-7) | Facoltativo: uno per riga della mappa | Facoltativo: uno per riga della mappa, se c'è l'Architettura |
 | [T3.1 Risk Register](/guida/t3-1) | Obbligatorio | Facoltativo |
-| Fase 4: [Backlog](/guida/t4-1), [Analisi Tecnica](/guida/t4-2), [Piano di lavoro](/guida/t4-3-index), [Task + Scaffold](/guida/t4-3-part) | Obbligatori | Obbligatori |
+| Fase 4: [Backlog](/guida/t4-1) e [Analisi Tecnica](/guida/t4-2) | Obbligatori | Obbligatori |
+| Fase 4: [Piano di lavoro](/guida/t4-3-index) e [Task + Scaffold](/guida/t4-3-part) | Facoltativi | Facoltativi |
 
 I [gate](/guida/gate) restano gli stessi. Un passo facoltativo resta nel Percorso con l'etichetta **Facoltativo** e si può creare quando serve. Finché non c'è, non diventa mai il prossimo passo, non risulta indietro e non conta nell'avanzamento della fase. Quando lo crei, vale come gli altri: va portato a Completo o Approvato.
 
@@ -81,6 +82,7 @@ Quando farli comunque:
 - **Kickoff**: se il cambiamento porta persone nuove, date da concordare o un perimetro da chiarire con il cliente.
 - **Architettura**: se il cambiamento tocca componenti, integrazioni, dati o requisiti non funzionali.
 - **Risk Register**: se il cambiamento è grande, ha scadenze strette o tocca parti critiche del sistema.
+- **Piano di lavoro e Task + Scaffold** (in ogni intervento): se la Feature ha molte storie o un ordine dei task non ovvio, se sviluppa chi conosce poco il progetto, o se il codice si genera con Claude a partire dallo scaffold.
 
 > **Nota:** la catena delle fonti non cambia. Anche in un'evolutiva l'Analisi Funzionale nasce solo dai Requisiti Consolidati e il backlog dall'Analisi Funzionale.
 

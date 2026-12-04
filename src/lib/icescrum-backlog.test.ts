@@ -62,6 +62,9 @@ describe("parseBacklog", () => {
   });
 });
 
+// Le storie del piano sono in ordine di dipendenza, non di CSV: si cercano per ID.
+const story = (plan: ReturnType<typeof planExport>, usId: string) => plan.stories.find((s) => s.usId === usId)!;
+
 describe("planExport", () => {
   it("PSW I01 su iceScrum vuoto: 7 Feature, 18 storie negli sprint 1–5", () => {
     const plan = planExport(rowsOf(PSW), "I01", EMPTY);
@@ -77,7 +80,7 @@ describe("planExport", () => {
     expect(plan.features.every((f) => f.existingId === null)).toBe(true);
     expect(plan.stories).toHaveLength(18);
     expect(plan.skipped).toEqual([]);
-    expect(plan.stories[0]).toMatchObject({
+    expect(story(plan, "F01-US01")).toMatchObject({
       usId: "F01-US01",
       tag: "dst:F01-US01",
       featureCode: "F01",
@@ -93,9 +96,20 @@ describe("planExport", () => {
     ]);
   });
 
+  it("crea ogni storia dopo quella da cui dipende, e per il resto tiene l'ordine del CSV", () => {
+    const order = planExport(rowsOf(PSW), "I01", EMPTY).stories.map((s) => s.usId);
+    // Nel CSV F01-US01 è la prima riga ma dipende da F05-US01: stesso sprint, quindi va creata dopo.
+    expect(order.slice(0, 3)).toEqual(["F05-US01", "F01-US01", "F01-US02"]);
+    for (const s of planExport(rowsOf(PSW), "I01", EMPTY).stories)
+      if (s.dependsOn) expect(order.indexOf(s.dependsOn)).toBeLessThan(order.indexOf(s.usId));
+    // Un ciclo non blocca il piano: le storie restano tutte.
+    const cycle = rowsOf(PSW).map((row) => (row.usId === "F05-US01" ? { ...row, dependsOn: ["F01-US01"] } : row));
+    expect(planExport(cycle, "I01", EMPTY).stories).toHaveLength(18);
+  });
+
   it("da I02 l'intervento entra in tag e nome della Feature", () => {
     const plan = planExport(rowsOf(PSW), "I02", EMPTY);
-    expect(plan.stories[0]).toMatchObject({ tag: "dst:I02-F01-US01", featureCode: "I02-F01" });
+    expect(story(plan, "F01-US01")).toMatchObject({ tag: "dst:I02-F01-US01", featureCode: "I02-F01" });
     expect(plan.features[0]).toMatchObject({ code: "I02-F01", name: "I02-F01 Ricerca e prenotazione" });
     // Le storie di I01 già in iceScrum non contano come già inviate.
     const withI01 = { ...EMPTY, stories: [{ id: 1, uid: 1, name: "Altra", state: 4, tags: ["dst:F01-US01"], permalink: "p" }] };
@@ -112,8 +126,8 @@ describe("planExport", () => {
   it("stima in giorni: va in iceScrum come numero, l'unità nelle note, avviso se mescolata a SP", () => {
     const rows = rowsOf(PSW.replace(",M,Media,5,SP,F05-US01,", ",M,Media,\"0,5\",gg,F05-US01,"));
     const plan = planExport(rows, "I01", EMPTY);
-    expect(plan.stories[0].effort).toBe(0.5);
-    expect(plan.stories[0].notes).toContain("Stima in: gg");
+    expect(story(plan, "F01-US01").effort).toBe(0.5);
+    expect(story(plan, "F01-US01").notes).toContain("Stima in: gg");
     expect(plan.warnings.some((w) => w.includes("mescola unità di stima"))).toBe(true);
   });
 
@@ -124,7 +138,7 @@ describe("planExport", () => {
         .replace(",M,Media,5,SP,F01-US02,NO,,3,", ",M,Media,5,SP,F01-US02,NO,,9,"),
     );
     const plan = planExport(rows, "I01", EMPTY);
-    expect(plan.stories.slice(0, 3).map((s) => [s.effort, s.sprintId])).toEqual([
+    expect(["F01-US01", "F01-US02", "F01-US03"].map((id) => story(plan, id)).map((s) => [s.effort, s.sprintId])).toEqual([
       [null, null],
       [8, null],
       [5, null],
@@ -137,7 +151,7 @@ describe("planExport", () => {
   it("taglia il titolo a 99 caratteri e avvisa", () => {
     const long = "T".repeat(120);
     const plan = planExport(rowsOf(PSW.replace("Cercare sale e postazioni libere", long)), "I01", EMPTY);
-    expect(plan.stories[0].name).toHaveLength(99);
+    expect(story(plan, "F01-US01").name).toHaveLength(99);
     expect(plan.warnings).toContain("Nome tagliato a 99 caratteri: F01-US01.");
   });
 

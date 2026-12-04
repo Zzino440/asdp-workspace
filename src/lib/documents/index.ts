@@ -26,6 +26,7 @@ import {
   validInterventionCode,
 } from "@/lib/interventions";
 import { gateFor } from "@/lib/gates";
+import { backlogFeatures } from "@/lib/icescrum-backlog";
 import { type AsdpRole, ROLE_LABELS } from "@/lib/labels";
 import type { NotificationKind } from "@/lib/notifications";
 import { answerQuestion as withAnswer, optionsOf, questionsOf } from "@/lib/questions";
@@ -82,6 +83,11 @@ async function mapLimited<T, R>(items: T[], fn: (item: T) => Promise<R>) {
   return results;
 }
 
+// Feature del backlog (documents.features): solo per il CSV della T4.1; dopo il gate G1 il Percorso
+// prende da qui le Feature dell'intervento.
+const featuresOf = (path: string, documentType: string | null, content: string) =>
+  documentType === "T4.1" && path.endsWith(".csv") ? backlogFeatures(content) : null;
+
 type IndexContext = {
   project: NonNullable<Awaited<ReturnType<typeof loadProject>>["data"]> & { repo: string };
   docsRoot: string;
@@ -116,6 +122,7 @@ async function indexRows({ project, docsRoot, types }: IndexContext, paths: stri
       intervention: interventionOf(path, docsRoot, documentType ? (scopes.get(documentType) ?? null) : null),
       front_matter: frontMatter,
       questions: questionsOf(body),
+      features: featuresOf(path, documentType, file.content),
       last_commit_id: file.lastCommitId,
       indexed_at: new Date().toISOString(),
     };
@@ -212,7 +219,7 @@ export async function indexPaths(
 export async function listDocuments(supabase: SupabaseClient, projectId: string) {
   const { data } = await supabase
     .from("documents")
-    .select("path, document_type, intervention, front_matter, questions, last_commit_id, indexed_at")
+    .select("path, document_type, intervention, front_matter, questions, features, last_commit_id, indexed_at")
     .eq("project_id", projectId)
     .order("path");
   return data ?? [];
@@ -393,6 +400,7 @@ export async function saveDocument(
     .update({
       front_matter: frontMatter,
       questions: questionsOf(body),
+      features: featuresOf(input.path, indexed.document_type, content),
       last_commit_id: commitId,
       indexed_at: new Date().toISOString(),
     })
@@ -618,6 +626,7 @@ export async function createDocument(
     intervention,
     front_matter: frontMatter,
     questions: questionsOf(body),
+    features: featuresOf(path, documentType, input.content),
     last_commit_id: commitId,
     indexed_at: new Date().toISOString(),
   });

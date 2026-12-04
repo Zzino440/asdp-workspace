@@ -30,8 +30,10 @@ Con la modalità `diretto` la skill salta il gate A e fa tutto in un passaggio: 
 | Gate | Cosa si approva | Chi approva | Quando è superato |
 |---|---|---|---|
 | **G1** · Backlog approvato | Il [Backlog](/guida/t4-1) | PM | Ogni caso d'uso è coperto da User Story, nessuna storia è orfana, le differenze con l'offerta sono spiegate, il piano degli sprint sta nella capacità del team |
-| **G2** · Feature pronta | [Analisi Tecnica](/guida/t4-2) e [Piano di lavoro](/guida/t4-3-index) di una Feature | TL | Componenti, API e dati sono precisi, tutto è coperto da task, i task non hanno dipendenze circolari, il checkpoint è definito, l'effort torna con il backlog |
-| **G3** · Scaffold validato | I [Task + Scaffold](/guida/t4-3-part) di una User Story | TL | Il codice compila, non ci sono segnaposto, la Definition of Done è legata ai criteri di accettazione, la sicurezza è a posto. È anche la Definition of Ready della storia |
+| **G2** · Feature pronta | [Analisi Tecnica](/guida/t4-2) e, se c'è, [Piano di lavoro](/guida/t4-3-index) di una Feature | TL | Componenti, API e dati sono precisi, tutto è coperto da task, i task non hanno dipendenze circolari, il checkpoint è definito, l'effort torna con il backlog |
+| **G3** · Scaffold validato | I [Task + Scaffold](/guida/t4-3-part) di una User Story, se si fanno | TL | Il codice compila, non ci sono segnaposto, la Definition of Done è legata ai criteri di accettazione, la sicurezza è a posto. È anche la Definition of Ready della storia |
+
+Piano di lavoro e Task + Scaffold sono facoltativi: senza piano il G2 approva la sola Analisi Tecnica; il G3 c'è solo per le storie che hanno il loro Task + Scaffold.
 
 **G2 si fa in una sola seduta.** Il TL valida insieme Analisi Tecnica e Piano di lavoro: due pagine senza codice, dove correggere costa poco. Un errore che passa il G2 si moltiplica in tutti i file di codice generati dopo.
 

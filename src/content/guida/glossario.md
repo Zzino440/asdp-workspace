@@ -25,7 +25,7 @@ Le parole che incontri nei documenti ASDP, nelle skill e nell'app, in ordine alf
 - **D[N] (domanda aperta)**: una domanda numerata che una skill lascia nel documento quando le fonti non bastano. Si chiude spuntando una casella. Vedi [Domande D[N]](/guida/domande-aperte).
 - **Da fare**: lo stato di un documento previsto ma non ancora iniziato.
 - **Definition of Done (DoD)**: i criteri per dire che una User Story è finita: task completati, test passati, review fatta. Nel gate G3 deve essere legata ai criteri di accettazione.
-- **Definition of Ready (DoR)**: i criteri per dire che una User Story è pronta per lo sviluppo. Coincide con il [gate G3](/guida/gate).
+- **Definition of Ready (DoR)**: i criteri per dire che una User Story è pronta per lo sviluppo. Coincide con il [gate G3](/guida/gate), dove si fa il Task + Scaffold.
 - **Diretto**: la modalità di una skill che fa tutto in un passaggio, senza fermarsi al gate A. Vedi [Gate](/guida/gate).
 
 ### E
@@ -46,7 +46,7 @@ Le parole che incontri nei documenti ASDP, nelle skill e nell'app, in ordine alf
 
 ### I
 
-- **iceScrum**: lo strumento in cui si gestiscono backlog e sprint. Dopo il gate G1 il PM ci invia le storie del backlog dall'app, con **Invia a iceScrum**. Vedi [T4.1](/guida/t4-1).
+- **iceScrum**: lo strumento in cui si gestiscono backlog e sprint. Dopo il gate G1 il PM ci invia le storie del backlog dall'app, con **Invia a iceScrum**; poi l'app ne legge sprint e stato delle storie. Vedi [T4.1](/guida/t4-1).
 - **In corso**: lo stato di un documento in lavorazione. Le skill lasciano sempre questo stato.
 - **Invarianti**: componenti, API e modello dati fissati nell'[Analisi Tecnica](/guida/t4-2). Chi sviluppa non li cambia: se servisse, rifiuta il task.
 

@@ -121,6 +121,33 @@ describe("percorso critico", () => {
     expect(done.steps.at(-1)).toMatchObject({ status: "done", start: 3, end: 7, delay: 0, critical: false });
   });
 
+  it("dopo il gate G1 il piano ha ogni Feature del backlog, anche senza documenti", () => {
+    const types = [type("T4.1", 4), type("T4.2", 4, ["T4.1"], { per_feature: true })];
+    const documents = [
+      doc("asdp/backlog/T4.1-BACKLOG.md", "T4.1", "Approvato"),
+      { ...doc("asdp/backlog/T4.1-BACKLOG.csv", "T4.1", ""), features: [{ code: "F01", name: "Uno" }, { code: "F02", name: "Due" }] },
+    ];
+    const [p] = plan(input({ types, documents, defaults: { "T4.2": 2 } }));
+    expect(p.intervention.firstFeatureOnly).toBe(false);
+    expect(p.steps.filter((s) => s.status !== "done").map((s) => s.id)).toEqual(["T4.2|F01", "T4.2|F02", "DEV|F01", "DEV|F02"]);
+  });
+
+  it("lo sviluppo letto dallo strumento non parte prima del primo sprint né dei documenti, e non si modifica", () => {
+    const types = [type("T4.1", 4), type("T4.2", 4, ["T4.1"], { per_feature: true })];
+    const documents = [doc("asdp/delivery/F01/T4.2-F01.md", "T4.2", "Da fare")];
+    const work = { intervention_id: "id-I01", feature: "F01", days: 5, started_on: null, done_on: null, tracked: true };
+    const base = { types, documents, defaults: { "T4.1": 1, "T4.2": 2 } };
+    // Documenti pronti il giorno 3; lo sprint parte lunedì 23 novembre (giorno 10).
+    const [late] = plan(input({ ...base, work: [{ ...work, planned_start: "2026-11-23" }] }));
+    expect(late.steps.at(-1)).toMatchObject({ id: "DEV|F01", tracked: true, start: 10, end: 15, editable: false, estimated: true });
+    // Sprint già partito (9 novembre): lo sviluppo aspetta comunque i documenti.
+    const [early] = plan(input({ ...base, work: [{ ...work, planned_start: "2026-11-09" }] }));
+    expect(early.steps.at(-1)).toMatchObject({ start: 3, end: 8, editable: false });
+    // A mano resta modificabile.
+    const [manual] = plan(input({ ...base, work: [{ ...work, tracked: false }] }));
+    expect(manual.steps.at(-1)).toMatchObject({ tracked: false, editable: true });
+  });
+
   it("un facoltativo che manca non è un passo né un prerequisito", () => {
     const types = [type("T1.4", 1), type("T2.2", 2, ["T1.4"], { optional_for: ["evolutiva"] }), type("T2.4", 2), type("T4.2", 4, ["T2.2"])];
     const [p] = plan(input({ types, interventions: [intervention("I01", { nature: "evolutiva" })], defaults: { "T1.4": 2, "T2.4": 1, "T4.2": 1 } }));

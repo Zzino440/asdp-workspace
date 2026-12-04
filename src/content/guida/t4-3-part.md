@@ -1,4 +1,4 @@
-Il file Task + Scaffold contiene i task di una User Story pronti per lo sviluppo. Per ogni task del [Piano di lavoro](/guida/t4-3-index) ci sono il codice scaffold, scritto secondo i pattern reali del progetto, e la Definition of Done, legata ai criteri di accettazione dell'[Analisi Tecnica](/guida/t4-2). Se ne fa uno per User Story, dopo l'approvazione del piano. Il TL lo approva al gate G3.
+Il file Task + Scaffold contiene i task di una User Story pronti per lo sviluppo. Per ogni task del [Piano di lavoro](/guida/t4-3-index) ci sono il codice scaffold, scritto secondo i pattern reali del progetto, e la Definition of Done, legata ai criteri di accettazione dell'[Analisi Tecnica](/guida/t4-2). Se ne fa uno per User Story, dopo l'approvazione del piano. Il TL lo approva al gate G3. È **facoltativo**, come il Piano di lavoro da cui parte: si fa quando serve (vedi [Percorso](/guida/percorso)).
 
 ## A cosa serve
 
