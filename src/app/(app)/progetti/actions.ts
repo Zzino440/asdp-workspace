@@ -164,6 +164,8 @@ const projectUpdateSchema = z.object({
   status: z.enum(["aperto", "in_presidio", "in_attesa", "chiuso"]),
   framework_version: z.string().trim().min(1),
   gitlab_project_path: z.string().trim().optional(),
+  // Il campo c'è solo con l'integrazione iceScrum accesa: se manca, la colonna non si tocca.
+  icescrum_project_key: z.string().trim().max(100).optional().transform((v) => (v === undefined ? undefined : v || null)),
   ...detailsSchema,
 });
 

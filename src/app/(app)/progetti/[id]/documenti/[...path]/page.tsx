@@ -8,6 +8,7 @@ import { AskClaudeMenu } from "../ask-claude-menu";
 import { CompareSelect } from "../compare-select";
 import { DocumentWorkspace } from "../document-workspace";
 import { MarkSeen } from "../mark-seen";
+import { IceScrumSend } from "../../icescrum-send";
 import { RememberIntervention } from "../../remember-intervention";
 import { ContentSkeleton, HeaderSkeleton } from "@/components/skeletons";
 import { Markdown } from "@/components/markdown";
@@ -21,6 +22,7 @@ import { phaseFolderName, publicationStatus } from "@/lib/documents/publish";
 import { SUPPORT_FOLDER, SUPPORT_TYPE } from "@/lib/document-type";
 import { gateFor } from "@/lib/gates";
 import { guidaHrefForType } from "@/lib/guida";
+import { icescrumEnabled } from "@/lib/icescrum";
 import { PageHelp } from "@/components/page-help";
 import { FRONT_MATTER_LABELS, PHASES } from "@/lib/labels";
 import { type BlockDiff, diffBlocks } from "@/lib/markdown-splice";
@@ -50,6 +52,9 @@ export async function generateMetadata({ params }: PageProps<"/progetti/[id]/doc
   const code = (data?.projects as unknown as { code: string } | null)?.code;
   return { title: [data?.titolo || filePath.split("/").pop(), code].filter(Boolean).join(" · ") };
 }
+
+// L'invio del backlog a iceScrum (azione lanciata da questa pagina) fa un centinaio di chiamate in fila.
+export const maxDuration = 300;
 
 export default function DocumentoPage({ params, searchParams }: PageProps<"/progetti/[id]/documenti/[...path]">) {
   return (
@@ -111,7 +116,9 @@ async function DocumentView({
     cookies(),
   ]);
   if (!document) notFound();
-  const [level, publication, { data: locations }, reviews, ai] = await Promise.all([
+  // «Invia a iceScrum»: solo sul CSV del backlog, con l'integrazione accesa, per admin o PM del progetto.
+  const backlogCsv = isBacklogCsv(document.path, document.documentType);
+  const [level, publication, { data: locations }, reviews, ai, canSendBacklog] = await Promise.all([
     documentLevel(supabase, id, document.documentType),
     publicationStatus(supabase, id, document.path, document.lastCommitId),
     supabase.from("project_file_locations").select("id, label").eq("project_id", id).order("created_at"),
@@ -119,6 +126,13 @@ async function DocumentView({
     // (documentStatus, la stessa regola del Percorso); tutti, le etichette della Cronologia.
     listReviews(supabase, id, document.path),
     aiEnabled(supabase),
+    backlogCsv
+      ? Promise.all([
+          icescrumEnabled(supabase),
+          supabase.rpc("is_admin"),
+          supabase.rpc("has_project_role", { p_project_id: id, p_roles: ["pm"] }),
+        ]).then(([enabled, admin, pm]) => enabled && Boolean(admin.data || pm.data))
+      : false,
   ]);
   const lastReview = reviews[0];
   const reviewOf = new Map(reviews.map((r) => [r.commit_id as string, r.kind as keyof typeof REVIEW_LABELS]));
@@ -343,14 +357,24 @@ async function DocumentView({
             )}
             {document.path.endsWith(".csv") ? (
               <>
-                <a
-                  href={`data:text/csv;charset=utf-8,${encodeURIComponent(document.content)}`}
-                  download={fileName}
-                  className={cn(buttonVariants({ variant: "outline", size: "sm" }), "self-start")}
-                >
-                  <Download />
-                  Scarica {fileName}
-                </a>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={`data:text/csv;charset=utf-8,${encodeURIComponent(document.content)}`}
+                    download={fileName}
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    <Download />
+                    Scarica {fileName}
+                  </a>
+                  {canSendBacklog &&
+                    (parent?.front_matter?.stato === "Approvato" ? (
+                      <IceScrumSend projectId={id} path={document.path} />
+                    ) : (
+                      <span className="text-sm text-muted-foreground">
+                        Si invia a iceScrum dopo l&apos;approvazione del backlog (gate G1).
+                      </span>
+                    ))}
+                </div>
                 <CsvTable content={document.content} />
               </>
             ) : (

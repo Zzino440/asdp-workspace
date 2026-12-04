@@ -20,6 +20,7 @@ type Project = {
   description: string | null;
   start_date: string | null;
   end_date: string | null;
+  icescrum_project_key: string | null;
 };
 
 const initialState: FormState = { error: null };
@@ -29,7 +30,8 @@ const statusItems = toItems(PROJECT_STATUS_LABELS);
 // Impostazioni › Generale: dati del progetto, modificabili da admin e PM (lo decide la RLS). La
 // repo documenti la cambia solo l'admin (si verifica e si reindicizza); branch e cartella no. Natura e
 // fase sono degli interventi: si gestiscono nella scheda Percorso.
-export function ProjectSettingsForm({ project, isAdmin }: { project: Project; isAdmin: boolean }) {
+// icescrum: l'integrazione è accesa (Amministrazione → Impostazioni); spenta, il campo non c'è.
+export function ProjectSettingsForm({ project, isAdmin, icescrum }: { project: Project; isAdmin: boolean; icescrum: boolean }) {
   const [state, formAction, pending] = useActionState(
     (prev: FormState, formData: FormData) => updateProject(project.id, prev, formData),
     initialState,
@@ -55,6 +57,15 @@ export function ProjectSettingsForm({ project, isAdmin }: { project: Project; is
       />
       <Field id="start_date" label="Inizio previsto" type="date" defaultValue={project.start_date ?? ""} />
       <Field id="end_date" label="Fine prevista" type="date" defaultValue={project.end_date ?? ""} />
+      {icescrum && (
+        <Field
+          id="icescrum_project_key"
+          label="Progetto iceScrum"
+          defaultValue={project.icescrum_project_key ?? ""}
+          maxLength={100}
+          hint="Codice del progetto in iceScrum (es. ASDPTEST): lì arriva il backlog con «Invia a iceScrum»."
+        />
+      )}
       <div className="flex flex-col gap-2 sm:col-span-2 xl:col-span-3">
         <Label htmlFor="description">Descrizione</Label>
         <Textarea id="description" name="description" rows={3} defaultValue={project.description ?? ""} />

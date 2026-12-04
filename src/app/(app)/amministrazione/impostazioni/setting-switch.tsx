@@ -2,11 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { Switch } from "@/components/ui/switch";
-import { setAiEnabled, setCriticalPathEnabled } from "./actions";
+import { setAiEnabled, setCriticalPathEnabled, setIcescrumEnabled } from "./actions";
 
 const SETTINGS = {
   ai: { label: "Funzioni AI", set: setAiEnabled },
   criticalPath: { label: "Percorso critico", set: setCriticalPathEnabled },
+  icescrum: { label: "iceScrum", set: setIcescrumEnabled },
 };
 
 export function SettingSwitch({ setting, checked, disabled }: { setting: keyof typeof SETTINGS; checked: boolean; disabled?: boolean }) {

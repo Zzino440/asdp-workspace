@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { icescrumEnabled } from "@/lib/icescrum";
 import { graphClient, microsoftEnabled, teamOfDrive } from "@/lib/microsoft";
 import { createClient } from "@/lib/supabase/server";
 import { gitlabCreationEnabled, teamMemberSuggestions } from "@/lib/workspace";
@@ -35,12 +36,13 @@ async function Settings({
   if (!canManage) notFound();
 
   const supabase = await createClient();
-  const [{ data: people }, { data: folders }, { data: canCreate }] = await Promise.all([
+  const [{ data: people }, { data: folders }, { data: canCreate }, icescrum] = await Promise.all([
     supabase.from("profiles").select("id, full_name, email").neq("status", "sospeso").order("full_name"),
     microsoftEnabled()
       ? supabase.from("project_file_locations").select("id, label, web_url, drive_id").eq("project_id", id).order("created_at")
       : { data: null },
     supabase.rpc("can_create_projects"),
+    icescrumEnabled(supabase),
   ]);
   // Team da proporre: quello appena scelto (?membri=) o quello della prima cartella collegata.
   const suggested = membri || folders?.length ? await suggestions(membri ?? null, folders?.[0]?.drive_id ?? null) : null;
@@ -48,7 +50,7 @@ async function Settings({
   return (
     <div className="flex max-w-5xl flex-col divide-y divide-border">
       <Section id="generale" title="Generale" description="Dati del progetto e repo dei documenti ASDP.">
-        <ProjectSettingsForm project={project} isAdmin={isAdmin} />
+        <ProjectSettingsForm project={project} isAdmin={isAdmin} icescrum={icescrum} />
       </Section>
 
       <Section id="team" title="Team" description="I ruoli decidono chi modifica e chi approva ogni documento.">
