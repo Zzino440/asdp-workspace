@@ -74,6 +74,10 @@
   nella tabella Progetti. L'avviso «L'app non ha accesso a questa repo» (`repositories.tsx`) va scritto in chiaro.
 - [ ] **Chiamate di troppo**: `get_project` dell'MCP fa una RPC `document_level` per tipo (circa 14);
   `markDocumentRead` ricalcola tutte le notifiche a ogni apertura di documento, oltre al layout.
+- [ ] **MCP: ogni revisione copia il documento intero nel contesto** (2026-12-04, T4.2-F05 su PSW: circa 10k token
+  a copia, 5 copie per applicare 6 D[N]). `update_document` vuole tutto il file anche per poche righe e
+  `read_document` restituisce sempre `content` intero. Servono sostituzioni «vecchio → nuovo testo» con
+  `last_commit_id` e una lettura leggera (solo `questions` e `last_commit_id`, o una sezione).
 - [ ] **«Passa alla Fase N» non dice cosa non è approvato**: la fase avanza con documenti Completo che non hanno
   passato il gate, e la finestra di conferma non li elenca (`advance-phase.tsx`).
 - [ ] **T1.4: conteggio delle domande del consolidato** (2026-12-01): la riga «N domande dei Requisiti Consolidati
