@@ -14,14 +14,16 @@ backlog a iceScrum, non unita; 0.67.0 in `master`, pushata con tag: Percorso cri
 ## Dove siamo
 
 - **Versione**: `0.67.0` su `master`, pushata con tag. La storia di ogni versione è nel CHANGELOG.
-- **In corso, ramo `feat/icescrum-backlog` (ROADMAP 30, 0.68.0, commit locali, non unito né pushato)**: invio del
+- **In corso, ramo `feat/icescrum-backlog` (ROADMAP 30, 0.68.0, pushato, non unito)**: invio del
   backlog a iceScrum scritto per intero: migrazione `icescrum` (solo in locale), client (`src/lib/icescrum.ts`),
   regole pure con test (`src/lib/icescrum-backlog.ts`), servizio (`src/lib/documents/icescrum.ts`), dialogo sul CSV,
   campo «Progetto iceScrum», interruttore in Amministrazione → Impostazioni (spento di default), Guida. Disegno ed
-  esiti delle prove sull'API in `docs/INTEGRAZIONE-ICESCRUM.md`. **Non fatta**: la prova nel browser (elenco in «Da
-  provare»). Fuori da questo ramo: i «Passi successivi» del documento e il `check` (`TODO.md`).
+  esiti delle prove sull'API in `docs/INTEGRAZIONE-ICESCRUM.md`. Invio provato nel browser (CHANGELOG 0.68.0); le
+  prove rimaste sono in «Da provare». Fuori da questo ramo: i «Passi successivi» del documento e il `check` (`TODO.md`).
 - **iceScrum, ambiente di prova**: progetto `ASDPTEST` su `https://icescrum.dstech.info/icescrum`, Release 1 con 6
-  sprint, vuoto dopo le prove sull'API. In `.env.local` servono `ICESCRUM_URL` e `ICESCRUM_TOKEN_KEY`;
+  sprint. Contiene 3 Feature e 7 storie create dalle prove nel browser; il CSV T4.1 di PSW I01 è ridotto a 7 righe (con
+  la Feature di prova F08) e ha i loro ID. Pulizia di entrambi solo con l'ok di Lorenzo. In `.env.local` servono
+  `ICESCRUM_URL` (con `/icescrum` in fondo) e `ICESCRUM_TOKEN_KEY`;
   `ICESCRUM_TOKEN` (token personale di Lorenzo, usato solo dagli script di prova) va tolto a prove finite.
 - **Percorso critico (0.66.0–0.67.0, in `master`)**: `DESIGN.md` allineato; l'artifact del design system no (scheda
   del componente «Piano a barre»), con l'ok di Lorenzo. Manca la prova su un intervento lungo (vista a settimane).
@@ -79,11 +81,11 @@ Funzioni in `master` o sul ramo in corso non ancora provate fino in fondo, con l
 su PSW, mai su PFS. Una voce provata si cancella.
 
 - Invio a iceScrum (0.68.0, ramo `feat/icescrum-backlog`), su PSW I01 verso `ASDPTEST`, come `admin@asdp.test`:
-  interruttore spento (niente pulsante né campo, azione rifiutata) e disattivato senza variabili;
-  collegare il token (lo incolla Lorenzo; «Progetto iceScrum» di PSW è già `ASDPTEST`); anteprima (7 Feature,
-  18 storie, avviso sulle dipendenze multiple); invio e controllo in iceScrum (sprint 1–5); CSV con gli ID; secondo
-  invio senza creazioni; utente AF senza pulsante; intestazione del CSV cambiata; una storia senza stima. Poi pulizia
-  di `ASDPTEST` e degli ID nel CSV di PSW, con l'ok di Lorenzo.
+  interruttore spento (niente pulsante né campo, azione rifiutata) e disattivato senza variabili; utente AF senza
+  pulsante; intestazione del CSV cambiata; una storia senza stima; righe già in iceScrum ma senza ID nel CSV (ID
+  ritrovati dal tag); invio delle 18 storie intere; un intervento I02 (provato solo con i test unitari). Dopo i
+  commit `7d7917c` e `cc23fc8` (menu dei progetti, storie per sprint nell'anteprima) tsc, lint, test e build non sono
+  stati rilanciati. Poi pulizia di `ASDPTEST` e del CSV di PSW, con l'ok di Lorenzo.
 - Percorso critico (0.66.0, in `master`), su PSW: «Salva piano» dopo aver cambiato una durata
   (il 2026-12-03 sul server di sviluppo già aperto dava «Cannot read properties of undefined (reading 'apply')» e un
   errore di idratazione sulle schede: ipotesi non confermata, moduli vecchi lato server; riprovare dopo un riavvio

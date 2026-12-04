@@ -59,8 +59,10 @@
 - API di iceScrum provata su `ASDPTEST` con script (dati di prova creati ed eliminati): esiti nella tabella di
   `docs/INTEGRAZIONE-ICESCRUM.md`.
 - Browser, su PSW in locale: interruttore in Amministrazione → Impostazioni, campo «Progetto iceScrum» salvato,
-  messaggio senza progetto impostato, richiesta del token. **Non ancora provati**: anteprima, invio verso `ASDPTEST`,
-  ritorno degli ID nel CSV, secondo invio (`docs/STATO.md`, «Da provare»).
+  messaggio senza progetto impostato, richiesta del token, anteprima. Invio verso `ASDPTEST` di un CSV ridotto a 5
+  storie: 2 Feature, 5 storie pianificate negli sprint 1 e 3 con tag e dipendenze, ID tornati nel CSV; secondo invio
+  «niente da inviare»; terzo invio dopo aver aggiunto una Feature con 2 storie: create solo quelle, con la dipendenza
+  verso una storia già in iceScrum, ID solo sulle righe nuove. Le prove ancora aperte sono in `docs/STATO.md`.
 
 ## [0.67.0] 2026-12-03 — Interruttore del Percorso critico
 
