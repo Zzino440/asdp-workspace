@@ -35,11 +35,13 @@ Quando una Feature entra in sprint, non prima, il TL lancia `/asdp:t4-2-technica
 
 ### 3. Piano di lavoro e gate G2
 
+Il Piano di lavoro e il Task + Scaffold sono **facoltativi**: nel Percorso hanno l'etichetta **Facoltativo** e, finché non ci sono, non sono il prossimo passo né arretrati. Il TL li fa quando servono (vedi [Il percorso di un'evolutiva](/guida/percorso) per quando conviene farli). Senza Piano di lavoro il G2 approva la sola Analisi Tecnica e la Feature è pronta per lo sviluppo.
+
 Chiuse le [domande D[N]](/guida/domande-aperte) dell'Analisi Tecnica, il TL lancia `/asdp:t4-3-index-work-plan`: task, ordine, dipendenze, fondamenta con il loro checkpoint. Al **gate G2** il TL approva Analisi Tecnica e piano **nella stessa seduta**. È il gate che conta di più: un errore che lo supera si moltiplica nel codice generato.
 
 ### 4. Task + Scaffold e gate G3
 
-Dopo il G2 il TL lancia `/asdp:t4-3-part-task-scaffold`, **una User Story alla volta**. Al **gate G3** valida il codice: compilabile, senza segnaposto, con la Definition of Done legata ai criteri di accettazione.
+Se c'è il Piano di lavoro, dopo il G2 il TL può lanciare `/asdp:t4-3-part-task-scaffold`, **una User Story alla volta**. Al **gate G3** valida il codice: compilabile, senza segnaposto, con la Definition of Done legata ai criteri di accettazione.
 
 > **Nota:** la Guida riporta le regole per chi esegue (il Contratto di esecuzione) in ogni file di Task + Scaffold. Con le skill stanno una volta sola nel Piano di lavoro.
 
@@ -61,11 +63,11 @@ Chi esegue riceve il piano e il file della sua User Story. Fa prima i task di fo
 **Per ogni Feature entrata in sprint** (dopo il G1 il Percorso le elenca tutte, dal CSV del backlog)
 
 - [ ] Analisi Tecnica con invarianti precise e punti aperti chiusi
-- [ ] Piano di lavoro senza cicli, fondamenta e checkpoint definiti
+- [ ] Piano di lavoro, se c'è, senza cicli, fondamenta e checkpoint definiti
 - [ ] Effort riconciliato con il backlog
-- [ ] Gate G2: Analisi Tecnica e piano validati nella stessa seduta
+- [ ] Gate G2: Analisi Tecnica e piano, se c'è, validati nella stessa seduta
 
-**Per ogni User Story**
+**Per ogni User Story che ha il suo Task + Scaffold**
 
 - [ ] Scaffold generato, compilabile, senza segnaposto
 - [ ] Definition of Done legata ai criteri di accettazione

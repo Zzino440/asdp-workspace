@@ -1,4 +1,4 @@
-Il Piano di lavoro divide una Feature in task: dice quali task servono per ogni User Story, in che ordine si fanno e quali vanno verificati per primi. Claude lo ricava dall'[Analisi Tecnica](/guida/t4-2) della stessa Feature, senza scrivere codice. Il TL lo approva al gate G2, nella stessa seduta dell'Analisi Tecnica.
+Il Piano di lavoro divide una Feature in task: dice quali task servono per ogni User Story, in che ordine si fanno e quali vanno verificati per primi. Claude lo ricava dall'[Analisi Tecnica](/guida/t4-2) della stessa Feature, senza scrivere codice. Il TL lo approva al gate G2, nella stessa seduta dell'Analisi Tecnica. È **facoltativo**: si fa quando serve (vedi [Percorso](/guida/percorso)); senza piano il G2 approva la sola Analisi Tecnica.
 
 ## A cosa serve
 

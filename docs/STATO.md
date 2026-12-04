@@ -20,6 +20,8 @@
   Restano le prove in «Da provare»; poi `check`, Dashboard e passo B.
   - Decisioni: token personale; niente Dashboard; Sviluppo non iniziato = non prima dei documenti né del primo
     sprint, durata dal primo all'ultimo sprint; con lo strumento collegato le date non si modificano a mano.
+  - Sullo stesso ramo (2026-12-04, decisione di Lorenzo): Piano di lavoro e Task + Scaffold (T4.3) facoltativi per
+    entrambe le nature (migrazione `20261204161910_delivery_t4_3_optional` e Guida). Non visto nel Percorso del browser.
   - Da vedere con Lorenzo: dopo il G1 «Puoi anticipare» nel Percorso elenca una riga per Feature (tre su PSW,
     sette con il backlog intero); ogni apertura di Percorso e Percorso critico aspetta due letture da iceScrum
     (al massimo 8 secondi), senza cache.
@@ -55,7 +57,7 @@
   2026-12-04). Vercel
   fa il deploy da `master`; non è stato controllato che il deploy sia quello dell'ultimo push. Dati: solo il
   progetto `1234` e un utente; PSW va ricreato per le prove Teams. Usare solo `asdp-workspace.vercel.app`.
-- **DB locale**: 47 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
+- **DB locale**: 48 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
   `asdp-sandbox/psw/adsp`, Lorenzo PM e TL, intervento I02). `admin@asdp.test` non ha un account Microsoft collegato.
 - **pgTAP**: passano tutti, in CI e in locale anche con i dati oltre il seed.
   Il 2026-12-03 in locale `intervention_rules.test.sql` fallisce (anche il 2026-12-04): PFS I01 è alla Fase 0 nel DB locale,
@@ -64,7 +66,8 @@
   (D2 aperta) e `PSW-FunctionalAnalysis-TEST.md` (punti aperti nel formato senza caselle); da eliminare quando non servono.
 - **Rami**: lo sviluppo parte da `master` su un ramo `feat/` proprio; quelli già uniti si eliminano
   (`git branch --merged master`).
-- **Plugin `asdp`** in `dst-claude-skills`: `main` a 0.24.0 (con `coherence-review`), skill che salvano via MCP verso
+- **Plugin `asdp`** in `dst-claude-skills`: ramo `feature/t4-3-facoltativi` (0.24.1, T4.3 facoltativi nelle skill t4-1,
+  t4-2, t4-3-*), un commit, non unito né pushato. `main` a 0.24.0 (con `coherence-review`), skill che salvano via MCP verso
   `https://asdp-workspace.vercel.app/api/mcp`; `feature/ai-estimate` ha un commit fuori da `main`. `main` a 0.23.0
   (T1.4 senza D[N], opzione «Da decidere più avanti», p1-3 che propone di aggiornare la T1.4), pushato con tag.
   Il `main` locale ha le cartelle eval cancellate e non committate: per decisione di Lorenzo restano così, fuori dai
@@ -147,7 +150,7 @@ su PSW, mai su PFS. Una voce provata si cancella.
 - **iceScrum** (dalla 0.68.0; migrazioni già sul cloud dal 2026-12-04): su Vercel `ICESCRUM_URL` (`https://icescrum.dstech.info/icescrum`) e **`ICESCRUM_TOKEN_KEY`** come
   "Sensitive", chiave nuova diversa da quella locale e da non cambiare dopo (altrimenti ognuno reinserisce il
   token); poi accendere l'interruttore «iceScrum» in Amministrazione → Impostazioni.
-- **Feature dal backlog** (0.69.0): migrazione `20261204154745_document_features` da spingere **prima** del deploy
+- **Feature dal backlog** (0.69.0): migrazioni `20261204154745_document_features` e `20261204161910_delivery_t4_3_optional` da spingere **prima** del deploy
   di `master` (l'elenco dei documenti legge `documents.features`: senza la colonna Percorso e lista Progetti restano
   vuoti, come successe con la 0.67.0); poi «Reindicizza da GitLab» su ogni progetto con un backlog approvato.
 - **PDF dell'export** su Vercel (Chromium).
