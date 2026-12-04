@@ -67,7 +67,7 @@
 - **Rami**: lo sviluppo parte da `master` su un ramo `feat/` proprio; quelli già uniti si eliminano
   (`git branch --merged master`).
 - **Plugin `asdp`** in `dst-claude-skills`: ramo `feature/t4-3-facoltativi` (0.24.1, T4.3 facoltativi nelle skill t4-1,
-  t4-2, t4-3-*), un commit, non unito né pushato. `main` a 0.24.0 (con `coherence-review`), skill che salvano via MCP verso
+  t4-2, t4-3-*), un commit, pushato, non unito in `main`. `main` a 0.24.0 (con `coherence-review`), skill che salvano via MCP verso
   `https://asdp-workspace.vercel.app/api/mcp`; `feature/ai-estimate` ha un commit fuori da `main`. `main` a 0.23.0
   (T1.4 senza D[N], opzione «Da decidere più avanti», p1-3 che propone di aggiornare la T1.4), pushato con tag.
   Il `main` locale ha le cartelle eval cancellate e non committate: per decisione di Lorenzo restano così, fuori dai
