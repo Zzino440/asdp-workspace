@@ -38,6 +38,8 @@ su GitLab ha `icescrum_id` e `icescrum_uid` compilati; un secondo invio non crea
 | Feature e release | `GET …/feature`, `GET …/release` | elenchi; la release ha `id`, `name`, `state`, `orderNumber` |
 | Stima fuori serie | `effort` 4 e 0.5 | accettati tutti e due |
 | Pianificare con dipendenza | `plan` su una storia che ha già `dependsOn` verso una non pianificata | 400: per questo si pianifica prima e le dipendenze si mettono dopo |
+| Nomi doppi | seconda storia o seconda Feature con lo stesso nome nel progetto | 400 «a story with the same name already exists»: la storia si salta e l'invio va avanti |
+| Nome lungo | storia con nome di 100 caratteri | accettato (il taglio a 99 resta, per prudenza) |
 | Link | campo `permalink` della storia | `https://icescrum.dstech.info/icescrum/p/ASDPTEST-<uid>` |
 | Eliminare | `POST …/story/{id}/unPlan`, `DELETE …/story/{id}`, `DELETE …/feature/{id}` | 204 (solo per ripulire le prove) |
 
@@ -72,6 +74,10 @@ Autenticazione: header `x-icescrum-token`, token personale dal profilo iceScrum.
 - **Niente doppioni**: si salta una riga con `icescrum_id` già compilato o con il suo tag già
   presente in iceScrum (riprende un invio interrotto e riporta l'ID). Limite: le storie inserite a mano in
   iceScrum non hanno il tag, quindi l'invio non le riconosce e le crea di nuovo.
+- **Creazione rifiutata**: iceScrum non accetta due storie (o due Feature) con lo stesso nome nel progetto.
+  L'anteprima avvisa dei titoli già usati; l'invio salta quella storia, lo dice nell'esito e va avanti. Lo stesso
+  per una stima o uno sprint rifiutati. Solo un errore che non riguarda la singola storia (rete, accesso) ferma
+  l'invio.
 - **Ritorno degli ID**: alla fine, anche se l'invio si è fermato a metà, un commit sul CSV scrive
   `icescrum_id,icescrum_uid` delle righe create. Si cambiano solo gli ultimi due campi di ogni riga, il resto
   del file resta identico.

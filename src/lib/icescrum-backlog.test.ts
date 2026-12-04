@@ -98,7 +98,7 @@ describe("planExport", () => {
     expect(plan.stories[0]).toMatchObject({ tag: "dst:I02-F01-US01", featureCode: "I02-F01" });
     expect(plan.features[0]).toMatchObject({ code: "I02-F01", name: "I02-F01 Ricerca e prenotazione" });
     // Le storie di I01 già in iceScrum non contano come già inviate.
-    const withI01 = { ...EMPTY, stories: [{ id: 1, uid: 1, state: 4, tags: ["dst:F01-US01"], permalink: "p" }] };
+    const withI01 = { ...EMPTY, stories: [{ id: 1, uid: 1, name: "Altra", state: 4, tags: ["dst:F01-US01"], permalink: "p" }] };
     expect(planExport(rowsOf(PSW), "I02", withI01).stories).toHaveLength(18);
   });
 
@@ -141,6 +141,14 @@ describe("planExport", () => {
     expect(plan.warnings).toContain("Nome tagliato a 99 caratteri: F01-US01.");
   });
 
+  it("avvisa se un titolo è già usato, nel CSV o in iceScrum", () => {
+    const ice = { ...EMPTY, stories: [{ id: 1, uid: 1, name: "Cambiare lingua", state: 2, tags: [], permalink: "p" }] };
+    const rows = rowsOf(PSW.replace("Prenotare una postazione", "Prenotare una sala ricorrente"));
+    expect(planExport(rows, "I01", ice).warnings).toContain(
+      "Titolo già usato da un'altra storia: iceScrum non accetta doppioni, non verranno create (F01-US04, F07-US02).",
+    );
+  });
+
   it("secondo invio: con gli ID nel CSV non crea niente", () => {
     const rows = rowsOf(PSW);
     const ids = new Map(rows.map((row, index) => [row.usId, { id: 500 + index, uid: index + 1 }]));
@@ -155,9 +163,9 @@ describe("planExport", () => {
     const ice = {
       ...EMPTY,
       stories: [
-        { id: 900, uid: 12, state: 4, tags: ["dst:F01-US01"], permalink: "https://ice/p/X-12" },
+        { id: 900, uid: 12, name: "Già inviata 1", state: 4, tags: ["dst:F01-US01"], permalink: "https://ice/p/X-12" },
         // Creata e accettata, poi l'invio si è fermato: il CSV la vuole pianificata.
-        { id: 901, uid: 13, state: 2, tags: ["altro", "dst:F01-US02"], permalink: "https://ice/p/X-13" },
+        { id: 901, uid: 13, name: "Già inviata 2", state: 2, tags: ["altro", "dst:F01-US02"], permalink: "https://ice/p/X-13" },
       ],
     };
     const plan = planExport(rowsOf(PSW), "I01", ice);

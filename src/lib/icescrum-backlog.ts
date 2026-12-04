@@ -130,7 +130,7 @@ export function storyNotes(row: BacklogRow) {
 // Stato di iceScrum letto prima dell'invio; sprints sono quelli della release scelta.
 export type IceState = {
   features: { id: number; name: string }[];
-  stories: { id: number; uid: number; state: number; tags: string[]; permalink: string }[];
+  stories: { id: number; uid: number; name: string; state: number; tags: string[]; permalink: string }[];
   sprints: { id: number; orderNumber: number }[];
 };
 
@@ -228,7 +228,14 @@ export function planExport(rows: BacklogRow[], intervention: string, ice: IceSta
   const manyDependencies = which((row) => row.dependsOn.length > 1);
   const unknownDependencies = which((row) => row.dependsOn.some((id) => !ids.has(id)));
   const incomplete = skipped.filter((story) => story.incomplete).map((story) => story.usId);
+  // iceScrum rifiuta una storia con il nome di un'altra del progetto (anche di un altro intervento).
+  const taken = new Set(ice.stories.map((story) => story.name));
+  const sameName = stories
+    .filter((story, index) => taken.has(story.name) || stories.findIndex((other) => other.name === story.name) < index)
+    .map((story) => story.usId);
   const warnings = [
+    sameName.length &&
+      `Titolo già usato da un'altra storia: iceScrum non accetta doppioni, non verranno create (${list(sameName)}).`,
     noEstimate.length && `Senza stima, restano Accepted e non si pianificano: ${list(noEstimate)}.`,
     noSprint.length && `Senza sprint, restano nel backlog: ${list(noSprint)}.`,
     missingSprint.length && `Lo sprint indicato non c'è nella release scelta, restano nel backlog: ${list(missingSprint)}.`,

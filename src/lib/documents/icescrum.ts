@@ -181,14 +181,36 @@ export async function sendBacklogToIceScrum(
   let current = "";
   try {
     const featureIds = new Map<string, number>();
+    // Una creazione rifiutata (400, es. nome già usato in iceScrum) riguarda quella Feature o quella
+    // storia: l'invio va avanti, altrimenti si fermerebbe ogni volta sulla stessa riga.
     for (const feature of plan.features) {
       current = `la Feature «${feature.name}»`;
-      featureIds.set(feature.code, feature.existingId ?? (await createFeature(ice, pkey, feature.name)).id);
-      if (feature.existingId === null) featuresCreated++;
+      if (feature.existingId !== null) {
+        featureIds.set(feature.code, feature.existingId);
+        continue;
+      }
+      try {
+        featureIds.set(feature.code, (await createFeature(ice, pkey, feature.name)).id);
+        featuresCreated++;
+      } catch (error) {
+        const detail = problem(error);
+        if (detail === null) throw error;
+        problems.push(`Feature «${feature.name}» non creata (${detail}): le sue storie non sono state inviate.`);
+      }
     }
     for (const story of plan.stories) {
       current = story.usId;
-      const made = await createStory(ice, pkey, { ...story, featureId: featureIds.get(story.featureCode)! });
+      const featureId = featureIds.get(story.featureCode);
+      if (featureId === undefined) continue;
+      let made;
+      try {
+        made = await createStory(ice, pkey, { ...story, featureId });
+      } catch (error) {
+        const detail = problem(error);
+        if (detail === null) throw error;
+        problems.push(`${story.usId}: non creata (${detail}).`);
+        continue;
+      }
       ids.set(story.usId, { id: made.id, uid: made.uid });
       known.set(story.usId, made.id);
       created.push({ usId: story.usId, uid: made.uid, permalink: made.permalink });
@@ -206,11 +228,12 @@ export async function sendBacklogToIceScrum(
     }
     // Dipendenze dopo aver creato e pianificato tutto: il CSV ne ha anche in avanti.
     for (const story of plan.stories) {
+      const own = ids.get(story.usId);
       const target = story.dependsOn ? known.get(story.dependsOn) : undefined;
-      if (!target) continue;
+      if (!own || !target) continue;
       current = story.usId;
       try {
-        await setDependency(ice, pkey, ids.get(story.usId)!.id, target);
+        await setDependency(ice, pkey, own.id, target);
       } catch (error) {
         if (problem(error) === null) throw error;
         problems.push(
