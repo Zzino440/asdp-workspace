@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { icescrumClient, icescrumEnabled, listSprints, listStories } from "@/lib/icescrum";
+import { icescrumClient, icescrumEnabled, IceScrumError, listSprints, listStories, tokenWorks } from "@/lib/icescrum";
 import { icescrumStatus } from "@/lib/icescrum-status";
 import type { TrackerKind, TrackerResult } from "@/lib/tracker";
 
@@ -26,7 +26,9 @@ async function readTracker(supabase: SupabaseClient, projectId: string): Promise
     const [stories, sprints] = await Promise.all([listStories(ice, key), listSprints(ice, key)]);
     const url = `${process.env.ICESCRUM_URL?.replace(/\/+$/, "")}/p/${encodeURIComponent(key)}/`;
     return { status: "ok", data: icescrumStatus(url, stories, sprints) };
-  } catch {
+  } catch (error) {
+    // Token che non vale più: l'utente lo ricollega dall'intestazione, come se non l'avesse.
+    if (error instanceof IceScrumError && error.denied && !(await tokenWorks(ice).catch(() => true))) return { status: "not_connected", kind };
     return { status: "error", kind };
   }
 }

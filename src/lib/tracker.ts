@@ -38,9 +38,10 @@ const workdaysIn = (from: string, to: string) => (to < from ? 0 : workdaysBetwee
 // Giorni lavorativi che restano allo sprint, oggi compreso.
 export const sprintDaysLeft = (sprint: TrackerSprint, today: string) => workdaysIn(today, sprint.end);
 
-// Righe dello «Sviluppo» per il Percorso critico. Una Feature che nello strumento ha storie prende da
-// lì date e durata (dal primo all'ultimo sprint; iniziata, da quando è iniziata) e non si modifica
-// nell'app; senza sprint resta la durata data a mano. Le altre Feature tengono la riga a mano.
+// Righe dello «Sviluppo» per il Percorso critico. Una Feature che nello strumento ha date (storie in
+// uno sprint, o già iniziate) prende da lì date e durata (dal primo all'ultimo sprint; iniziata, da
+// quando è iniziata) e non si modifica nell'app. Le altre, anche con storie non ancora pianificate,
+// tengono la riga a mano.
 export function mergeTrackerWork(
   work: FeatureWorkRow[],
   features: TrackerFeature[],
@@ -49,10 +50,11 @@ export function mergeTrackerWork(
   const ids = new Map(interventions.map((i) => [i.code, i.id]));
   const tracked = features.flatMap((f): FeatureWorkRow[] => {
     const intervention_id = ids.get(f.intervention);
-    if (!intervention_id || f.todo + f.doing + f.done === 0) return [];
+    if (!intervention_id) return [];
     const manual = work.find((w) => w.intervention_id === intervention_id && w.feature === f.feature);
     const from = f.started_on ?? f.planned_start;
     const span = from && f.planned_end ? workdaysIn(from, f.planned_end) : 0;
+    if (!f.started_on && span === 0) return [];
     return [
       {
         intervention_id,

@@ -93,7 +93,8 @@ su PSW, mai su PFS. Una voce provata si cancella.
 - Lettura da iceScrum (0.69.0, ramo `feat/icescrum-integration-project`), su PSW I01 verso `ASDPTEST`: attivare
   uno sprint e mettere una storia in corso e una fatta (scrittura su `ASDPTEST`, con l'ok di Lorenzo), poi
   ricaricare: sprint e giorni rimasti nell'intestazione, conteggi nel Percorso, Sviluppo «In corso» nel Percorso
-  critico con le date di iceScrum; utente senza token («Collega iceScrum» e avviso nel Percorso critico);
+  critico con le date di iceScrum; una Feature con storie fuori dagli sprint (resta con «Registra le date»: su
+  PSW sono tutte pianificate, provato solo con i test); utente senza token («Collega iceScrum» e avviso nel Percorso critico);
   `ICESCRUM_URL` sbagliato (pagina che si apre con l'avviso); interruttore spento e PFS identici a prima;
   `get_project` dal connettore locale (`development` uguale alla scheda).
 - Percorso critico (0.66.0, in `master`), su PSW: «Salva piano» dopo aver cambiato una durata
@@ -144,8 +145,9 @@ su PSW, mai su PFS. Una voce provata si cancella.
 - **iceScrum** (dalla 0.68.0; migrazioni già sul cloud dal 2026-12-04): su Vercel `ICESCRUM_URL` (`https://icescrum.dstech.info/icescrum`) e **`ICESCRUM_TOKEN_KEY`** come
   "Sensitive", chiave nuova diversa da quella locale e da non cambiare dopo (altrimenti ognuno reinserisce il
   token); poi accendere l'interruttore «iceScrum» in Amministrazione → Impostazioni.
-- **Feature dal backlog** (dalla 0.69.0, dopo l'unione): migrazione `20261204154745_document_features`, poi
-  «Reindicizza da GitLab» su ogni progetto con un backlog approvato.
+- **Feature dal backlog** (0.69.0): migrazione `20261204154745_document_features` da spingere **prima** del deploy
+  di `master` (l'elenco dei documenti legge `documents.features`: senza la colonna Percorso e lista Progetti restano
+  vuoti, come successe con la 0.67.0); poi «Reindicizza da GitLab» su ogni progetto con un backlog approvato.
 - **PDF dell'export** su Vercel (Chromium).
 
 ## Rischi e problemi aperti

@@ -42,7 +42,7 @@
   - Percorso, Fase 4: per ogni Feature le storie da fare, in corso e fatte, con il link alla Feature in iceScrum;
   - Percorso critico: lo Sviluppo di una Feature che in iceScrum ha storie viene da lì e non si modifica a mano.
     Non iniziato, parte dal più tardo tra fine dei documenti e inizio del primo sprint e dura dal primo all'ultimo
-    sprint; le Feature senza storie restano con le date a mano. Se iceScrum non risponde la pagina si apre con le
+    sprint; le Feature senza storie, o con storie non iniziate e fuori dagli sprint, restano con le date a mano. Se iceScrum non risponde la pagina si apre con le
     date a mano e un avviso.
 - MCP: `get_project` restituisce `development` (sprint in corso e storie per Feature) e `development_note`; una
   riga nuova nelle istruzioni del server.

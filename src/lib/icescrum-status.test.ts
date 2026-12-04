@@ -91,11 +91,12 @@ describe("mergeTrackerWork", () => {
     expect(row).toMatchObject({ days: 5, started_on: "2026-12-14" });
   });
 
-  it("senza sprint resta la durata data a mano; una Feature senza storie o di un intervento ignoto resta com'è", () => {
-    expect(mergeTrackerWork([manual], [{ ...feature, planned_start: null, planned_end: null }], interventions)).toEqual([
-      { intervention_id: "id-I01", feature: "F01", days: 12, started_on: null, done_on: null, tracked: true, planned_start: null },
-    ]);
-    expect(mergeTrackerWork([manual], [{ ...feature, todo: 0, planned_start: null, planned_end: null }], interventions)).toEqual([manual]);
+  it("senza date nello strumento resta la riga a mano; iniziata senza sprint, le date dello strumento e la durata a mano", () => {
+    // Storie non ancora in uno sprint e non iniziate: date e durata a mano, modificabili.
+    expect(mergeTrackerWork([manual], [{ ...feature, planned_start: null, planned_end: null }], interventions)).toEqual([manual]);
+    expect(
+      mergeTrackerWork([manual], [{ ...feature, started_on: "2026-12-09", planned_start: null, planned_end: null }], interventions),
+    ).toEqual([{ intervention_id: "id-I01", feature: "F01", days: 12, started_on: "2026-12-09", done_on: null, tracked: true, planned_start: null }]);
     expect(mergeTrackerWork([manual], [{ ...feature, intervention: "I09", planned_start: null, planned_end: null }], interventions)).toEqual([manual]);
   });
 });
