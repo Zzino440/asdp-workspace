@@ -8,20 +8,18 @@
 > Regola di scrittura: qui solo ciò che serve per ripartire. Niente racconto (sta nel CHANGELOG e nei commit),
 > niente elenchi che si ricavano da git, niente copie di altri file. Le decisioni stanno qui solo se sono vincoli ancora in vigore che il codice non mostra.
 
-**Ultimo aggiornamento**: 2026-12-04 — Lorenzo Belli con Claude Code (0.69.0 sul ramo
-`feat/icescrum-integration-project`, non unito: Feature dal backlog approvato e lettura da iceScrum; 0.68.0 in
-`master` in locale, senza tag).
+**Ultimo aggiornamento**: 2026-12-04 — Lorenzo Belli con Claude Code (0.69.0 unito in `master`, pushato con tag;
+migrazioni sul cloud).
 
 ## Dove siamo
 
-- **Versione**: `0.68.0` su `master` (invio del backlog a iceScrum). La storia di ogni versione è nel CHANGELOG.
-- **In corso, ramo `feat/icescrum-integration-project` (ROADMAP 30, 0.69.0, non pushato)**: scritto per intero il
-  piano approvato da Lorenzo il 2026-12-04 (CHANGELOG 0.69.0; disegno in `docs/INTEGRAZIONE-ICESCRUM.md`, passo A).
-  Restano le prove in «Da provare»; poi `check`, Dashboard e passo B.
+- **Versione**: `0.69.0` su `master` (Feature dal backlog approvato, lettura da iceScrum, T4.3 facoltativi). La
+  storia di ogni versione è nel CHANGELOG. 0.68.0 non ha tag.
+- **iceScrum (ROADMAP 30)**: invio e lettura in `master` (disegno in `docs/INTEGRAZIONE-ICESCRUM.md`, passo A).
+  Restano le prove in «Da provare»; poi `check`, Dashboard e passo B, su un ramo `feat/` nuovo.
   - Decisioni: token personale; niente Dashboard; Sviluppo non iniziato = non prima dei documenti né del primo
     sprint, durata dal primo all'ultimo sprint; con lo strumento collegato le date non si modificano a mano.
-  - Sullo stesso ramo (2026-12-04, decisione di Lorenzo): Piano di lavoro e Task + Scaffold (T4.3) facoltativi per
-    entrambe le nature (migrazione `20261204161910_delivery_t4_3_optional` e Guida). Non visto nel Percorso del browser.
+  - T4.3 facoltativi (2026-12-04, decisione di Lorenzo): non visto nel Percorso del browser.
   - Da vedere con Lorenzo: dopo il G1 «Puoi anticipare» nel Percorso elenca una riga per Feature (tre su PSW,
     sette con il backlog intero); ogni apertura di Percorso e Percorso critico aspetta due letture da iceScrum
     (al massimo 8 secondi), senza cache.
@@ -53,8 +51,8 @@
   codice: dalla 0.60.0 vale anche per gli inviti sul cloud.
 - **Resta della 0.59.0**: riallineare l'artifact del design system a `DESIGN.md` («Gruppo progetto della
   Dashboard» e stato a icona in «Stati dei documenti»), con l'ok di Lorenzo.
-- **Cloud di test**: acceso dal 2026-11-30, 46 migrazioni (ultima `20261204152906_tracker`, spinte il
-  2026-12-04). Vercel
+- **Cloud di test**: acceso dal 2026-11-30, 48 migrazioni (ultima `20261204161910_delivery_t4_3_optional`, spinte il
+  2026-12-04, prima del push di `master` 0.69.0). Nessun backlog sul cloud: «Reindicizza da GitLab» non serve. Vercel
   fa il deploy da `master`; non è stato controllato che il deploy sia quello dell'ultimo push. Dati: solo il
   progetto `1234` e un utente; PSW va ricreato per le prove Teams. Usare solo `asdp-workspace.vercel.app`.
 - **DB locale**: 48 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
@@ -97,7 +95,7 @@ su PSW, mai su PFS. Una voce provata si cancella.
 - Ordine di dipendenza nell'invio a iceScrum (0.69.0): inviare storie nuove con una dipendenza «in avanti» nello
   stesso sprint (come F01-US01 → F05-US01) e attivare lo sprint in iceScrum: non deve dare «invalid dependsOn».
   Serve uno sprint non attivo di `ASDPTEST` e storie nuove nel CSV di PSW, con l'ok di Lorenzo.
-- Lettura da iceScrum (0.69.0, ramo `feat/icescrum-integration-project`), su PSW I01 verso `ASDPTEST`: una Feature
+- Lettura da iceScrum (0.69.0), su PSW I01 verso `ASDPTEST`: una Feature
   con storie fuori dagli sprint (resta con «Registra le date»: su PSW sono tutte pianificate, provato solo con i
   test); utente senza token («Collega iceScrum» e avviso nel Percorso critico); `ICESCRUM_URL` sbagliato (pagina che
   si apre con l'avviso); interruttore spento e PFS identici a prima; `get_project` dal connettore locale
@@ -150,9 +148,6 @@ su PSW, mai su PFS. Una voce provata si cancella.
 - **iceScrum** (dalla 0.68.0; migrazioni già sul cloud dal 2026-12-04): su Vercel `ICESCRUM_URL` (`https://icescrum.dstech.info/icescrum`) e **`ICESCRUM_TOKEN_KEY`** come
   "Sensitive", chiave nuova diversa da quella locale e da non cambiare dopo (altrimenti ognuno reinserisce il
   token); poi accendere l'interruttore «iceScrum» in Amministrazione → Impostazioni.
-- **Feature dal backlog** (0.69.0): migrazioni `20261204154745_document_features` e `20261204161910_delivery_t4_3_optional` da spingere **prima** del deploy
-  di `master` (l'elenco dei documenti legge `documents.features`: senza la colonna Percorso e lista Progetti restano
-  vuoti, come successe con la 0.67.0); poi «Reindicizza da GitLab» su ogni progetto con un backlog approvato.
 - **PDF dell'export** su Vercel (Chromium).
 
 ## Rischi e problemi aperti
