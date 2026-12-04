@@ -46,7 +46,7 @@ Le parole che incontri nei documenti ASDP, nelle skill e nell'app, in ordine alf
 
 ### I
 
-- **iceScrum**: lo strumento in cui si gestiscono backlog e sprint. Il backlog produce un CSV pronto per l'import. Vedi [T4.1](/guida/t4-1).
+- **iceScrum**: lo strumento in cui si gestiscono backlog e sprint. Dopo il gate G1 il PM ci invia le storie del backlog dall'app, con **Invia a iceScrum**. Vedi [T4.1](/guida/t4-1).
 - **In corso**: lo stato di un documento in lavorazione. Le skill lasciano sempre questo stato.
 - **Invarianti**: componenti, API e modello dati fissati nell'[Analisi Tecnica](/guida/t4-2). Chi sviluppa non li cambia: se servisse, rifiuta il task.
 

@@ -82,7 +82,7 @@ Accanto al nome del progetto ci sono codice, stato, cliente e, se fissate in **I
 - **Percorso critico**: per ogni intervento, quando finisce e quali passi decidono quella data (vedi [Il percorso critico](/guida/percorso-critico)). Non c'è se l'amministratore l'ha spento.
 - **File**: i file della cartella Teams del progetto, dove disponibile, e i **File di supporto** della repo documenti (vedi sotto). In alto una riga elenca, uno accanto all'altro, le cartelle Teams collegate e, dopo un divisore, **File di supporto**: un clic apre quello che ti serve. A destra **File** e **Attività** scelgono cosa vedere del luogo aperto.
 - **Frizioni**: dove il metodo non ha retto, segnalato da persone e da Claude; il PM le rivede (vedi [Frizioni del framework](/guida/frizioni)).
-- **Impostazioni** (amministratore e PM): dati del progetto, team, repository e cartelle Teams. Natura e fase stanno sugli interventi, nel Percorso.
+- **Impostazioni** (amministratore e PM): dati del progetto, team, repository e cartelle Teams. Natura e fase stanno sugli interventi, nel Percorso. Se l'amministratore ha acceso l'integrazione con iceScrum, qui c'è anche **Progetto iceScrum**: il progetto a cui inviare il backlog (vedi [Inviare il backlog a iceScrum](/guida/t4-1)).
 
 Il **Percorso** è la mappa dei documenti dell'intervento scelto.
 

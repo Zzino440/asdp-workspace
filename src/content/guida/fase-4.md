@@ -23,7 +23,7 @@ User Story pianificate, Feature analizzate e scomposte, codice di partenza (scaf
 
 ### 1. Backlog e gate G1
 
-L'AF lancia `/asdp:t4-1-user-story-backlog` sull'[Analisi Funzionale](/guida/t1-4), con il [Risk Register](/guida/t3-1) se c'è. Ne escono il documento del backlog e un CSV pronto per l'import in iceScrum. Le stime le mette il team. Il PM pianifica, riconcilia con l'offerta e approva al **gate G1**; poi il backlog si congela.
+L'AF lancia `/asdp:t4-1-user-story-backlog` sull'[Analisi Funzionale](/guida/t1-4), con il [Risk Register](/guida/t3-1) se c'è. Ne escono il documento del backlog e un CSV pronto per l'import in iceScrum. Le stime le mette il team. Il PM pianifica, riconcilia con l'offerta e approva al **gate G1**; poi invia le storie a iceScrum dalla pagina del CSV (vedi [Inviare il backlog a iceScrum](/guida/t4-1)) e il backlog si congela.
 
 Il backlog può partire anche prima che Fasi 2 e 3 siano finite, appena l'Analisi Funzionale è pronta. Quelle fasi restano da completare: servono ai passi successivi (vedi [Cosa si può anticipare](/guida/percorso)).
 
@@ -55,7 +55,7 @@ Chi esegue riceve il piano e il file della sua User Story. Fa prima i task di fo
 - [ ] Prioritizzazione e piano degli sprint
 - [ ] Riconciliazione con la stima d'offerta, differenza motivata
 - [ ] Gate G1: backlog approvato
-- [ ] Import in iceScrum, baseline congelata
+- [ ] Storie inviate a iceScrum con **Invia a iceScrum**, ID nel CSV, baseline congelata
 - [ ] [Frizioni](/guida/frizioni) della fase riviste dal PM
 
 **Per ogni Feature entrata in sprint**
@@ -71,7 +71,7 @@ Chi esegue riceve il piano e il file della sua User Story. Fa prima i task di fo
 - [ ] Definition of Done legata ai criteri di accettazione
 - [ ] Gate G3: scaffold validato
 
-> **Nota:** l'import in iceScrum, l'export dei task e il Testbook del QA non hanno ancora una skill.
+> **Nota:** l'export dei task verso iceScrum e il Testbook del QA non hanno ancora uno strumento.
 
 ## Errori tipici
 
