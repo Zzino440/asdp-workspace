@@ -25,6 +25,22 @@
 
 ## Storia
 
+## [0.69.1] 2026-12-11 — MCP: niente stream SSE in GET
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- MCP: `GET /api/mcp` risponde 405 invece di aprire lo stream SSE. Il server non manda notifiche e i client
+  tenevano lo stream aperto a vuoto fino al timeout della funzione, poi lo riaprivano: su Vercel la memoria
+  provisioned era al 76% del piano Hobby con il 2% delle invocazioni. I tool non cambiano (`POST` come prima).
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, unit test, build
+- `GET /api/mcp` in locale risponde 405 con `Allow: POST`
+
 ## [0.69.0] 2026-12-04 — Feature dal backlog approvato, lettura da iceScrum, T4.3 facoltativi
 
 **Autore**: Lorenzo Belli con Claude Code

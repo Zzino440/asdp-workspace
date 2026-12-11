@@ -39,4 +39,10 @@ const authHandler = withMcpAuth(handler, verifyToken, {
   resourceMetadataPath: "/.well-known/oauth-protected-resource/api/mcp",
 });
 
-export { authHandler as GET, authHandler as POST };
+// Niente stream SSE in GET: il server non manda notifiche, e uno stream aperto a vuoto tiene viva
+// la funzione Vercel fino al timeout (memoria fatturata). La specifica ammette il 405.
+export function GET() {
+  return new Response(null, { status: 405, headers: { Allow: "POST" } });
+}
+
+export { authHandler as POST };
