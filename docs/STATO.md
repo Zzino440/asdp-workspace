@@ -63,6 +63,9 @@ migrazioni sul cloud).
   l'uno). Cancellati il 2026-12-04 con la CLI (116), restano gli ultimi 5 READY. Ramo `feat/vercel-build-ignorato`:
   `ignoreCommand` in `vercel.json` salta la build se cambiano solo `docs/`, i `.md` della radice o `.claude/` (la
   Guida in `src/content/guida` fa ancora build). Resta a mano: Deployment Retention Policy dalla dashboard.
+- **Vercel, memoria provisioned (0.69.2, 2026-12-13)**: la consumavano solo gli stream MCP `subscriptions/listen`
+  (POST aperte 300 s da ogni client). Dopo il deploy le POST su `/api/mcp` durano < 1,3 s. Da controllare il
+  2026-12-14 nel grafico Fluid Provisioned Memory che il giorno crolli (prima 20–30 h al giorno).
 - **DB locale**: 48 migrazioni (`migration up`); progetti del seed (PFS, CRM-EN, APA) e PSW (repo
   `asdp-sandbox/psw/adsp`, Lorenzo PM e TL, intervento I02). `admin@asdp.test` non ha un account Microsoft collegato.
 - **pgTAP**: passano tutti, in CI e in locale anche con i dati oltre il seed.
