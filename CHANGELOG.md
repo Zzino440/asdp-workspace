@@ -25,6 +25,22 @@
 
 ## Storia
 
+## [0.69.2] 2026-12-13 — MCP: niente stream di sottoscrizione
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- MCP: `subscriptions/listen` (in `POST /api/mcp`) viene rifiutato subito invece di aprire uno stream SSE
+  (`maxSubscriptions: 0`). Dopo la 0.69.1 i client tenevano aperto quello: ogni `POST` restava viva fino al
+  timeout di 300 s e veniva riaperta, e la memoria provisioned su Vercel saliva anche senza uso dell'app.
+  I tool non cambiano.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, unit test e build. Dopo il deploy: log di Vercel senza più timeout di 300 s su `/api/mcp`.
+
 ## [0.69.1] 2026-12-11 — MCP: niente stream SSE in GET
 
 **Autore**: Lorenzo Belli con Claude Code
