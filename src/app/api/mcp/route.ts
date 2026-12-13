@@ -12,7 +12,9 @@ const handler = createMcpHandler(
       if (!auth?.token || !auth.extra?.userId) throw new Error("Richiesta senza token.");
       return { supabase: createTokenClient(auth.token), userId: auth.extra.userId };
     }),
-  { serverInfo: { name: "asdp-workspace", version: APP_VERSION }, instructions: INSTRUCTIONS },
+  // maxSubscriptions 0: niente stream SSE di `subscriptions/listen` (POST). Il server non manda
+  // notifiche, e ogni client connesso lo teneva aperto fino al timeout di 300 s (memoria fatturata).
+  { serverInfo: { name: "asdp-workspace", version: APP_VERSION }, instructions: INSTRUCTIONS, maxSubscriptions: 0 },
 );
 
 // Verifica firma e scadenza del JWT con le chiavi pubbliche di Supabase Auth, poi che utente e
