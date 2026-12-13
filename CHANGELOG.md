@@ -25,6 +25,24 @@
 
 ## Storia
 
+## [0.69.3] 2026-12-13 — Percorso critico: ritocchi; build Vercel saltata per la sola documentazione
+
+**Autore**: Lorenzo Belli con Claude Code
+
+### Cosa è cambiato
+- Percorso critico: con lo Sviluppo letto da iceScrum il dettaglio non dice più «si segna qui sotto»; lo
+  Sviluppo che aspetta il primo sprint mostra nella riga «Dal primo sprint, <data>» e il dettaglio lo spiega;
+  aprendo una riga la pagina scorre perché il dettaglio stia tra la parte ferma in alto e la legenda.
+- Vercel: `ignoreCommand` in `vercel.json` salta la build se cambiano solo `docs/`, i `.md` della radice o
+  `.claude/` (la Guida in `src/content/guida` fa ancora build).
+- Commit del 2026-12-04 arrivati in `master` con la nota STATO della 0.69.2: questa versione li registra.
+
+### Migrazioni e configurazione
+- Nessuna
+
+### Test eseguiti
+- Typecheck, lint, unit test e build.
+
 ## [0.69.2] 2026-12-13 — MCP: niente stream di sottoscrizione
 
 **Autore**: Lorenzo Belli con Claude Code
